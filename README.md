@@ -48,4 +48,4 @@ npm test                        # тесты (node --experimental-strip-types)
 pi install /path/to/pi-plugins  # локальная проверка клона (после правок — /reload)
 ```
 
-Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT); скилл [`rdd/`](rdd/SKILL.md) перенесён из [veschin/skilliosis](https://github.com/veschin/skilliosis) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

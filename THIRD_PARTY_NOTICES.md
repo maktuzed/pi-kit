@@ -31,3 +31,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+`rdd/` is a port of the `rdd` skill from https://github.com/veschin/skilliosis by veschin.
+Only the `~/.omp/agent/managed-skills/` paths in `SKILL.md` were adapted to `~/.pi/agent/skills/`;
+all other 39 files are byte-for-byte identical to the upstream skill.
+
+The upstream repository does not declare a license.
