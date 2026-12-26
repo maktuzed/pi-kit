@@ -10,13 +10,23 @@ import {
 } from "@earendil-works/pi-coding-agent";
 
 /**
- * pi-docs replaces Pi's <docs> prompt body with a blank stub and a one-line `pi`
- * skill listing. Using sections.docs (instead of a full systemPrompt override)
- * keeps Pi's native section diffs and composes with other prompt hooks in any order.
- * SKILL.md is cached outside the repo/agent extensions tree (never dirties a git
- * checkout) and rewritten only when content changes. Paths are resolved for the
- * running Pi, so a version update refreshes them on startup or /reload.
+ * prompt — lean system prompt and on-demand Pi docs in one plugin.
+ * - before_agent_start edits systemPromptOptions directly (no XML regex, never
+ *   returns systemPrompt/forceSystemPrompt): <tools> becomes one constant line,
+ *   schema-duplicated read/edit/write guidelines go away, four engineering rules
+ *   are appended, and <docs> shrinks to a pointer to the `pi` skill. customPrompt
+ *   and foreign rules are left untouched.
+ * - resources_discover registers a one-line `pi` skill whose SKILL.md lives in
+ *   <agentDir>/cache/prompt/SKILL.md (outside git checkouts) and is written only
+ *   when content changes.
  */
+const QUALITY_RULES = [
+  "Verify done with observed output; name what is unverified.",
+  "After two failures or a missed instruction, diagnose the root cause.",
+  "Stay in scope and match conventions; propose extras, don't start them.",
+  "No stubs or hidden errors as done; if blocked, name concrete options.",
+];
+
 function renderSkill(): string {
   return `---
 name: pi
@@ -34,9 +44,18 @@ Before editing pi config/extensions, read the matching doc and verify the result
 `;
 }
 
-export default function (pi: ExtensionAPI) {
+export default function prompt(pi: ExtensionAPI): void {
+  pi.on("before_agent_start", (event) => {
+    const o = event.systemPromptOptions;
+    if (o.customPrompt) return;
+    o.sections.tools = "Tools are declared in the request.";
+    o.sections.docs = 'Pi docs: use the "pi" skill before working on Pi itself.';
+    for (const name of ["read", "edit", "write"]) delete o.toolGuidelines[name];
+    o.promptGuidelines = [...o.promptGuidelines, ...QUALITY_RULES];
+  });
+
   pi.on("resources_discover", () => {
-    const skillFile = join(getAgentDir(), "cache", "pi-docs", "SKILL.md");
+    const skillFile = join(getAgentDir(), "cache", "prompt", "SKILL.md");
     const content = renderSkill();
     try {
       if (readFileSync(skillFile, "utf8") === content) return { skillPaths: [skillFile] };
@@ -46,10 +65,5 @@ export default function (pi: ExtensionAPI) {
     mkdirSync(dirname(skillFile), { recursive: true });
     writeFileSync(skillFile, content, "utf8");
     return { skillPaths: [skillFile] };
-  });
-
-  pi.on("before_agent_start", (event) => {
-    if (event.systemPromptOptions.customPrompt) return;
-    event.systemPromptOptions.sections.docs = " ";
   });
 }

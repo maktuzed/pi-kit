@@ -2,7 +2,7 @@
   "name": "pi-plugins",
   "version": "0.2.0",
   "type": "module",
-  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, prompt compaction, and doc routing.",
+  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, and a lean prompt with on-demand Pi docs.",
   "license": "GPL-3.0-only",
   "keywords": [
     "pi-package"
@@ -13,8 +13,7 @@
   "pi": {
     "extensions": [
       "./compaction-plus/index.ts",
-      "./prompt-compact/index.ts",
-      "./pi-docs/index.ts"
+      "./prompt/index.ts"
     ]
   },
   "scripts": {
