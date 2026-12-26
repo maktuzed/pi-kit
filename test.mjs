@@ -3,6 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
+import { getPackageDir } from "@earendil-works/pi-coding-agent";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const cp = await import(pathToFileURL(join(root, "compaction-plus", "index.ts")).href);
@@ -515,3 +517,58 @@ async function testPrompt() {
 await testPrompt();
 rmSync(tmp, { recursive: true, force: true });
 console.log("ALL TESTS PASSED");
+
+async function testConnectTimeout() {
+  const ct = await import(pathToFileURL(join(root, "connect-timeout", "index.ts")).href);
+  assert.equal(ct.CONNECT_TIMEOUT_MS, 60_000);
+  const opts = ct.buildHttpAgentOptions(300_000);
+  assert.equal(opts.connect.timeout, 60_000);
+  assert.equal(opts.bodyTimeout, 300_000);
+  assert.equal(opts.headersTimeout, 300_000);
+  assert.equal(ct.buildHttpAgentOptions(0).bodyTimeout, 2_147_483_647, "disabled idle timeout maps like Pi");
+  assert.equal(ct.buildHttpAgentOptions(undefined).connect.timeout, 60_000);
+
+  const pkgDir = getPackageDir();
+  const req = createRequire(join(pkgDir, "package.json"));
+  const undici = req("undici");
+  const prevDispatcher = undici.getGlobalDispatcher();
+  try {
+    let idleSetting = 300_000;
+    const h = harness(ct.default, () => ({ httpIdleTimeoutMs: idleSetting }));
+    await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    const ours = undici.getGlobalDispatcher();
+    assert.notEqual(ours, prevDispatcher, "session_start installs custom dispatcher");
+    assert.equal(ours.constructor, undici.EnvHttpProxyAgent, "uses undici EnvHttpProxyAgent");
+
+    // Real local HTTP round-trip through global fetch and our dispatcher.
+    const { createServer } = await import("node:http");
+    const server = createServer((_req, res) => { res.writeHead(200, { "content-type": "text/plain" }); res.end("ok"); });
+    await new Promise(r => server.listen(0, "127.0.0.1", r));
+    try {
+      const port = server.address().port;
+      const res = await fetch(`http://127.0.0.1:${port}/`);
+      assert.equal(res.status, 200);
+      assert.equal(await res.text(), "ok");
+    } finally {
+      await new Promise(r => server.close(r));
+    }
+
+    // Pi resets global dispatcher (e.g. on /reload or changing httpIdleTimeoutMs in /settings).
+    const httpDispPath = join(pkgDir, "dist", "core", "http-dispatcher.js");
+    const { configureHttpDispatcher } = await import(pathToFileURL(httpDispPath).href);
+    configureHttpDispatcher(idleSetting);
+    assert.notEqual(undici.getGlobalDispatcher(), ours);
+    await h.emit("turn_start", { type: "turn_start" }, {});
+    assert.equal(undici.getGlobalDispatcher(), ours, "turn_start re-asserts cached agent after Pi reset");
+
+    // Changing httpIdleTimeoutMs rebuilds agent with new body timeout.
+    idleSetting = 60_000;
+    await h.emit("turn_start", { type: "turn_start" }, {});
+    assert.notEqual(undici.getGlobalDispatcher(), ours);
+    await undici.getGlobalDispatcher().close();
+  } finally {
+    undici.setGlobalDispatcher(prevDispatcher);
+  }
+}
+
+await testConnectTimeout();
