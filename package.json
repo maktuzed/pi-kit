@@ -1,0 +1,20 @@
+{
+  "name": "pi-plugins",
+  "version": "0.1.0",
+  "description": "Personal collection of Pi extensions: context compaction, tool-output pruning, prompt compaction, and doc routing.",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "pi-package"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./compaction-plus/index.ts",
+      "./tool-output-prune/index.ts",
+      "./prompt-compact/index.ts",
+      "./pi-docs/index.ts"
+    ]
+  }
+}
