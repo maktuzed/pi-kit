@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { getPackageDir } from "@earendil-works/pi-coding-agent";
+const { getSupportedThinkingLevels } = await import(pathToFileURL(join(getPackageDir(), "..", "pi-ai", "dist", "models.js")).href);
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const cp = await import(pathToFileURL(join(root, "compaction-plus", "index.ts")).href);
@@ -12,7 +13,7 @@ const compactionPlus = cp.default;
 
 const model = { provider: "farm-16k", id: "m1", contextWindow: 200000, maxTokens: 32000, reasoning: true };
 
-function harness(extensionFactory, settings) {
+function harness(extensionFactory, settings, extraCtx) {
 	const handlers = {};
 	const pi = {
 		on: (name, fn) => {
@@ -25,7 +26,7 @@ function harness(extensionFactory, settings) {
 		handlers,
 		emit: async (name, event, ctx) => {
 			let result;
-			for (const fn of handlers[name] ?? []) result = (await fn(event, ctx)) ?? result;
+			for (const fn of handlers[name] ?? []) result = (await fn(event, { ...ctx, ...extraCtx })) ?? result;
 			return result;
 		},
 	};
@@ -621,3 +622,38 @@ async function testConnectTimeout() {
 }
 
 await testConnectTimeout();
+
+async function testThinkingLevels() {
+  const tl = await import(pathToFileURL(join(root, "thinking-levels", "index.ts")).href);
+  assert.deepEqual(tl.buildThinkingLevelMap(["none", "high"]), {
+    off: "none", minimal: null, low: null, medium: null, high: "high", xhigh: null, max: null,
+  });
+  assert.deepEqual(tl.buildThinkingLevelMap(["low", "medium", "high", "xhigh", "max"]), {
+    off: null, minimal: null, low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max",
+  });
+  assert.deepEqual(tl.buildThinkingLevelMap(["minimal", "low", "medium", "high"]), {
+    off: null, minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: null, max: null,
+  });
+
+  // Fake provider /v1/models response, live hook through harness.
+  const { createServer } = await import("node:http");
+  const models = [{ slug: "test-model", supported_reasoning_levels: [{ effort: "none" }, { effort: "high" }] }];
+  const server = createServer((req, res) => {
+    if (req.url === "/models" && req.headers.authorization === "Bearer secret") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ models }));
+    } else { res.writeHead(401); res.end(); }
+  });
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  try {
+    const model = { provider: "cheapvibecode", id: "test-model", baseUrl: `http://127.0.0.1:${server.address().port}`, reasoning: true };
+    const h = harness(tl.default, () => ({}), { model, modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "secret" }) } });
+    await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    assert.deepEqual(model.thinkingLevelMap, tl.buildThinkingLevelMap(["none", "high"]));
+    assert.deepEqual(getSupportedThinkingLevels(model), ["off", "high"]);
+  } finally {
+    await new Promise(r => server.close(r));
+  }
+}
+
+await testThinkingLevels();

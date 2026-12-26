@@ -1,8 +1,8 @@
 {
   "name": "pi-plugins",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
-  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, and 60s TCP connect timeout.",
+  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, 60s TCP connect timeout, and provider-grounded thinking levels.",
   "license": "GPL-3.0-only",
   "keywords": [
     "pi-package"
@@ -14,7 +14,8 @@
     "extensions": [
       "./compaction-plus/index.ts",
       "./prompt/index.ts",
-      "./connect-timeout/index.ts"
+      "./connect-timeout/index.ts",
+      "./thinking-levels/index.ts"
     ]
   },
   "scripts": {

@@ -1,6 +1,6 @@
 # pi-plugins
 
-Три независимых расширения для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package.
+Четыре независимых расширения для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package.
 
 ## Модули
 
@@ -9,8 +9,9 @@
 | [`compaction-plus`](compaction-plus/README.md) | Handoff-компакция на движке Pi (`session_before_compact`) и гигиена контекста через штатные `context_edit`: вытеснение устаревших `read` и обрезка старых логов команд с сохранением хвоста ошибок. |
 | [`prompt`](prompt/index.ts) | Компактный системный промпт через нативные `systemPromptOptions` (однострочный `<tools>`, без тройного дубля правила `edit` из схемы, при сохранённых защитах `read` и `write`, 5 коротких инженерных правил для точности и скорости) и скилл `pi`, указывающий на живую документацию Pi по путям `getDocsPath()` / `getReadmePath()`. |
 | [`connect-timeout`](connect-timeout/index.ts) | Поднимает таймаут TCP-подключения undici (`connect.timeout`) с дефолтных 10 с до **60 с**. Параметры `httpIdleTimeoutMs` и прокси совпадают со штатным HTTP-диспетчером Pi. |
+| [`thinking-levels`](thinking-levels/index.ts) | Подтягивает `supported_reasoning_levels` от провайдера (`/v1/models`) и проставляет `thinkingLevelMap` каждой модели, чтобы меню `Thinking Level` показывало только реально поддерживаемые ею уровни. |
 
-Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
+Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер, карта уровней рассуждения) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
 
 ## Установка
 
