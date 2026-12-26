@@ -81,7 +81,7 @@ const REPLACED_OUTPUT_NOTICE =
 type CallSite = { name?: string; path?: string; offset?: number; command?: string };
 type Range = { start: number; end: number | null };
 type ActiveRead = { targetId: string; range: Range; timestamp: unknown };
-type StaleReason = "modified" | "reread" | "modifiedOnDisk";
+type StaleReason = "modified" | "reread" | "modifiedOnDisk" | "spill";
 
 // ============================================================================
 // Shared helpers
@@ -177,6 +177,9 @@ function staleNotice(reason: StaleReason, displayPath: string): string {
 	if (reason === "modified") {
 		return `[Stale read of ${displayPath} omitted: file was modified later; re-read before editing]`;
 	}
+	if (reason === "spill") {
+		return `[Read of bash spill log ${displayPath} omitted: re-read that path if needed]`;
+	}
 	return `[Stale read of ${displayPath} omitted: file changed on disk later; re-read before editing]`;
 }
 
@@ -247,6 +250,17 @@ function planStaleReads(
 	const active = new Map<string, ActiveRead[]>();
 	const edits: ContextEditEntryDraft[] = [];
 	const blocked = new Set(skip);
+	// Bash spill logs are recoverable from "Full output: <path>" in the transcript;
+	// reading one should not pin a temporary log in context until compaction.
+	const spills = new Set<string>();
+	for (const entry of entries) {
+		for (const msg of msgsOf(entry)) {
+			if (msg?.role !== "toolResult") continue;
+			for (const m of textOf(msg.content).matchAll(/Full output: ([^\s\]]+)/g)) {
+				spills.add(canonicalPath(m[1], cwd));
+			}
+		}
+	}
 
 	const evict = (key: string, read: ActiveRead, reason: StaleReason): void => {
 		if (blocked.has(read.targetId)) return;
@@ -282,6 +296,10 @@ function planStaleReads(
 				const range = readRange(msg, c.offset);
 				if (range.end !== null && range.end < range.start) continue;
 				const key = canonicalPath(c.path, cwd);
+				if (spills.has(key)) {
+					evict(key, { targetId: source.id, range, timestamp: msg.timestamp }, "spill");
+					continue;
+				}
 				const kept: ActiveRead[] = [];
 				for (const prev of active.get(key) ?? []) {
 					if (coversRange(range, prev.range)) evict(key, prev, "reread");

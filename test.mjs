@@ -394,6 +394,21 @@ async function testPrune() {
 		assert.equal(cp.planPrune(again, calls).edits.length, 0, "new prune format idempotent");
 	}
 
+	// Bash spill log read is not pinned as active: planPrune may reclaim it.
+	{
+		const spill = "/tmp/pi-bash-spill.log";
+		const bashOut = [{ sourceEntry: { id: "b-sh", type: "message" }, messages: [{ role: "toolResult", toolCallId: "c-bash-sh", toolName: "bash", content: [{ type: "text", text: "[Showing lines 1-100 of 999. Full output: " + spill + "]" }] }] }];
+		const spillRead = [{ sourceEntry: { id: "r-sh", type: "message" }, messages: [{ role: "toolResult", toolCallId: "c-read-sh", toolName: "read", content: [{ type: "text", text: "z".repeat(120000) }] }] }];
+		const calls = new Map([
+			["c-read-sh", { name: "read", path: spill }],
+			["c-bash-sh", { name: "bash" }],
+		]);
+		const stale = cp.planStaleReads([...spillRead, ...bashOut], "/tmp", calls);
+		assert.deepEqual(stale.map(e => e.targetId), ["r-sh"], "spill read is evicted via stale-read");
+		assert.match(stale[0].replacement.content[0].text, /bash spill log.*re-read that path/);
+		assert.equal(cp.planPrune([...spillRead, ...bashOut], calls).edits.length, 0, "read stays owned by stale-read");
+	}
+
 	assert.equal(cp.planPrune([entry("old", "y".repeat(60000)), entry("recent", "x".repeat(180000))]).edits.length, 0, "below minimum savings");
 	assert.equal(cp.planPrune([entry("recent", "x".repeat(180000))]).edits.length, 0, "protected window");
 	assert.deepEqual(cp.planPrune(entries, new Map(), new Set(["old-big"])).edits, [], "already edited target skipped");
