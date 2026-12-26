@@ -524,9 +524,9 @@ async function testPrompt() {
     assert.equal(await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx()), undefined);
     assert.equal(o.sections.tools, "Tools are declared in the request.");
     assert.ok(o.sections.docs.includes('"pi" skill'));
-    assert.deepEqual(o.toolGuidelines, { bash: ["PI_* hint"], customTool: ["keep me"] });
+    assert.deepEqual(o.toolGuidelines, { read: ["r"], bash: ["PI_* hint"], write: ["w"], customTool: ["keep me"] });
     assert.equal(o.promptGuidelines[0], "User rule");
-    assert.equal(o.promptGuidelines.length, 5, "4 compact quality rules appended");
+    assert.equal(o.promptGuidelines.length, 6, "5 compact engineering rules appended");
     assert.ok(o.promptGuidelines.slice(1).every(r => r.length < 85), "rules are compact");
 
     const custom = { ...baseOptions(), customPrompt: "mine" };

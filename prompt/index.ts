@@ -13,18 +13,19 @@ import {
  * prompt — lean system prompt and on-demand Pi docs in one plugin.
  * - before_agent_start edits systemPromptOptions directly (no XML regex, never
  *   returns systemPrompt/forceSystemPrompt): <tools> becomes one constant line,
- *   schema-duplicated read/edit/write guidelines go away, four engineering rules
- *   are appended, and <docs> shrinks to a pointer to the `pi` skill. customPrompt
- *   and foreign rules are left untouched.
+ *   the schema-duplicated edit guideline is dropped (read vs cat/sed and write
+ *   scope warnings stay), five short engineering rules are appended, and <docs>
+ *   shrinks to a pointer to the `pi` skill. customPrompt is left untouched.
  * - resources_discover registers a one-line `pi` skill whose SKILL.md lives in
  *   <agentDir>/cache/prompt/SKILL.md (outside git checkouts) and is written only
  *   when content changes.
  */
-const QUALITY_RULES = [
-  "Verify done with observed output; name what is unverified.",
-  "After two failures or a missed instruction, diagnose the root cause.",
+const RULES = [
+  "Verify done with observed output; never pass off stubs or hidden errors as done.",
+  "Read a file before editing it.",
+  "Batch independent tool calls in one turn.",
+  "After two failures, diagnose the root cause before retrying.",
   "Stay in scope and match conventions; propose extras, don't start them.",
-  "No stubs or hidden errors as done; if blocked, name concrete options.",
 ];
 
 function renderSkill(): string {
@@ -50,8 +51,8 @@ export default function prompt(pi: ExtensionAPI): void {
     if (o.customPrompt) return;
     o.sections.tools = "Tools are declared in the request.";
     o.sections.docs = 'Pi docs: use the "pi" skill before working on Pi itself.';
-    for (const name of ["read", "edit", "write"]) delete o.toolGuidelines[name];
-    o.promptGuidelines = [...o.promptGuidelines, ...QUALITY_RULES];
+    delete o.toolGuidelines.edit;
+    o.promptGuidelines = [...o.promptGuidelines, ...RULES];
   });
 
   pi.on("resources_discover", () => {
