@@ -72,7 +72,7 @@ const READ_MORE_LINES_NOTICE =
 const REPLACED_OUTPUT_NOTICE =
 	/^(?:\[Output truncated - \d+ tokens\]|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])\s*$/;
 
-type CallInfo = { name?: string; arguments?: any };
+type CallSite = { name?: string; path?: string; offset?: number };
 type Range = { start: number; end: number | null };
 type ActiveRead = { targetId: string; key: string; range: Range; timestamp: unknown };
 type StaleReason = "modified" | "reread" | "modifiedOnDisk";
@@ -102,46 +102,48 @@ function isProtectedPath(path: string): boolean {
 	return /(?:^|\/)SKILL\.md$/i.test(normalized) || /(?:^|\/)skills\//i.test(normalized);
 }
 
-/** Build toolCallId -> { name, arguments } index from message entries (e.g. session branch). */
-function indexToolCalls(entries: readonly any[]): Map<string, CallInfo> {
-	const calls = new Map<string, CallInfo>();
-	for (const entry of entries) {
-		const messages = Array.isArray(entry?.messages)
-			? entry.messages
-			: entry?.type === "message" && entry.message
-				? [entry.message]
-				: [];
+function note(targetId: string, text: string): ContextEditEntryDraft {
+	return { type: "context_edit", targetId, replacement: { content: [{ type: "text", text }] } };
+}
+
+function callSite(name: string | undefined, args: any): CallSite {
+	return {
+		name,
+		path: toolPath(args),
+		offset: typeof args?.offset === "number" ? args.offset : undefined,
+	};
+}
+
+/**
+ * Precompute one effective toolCallId -> { name, path, offset } map from branch so
+ * planners do a single Map.get(id) with no fallback resolution inside loops.
+ * Precedence (lowest to highest): branch toolCall args, recorded nested arguments,
+ * execution-time captured input (handles omitted nested args and tool_call mutation).
+ */
+function buildCallIndex(
+	branch: readonly any[],
+	captured: ReadonlyMap<string, CallSite>,
+): Map<string, CallSite> {
+	const calls = new Map<string, CallSite>();
+	const addMessages = (messages: any[]) => {
 		for (const msg of messages) {
-			if (msg?.role !== "assistant" || !Array.isArray(msg.content)) continue;
-			for (const block of msg.content) {
-				if (block?.type === "toolCall" && typeof block.id === "string") {
-					calls.set(block.id, { name: block.name, arguments: block.arguments });
+			if (msg?.role === "assistant" && Array.isArray(msg.content)) {
+				for (const b of msg.content) {
+					if (b?.type === "toolCall" && typeof b.id === "string") calls.set(b.id, callSite(b.name, b.arguments));
+				}
+			}
+			if (msg?.role === "toolResult" && Array.isArray(msg.nestedCalls?.calls)) {
+				for (const n of msg.nestedCalls.calls) {
+					if (typeof n?.id === "string") calls.set(n.id, callSite(n.name, n.arguments));
 				}
 			}
 		}
+	};
+	for (const e of branch) {
+		addMessages(Array.isArray(e?.messages) ? e.messages : e?.message ? [e.message] : e?.role ? [e] : []);
 	}
+	for (const [id, site] of captured) calls.set(id, site);
 	return calls;
-}
-
-type Lookup = {
-	calls: ReadonlyMap<string, CallInfo>;
-	captured: ReadonlyMap<string, CallInfo>;
-};
-
-/**
- * Resolve effective tool name and path: execution-time capture wins over branch
- * toolCall arguments (tool_call hooks may mutate input), which win over recorded
- * nested arguments.
- */
-function lookupCall(
-	lookup: Lookup,
-	id: string | undefined,
-	fallbackName?: string,
-	fallbackArgs?: unknown,
-): { name?: string; args?: any; path?: string } {
-	const hit = (id && (lookup.captured.get(id) ?? lookup.calls.get(id))) || undefined;
-	const args = hit && "arguments" in hit ? hit.arguments : fallbackArgs;
-	return { name: hit?.name ?? fallbackName, args, path: toolPath(args) };
 }
 
 function canonicalPath(rawPath: string, cwd: string): string {
@@ -200,11 +202,8 @@ function retryPolicy(pi: ExtensionAPI): any {
 // Stale-read eviction (pure and stateless)
 // ============================================================================
 
-function readRange(msg: any, args: any): Range {
-	const start =
-		typeof args?.offset === "number" && Number.isInteger(args.offset) && args.offset > 0
-			? args.offset
-			: 1;
+function readRange(msg: any, offset?: number): Range {
+	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
 	const empty: Range = { start, end: start - 1 };
 	const text = textOf(msg.content).trim();
 	if (!text || REPLACED_OUTPUT_NOTICE.test(text)) return empty;
@@ -239,11 +238,9 @@ function coversRange(next: Range, previous: Range): boolean {
 function planStaleReads(
 	entries: readonly any[],
 	cwd: string,
+	calls: ReadonlyMap<string, CallSite> = new Map(),
 	skip: ReadonlySet<string> = new Set(),
-	calls: ReadonlyMap<string, CallInfo> = new Map(),
-	captured: ReadonlyMap<string, CallInfo> = new Map(),
 ): ContextEditEntryDraft[] {
-	const lookup = { calls, captured };
 	const active = new Map<string, ActiveRead[]>();
 	const edits: ContextEditEntryDraft[] = [];
 	const seen = new Set<string>();
@@ -251,13 +248,10 @@ function planStaleReads(
 	const evict = (read: ActiveRead, reason: StaleReason): void => {
 		if (seen.has(read.targetId)) return;
 		seen.add(read.targetId);
-		edits.push({
-			type: "context_edit",
-			targetId: read.targetId,
-			replacement: { content: [{ type: "text", text: staleNotice(reason, read.key) }] },
-		});
+		edits.push(note(read.targetId, staleNotice(reason, read.key)));
 	};
-	const evictKey = (key: string, reason: StaleReason): void => {
+	const evictPath = (path: string, reason: StaleReason): void => {
+		const key = canonicalPath(path, cwd);
 		for (const read of active.get(key) ?? []) evict(read, reason);
 		active.delete(key);
 	};
@@ -270,21 +264,21 @@ function planStaleReads(
 
 			for (const nested of Array.isArray(msg.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
 				if (nested?.status && nested.status !== "ok") continue;
-				const { name, path } = lookupCall(lookup, nested.id, nested.name, nested.arguments);
-				if ((name === "edit" || name === "write") && path) evictKey(canonicalPath(path, cwd), "modified");
+				const c = calls.get(nested.id);
+				if (c?.path && (c.name === "edit" || c.name === "write")) evictPath(c.path, "modified");
 			}
 
 			if (msg.isError === true) continue;
-			const id = typeof msg.toolCallId === "string" ? msg.toolCallId : undefined;
-			const { name, args, path } = lookupCall(lookup, id, msg.toolName);
-			if (!path) continue;
+			const c = calls.get(msg.toolCallId);
+			const name = c?.name ?? msg.toolName;
+			if (!c?.path) continue;
 
 			if (name === "edit" || name === "write") {
-				evictKey(canonicalPath(path, cwd), "modified");
+				evictPath(c.path, "modified");
 			} else if (name === "read") {
-				const range = readRange(msg, args);
+				const range = readRange(msg, c.offset);
 				if (range.end !== null && range.end < range.start) continue;
-				const key = canonicalPath(path, cwd);
+				const key = canonicalPath(c.path, cwd);
 				const kept: ActiveRead[] = [];
 				for (const prev of active.get(key) ?? []) {
 					if (coversRange(range, prev.range)) evict(prev, "reread");
@@ -317,29 +311,22 @@ function planStaleReads(
 // Output pruning (pure)
 // ============================================================================
 
-function isProtected(
-	msg: any,
-	name: string | undefined,
-	path: string | undefined,
-	text: string,
-	lookup: Lookup,
-): boolean {
-	if (msg?.toolName === "skill" || name === "skill") return true;
-	if (path && isProtectedPath(path)) return true;
+function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite>): boolean {
+	const own = calls.get(msg.toolCallId);
+	if (msg.toolName === "skill" || own?.name === "skill") return true;
+	if (own?.path && isProtectedPath(own.path)) return true;
 	for (const nested of Array.isArray(msg?.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
-		const info = lookupCall(lookup, nested.id, nested.name, nested.arguments);
-		if (info.name === "skill" || (info.path && isProtectedPath(info.path))) return true;
+		const c = calls.get(nested.id);
+		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path))) return true;
 	}
 	return text.includes("<skill ") && text.includes("</skill>");
 }
 
 function planPrune(
 	entries: readonly any[],
+	calls: ReadonlyMap<string, CallSite> = new Map(),
 	skip: ReadonlySet<string> = new Set(),
-	calls: ReadonlyMap<string, CallInfo> = new Map(),
-	captured: ReadonlyMap<string, CallInfo> = new Map(),
 ): { edits: ContextEditEntryDraft[]; savedTokens: number } {
-	const lookup = { calls, captured };
 	let protectedTokens = 0;
 	const candidates: Candidate[] = [];
 
@@ -360,9 +347,7 @@ function planPrune(
 			if (tokens < MIN_RESULT_TOKENS) continue;
 			const text = textOf(msg.content);
 			if (!text || REPLACED_OUTPUT_NOTICE.test(text.trim())) continue;
-			const id = typeof msg.toolCallId === "string" ? msg.toolCallId : undefined;
-			const { name, path } = lookupCall(lookup, id, msg.toolName);
-			if (isProtected(msg, name, path, text, lookup)) continue;
+			if (isProtected(msg, text, calls)) continue;
 			const notice = `[Output truncated - ${tokens} tokens]`;
 			const saved = tokens - Math.ceil(notice.length / 4);
 			if (saved > 0) candidates.push({ targetId: source.id, saved, notice });
@@ -378,11 +363,7 @@ function planPrune(
 		if (edits.length >= MAX_EDITS) break;
 		if (seen.has(candidate.targetId)) continue;
 		seen.add(candidate.targetId);
-		edits.push({
-			type: "context_edit",
-			targetId: candidate.targetId,
-			replacement: { content: [{ type: "text", text: candidate.notice }] },
-		});
+		edits.push(note(candidate.targetId, candidate.notice));
 		savedTokens += candidate.saved;
 	}
 	return savedTokens < MIN_SAVING_TOKENS ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
@@ -396,7 +377,7 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 	// Effective `input` at execution time (top-level and nested). Needed because
 	// Pi omits nested arguments past size limits and tool_call hooks can mutate
 	// input. One bounded map, no parent/root bookkeeping.
-	const capturedInputs = new Map<string, CallInfo>();
+	const capturedInputs = new Map<string, CallSite>();
 
 	pi.on("tool_result", async (event) => {
 		try {
@@ -404,9 +385,8 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 			const name = event.toolName;
 			if (name !== "read" && name !== "edit" && name !== "write" && name !== "skill") return;
 			const input = event.input && typeof event.input === "object" ? event.input : {};
-			const args = name === "read" ? { ...input } : { path: (input as any).path };
 			capturedInputs.delete(event.toolCallId);
-			capturedInputs.set(event.toolCallId, { name, arguments: args });
+			capturedInputs.set(event.toolCallId, callSite(name, input));
 			if (capturedInputs.size > MAX_CAPTURED_INPUTS) {
 				const oldest = capturedInputs.keys().next().value;
 				if (oldest !== undefined) capturedInputs.delete(oldest);
@@ -486,13 +466,13 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 			for (const entry of [...branch, ...existing]) {
 				if (entry?.type === "context_edit" && typeof entry.targetId === "string") skip.add(entry.targetId);
 			}
-			const calls = indexToolCalls(branch);
 			const projection = ctx.sessionManager.buildSessionProjection();
 			const entries = Array.isArray(projection.entries) ? projection.entries : [];
+			const calls = buildCallIndex(branch, capturedInputs);
 
-			const stale = planStaleReads(entries, ctx.cwd, skip, calls, capturedInputs);
+			const stale = planStaleReads(entries, ctx.cwd, calls, skip);
 			for (const edit of stale) skip.add(edit.targetId);
-			const pruned = planPrune(entries, skip, calls, capturedInputs).edits;
+			const pruned = planPrune(entries, calls, skip).edits;
 
 			if (stale.length === 0 && pruned.length === 0) return;
 			return { entries: [...existing, ...stale, ...pruned] };
@@ -502,4 +482,4 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 	});
 }
 
-export { HANDOFF_TIMEOUT_MS, coversRange, indexToolCalls, planPrune, planStaleReads, readRange };
+export { buildCallIndex, coversRange, HANDOFF_TIMEOUT_MS, planPrune, planStaleReads, readRange };

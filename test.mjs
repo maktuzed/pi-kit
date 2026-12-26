@@ -240,7 +240,7 @@ function toolPair(entryId, callId, name, args, resultText, time, extraResult = {
 }
 
 function testStaleReads() {
-	const run = (entries, skip = new Set(), cap = new Map()) => cp.planStaleReads(entries, tmp, skip, cp.indexToolCalls(entries), cap);
+	const run = (entries, skip = new Set(), cap = new Map()) => cp.planStaleReads(entries, tmp, cp.buildCallIndex(entries, cap), skip);
 	const f = join(tmp, "file.txt");
 	writeFileSync(f, "one\ntwo\nthree\n");
 	const now = Date.now();
@@ -329,7 +329,7 @@ function testStaleReads() {
 			{ sourceEntry: { type: "message", id: "root1" }, messages: [resMsg] },
 		];
 		assert.equal(run(entries).length, 0, "without capture, omitted args are skipped safely");
-		const cap = new Map([["n1", { name: "edit", arguments: { path: f } }]]);
+		const cap = new Map([["n1", { name: "edit", path: f }]]);
 		const ev = run(entries, new Set(), cap);
 		assert.deepEqual(ev.map(e => e.targetId), ["r1"]);
 	}
@@ -370,27 +370,30 @@ async function testPrune() {
 
 	assert.equal(cp.planPrune([entry("old", "y".repeat(60000)), entry("recent", "x".repeat(180000))]).edits.length, 0, "below minimum savings");
 	assert.equal(cp.planPrune([entry("recent", "x".repeat(180000))]).edits.length, 0, "protected window");
-	assert.deepEqual(cp.planPrune(entries, new Set(["old-big"])).edits, [], "already edited target skipped");
+	assert.deepEqual(cp.planPrune(entries, new Map(), new Set(["old-big"])).edits, [], "already edited target skipped");
 	assert.deepEqual(
 		cp.planPrune([entry("old-long-spill", `[Output too large (123 tokens); full result text saved to /tmp/${"x".repeat(120000)}. Read that file if needed.]`), entry("recent", "x".repeat(180000))]).edits,
 		[],
 	);
 	assert.deepEqual(cp.planPrune([entry("old-space", " ".repeat(120000)), entry("recent", "x".repeat(180000))]).edits.map(e => e.targetId), ["old-space"]);
 
-	// Skill path protection via knownCalls, windows paths, non-skill lookalikes.
+	// Skill path protection via calls map (single precomputed lookup map).
 	const skillRead = [entry("skill-read", "s".repeat(120000), { toolName: "read", toolCallId: "c-skill" }), entry("recent-big", "x".repeat(180000))];
 	assert.deepEqual(cp.planPrune(skillRead).edits.map(e => e.targetId), ["skill-read"]);
-	assert.deepEqual(cp.planPrune(skillRead, new Set(), new Map([["c-skill", { name: "read", arguments: { path: "C:\\repo\\.pi\\Skills\\SKILL.md" } }]])).edits, []);
-	assert.deepEqual(cp.planPrune(skillRead, new Set(), new Map([["c-skill", { name: "read", arguments: { path: "skills/foo/reference.md" } }]])).edits, []);
-	assert.deepEqual(cp.planPrune(skillRead, new Set(), new Map([["c-skill", { name: "read", arguments: { path: "/repo/NOT_SKILL.md" } }]])).edits.map(e => e.targetId), ["skill-read"]);
+	const callMap = (path) => new Map([["c-skill", { name: "read", path }]]);
+	assert.deepEqual(cp.planPrune(skillRead, callMap("C:\\repo\\.pi\\Skills\\SKILL.md")).edits, []);
+	assert.deepEqual(cp.planPrune(skillRead, callMap("skills/foo/reference.md")).edits, []);
+	assert.deepEqual(cp.planPrune(skillRead, callMap("/repo/NOT_SKILL.md")).edits.map(e => e.targetId), ["skill-read"]);
 
-	// Nested skill protection and omitted arguments via captured map (4th argument).
+	// Nested skill protection and omitted arguments (pre-resolved into calls map).
 	const nestedSkill = entry("old-nested", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n/1", name: "read", status: "ok", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }] } });
-	assert.equal(cp.planPrune([nestedSkill, entry("recent", "x".repeat(180000))]).edits.length, 0);
-	const omitted = entry("old-omitted", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n-big/1", name: "read", status: "ok", argumentsBytes: 9000 }] } });
 	const recent = entry("recent", "x".repeat(180000));
+	const nestedCalls = cp.buildCallIndex([nestedSkill, recent], new Map());
+	assert.equal(cp.planPrune([nestedSkill, recent], nestedCalls).edits.length, 0);
+	const omitted = entry("old-omitted", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n-big/1", name: "read", status: "ok", argumentsBytes: 9000 }] } });
 	assert.deepEqual(cp.planPrune([omitted, recent]).edits.map(e => e.targetId), ["old-omitted"]);
-	assert.deepEqual(cp.planPrune([omitted, recent], new Set(), new Map(), new Map([["n-big/1", { name: "read", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }]])).edits, []);
+	const omittedProtected = cp.buildCallIndex([omitted, recent], new Map([["n-big/1", { name: "read", path: "/repo/.pi/skills/foo/SKILL.md" }]]));
+	assert.deepEqual(cp.planPrune([omitted, recent], omittedProtected).edits, []);
 
 	// Hook mutation cancels protection via captured effective path, not raw branch path.
 	const hMut = harness(compactionPlus);
