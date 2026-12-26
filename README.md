@@ -7,7 +7,7 @@
 
 | Расширение | Путь | Что делает |
 |---|---|---|
-| `compaction-plus` | `compaction-plus/index.ts` | Handoff вместо обычного summary при компакции, вытеснение устаревших результатов `read` после правок/изменения файла, защита от зацикливания автокомпакций (recovery band, spill гигантских выводов в `~/.pi/agent/compaction-plus-spills/`, остановка dead-end цикла). Подробнее в [`compaction-plus/README.md`](compaction-plus/README.md). |
+| `compaction-plus` | `compaction-plus/index.ts` | Handoff вместо обычного summary при компакции, вытеснение устаревших результатов `read` после правок/изменения файла, защита контекста (spill гигантских выводов в `~/.pi/agent/compaction-plus-spills/`). Подробнее в [`compaction-plus/README.md`](compaction-plus/README.md). |
 | `tool-output-prune` | `tool-output-prune/index.ts` | После каждого завершённого хода заменяет старые результаты инструментов на `[Output truncated - N tokens]`, если экономия ≥ 20 000 токенов. Защищает последние 40 000 токенов, `skill`/`SKILL.md` и уже заменённые пометки. Независим от `compaction-plus`. |
 | `prompt-compact` | `prompt-compact/index.ts` | Сжимает дефолтный системный промпт pi: сворачивает блок `<tools>` в одну строку, заменяет стандартные правила короткими эквивалентами и добавляет правила инженерной проверки результата. Пользовательские промпты и кастомные правила не трогает. |
 | `pi-docs` | `pi-docs/index.ts` | Убирает встроенный блок `<docs>` из системного промпта и вместо него подключает скилл `pi` (`pi-docs/skill/SKILL.md`), перегенерируя его при старте / `/reload` с путями к документации установленной версии pi. Скилл обязывает модель читать локальные доки pi перед ответами о самом pi. |
@@ -103,3 +103,9 @@ pi install /abs/path/to/pi-plugins
   см. `THIRD_PARTY_NOTICES.md` и `compaction-plus/README.md`.
 - Набор инженерных правил в `prompt-compact` частично вдохновлён `veschin/pi-hifi` и
   `opencode-agents/_coder`.
+
+## Проверка
+
+```bash
+npm test
+```

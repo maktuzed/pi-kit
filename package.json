@@ -1,6 +1,7 @@
 {
   "name": "pi-plugins",
   "version": "0.1.0",
+  "type": "module",
   "description": "Personal collection of Pi extensions: context compaction, tool-output pruning, prompt compaction, and doc routing.",
   "license": "GPL-3.0-only",
   "keywords": [
@@ -16,5 +17,8 @@
       "./prompt-compact/index.ts",
       "./pi-docs/index.ts"
     ]
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types test.mjs"
   }
 }

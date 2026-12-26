@@ -4,11 +4,11 @@
  * compaction-plus — context hygiene for Pi:
  * 1. Handoff compaction: replaces Pi's compaction summary with a handoff document.
  * 2. Stale-read eviction: replaces superseded read results with a short notice.
- * 3. Progress guard: rejects handoffs outside the recovery band, spills a single
- *    oversized tool result, and stops repeated automatic compaction on dead-end.
+ * 3. Progress guard: accepts handoffs that shrink context, spills oversized
+ *    tool results, and retries capped handoffs once before stock fallback.
  *
  * Pi owns the scheduler: threshold, cut point and keepRecentTokens come from
- * Pi settings. Zero config: handoff budget is min(8192, model.maxTokens).
+ * Pi settings. Zero config: handoff budget starts at min(16384, model.maxTokens).
  * Disable by removing the extension.
  *
  * Handoff structure, stale-read eviction and recovery-band concepts adapted from omp.
@@ -32,14 +32,14 @@ import {
 	type SessionBeforeCompactEvent,
 } from "@earendil-works/pi-coding-agent";
 
-const SUMMARY_MAX_TOKENS = 8192;
-const HANDOFF_TIMEOUT_MS = 120_000;
+const SUMMARY_MAX_TOKENS = 16_384;
+const HANDOFF_RETRY_MAX_TOKENS = 32_768;
+const HANDOFF_TIMEOUT_MS = 300_000;
 const MAX_TOOL_RESULT_CHARS = 2000;
 const MAX_ARG_CHARS = 500;
 const MAX_FILES = 20;
 const MAX_CAPTURED_NESTED_CALLS = 512;
 const RECOVERY_BAND = 0.8;
-const DEAD_END_ENTRY = "compaction-plus-dead-end";
 
 const HANDOFF_CONTEXT_FRAMING = `Context replaced. The <handoff> below is your own working memory from a prior instance; first-person pronouns refer to it. Re-check Next Steps against the latest user message. Do not write another handoff unless asked; rely on previous work.`;
 
@@ -85,15 +85,6 @@ type FileLists = {
 
 type Preparation = SessionBeforeCompactEvent["preparation"];
 type CompactionReason = SessionBeforeCompactEvent["reason"];
-type DeadEndMarker = {
-	tokensBefore: number;
-	target: number;
-	reserveTokens?: number;
-	keepRecentTokens?: number;
-	modelKey?: string;
-	contextWindow?: number;
-	reason: CompactionReason;
-};
 
 function numberSetting(value: unknown, fallback: number): number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
@@ -165,190 +156,6 @@ function withinRecoveryTarget(reason: CompactionReason, tokensBefore: number, af
 	return after < tokensBefore && after <= target;
 }
 
-function findDeadEnd(branchEntries: readonly any[]): DeadEndMarker | undefined {
-	for (let i = branchEntries.length - 1; i >= 0; i--) {
-		const entry = branchEntries[i];
-		if (entry?.type === "compaction") return undefined;
-		if (entry?.type === "custom" && entry.customType === DEAD_END_ENTRY && entry.data && typeof entry.data === "object") {
-			return entry.data as DeadEndMarker;
-		}
-	}
-	return undefined;
-}
-
-function deadEndKey(marker: DeadEndMarker): string {
-	return `${marker.reason}|${marker.tokensBefore}|${marker.target}|${marker.reserveTokens ?? ""}|${marker.keepRecentTokens ?? ""}|${marker.modelKey ?? ""}|${marker.contextWindow ?? ""}`;
-}
-
-function deadEndBlocks(
-	marker: DeadEndMarker,
-	model: any,
-	tokensBefore: number,
-	target: number,
-	settings?: CompactionSettings,
-	contextWindow?: number,
-	reason?: CompactionReason,
-): boolean {
-	// Different reason or target means a different recovery budget: allow one
-	// fresh attempt (overflow recovery has a looser target than threshold).
-	if (reason && marker.reason !== reason) return false;
-	if (typeof marker.target === "number" && marker.target !== target) return false;
-	if (marker.modelKey !== modelKeyOf(model)) return false;
-	const window =
-		typeof contextWindow === "number" && Number.isFinite(contextWindow) && contextWindow > 0
-			? contextWindow
-			: model?.contextWindow;
-	if (typeof marker.contextWindow === "number" && marker.contextWindow !== window) return false;
-	if (
-		typeof marker.reserveTokens === "number" &&
-		settings &&
-		marker.reserveTokens !== settings.reserveTokens
-	) {
-		return false;
-	}
-	if (
-		typeof marker.keepRecentTokens === "number" &&
-		settings &&
-		marker.keepRecentTokens !== settings.keepRecentTokens
-	) {
-		return false;
-	}
-	// Context got smaller (for example, pruning ran): allow one fresh attempt.
-	if (typeof marker.tokensBefore === "number" && tokensBefore < marker.tokensBefore) return false;
-	return true;
-}
-
-function noticeDeadEnd(
-	ctx: ExtensionContext,
-	marker: DeadEndMarker,
-	warned: Set<string>,
-): void {
-	const key = deadEndKey(marker);
-	if (warned.has(key)) return;
-	warned.add(key);
-	const failure =
-		marker.reason === "overflow" ? "handoff не помещается в окно" : "handoff не дал нужного запаса";
-	try {
-		ctx.ui.notify(
-			`compaction-plus: автоматическая компакция остановлена на этом контексте (${failure}, ${marker.tokensBefore} → цель ≤ ${marker.target}). Уменьшите контекст, смените модель или выполните /compact вручную.`,
-			"warning",
-		);
-	} catch {
-		// Notification is best-effort.
-	}
-}
-
-function abortRun(ctx: ExtensionContext): void {
-	try {
-		if (typeof ctx.abort === "function") ctx.abort();
-	} catch {
-		// Abort is best-effort; returning cancel already stops this compaction.
-	}
-}
-
-function recordDeadEnd(
-	pi: ExtensionAPI,
-	ctx: ExtensionContext,
-	marker: DeadEndMarker,
-	warning: string,
-	warned: Set<string>,
-): void {
-	const key = deadEndKey(marker);
-	const shouldWarn = !warned.has(key);
-	warned.add(key);
-	try {
-		pi.appendEntry(DEAD_END_ENTRY, marker);
-	} catch {
-		// The warning and abort below still stop the loop even if persistence fails.
-	}
-	if (shouldWarn) {
-		try {
-			ctx.ui.notify(warning, "warning");
-		} catch {
-			// Notification is best-effort.
-		}
-	}
-	abortRun(ctx);
-}
-
-// Mirror Pi's getCurrentSystemMessage: multiple system updates replay into one
-// current system prompt, with later sections overriding and tools deduplicated.
-function currentSystemMessage(messages: readonly any[]): any {
-	const content: string[] = [];
-	const sections = new Map<string, unknown>();
-	let timestamp: number | undefined;
-	let hasSystem = false;
-	for (const message of messages) {
-		if (message?.role !== "system") continue;
-		hasSystem = true;
-		timestamp ??= message.timestamp;
-		const raw = message.content;
-		const text =
-			typeof raw === "string"
-				? raw
-				: Array.isArray(raw)
-					? raw
-							.filter((block: any) => block?.type === "text" && typeof block.text === "string")
-							.map((block: any) => block.text)
-							.join("\n")
-					: "";
-		if (text.length > 0) content.push(text);
-		for (const [name, value] of Object.entries(message.sections ?? {})) {
-			if (value === null) sections.delete(name);
-			else sections.set(name, value);
-		}
-	}
-	if (!hasSystem) return undefined;
-	const tools = new Map<string, any>();
-	for (const message of messages) {
-		if (message?.role !== "system") continue;
-		for (const tool of message.toolsRemoved ?? []) tools.delete(tool?.name);
-		for (const tool of message.toolsAdded ?? []) tools.set(tool?.name, tool);
-	}
-	const toolList = [...tools.values()];
-	if (timestamp === undefined && toolList.length === 0) return undefined;
-	return {
-		role: "system",
-		content: content.join("\n\n"),
-		...(sections.size > 0 ? { sections: Object.fromEntries(sections) } : {}),
-		...(toolList.length > 0 ? { toolsAdded: toolList } : {}),
-		timestamp: timestamp ?? 0,
-	};
-}
-
-function estimateProjectionTokens(ctx: ExtensionContext): number | undefined {
-	try {
-		const projection =
-			typeof ctx.sessionManager?.buildSessionProjection === "function"
-				? ctx.sessionManager.buildSessionProjection()
-				: undefined;
-		if (!projection || !Array.isArray(projection.messages)) return undefined;
-		const messages = projection.messages;
-		let tokens = 0;
-		const system = currentSystemMessage(messages);
-		if (system) tokens += estimateTokens(system);
-		for (const message of messages) {
-			if (message?.role !== "system") tokens += estimateTokens(message as any);
-		}
-		return tokens;
-	} catch {
-		return undefined;
-	}
-}
-
-function currentContextTokens(ctx: ExtensionContext): number | undefined {
-	try {
-		const usage =
-			typeof (ctx as any).getContextUsage === "function" ? (ctx as any).getContextUsage() : undefined;
-		if (typeof usage?.tokens === "number" && Number.isFinite(usage.tokens) && usage.tokens > 0) {
-			return Math.floor(usage.tokens);
-		}
-	} catch {
-		// Fall back to the message estimate below.
-	}
-	return estimateProjectionTokens(ctx);
-}
-
 function isProtectedToolResult(event: any, text: string): boolean {
 	if (event?.toolName === "skill") return true;
 	const path =
@@ -369,12 +176,12 @@ function spillFile(text: string): string | undefined {
 	}
 }
 
-function summaryMaxTokensFor(model: any): number {
+function summaryMaxTokensFor(model: any, ceiling: number = SUMMARY_MAX_TOKENS): number {
 	const modelMax =
 		typeof model?.maxTokens === "number" && Number.isFinite(model.maxTokens) && model.maxTokens > 0
 			? Math.floor(model.maxTokens)
-			: SUMMARY_MAX_TOKENS;
-	return Math.max(1, Math.min(SUMMARY_MAX_TOKENS, modelMax));
+			: ceiling;
+	return Math.max(1, Math.min(ceiling, modelMax));
 }
 
 // ============================================================================
@@ -708,52 +515,71 @@ async function requestHandoffDocument(
 	prompt: string,
 	signal: AbortSignal,
 ): Promise<{ doc: string; usage: unknown }> {
-	const requestOptions: Record<string, unknown> = {
-		maxTokens: summaryMaxTokensFor(model),
-		signal,
-		cacheRetention: "none",
-		sessionId: typeof ctx.sessionManager.getSessionId === "function" ? ctx.sessionManager.getSessionId() : undefined,
-	};
-	if (model?.reasoning) requestOptions.reasoning = "low";
-
-	if (signal.aborted) throw new Error("handoff aborted");
-	const context = {
-		systemPrompt: HANDOFF_SYSTEM_PROMPT,
-		messages: [{ role: "user", content: [{ type: "text", text: prompt }], timestamp: Date.now() }],
-	} as any;
+	const baseBudget = summaryMaxTokensFor(model);
+	const retryBudget = summaryMaxTokensFor(model, HANDOFF_RETRY_MAX_TOKENS);
 	const registry = ctx.modelRegistry as any;
-	let request: Promise<any>;
-	if (typeof registry.streamSimple === "function") {
-		// streamSimple routes virtual models and translates reasoning levels for
-		// every provider; complete() bypasses routing and is API-option-specific.
-		const stream = registry.streamSimple(model, context, requestOptions);
-		if (!stream || typeof stream.result !== "function") throw new Error("handoff stream returned no result");
-		request = Promise.resolve(stream.result());
-	} else if (typeof registry.complete === "function") {
-		if (model?.reasoning) requestOptions.reasoningEffort = "low";
-		request = Promise.resolve(registry.complete(model, context, requestOptions));
-	} else {
+	if (typeof registry.streamSimple !== "function" && typeof registry.complete !== "function") {
 		throw new Error("model registry cannot complete a handoff request");
 	}
-	const response = await abortable(request, signal);
-	if (!response) throw new Error("provider returned no response");
-	if (response.stopReason === "error") throw new Error(response.errorMessage || "provider error");
-	if (response.stopReason === "aborted") throw new Error("handoff aborted");
-	if (response.stopReason === "length") throw new Error("handoff hit maxTokens");
-	if (response.stopReason !== "stop") throw new Error(`unexpected stopReason: ${response.stopReason}`);
+	const sessionId =
+		typeof ctx.sessionManager.getSessionId === "function" ? ctx.sessionManager.getSessionId() : undefined;
 
-	const blocks: any[] = Array.isArray(response.content) ? response.content : [];
-	if (blocks.some((block) => block?.type === "toolCall")) throw new Error("handoff attempted to call a tool");
-	let text = blocks
-		.filter((block) => block?.type === "text" && typeof block.text === "string")
-		.map((block) => block.text)
-		.join("\n")
-		.trim();
-	const goalIndex = text.indexOf("## Goal");
-	if (goalIndex < 0) throw new Error("handoff missing ## Goal heading");
-	if (goalIndex > 0) text = text.slice(goalIndex).trim();
-	if (text.length < 40) throw new Error("handoff document is empty");
-	return { doc: text, usage: response.usage };
+	for (let attempt = 0; attempt < 2; attempt++) {
+		if (signal.aborted) throw new Error("handoff aborted");
+		const isRetry = attempt === 1;
+		const maxTokens = isRetry ? retryBudget : baseBudget;
+		const text = isRetry
+			? `${prompt}\n\nKeep the handoff concise and finish every section within ${maxTokens} output tokens.`
+			: prompt;
+		const requestOptions: Record<string, unknown> = {
+			maxTokens,
+			signal,
+			cacheRetention: "none",
+			sessionId,
+		};
+		if (model?.reasoning) requestOptions.reasoning = "low";
+		const context = {
+			systemPrompt: HANDOFF_SYSTEM_PROMPT,
+			messages: [{ role: "user", content: [{ type: "text", text }], timestamp: Date.now() }],
+		} as any;
+
+		let request: Promise<any>;
+		if (typeof registry.streamSimple === "function") {
+			// streamSimple routes virtual models and translates reasoning levels for
+			// every provider; complete() bypasses routing and is API-option-specific.
+			const stream = registry.streamSimple(model, context, requestOptions);
+			if (!stream || typeof stream.result !== "function") throw new Error("handoff stream returned no result");
+			request = Promise.resolve(stream.result());
+		} else {
+			if (model?.reasoning) requestOptions.reasoningEffort = "low";
+			request = Promise.resolve(registry.complete(model, context, requestOptions));
+		}
+		const response = await abortable(request, signal);
+		if (!response) throw new Error("provider returned no response");
+		if (response.stopReason === "error") throw new Error(response.errorMessage || "provider error");
+		if (response.stopReason === "aborted" || signal.aborted) throw new Error("handoff aborted");
+		if (response.stopReason === "length") {
+			// Reasoning models can exhaust a smaller cap on thinking plus a long
+			// handoff; retry once with a larger budget before stock fallback.
+			if (!isRetry && retryBudget > baseBudget) continue;
+			throw new Error("handoff hit maxTokens");
+		}
+		if (response.stopReason !== "stop") throw new Error(`unexpected stopReason: ${response.stopReason}`);
+
+		const blocks: any[] = Array.isArray(response.content) ? response.content : [];
+		if (blocks.some((block) => block?.type === "toolCall")) throw new Error("handoff attempted to call a tool");
+		let doc = blocks
+			.filter((block) => block?.type === "text" && typeof block.text === "string")
+			.map((block) => block.text)
+			.join("\n")
+			.trim();
+		const goalIndex = doc.indexOf("## Goal");
+		if (goalIndex < 0) throw new Error("handoff missing ## Goal heading");
+		if (goalIndex > 0) doc = doc.slice(goalIndex).trim();
+		if (doc.length < 40) throw new Error("handoff document is empty");
+		return { doc, usage: response.usage };
+	}
+	throw new Error("handoff hit maxTokens");
 }
 
 function estimateSummaryTokens(summary: string): number {
@@ -1285,7 +1111,6 @@ function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 // ============================================================================
 
 export default function compactionPlus(pi: ExtensionAPI): void {
-	const warnedDeadEnds = new Set<string>();
 	// Pi omits nested-call arguments above its metadata size limits. Capture
 	// successful nested file operations through tool_result so stale reads and
 	// handoff file lists still see them when the record has only argumentsBytes.
@@ -1330,14 +1155,6 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 		const settings = prep.settings ?? compactionSettings(pi, model);
 		const window = effectiveContextWindow(ctx, model);
 		const target = recoveryTarget(model, settings, event.reason, window);
-		if (event.reason !== "manual") {
-			const marker = findDeadEnd(event.branchEntries);
-			if (marker && deadEndBlocks(marker, model, prep.tokensBefore, target, settings, window, event.reason)) {
-				noticeDeadEnd(ctx, marker, warnedDeadEnds);
-				abortRun(ctx);
-				return { cancel: true };
-			}
-		}
 
 		const messages = [...prep.messagesToSummarize, ...prep.turnPrefixMessages];
 		if (messages.length === 0) return;
@@ -1360,37 +1177,18 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 			);
 			const summary = wrapHandoffDocument(doc, formatFilesBlock(files));
 			const after = estimateAfterCompaction(prep, summary);
-			if (!withinRecoveryTarget(event.reason, prep.tokensBefore, after, target)) {
-				const failure =
-					event.reason === "overflow"
-						? "handoff не помещается в окно"
-						: event.reason === "threshold"
-							? "handoff не дал нужного запаса"
-							: "handoff не уменьшил контекст";
-				const message = `${failure} (${prep.tokensBefore} → ${after}, цель ≤ ${target})`;
-				if (event.reason === "manual") {
-					if (!event.signal.aborted) {
-						ctx.ui.notify(`compaction-plus: ${message}; используется штатная компакция Pi`, "warning");
-					}
-					return;
+			// Accept any handoff that actually shrinks the context (the recovery
+			// band is a target, not a veto that cancels compaction). Never cancel
+			// or abort here: falling back to stock Pi summarization or letting Pi
+			// handle its own compaction failure keeps the run alive.
+			if (after >= prep.tokensBefore) {
+				if (event.reason === "manual" && !event.signal.aborted) {
+					ctx.ui.notify(
+						`compaction-plus: handoff не уменьшил контекст (${prep.tokensBefore} → ${after}, цель ≤ ${target}); используется штатная компакция Pi`,
+						"warning",
+					);
 				}
-				if (event.signal.aborted) return;
-				recordDeadEnd(
-					pi,
-					ctx,
-					{
-						tokensBefore: prep.tokensBefore,
-						target,
-						reserveTokens: settings.reserveTokens,
-						keepRecentTokens: settings.keepRecentTokens,
-						modelKey: modelKeyOf(model),
-						contextWindow: window,
-						reason: event.reason,
-					},
-					`compaction-plus: ${message}; автоматическая компакция остановлена, чтобы не зацикливаться. Уменьшите контекст, смените модель или выполните /compact вручную.`,
-					warnedDeadEnds,
-				);
-				return { cancel: true };
+				return;
 			}
 			return {
 				compaction: {
@@ -1424,100 +1222,6 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 			return;
 		} finally {
 			deadline.clear();
-		}
-	});
-
-	// Stock fallback is not guarded by session_before_compact. If it also fails to
-	// create headroom, mark dead-end and stop the automatic loop after commit.
-	pi.on("session_compact", async (event, ctx) => {
-		try {
-			if (event.fromExtension || event.reason === "manual") return;
-			const model = ctx.model;
-			if (!model) return;
-			const before = event.compactionEntry?.tokensBefore;
-			if (typeof before !== "number" || !Number.isFinite(before)) return;
-			const after = estimateProjectionTokens(ctx);
-			if (after === undefined) return;
-			const settings = compactionSettings(pi, model);
-			const window = effectiveContextWindow(ctx, model);
-			const target = recoveryTarget(model, settings, event.reason, window);
-			if (withinRecoveryTarget(event.reason, before, after, target)) return;
-			const branch =
-				typeof ctx.sessionManager.getBranch === "function" ? ctx.sessionManager.getBranch() : [];
-			const existing = findDeadEnd(branch);
-			if (existing && deadEndBlocks(existing, model, before, target, settings, window, event.reason)) {
-				abortRun(ctx);
-				return;
-			}
-			const failure =
-				event.reason === "overflow"
-					? "штатная компакция Pi не помещается в окно"
-					: "штатная компакция Pi не дала нужного запаса";
-			recordDeadEnd(
-				pi,
-				ctx,
-				{
-					tokensBefore: before,
-					target,
-					reserveTokens: settings.reserveTokens,
-					keepRecentTokens: settings.keepRecentTokens,
-					modelKey: modelKeyOf(model),
-					contextWindow: window,
-					reason: event.reason,
-				},
-				`compaction-plus: ${failure} (${before} → ${after}, цель ≤ ${target}); автоматическая компакция остановлена, чтобы не зацикливаться. Уменьшите контекст, смените модель или выполните /compact вручную.`,
-				warnedDeadEnds,
-			);
-		} catch {
-			// Never interfere with a committed compaction because the fallback check failed.
-		}
-	});
-
-	// Stock fallback can also fail outright (for example, summarization request
-	// errors). Without this guard Pi continues the run with an overfull context
-	// and retries auto-compaction on every response.
-	pi.on("session_compact_failed", async (event, ctx) => {
-		try {
-			if (event.aborted || event.willRetry || event.fromExtension || event.reason === "manual") return;
-			const model = ctx.model;
-			if (!model) return;
-			const tokensBefore = currentContextTokens(ctx);
-			if (tokensBefore === undefined) return;
-			const settings = compactionSettings(pi, model);
-			const window = effectiveContextWindow(ctx, model);
-			const target = recoveryTarget(model, settings, event.reason, window);
-			const branch =
-				typeof ctx.sessionManager?.getBranch === "function" ? ctx.sessionManager.getBranch() : [];
-			const existing = findDeadEnd(branch);
-			if (existing && deadEndBlocks(existing, model, tokensBefore, target, settings, window, event.reason)) {
-				abortRun(ctx);
-				return;
-			}
-			const failure =
-				event.reason === "overflow"
-					? "штатная компакция Pi не помещается в окно"
-					: "штатная компакция Pi завершилась ошибкой";
-			const error =
-				typeof event.errorMessage === "string" && event.errorMessage.trim()
-					? ` (${event.errorMessage.trim().slice(0, 300)})`
-					: "";
-			recordDeadEnd(
-				pi,
-				ctx,
-				{
-					tokensBefore,
-					target,
-					reserveTokens: settings.reserveTokens,
-					keepRecentTokens: settings.keepRecentTokens,
-					modelKey: modelKeyOf(model),
-					contextWindow: window,
-					reason: event.reason,
-				},
-				`compaction-plus: ${failure}${error}; автоматическая компакция остановлена, чтобы не зацикливаться. Уменьшите контекст, смените модель или выполните /compact вручную.`,
-				warnedDeadEnds,
-			);
-		} catch {
-			// Never interfere with Pi's compaction error handling because the guard failed.
 		}
 	});
 
@@ -1685,7 +1389,6 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 
 // Exported for unit checks with node --experimental-strip-types.
 export {
-	DEAD_END_ENTRY,
 	HANDOFF_TIMEOUT_MS,
 	buildHandoffInstruction,
 	buildHandoffPrompt,
