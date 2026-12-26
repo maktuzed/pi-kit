@@ -194,6 +194,28 @@ async function testHandoff() {
 		assert.equal(notices.length, 0);
 	}
 
+	// Malformed historical toolCall with undefined arguments never crashes compact() serialization.
+	{
+		let sawArgs;
+		const h = harness(compactionPlus);
+		const prep = prepFixture();
+		prep.messagesToSummarize = [
+			{ role: "assistant", content: [{ type: "toolCall", id: "broken", name: "bash", arguments: undefined }], timestamp: 1 },
+		];
+		const ctx = mockCtx({
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k" }),
+				streamSimple(m, c) {
+					sawArgs = JSON.stringify(c);
+					return { async result() { return { stopReason: "stop", content: [{ type: "text", text: VALID_HANDOFF }], usage: goodResponse.usage }; } };
+				},
+			},
+		});
+		const res = await h.emit("session_before_compact", { reason: "threshold", preparation: prep, branchEntries: [], signal: new AbortController().signal }, ctx);
+		assert.ok(res?.compaction, "handoff should survive undefined toolCall arguments");
+		assert.ok(!sawArgs.includes('bash(undefined)'), "undefined args normalized to {}");
+	}
+
 	// Handlers registered: only three lightweight hooks, no session_compact* interference.
 	assert.deepEqual(Object.keys(harness(compactionPlus).handlers).sort(), ["session_before_compact", "tool_result", "turn_end"]);
 }
@@ -218,6 +240,7 @@ function toolPair(entryId, callId, name, args, resultText, time, extraResult = {
 }
 
 function testStaleReads() {
+	const run = (entries, skip = new Set(), cap = new Map()) => cp.planStaleReads(entries, tmp, skip, cp.indexToolCalls(entries), cap);
 	const f = join(tmp, "file.txt");
 	writeFileSync(f, "one\ntwo\nthree\n");
 	const now = Date.now();
@@ -230,7 +253,7 @@ function testStaleReads() {
 			...toolPair("e1", "c2", "edit", { path: f, edits: [{ oldText: "one", newText: "1" }] }, "ok", t + 10),
 			...toolPair("e2", "c3", "edit", { path: f, edits: [{ oldText: "zz", newText: "z" }] }, "not found", t + 20, { isError: true }),
 		];
-		const edits = cp.planStaleReads(entries, tmp);
+		const edits = run(entries);
 		assert.deepEqual(edits.map(e => e.targetId), ["r1"]);
 		assert.match(edits[0].replacement.content[0].text, /file was modified later/);
 	}
@@ -243,13 +266,13 @@ function testStaleReads() {
 			...toolPair("rFull", "c1", "read", { path: f }, "line\n".repeat(50), t),
 			...toolPair("rPart", "c2", "read", partialArgs, partialText, t + 100),
 		];
-		assert.equal(cp.planStaleReads(fullFirst, tmp).length, 0, "partial re-read must not evict full read");
+		assert.equal(run(fullFirst).length, 0, "partial re-read must not evict full read");
 
 		const partFirst = [
 			...toolPair("rPart", "c1", "read", partialArgs, partialText, t),
 			...toolPair("rFull", "c2", "read", { path: f }, "line\n".repeat(50), t + 100),
 		];
-		const ev = cp.planStaleReads(partFirst, tmp);
+		const ev = run(partFirst);
 		assert.deepEqual(ev.map(e => e.targetId), ["rPart"]);
 		assert.match(ev[0].replacement.content[0].text, /read again later/);
 	}
@@ -262,7 +285,7 @@ function testStaleReads() {
 			...toolPair("p1", "c1", "read", { path: f, offset: 1, limit: 10 }, p1, t),
 			...toolPair("p2", "c2", "read", { path: f, offset: 20, limit: 10 }, p2, t + 50),
 		];
-		assert.equal(cp.planStaleReads(entries, tmp).length, 0);
+		assert.equal(run(entries).length, 0);
 	}
 
 	// 4. External disk modification (mtime later) evicts remaining active read; ENOENT evicts.
@@ -273,14 +296,14 @@ function testStaleReads() {
 		const beforeDate = new Date(readTime - 10_000);
 		utimesSync(f4, beforeDate, beforeDate);
 		const entries = [...toolPair("r1", "c1", "read", { path: f4 }, "body", readTime)];
-		assert.equal(cp.planStaleReads(entries, tmp).length, 0, "mtime older than read is kept");
+		assert.equal(run(entries).length, 0, "mtime older than read is kept");
 		const afterDate = new Date(readTime + 10_000);
 		utimesSync(f4, afterDate, afterDate);
-		const ev = cp.planStaleReads(entries, tmp);
+		const ev = run(entries);
 		assert.equal(ev.length, 1);
 		assert.match(ev[0].replacement.content[0].text, /file changed on disk later/);
 		const ghost = join(tmp, "does-not-exist.txt");
-		const ev2 = cp.planStaleReads([...toolPair("g1", "cg", "read", { path: ghost }, "old", readTime)], tmp);
+		const ev2 = run([...toolPair("g1", "cg", "read", { path: ghost }, "old", readTime)]);
 		assert.equal(ev2.length, 1);
 	}
 
@@ -294,7 +317,7 @@ function testStaleReads() {
 			...toolPair("r1", "c1", "read", { path: linkF }, "content", t),
 			...toolPair("w1", "c2", "write", { path: realF, content: "new" }, "ok", t + 10),
 		];
-		const ev = cp.planStaleReads(entries, tmp);
+		const ev = run(entries);
 		assert.deepEqual(ev.map(e => e.targetId), ["r1"]);
 	}
 
@@ -305,9 +328,9 @@ function testStaleReads() {
 			...toolPair("r1", "c1", "read", { path: f }, "body", t),
 			{ sourceEntry: { type: "message", id: "root1" }, messages: [resMsg] },
 		];
-		assert.equal(cp.planStaleReads(entries, tmp).length, 0, "without capture, omitted args are skipped safely");
+		assert.equal(run(entries).length, 0, "without capture, omitted args are skipped safely");
 		const cap = new Map([["n1", { name: "edit", arguments: { path: f } }]]);
-		const ev = cp.planStaleReads(entries, tmp, new Set(), new Map(), cap);
+		const ev = run(entries, new Set(), cap);
 		assert.deepEqual(ev.map(e => e.targetId), ["r1"]);
 	}
 
@@ -318,7 +341,7 @@ function testStaleReads() {
 			...toolPair("r1", "c1", "read", { path: f }, "body", t),
 			...toolPair("r2", "c2", "read", { path: f }, "body", t + 10),
 		];
-		assert.deepEqual(cp.planStaleReads(entries, tmp, new Set(["r1"])).map(e => e.targetId), []);
+		assert.deepEqual(run(entries, new Set(["r1"])).map(e => e.targetId), []);
 	}
 }
 
@@ -395,6 +418,19 @@ async function testPrune() {
 	assert.equal(await h.emit("turn_end", { outcome: "aborted", entries: [] }, hCtx), undefined);
 	const keptDraft = { type: "context_edit", targetId: "old-big", replacement: { content: [{ type: "text", text: "kept" }] } };
 	assert.equal(await h.emit("turn_end", { outcome: "completed", entries: [keptDraft] }, hCtx), undefined);
+
+	// Sibling turn_end drafts (event.entries) are excluded BEFORE savings/window math and stale plans.
+	{
+		const sibling = { type: "context_edit", targetId: "old-big", replacement: { content: [{ type: "text", text: "sibling note" }] } };
+		const onlyOther = await h.emit("turn_end", { outcome: "completed", entries: [sibling] }, mockCtx({
+			sessionManager: { getBranch: () => [], buildSessionProjection: () => ({ entries }) },
+		}));
+		assert.equal(onlyOther, undefined, "no leftover candidates once sibling draft removed the big output");
+		const rDrafts = await h.emit("turn_end", { outcome: "completed", entries: [sibling] }, mockCtx({
+			sessionManager: { getBranch: () => [], buildSessionProjection: () => ({ entries }) },
+		}));
+		assert.equal(rDrafts, undefined);
+	}
 
 	// Combined stale-read + prune in one turn_end never emit same targetId twice.
 	const f = join(tmp, "combo.txt");
