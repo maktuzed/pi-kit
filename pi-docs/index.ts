@@ -10,7 +10,9 @@ import {
 } from "@earendil-works/pi-coding-agent";
 
 /**
- * pi-docs replaces Pi's <docs> prompt block with a one-line `pi` skill listing.
+ * pi-docs replaces Pi's <docs> prompt body with a blank stub and a one-line `pi`
+ * skill listing. Using sections.docs (instead of a full systemPrompt override)
+ * keeps Pi's native section diffs and composes with other prompt hooks in any order.
  * SKILL.md is cached outside the repo/agent extensions tree (never dirties a git
  * checkout) and rewritten only when content changes. Paths are resolved for the
  * running Pi, so a version update refreshes them on startup or /reload.
@@ -47,7 +49,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("before_agent_start", (event) => {
-    if (!event.systemPrompt.includes("<docs>")) return;
-    return { systemPrompt: event.systemPrompt.replace(/\n*<docs>[\s\S]*?<\/docs>/, "") };
+    if (event.systemPromptOptions.customPrompt) return;
+    event.systemPromptOptions.sections.docs = " ";
   });
 }

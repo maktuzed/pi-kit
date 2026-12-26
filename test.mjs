@@ -445,11 +445,13 @@ async function testPiDocs() {
     await h.emit("resources_discover", { cwd: tmp, reason: "reload" }, mockCtx());
     assert.equal(statSync(skillFile).mtimeMs, past.getTime(), "idempotent cache write skips unchanged file");
 
-    // Strips <docs> cleanly and is a no-op when already absent.
-    const prompt = "Base.\n\n<rules>R</rules>\n\n<docs>long paths...</docs>\n\n<skills>S</skills>";
-    const r2 = await h.emit("before_agent_start", { systemPrompt: prompt }, mockCtx());
-    assert.equal(r2.systemPrompt, "Base.\n\n<rules>R</rules>\n\n<skills>S</skills>");
-    assert.equal(await h.emit("before_agent_start", { systemPrompt: r2.systemPrompt }, mockCtx()), undefined);
+    // Clears <docs> via native section override (no forceSystemPrompt), respects customPrompt.
+    const opts = { customPrompt: undefined, sections: { docs: "original docs" } };
+    assert.equal(await h.emit("before_agent_start", { systemPromptOptions: opts }, mockCtx()), undefined);
+    assert.equal(opts.sections.docs, " ");
+    const customOpts = { customPrompt: "mine", sections: { docs: "keep" } };
+    await h.emit("before_agent_start", { systemPromptOptions: customOpts }, mockCtx());
+    assert.equal(customOpts.sections.docs, "keep");
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;
@@ -458,5 +460,64 @@ async function testPiDocs() {
 }
 
 await testPiDocs();
+
+// ============================================================================
+// prompt-compact + ordering independence with pi-docs
+// ============================================================================
+
+async function testPromptCompact() {
+  const promptCompact = (await import(pathToFileURL(join(root, "prompt-compact", "index.ts")).href)).default;
+  const piDocs = (await import(pathToFileURL(join(root, "pi-docs", "index.ts")).href)).default;
+
+  const baseOptions = () => ({
+    customPrompt: undefined,
+    selectedTools: ["read", "bash", "edit", "write", "grep"],
+    hiddenTools: ["grep"],
+    sections: { docs: "docs", tools: "old" },
+    toolGuidelines: {
+      read: ["Use read..."],
+      bash: ["You can inspect PI_* environment variables..."],
+      edit: ["Use edit...", "Each edits[].oldText..."],
+      write: ["Use write..."],
+      customTool: ["Custom tool rule"],
+    },
+    promptGuidelines: ["User custom rule"],
+  });
+
+  // Pure unit behavior.
+  {
+    const h = harness(promptCompact);
+    const o = baseOptions();
+    assert.equal(await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx()), undefined);
+    assert.equal(o.sections.tools, "Tools: read, bash, edit, write.");
+    assert.deepEqual(o.toolGuidelines, {
+      bash: ["You can inspect PI_* environment variables..."],
+      customTool: ["Custom tool rule"],
+    });
+    assert.equal(o.promptGuidelines[0], "User custom rule");
+    assert.equal(o.promptGuidelines.length, 5, "4 quality rules appended");
+
+    o.selectedTools = [];
+    await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx());
+    assert.equal(o.sections.tools, "Tools: (none).");
+
+    const custom = { ...baseOptions(), customPrompt: "custom system prompt" };
+    await h.emit("before_agent_start", { systemPromptOptions: custom }, mockCtx());
+    assert.equal(custom.sections.tools, "old");
+    assert.ok(custom.toolGuidelines.edit);
+  }
+
+  // Commutes with pi-docs in BOTH handler orders (no forceSystemPrompt mask).
+  for (const factories of [[promptCompact, piDocs], [piDocs, promptCompact]]) {
+    const h = harness((pi) => factories.forEach((f) => f(pi)));
+    const o = baseOptions();
+    await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx());
+    assert.equal(o.sections.docs, " ");
+    assert.equal(o.sections.tools, "Tools: read, bash, edit, write.");
+    assert.equal(o.toolGuidelines.edit, undefined);
+  }
+}
+
+await testPromptCompact();
 rmSync(tmp, { recursive: true, force: true });
 console.log("ALL TESTS PASSED");
