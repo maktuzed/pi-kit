@@ -2,47 +2,33 @@
 import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { getPackageDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 export const CONNECT_TIMEOUT_MS = 60_000;
-const DEFAULT_HTTP_IDLE_TIMEOUT_MS = 300_000;
-const MAX_INT32 = 2_147_483_647;
 
-/**
- * Pure options matching Pi's configureHttpDispatcher(), plus connect.timeout
- * raised from undici's default 10s to 60s for slow/unstable routes.
- */
-export function buildHttpAgentOptions(idleTimeoutMs: unknown): Record<string, any> {
-	const idle =
-		idleTimeoutMs === "disabled" || idleTimeoutMs === 0
-			? MAX_INT32
-			: typeof idleTimeoutMs === "number" && Number.isFinite(idleTimeoutMs) && idleTimeoutMs > 0
-				? Math.floor(idleTimeoutMs)
-				: DEFAULT_HTTP_IDLE_TIMEOUT_MS;
+export interface HttpAgentOptions {
+	allowH2: false;
+	proxyTunnel: true;
+	bodyTimeout: number;
+	headersTimeout: number;
+	connect: { timeout: number; autoSelectFamilyAttemptTimeout: number };
+}
+
+/** Same options as Pi's configureHttpDispatcher(), with 60s TCP connect timeout. */
+export function buildHttpAgentOptions(idleTimeoutMs: number): HttpAgentOptions {
 	return {
 		allowH2: false,
 		proxyTunnel: true,
-		bodyTimeout: idle,
-		headersTimeout: idle,
-		connect: {
-			timeout: CONNECT_TIMEOUT_MS,
-			autoSelectFamilyAttemptTimeout: 2_000,
-		},
+		bodyTimeout: idleTimeoutMs,
+		headersTimeout: idleTimeoutMs,
+		connect: { timeout: CONNECT_TIMEOUT_MS, autoSelectFamilyAttemptTimeout: 2_000 },
 	};
 }
 
 function loadUndici(): any {
 	try {
-		const require = createRequire(join(getPackageDir(), "package.json"));
-		return require("undici");
-	} catch {
-		return undefined;
-	}
-}
-
-function readIdleTimeoutMs(pi: ExtensionAPI): unknown {
-	try {
-		return (pi.getSettings?.() as any)?.httpIdleTimeoutMs;
+		return createRequire(join(getPackageDir(), "package.json"))("undici");
 	} catch {
 		return undefined;
 	}
@@ -51,37 +37,33 @@ function readIdleTimeoutMs(pi: ExtensionAPI): unknown {
 export default function connectTimeout(pi: ExtensionAPI): void {
 	const undici = loadUndici();
 	if (!undici) return;
+	const piHttp = import(pathToFileURL(
+		join(getPackageDir(), "dist", "core", "http-dispatcher.js"),
+	).href);
 
-	const ignoreError = (_err: unknown) => {};
-	const withListener = <T>(d: T): T => {
-		if (d instanceof EventEmitter) d.on("error", ignoreError);
+	// Pi keeps a no-op 'error' listener on Clients: errorRequest() in undici can emit
+	// 'error' on Client directly when onResponseError throws on an aborted stream.
+	const withListener = <T extends EventEmitter>(d: T): T => {
+		d.on("error", () => {});
 		return d;
 	};
-	const clientFactory = (origin: unknown, options: unknown) =>
-		withListener(new undici.Client(origin, options));
-	const factory = (origin: unknown, options: Record<string, any>) =>
-		options.connections === 1
-			? clientFactory(origin, options)
-			: withListener(
-					new undici.Pool(origin, { ...options, factory: clientFactory }),
-				);
+	const mkClient = (origin: unknown, opts: unknown) => withListener(new undici.Client(origin, opts));
+	const factory = (origin: unknown, opts: any) =>
+		opts.connections === 1 ? mkClient(origin, opts) : withListener(new undici.Pool(origin, { ...opts, factory: mkClient }));
 
-	let currentKey: unknown;
 	let agent: any;
+	let currentIdle: number | undefined;
 
-	const apply = (): void => {
-		const opts = buildHttpAgentOptions(readIdleTimeoutMs(pi));
-		const key = `${opts.bodyTimeout}:${opts.headersTimeout}`;
-		if (agent && currentKey === key) {
-			// Re-assert if Pi rebuilt its own dispatcher (e.g. /reload or /settings).
-			if (undici.getGlobalDispatcher() !== agent) undici.setGlobalDispatcher(agent);
-			return;
+	const apply = async (): Promise<void> => {
+		const { parseHttpIdleTimeoutMs, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = await piHttp;
+		let raw: unknown;
+		try { raw = pi.getSettings().httpIdleTimeoutMs; } catch { raw = undefined; }
+		const idle = parseHttpIdleTimeoutMs(raw) ?? DEFAULT_HTTP_IDLE_TIMEOUT_MS;
+		if (!agent || currentIdle !== idle) {
+			agent = withListener(new undici.EnvHttpProxyAgent({ ...buildHttpAgentOptions(idle), factory }));
+			currentIdle = idle;
 		}
-		agent = withListener(
-			new undici.EnvHttpProxyAgent({ ...opts, clientFactory, factory }),
-		);
-		currentKey = key;
-		undici.setGlobalDispatcher(agent);
+		if (undici.getGlobalDispatcher() !== agent) undici.setGlobalDispatcher(agent);
 	};
 
 	pi.on("session_start", apply);

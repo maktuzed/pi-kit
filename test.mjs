@@ -525,8 +525,7 @@ async function testConnectTimeout() {
   assert.equal(opts.connect.timeout, 60_000);
   assert.equal(opts.bodyTimeout, 300_000);
   assert.equal(opts.headersTimeout, 300_000);
-  assert.equal(ct.buildHttpAgentOptions(0).bodyTimeout, 2_147_483_647, "disabled idle timeout maps like Pi");
-  assert.equal(ct.buildHttpAgentOptions(undefined).connect.timeout, 60_000);
+  assert.equal(ct.buildHttpAgentOptions(0).bodyTimeout, 0, "0 passed through to undici like Pi");
 
   const pkgDir = getPackageDir();
   const req = createRequire(join(pkgDir, "package.json"));
@@ -555,16 +554,21 @@ async function testConnectTimeout() {
 
     // Pi resets global dispatcher (e.g. on /reload or changing httpIdleTimeoutMs in /settings).
     const httpDispPath = join(pkgDir, "dist", "core", "http-dispatcher.js");
-    const { configureHttpDispatcher } = await import(pathToFileURL(httpDispPath).href);
+    const { configureHttpDispatcher, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = await import(pathToFileURL(httpDispPath).href);
     configureHttpDispatcher(idleSetting);
     assert.notEqual(undici.getGlobalDispatcher(), ours);
     await h.emit("turn_start", { type: "turn_start" }, {});
     assert.equal(undici.getGlobalDispatcher(), ours, "turn_start re-asserts cached agent after Pi reset");
 
-    // Changing httpIdleTimeoutMs rebuilds agent with new body timeout.
-    idleSetting = 60_000;
+    // Pi-native timeout strings ("disabled", numeric strings, invalid -> Pi default) apply cleanly.
+    idleSetting = "disabled";
     await h.emit("turn_start", { type: "turn_start" }, {});
     assert.notEqual(undici.getGlobalDispatcher(), ours);
+    idleSetting = 45_000;
+    await h.emit("turn_start", { type: "turn_start" }, {});
+    idleSetting = -5; // invalid -> falls back to Pi default
+    await h.emit("turn_start", { type: "turn_start" }, {});
+    assert.equal(undici.getGlobalDispatcher().constructor, undici.EnvHttpProxyAgent);
     await undici.getGlobalDispatcher().close();
   } finally {
     undici.setGlobalDispatcher(prevDispatcher);
