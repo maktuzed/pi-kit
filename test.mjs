@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync, symlinkSync, unlinkSync, utimesSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, symlinkSync, unlinkSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -416,5 +416,47 @@ async function testPrune() {
 await testHandoff();
 testStaleReads();
 await testPrune();
+
+// ============================================================================
+// pi-docs
+// ============================================================================
+
+async function testPiDocs() {
+  const prevEnv = process.env.PI_CODING_AGENT_DIR;
+  const agentDir = mkdtempSync(join(tmpdir(), "pi-docs-test-"));
+  process.env.PI_CODING_AGENT_DIR = agentDir;
+  try {
+    const piDocs = (await import(pathToFileURL(join(root, "pi-docs", "index.ts")).href)).default;
+    const h = harness(piDocs);
+    assert.deepEqual(Object.keys(h.handlers).sort(), ["before_agent_start", "resources_discover"]);
+
+    const r1 = await h.emit("resources_discover", { cwd: tmp, reason: "startup" }, mockCtx());
+    const skillFile = join(agentDir, "cache", "pi-docs", "SKILL.md");
+    assert.deepEqual(r1.skillPaths, [skillFile]);
+    const text = readFileSync(skillFile, "utf8");
+    assert.ok(text.includes("name: pi") && text.includes("description:"));
+    assert.ok(text.includes("Skipped docs: live state answered this"));
+    assert.ok(!text.includes("Session mistakes") && !text.includes("Current state"), "no template filler");
+    assert.ok(!existsSync(join(root, "pi-docs", "skill")), "skill is not written into extension folder");
+
+    // Unchanged content must not be rewritten (mtime preserved).
+    const past = new Date(Date.now() - 60_000);
+    utimesSync(skillFile, past, past);
+    await h.emit("resources_discover", { cwd: tmp, reason: "reload" }, mockCtx());
+    assert.equal(statSync(skillFile).mtimeMs, past.getTime(), "idempotent cache write skips unchanged file");
+
+    // Strips <docs> cleanly and is a no-op when already absent.
+    const prompt = "Base.\n\n<rules>R</rules>\n\n<docs>long paths...</docs>\n\n<skills>S</skills>";
+    const r2 = await h.emit("before_agent_start", { systemPrompt: prompt }, mockCtx());
+    assert.equal(r2.systemPrompt, "Base.\n\n<rules>R</rules>\n\n<skills>S</skills>");
+    assert.equal(await h.emit("before_agent_start", { systemPrompt: r2.systemPrompt }, mockCtx()), undefined);
+  } finally {
+    if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
+    else process.env.PI_CODING_AGENT_DIR = prevEnv;
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+}
+
+await testPiDocs();
 rmSync(tmp, { recursive: true, force: true });
 console.log("ALL TESTS PASSED");
