@@ -74,9 +74,8 @@ const REPLACED_OUTPUT_NOTICE =
 
 type CallSite = { name?: string; path?: string; offset?: number };
 type Range = { start: number; end: number | null };
-type ActiveRead = { targetId: string; key: string; range: Range; timestamp: unknown };
+type ActiveRead = { targetId: string; range: Range; timestamp: unknown };
 type StaleReason = "modified" | "reread" | "modifiedOnDisk";
-type Candidate = { targetId: string; saved: number; notice: string };
 
 // ============================================================================
 // Shared helpers
@@ -89,6 +88,12 @@ function textOf(content: unknown): string {
 		.filter((b: any) => b?.type === "text" && typeof b.text === "string")
 		.map((b: any) => b.text)
 		.join("\n");
+}
+
+function msgsOf(entry: any): any[] {
+	if (Array.isArray(entry?.messages)) return entry.messages;
+	if (entry?.message) return [entry.message];
+	return entry?.role ? [entry] : [];
 }
 
 function toolPath(args: unknown): string | undefined {
@@ -125,22 +130,18 @@ function buildCallIndex(
 	captured: ReadonlyMap<string, CallSite>,
 ): Map<string, CallSite> {
 	const calls = new Map<string, CallSite>();
-	const addMessages = (messages: any[]) => {
-		for (const msg of messages) {
+	for (const entry of branch) {
+		for (const msg of msgsOf(entry)) {
 			if (msg?.role === "assistant" && Array.isArray(msg.content)) {
 				for (const b of msg.content) {
 					if (b?.type === "toolCall" && typeof b.id === "string") calls.set(b.id, callSite(b.name, b.arguments));
 				}
-			}
-			if (msg?.role === "toolResult" && Array.isArray(msg.nestedCalls?.calls)) {
+			} else if (msg?.role === "toolResult" && Array.isArray(msg.nestedCalls?.calls)) {
 				for (const n of msg.nestedCalls.calls) {
 					if (typeof n?.id === "string") calls.set(n.id, callSite(n.name, n.arguments));
 				}
 			}
 		}
-	};
-	for (const e of branch) {
-		addMessages(Array.isArray(e?.messages) ? e.messages : e?.message ? [e.message] : e?.role ? [e] : []);
 	}
 	for (const [id, site] of captured) calls.set(id, site);
 	return calls;
@@ -173,17 +174,13 @@ function staleNotice(reason: StaleReason, displayPath: string): string {
 // ============================================================================
 
 function cleanForHandoff(messages: readonly any[]): any[] {
+	const badArgs = (b: any) => b?.type === "toolCall" && (!b.arguments || typeof b.arguments !== "object");
 	return messages.map((msg) => {
 		if (msg?.role === "toolResult" && msg.toolName === "read" && msg.isError !== true) {
 			return { ...msg, content: [{ type: "text", text: "[read output omitted: file contents may change]" }] };
 		}
-		if (msg?.role === "assistant" && Array.isArray(msg.content) && msg.content.some((b: any) => b?.type === "toolCall" && (!b.arguments || typeof b.arguments !== "object"))) {
-			return {
-				...msg,
-				content: msg.content.map((b: any) =>
-					b?.type === "toolCall" && (!b.arguments || typeof b.arguments !== "object") ? { ...b, arguments: {} } : b,
-				),
-			};
+		if (msg?.role === "assistant" && Array.isArray(msg.content) && msg.content.some(badArgs)) {
+			return { ...msg, content: msg.content.map((b: any) => (badArgs(b) ? { ...b, arguments: {} } : b)) };
 		}
 		return msg;
 	});
@@ -191,8 +188,7 @@ function cleanForHandoff(messages: readonly any[]): any[] {
 
 function retryPolicy(pi: ExtensionAPI): any {
 	try {
-		const retry = (pi as any).getSettings?.()?.retry;
-		return retry && typeof retry === "object" ? retry : undefined;
+		return (pi as any).getSettings?.()?.retry;
 	} catch {
 		return undefined;
 	}
@@ -243,23 +239,23 @@ function planStaleReads(
 ): ContextEditEntryDraft[] {
 	const active = new Map<string, ActiveRead[]>();
 	const edits: ContextEditEntryDraft[] = [];
-	const seen = new Set<string>();
+	const blocked = new Set(skip);
 
-	const evict = (read: ActiveRead, reason: StaleReason): void => {
-		if (seen.has(read.targetId)) return;
-		seen.add(read.targetId);
-		edits.push(note(read.targetId, staleNotice(reason, read.key)));
+	const evict = (key: string, read: ActiveRead, reason: StaleReason): void => {
+		if (blocked.has(read.targetId)) return;
+		blocked.add(read.targetId);
+		edits.push(note(read.targetId, staleNotice(reason, key)));
 	};
 	const evictPath = (path: string, reason: StaleReason): void => {
 		const key = canonicalPath(path, cwd);
-		for (const read of active.get(key) ?? []) evict(read, reason);
+		for (const read of active.get(key) ?? []) evict(key, read, reason);
 		active.delete(key);
 	};
 
 	for (const entry of entries) {
 		const source = entry?.sourceEntry;
-		if (!source || source.type === "compaction" || skip.has(source.id)) continue;
-		for (const msg of (Array.isArray(entry.messages) ? entry.messages : [])) {
+		if (!source || source.type === "compaction" || blocked.has(source.id)) continue;
+		for (const msg of msgsOf(entry)) {
 			if (msg?.role !== "toolResult") continue;
 
 			for (const nested of Array.isArray(msg.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
@@ -281,25 +277,25 @@ function planStaleReads(
 				const key = canonicalPath(c.path, cwd);
 				const kept: ActiveRead[] = [];
 				for (const prev of active.get(key) ?? []) {
-					if (coversRange(range, prev.range)) evict(prev, "reread");
+					if (coversRange(range, prev.range)) evict(key, prev, "reread");
 					else kept.push(prev);
 				}
-				kept.push({ targetId: source.id, key, range, timestamp: msg.timestamp });
+				kept.push({ targetId: source.id, range, timestamp: msg.timestamp });
 				active.set(key, kept);
 			}
 		}
 	}
 
 	// Remaining active reads: detect external disk changes by simple mtime check.
-	for (const list of active.values()) {
+	for (const [key, list] of active) {
 		for (const read of list) {
 			const ts = typeof read.timestamp === "number" ? read.timestamp : undefined;
 			if (ts === undefined) continue;
 			try {
-				if (statSync(read.key).mtimeMs > ts) evict(read, "modifiedOnDisk");
+				if (statSync(key).mtimeMs > ts) evict(key, read, "modifiedOnDisk");
 			} catch (err: any) {
 				// Only a missing file proves the read no longer reflects disk (ignore EACCES etc.).
-				if (err?.code === "ENOENT") evict(read, "modifiedOnDisk");
+				if (err?.code === "ENOENT") evict(key, read, "modifiedOnDisk");
 			}
 		}
 	}
@@ -328,15 +324,16 @@ function planPrune(
 	skip: ReadonlySet<string> = new Set(),
 ): { edits: ContextEditEntryDraft[]; savedTokens: number } {
 	let protectedTokens = 0;
-	const candidates: Candidate[] = [];
+	const candidates: Array<{ targetId: string; tokens: number }> = [];
+	const blocked = new Set(skip);
 
 	for (let i = entries.length - 1; i >= 0; i--) {
 		const entry = entries[i];
 		const source = entry?.sourceEntry;
-		if (!source || source.type === "compaction" || skip.has(source.id)) continue;
-		const messages: any[] = Array.isArray(entry.messages) ? entry.messages : [];
-		for (let j = messages.length - 1; j >= 0; j--) {
-			const msg = messages[j];
+		if (!source || source.type === "compaction" || blocked.has(source.id)) continue;
+		const msgs = msgsOf(entry);
+		for (let j = msgs.length - 1; j >= 0; j--) {
+			const msg = msgs[j];
 			if (msg?.role !== "toolResult") continue;
 			const tokens = estimateTokens(msg);
 			if (tokens <= 0) continue;
@@ -348,23 +345,21 @@ function planPrune(
 			const text = textOf(msg.content);
 			if (!text || REPLACED_OUTPUT_NOTICE.test(text.trim())) continue;
 			if (isProtected(msg, text, calls)) continue;
-			const notice = `[Output truncated - ${tokens} tokens]`;
-			const saved = tokens - Math.ceil(notice.length / 4);
-			if (saved > 0) candidates.push({ targetId: source.id, saved, notice });
+			candidates.push({ targetId: source.id, tokens });
 		}
 	}
 	if (candidates.length === 0) return { edits: [], savedTokens: 0 };
 
-	candidates.sort((a, b) => b.saved - a.saved);
+	candidates.sort((a, b) => b.tokens - a.tokens);
 	const edits: ContextEditEntryDraft[] = [];
-	const seen = new Set<string>();
 	let savedTokens = 0;
-	for (const candidate of candidates) {
+	for (const { targetId, tokens } of candidates) {
 		if (edits.length >= MAX_EDITS) break;
-		if (seen.has(candidate.targetId)) continue;
-		seen.add(candidate.targetId);
-		edits.push(note(candidate.targetId, candidate.notice));
-		savedTokens += candidate.saved;
+		if (blocked.has(targetId)) continue;
+		blocked.add(targetId);
+		const notice = `[Output truncated - ${tokens} tokens]`;
+		savedTokens += tokens - Math.ceil(notice.length / 4);
+		edits.push(note(targetId, notice));
 	}
 	return savedTokens < MIN_SAVING_TOKENS ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
 }
@@ -379,7 +374,7 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 	// input. One bounded map, no parent/root bookkeeping.
 	const capturedInputs = new Map<string, CallSite>();
 
-	pi.on("tool_result", async (event) => {
+	pi.on("tool_result", (event) => {
 		try {
 			if (typeof event.toolCallId !== "string") return;
 			const name = event.toolName;
@@ -456,7 +451,7 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 		}
 	});
 
-	pi.on("turn_end", async (event, ctx) => {
+	pi.on("turn_end", (event, ctx) => {
 		try {
 			if (event.outcome !== "completed") return;
 			const branch =
