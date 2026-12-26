@@ -344,6 +344,9 @@ function planPrune(
 		for (let j = msgs.length - 1; j >= 0; j--) {
 			const msg = msgs[j];
 			if (msg?.role !== "toolResult") continue;
+			// Leave read lifecycle to stale-read eviction; prune only noisy command outputs.
+			const site = calls.get(msg.toolCallId);
+			if ((site?.name ?? msg.toolName) === "read") continue;
 			const tokens = estimateTokens(msg);
 			if (tokens <= 0) continue;
 			if (protectedTokens < PROTECT_TOKENS) {
@@ -357,7 +360,7 @@ function planPrune(
 			// Pi appends exit-code status and "Full output: <path>" at the very end of
 			// bash text, so keeping the tail preserves both and test-failure summaries.
 			const tail = text.length > PRUNE_TAIL_CHARS ? text.slice(-PRUNE_TAIL_CHARS).trim() : text.trim();
-			const cmd = calls.get(msg.toolCallId)?.command;
+			const cmd = site?.command;
 			const header = `[Output truncated - ${tokens} tokens${cmd ? `; command: "${cmd}"` : ""}]`;
 			const replacement = `${header}\n\n${tail}`;
 			const saved = tokens - estimateTokens({ role: "toolResult", content: [{ type: "text", text: replacement }] });
@@ -393,7 +396,7 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 		try {
 			if (typeof event.toolCallId !== "string") return;
 			const name = event.toolName;
-			if (name !== "read" && name !== "edit" && name !== "write" && name !== "skill") return;
+			if (name !== "read" && name !== "edit" && name !== "write" && name !== "skill" && name !== "bash") return;
 			const input = event.input && typeof event.input === "object" ? event.input : {};
 			capturedInputs.delete(event.toolCallId);
 			capturedInputs.set(event.toolCallId, callSite(name, input));

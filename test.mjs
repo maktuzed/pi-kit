@@ -403,12 +403,17 @@ async function testPrune() {
 	assert.deepEqual(cp.planPrune([entry("old-space", " ".repeat(120000)), entry("recent", "x".repeat(180000))]).edits.map(e => e.targetId), ["old-space"]);
 
 	// Skill path protection via calls map (single precomputed lookup map).
-	const skillRead = [entry("skill-read", "s".repeat(120000), { toolName: "read", toolCallId: "c-skill" }), entry("recent-big", "x".repeat(180000))];
-	assert.deepEqual(cp.planPrune(skillRead).edits.map(e => e.targetId), ["skill-read"]);
-	const callMap = (path) => new Map([["c-skill", { name: "read", path }]]);
-	assert.deepEqual(cp.planPrune(skillRead, callMap("C:\\repo\\.pi\\Skills\\SKILL.md")).edits, []);
-	assert.deepEqual(cp.planPrune(skillRead, callMap("skills/foo/reference.md")).edits, []);
-	assert.deepEqual(cp.planPrune(skillRead, callMap("/repo/NOT_SKILL.md")).edits.map(e => e.targetId), ["skill-read"]);
+	const skillOut = [entry("skill-out", "s".repeat(120000), { toolName: "grep", toolCallId: "c-skill" }), entry("recent-big", "x".repeat(180000))];
+	assert.deepEqual(cp.planPrune(skillOut).edits.map(e => e.targetId), ["skill-out"]);
+	const callMap = (path) => new Map([["c-skill", { name: "grep", path }]]);
+	assert.deepEqual(cp.planPrune(skillOut, callMap("C:\\repo\\.pi\\Skills\\SKILL.md")).edits, []);
+	assert.deepEqual(cp.planPrune(skillOut, callMap("skills/foo/reference.md")).edits, []);
+	assert.deepEqual(cp.planPrune(skillOut, callMap("/repo/NOT_SKILL.md")).edits.map(e => e.targetId), ["skill-out"]);
+
+	// read results are owned by stale-read planner and never cut by prune.
+	const readEntry = [entry("old-read", "r".repeat(120000), { toolName: "read", toolCallId: "c-read" }), entry("recent-big", "x".repeat(180000))];
+	assert.deepEqual(cp.planPrune(readEntry).edits, []);
+	assert.deepEqual(cp.planPrune(readEntry, new Map([["c-read", { name: "read", path: "/repo/src/app.ts" }]])).edits, []);
 
 	// Nested skill protection and omitted arguments (pre-resolved into calls map).
 	const nestedSkill = entry("old-nested", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n/1", name: "read", status: "ok", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }] } });
@@ -437,6 +442,23 @@ async function testPrune() {
 		sessionManager: { getBranch: () => rawBranch, buildSessionProjection: () => ({ entries: projected }) },
 	}));
 	assert.ok(resMut?.entries.some(e => e.targetId === "old-mut"), "hook-mutated path should cancel skill protection");
+
+	// Effective bash input captured in tool_result supplies command preview for prune.
+	const hBash = harness(compactionPlus);
+	await hBash.emit("tool_result", { toolName: "bash", toolCallId: "c-bash-eff", input: { command: "actual --effective-flag" } }, mockCtx());
+	const rawB = [{
+		type: "message", id: "a-b",
+		message: { role: "assistant", content: [{ type: "toolCall", id: "c-bash-eff", name: "bash", arguments: {} }] },
+	}];
+	const projB = [
+		{ sourceEntry: { id: "a-b", type: "message" }, messages: [rawB[0].message] },
+		entry("old-b", "z".repeat(120000), { toolName: "bash", toolCallId: "c-bash-eff" }),
+		entry("recent-b", "x".repeat(180000)),
+	];
+	const resB = await hBash.emit("turn_end", { outcome: "completed", entries: [] }, mockCtx({
+		sessionManager: { getBranch: () => rawB, buildSessionProjection: () => ({ entries: projB }) },
+	}));
+	assert.ok(resB?.entries.some(e => e.targetId === "old-b" && e.replacement.content[0].text.includes('command: "actual --effective-flag"')));
 
 	// turn_end cooperation: existing drafts respected, max edits bounded, outcome gate.
 	const h = harness(compactionPlus);
