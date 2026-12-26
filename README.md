@@ -7,13 +7,13 @@
 
 | Расширение | Путь | Что делает |
 |---|---|---|
-| `compaction-plus` | `compaction-plus/index.ts` | Handoff вместо обычного summary при компакции, вытеснение устаревших результатов `read` после правок/изменения файла, защита контекста (spill гигантских выводов в `~/.pi/agent/compaction-plus-spills/`). Подробнее в [`compaction-plus/README.md`](compaction-plus/README.md). |
-| `tool-output-prune` | `tool-output-prune/index.ts` | После каждого завершённого хода заменяет старые результаты инструментов на `[Output truncated - N tokens]`, если экономия ≥ 20 000 токенов. Защищает последние 40 000 токенов, `skill`/`SKILL.md` и уже заменённые пометки. Независим от `compaction-plus`. |
+| `compaction-plus` | `compaction-plus/index.ts` | Единый плагин контекста: handoff вместо summary при компакции (через нативный движок `compact()` Pi с `thinkingLevel: "low"`), плюс один проход `turn_end` без глобального состояния — вытеснение устаревших `read` и обрезка старых выводов инструментов (`[Output truncated - N tokens]`). Поглотил `tool-output-prune`. Подробнее в [`compaction-plus/README.md`](compaction-plus/README.md). |
 | `prompt-compact` | `prompt-compact/index.ts` | Сжимает дефолтный системный промпт pi: сворачивает блок `<tools>` в одну строку, заменяет стандартные правила короткими эквивалентами и добавляет правила инженерной проверки результата. Пользовательские промпты и кастомные правила не трогает. |
 | `pi-docs` | `pi-docs/index.ts` | Убирает встроенный блок `<docs>` из системного промпта и вместо него подключает скилл `pi` (`pi-docs/skill/SKILL.md`), перегенерируя его при старте / `/reload` с путями к документации установленной версии pi. Скилл обязывает модель читать локальные доки pi перед ответами о самом pi. |
 
-Все четыре расширения можно включать вместе: они правят разные секции промпта и учитывают
-`context_edit` соседних обработчиков.
+Все три расширения можно включать вместе: они правят разные секции промпта и учитывают
+`context_edit` соседних обработчиков. `tool-output-prune` влит в `compaction-plus` — не держите его
+отдельно, иначе обрезка выводов будет работать дважды.
 
 ## Установка
 
@@ -98,7 +98,7 @@ pi install /abs/path/to/pi-plugins
 
 - Код распространяется под **GPL-3.0-only** (текст лицензии — в `LICENSE`, SPDX-идентификатор
   указан в исходниках и `package.json`).
-- Механизмы handoff-компакции, вытеснения устаревших `read` и recovery band в `compaction-plus`
+- Подходы к handoff-компакции, вытеснению устаревших `read` и обрезке выводов в `compaction-plus`
   адаптированы по идеям проекта [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi) (MIT) —
   см. `THIRD_PARTY_NOTICES.md` и `compaction-plus/README.md`.
 - Набор инженерных правил в `prompt-compact` частично вдохновлён `veschin/pi-hifi` и

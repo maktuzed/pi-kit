@@ -2,7 +2,7 @@
 
 compaction-plus is distributed under GPL-3.0-only; see [LICENSE](LICENSE).
 
-The handoff document structure and instructions, stale-read eviction, recovery-band/dead-end compaction guard (including oversized-result spill rescue), and the tool-output pruning approach are adapted from omp:
+The handoff document approach, stale-read eviction, and the tool-output pruning approach are adapted from omp:
 https://github.com/can1357/oh-my-pi
 File: packages/agent/src/compaction/prompts/handoff-document.md
 
