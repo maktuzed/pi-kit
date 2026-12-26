@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * compaction-plus — context hygiene for Pi in two hooks:
+ * compaction-plus — context hygiene for Pi:
  * 1. Handoff compaction (`session_before_compact`): runs Pi's own `compact()`
  *    with handoff instructions and `thinkingLevel: "low"`, wrapping the result
  *    in brief successor framing. Pi keeps its serialization, file lists,
@@ -26,7 +26,7 @@ import {
 
 const HANDOFF_TIMEOUT_MS = 300_000;
 
-// Pre-compaction / live output pruning thresholds (from tool-output-prune).
+// Output pruning thresholds.
 const PROTECT_TOKENS = 40_000;
 const MIN_SAVING_TOKENS = 20_000;
 const MIN_RESULT_TOKENS = 50;
@@ -335,7 +335,7 @@ function planStaleReads(
 }
 
 // ============================================================================
-// Output pruning (from tool-output-prune, pure)
+// Output pruning (pure)
 // ============================================================================
 
 function isProtectedToolResult(
@@ -416,7 +416,7 @@ function planPrune(
 }
 
 // ============================================================================
-// Extension entry point — stateless except one small LRU of effective inputs
+// Extension entry point — stateless except one bounded FIFO of effective inputs
 // ============================================================================
 
 export default function compactionPlus(pi: ExtensionAPI): void {
