@@ -36,7 +36,7 @@ const MAX_CAPTURED_INPUTS = 2048;
 const HANDOFF_FRAMING =
 	"Context replaced. Below is your own working memory from a prior instance; first-person pronouns refer to it. Re-check Next Steps against the latest user message. Do not write another handoff unless asked; rely on previous work.";
 
-const HANDOFF_FORMAT = `Format override — ignore any section layout above and output ONLY a handoff document for another instance of yourself. No preamble, no first person ("I", "me", "my"); address the successor imperatively. It must allow seamless continuation without this conversation: exact file paths, symbol names, commands, test results, observed errors and decisions, never file contents or line-numbered listings. Never mention writing a handoff or summary as progress or next steps. Keep it concise (aim under 2500 words) so it finishes well within the token budget. Use this EXACT structure:
+const HANDOFF_FORMAT = `Format override — ignore any section layout above and output ONLY a handoff document for another instance of yourself. No preamble, no first person ("I", "me", "my"); address the successor imperatively. It must allow seamless continuation without this conversation: exact file paths, symbol names, commands, test results, observed errors and decisions. No full file listings or line-numbered dumps, but preserve exact signatures, interfaces, constants and short critical snippets (up to 10 lines) needed to edit without re-reading. Never mention writing a handoff or summary as progress or next steps. Keep it concise (aim under 2500 words) so it finishes well within the token budget. Use this EXACT structure:
 
 ## Goal
 [User's goal; multiple items if several]
@@ -52,11 +52,17 @@ const HANDOFF_FORMAT = `Format override — ignore any section layout above and 
 ### Pending
 - [ ] [Remaining work]
 
+## Failed Attempts
+- [Only approaches, commands or edits that did NOT work and their exact error or failure reason; or "None so far."]
+
+## Verified State
+- [Commands/tests actually run with observed pass/fail results; what is currently broken or unverified]
+
 ## Key Decisions
 - **[Decision]**: [Reason]
 
 ## Critical Context
-[Exact paths, symbols, commands, errors, data shapes needed to continue]
+[Exact paths, symbols, signatures, short critical snippets, commands, errors, data shapes needed to continue]
 
 ## Next Steps
 1. [Concrete next action]`;
@@ -70,9 +76,9 @@ const READ_MORE_LINES_NOTICE =
 
 // Outputs already replaced by prune, stale-read eviction or legacy spill rescue.
 const REPLACED_OUTPUT_NOTICE =
-	/^(?:\[Output truncated - \d+ tokens\]|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])\s*$/;
+	/^(?:\[Output truncated - \d+ tokens|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])/;
 
-type CallSite = { name?: string; path?: string; offset?: number };
+type CallSite = { name?: string; path?: string; offset?: number; command?: string };
 type Range = { start: number; end: number | null };
 type ActiveRead = { targetId: string; range: Range; timestamp: unknown };
 type StaleReason = "modified" | "reread" | "modifiedOnDisk";
@@ -112,15 +118,20 @@ function note(targetId: string, text: string): ContextEditEntryDraft {
 }
 
 function callSite(name: string | undefined, args: any): CallSite {
+	const command =
+		name === "bash" && typeof args?.command === "string"
+			? args.command.replace(/\s+/g, " ").trim().slice(0, 100)
+			: undefined;
 	return {
 		name,
 		path: toolPath(args),
 		offset: typeof args?.offset === "number" ? args.offset : undefined,
+		command: command || undefined,
 	};
 }
 
 /**
- * Precompute one effective toolCallId -> { name, path, offset } map from branch so
+ * Precompute one effective toolCallId -> { name, path, offset, command } map so
  * planners do a single Map.get(id) with no fallback resolution inside loops.
  * Precedence (lowest to highest): branch toolCall args, recorded nested arguments,
  * execution-time captured input (handles omitted nested args and tool_call mutation).
@@ -175,15 +186,11 @@ function staleNotice(reason: StaleReason, displayPath: string): string {
 
 function cleanForHandoff(messages: readonly any[]): any[] {
 	const badArgs = (b: any) => b?.type === "toolCall" && (!b.arguments || typeof b.arguments !== "object");
-	return messages.map((msg) => {
-		if (msg?.role === "toolResult" && msg.toolName === "read" && msg.isError !== true) {
-			return { ...msg, content: [{ type: "text", text: "[read output omitted: file contents may change]" }] };
-		}
-		if (msg?.role === "assistant" && Array.isArray(msg.content) && msg.content.some(badArgs)) {
-			return { ...msg, content: msg.content.map((b: any) => (badArgs(b) ? { ...b, arguments: {} } : b)) };
-		}
-		return msg;
-	});
+	return messages.map((msg) =>
+		msg?.role === "assistant" && Array.isArray(msg.content) && msg.content.some(badArgs)
+			? { ...msg, content: msg.content.map((b: any) => (badArgs(b) ? { ...b, arguments: {} } : b)) }
+			: msg,
+	);
 }
 
 function retryPolicy(pi: ExtensionAPI): any {
@@ -318,13 +325,15 @@ function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite
 	return text.includes("<skill ") && text.includes("</skill>");
 }
 
+const PRUNE_TAIL_CHARS = 800;
+
 function planPrune(
 	entries: readonly any[],
 	calls: ReadonlyMap<string, CallSite> = new Map(),
 	skip: ReadonlySet<string> = new Set(),
 ): { edits: ContextEditEntryDraft[]; savedTokens: number } {
 	let protectedTokens = 0;
-	const candidates: Array<{ targetId: string; tokens: number }> = [];
+	const candidates: Array<{ targetId: string; saved: number; text: string }> = [];
 	const blocked = new Set(skip);
 
 	for (let i = entries.length - 1; i >= 0; i--) {
@@ -345,21 +354,27 @@ function planPrune(
 			const text = textOf(msg.content);
 			if (!text || REPLACED_OUTPUT_NOTICE.test(text.trim())) continue;
 			if (isProtected(msg, text, calls)) continue;
-			candidates.push({ targetId: source.id, tokens });
+			// Pi appends exit-code status and "Full output: <path>" at the very end of
+			// bash text, so keeping the tail preserves both and test-failure summaries.
+			const tail = text.length > PRUNE_TAIL_CHARS ? text.slice(-PRUNE_TAIL_CHARS).trim() : text.trim();
+			const cmd = calls.get(msg.toolCallId)?.command;
+			const header = `[Output truncated - ${tokens} tokens${cmd ? `; command: "${cmd}"` : ""}]`;
+			const replacement = `${header}\n\n${tail}`;
+			const saved = tokens - estimateTokens({ role: "toolResult", content: [{ type: "text", text: replacement }] });
+			if (saved > 0) candidates.push({ targetId: source.id, saved, text: replacement });
 		}
 	}
 	if (candidates.length === 0) return { edits: [], savedTokens: 0 };
 
-	candidates.sort((a, b) => b.tokens - a.tokens);
+	candidates.sort((a, b) => b.saved - a.saved);
 	const edits: ContextEditEntryDraft[] = [];
 	let savedTokens = 0;
-	for (const { targetId, tokens } of candidates) {
+	for (const c of candidates) {
 		if (edits.length >= MAX_EDITS) break;
-		if (blocked.has(targetId)) continue;
-		blocked.add(targetId);
-		const notice = `[Output truncated - ${tokens} tokens]`;
-		savedTokens += tokens - Math.ceil(notice.length / 4);
-		edits.push(note(targetId, notice));
+		if (blocked.has(c.targetId)) continue;
+		blocked.add(c.targetId);
+		savedTokens += c.saved;
+		edits.push(note(c.targetId, c.text));
 	}
 	return savedTokens < MIN_SAVING_TOKENS ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
 }

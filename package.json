@@ -1,6 +1,6 @@
 {
   "name": "pi-plugins",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, and 60s TCP connect timeout.",
   "license": "GPL-3.0-only",

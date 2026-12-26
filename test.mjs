@@ -55,7 +55,7 @@ function prepFixture(overrides = {}) {
 		messagesToSummarize: [
 			{ role: "user", content: "Implement feature X in src/a.ts", timestamp: 1 },
 			{ role: "assistant", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "src/secret.ts" } }], timestamp: 2 },
-			{ role: "toolResult", toolCallId: "r1", toolName: "read", content: [{ type: "text", text: "SECRET_RAW_FILE_BODY".repeat(100) }], isError: false, timestamp: 3 },
+			{ role: "toolResult", toolCallId: "r1", toolName: "read", content: [{ type: "text", text: "SECRET_RAW_FILE_BODY".repeat(100) + "TAIL_AFTER_2000_CHARS" + "x".repeat(1000) }], isError: false, timestamp: 3 },
 			{ role: "assistant", content: [{ type: "toolCall", id: "e1", name: "edit", arguments: { path: "src/a.ts", edits: [{ oldText: "a", newText: "b" }] } }], timestamp: 4 },
 		],
 		turnPrefixMessages: [],
@@ -109,8 +109,9 @@ async function testHandoff() {
 		assert.match(res.compaction.summary, /<read-files>[\s\S]*src\/secret\.ts[\s\S]*<\/read-files>/);
 		assert.match(res.compaction.summary, /<modified-files>[\s\S]*src\/a\.ts[\s\S]*<\/modified-files>/);
 		assert.equal(seenReasoning, "low", "handoff must request low reasoning regardless of session thinking level");
-		assert.ok(!seenPrompt.includes("SECRET_RAW_FILE_BODY"), "read file contents must be omitted from handoff prompt");
-		assert.ok(seenPrompt.includes("[read output omitted"), "read placeholder expected");
+		assert.ok(seenPrompt.includes("## Failed Attempts") && seenPrompt.includes("## Verified State"));
+		assert.ok(seenPrompt.includes("SECRET_RAW_FILE_BODY"), "read bodies reach summarizer so summary can capture code context");
+		assert.ok(seenPrompt.includes("TAIL_AFTER_2000_CHARS") === false, "Pi's native 2000-char per-tool-result clip applies");
 	}
 
 	// 2. Length stop retried once, then succeeds.
@@ -367,8 +368,30 @@ async function testPrune() {
 	const plan = cp.planPrune(entries);
 	assert.equal(plan.edits.length, 1);
 	assert.equal(plan.edits[0].targetId, "old-big");
-	assert.equal(plan.edits[0].replacement.content[0].text, "[Output truncated - 30000 tokens]");
+	assert.ok(plan.edits[0].replacement.content[0].text.startsWith("[Output truncated - 30000 tokens]\n\n"));
 	assert.ok(plan.savedTokens > 29000 && plan.savedTokens < 30000);
+
+
+	// Command preview and tail failure summary / full-output path survive pruning.
+	{
+		const log = "info line detail\n".repeat(8000) +
+			"\nFAILED test_a.py::test_x - AssertionError: 1 != 2\n[Showing lines 1-100 of 999. Full output: /tmp/pi-bash-abc.log]\n\nCommand exited with code 1";
+		const e = [
+			{ sourceEntry: { id: "b1", type: "message" }, messages: [{ role: "toolResult", toolCallId: "call-bash-1", toolName: "bash", content: [{ type: "text", text: log }], timestamp: 1 }] },
+			entry("recent", "x".repeat(180000)),
+		];
+		const calls = cp.buildCallIndex([{ message: { role: "assistant", content: [{ type: "toolCall", id: "call-bash-1", name: "bash", arguments: { command: "pytest -q tests/\n test_a.py" } }] } }], new Map());
+		assert.equal(calls.get("call-bash-1").command, "pytest -q tests/ test_a.py", "callSite normalizes whitespace");
+		const r = cp.planPrune(e, calls);
+		assert.equal(r.edits.length, 1);
+		const out = r.edits[0].replacement.content[0].text;
+		assert.ok(out.startsWith("[Output truncated - ") && out.includes('command: "pytest -q tests/ test_a.py"]'), "command preview sanitized into header");
+		assert.ok(out.includes("FAILED test_a.py::test_x - AssertionError: 1 != 2"), "failure line kept in tail");
+		assert.ok(out.includes("Full output: /tmp/pi-bash-abc.log") && out.includes("Command exited with code 1"), "full log path and exit code kept");
+		// Already-replaced new-format notice is never pruned again.
+		const again = [{ sourceEntry: { id: "b1", type: "message" }, messages: [{ role: "toolResult", toolCallId: "call-bash-1", toolName: "bash", content: [{ type: "text", text: out }], timestamp: 2 }] }, entry("recent2", "x".repeat(180000))];
+		assert.equal(cp.planPrune(again, calls).edits.length, 0, "new prune format idempotent");
+	}
 
 	assert.equal(cp.planPrune([entry("old", "y".repeat(60000)), entry("recent", "x".repeat(180000))]).edits.length, 0, "below minimum savings");
 	assert.equal(cp.planPrune([entry("recent", "x".repeat(180000))]).edits.length, 0, "protected window");
