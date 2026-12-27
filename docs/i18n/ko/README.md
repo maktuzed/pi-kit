@@ -1,0 +1,35 @@
+# pi-kit
+
+🌐 **Languages:** 🇬🇧 [English](../en/README.md) · 🇨🇳 [简体中文](../zh-CN/README.md) · 🇪🇸 [Español](../es/README.md) · 🇯🇵 [日本語](../ja/README.md) · 🇧🇷 [Português (BR)](../pt-BR/README.md) · 🇩🇪 [Deutsch](../de/README.md) · 🇫🇷 [Français](../fr/README.md) · 🇰🇷 [한국어](../../../README.md) · 🇷🇺 [Русский](../ru/README.md) · 🇹🇷 [Türkçe](../tr/README.md)
+
+[Pi](https://github.com/earendil-works/pi) 1.12+용 확장 4개와 스킬 3개를 하나의 패키지로 제공합니다.
+
+| 리소스 | 유형 | 용도 |
+|---|---|---|
+| [`compaction-plus`](../../../compaction-plus/README.md) | 확장 | Pi 엔진 기반 handoff 압축 + 오래된 `read` 제거 및 명령 출력 가지치기. |
+| [`prompt`](../../../prompt/index.ts) | 확장 | 간결한 시스템 프롬프트와 최신 Pi 문서를 가리키는 `pi` 스킬. |
+| [`connect-timeout`](../../../connect-timeout/index.ts) | 확장 | TCP 연결 타임아웃을 10초에서 60초로 증가. |
+| [`thinking-levels`](../../../thinking-levels/index.ts) | 확장 | 선택한 모델이 실제로 지원하는 추론 수준만 표시. |
+| [`rdd`](../../../rdd/SKILL.md) | 스킬 | 결과 중심 개발: 결과 카드, 작업, 시나리오, `todo.py` 추적기. |
+| [`ponytail`](../../../ponytail/SKILL.md) | 스킬 | 불필요한 추상화 없는 최소 완전 diff. |
+| [`write-a-skill`](../../../write-a-skill/SKILL.md) | 스킬, 수동 | Pi 스킬 작성법: 도구형 ≥90% 스크립트, 레시피형 0%. |
+
+## 설치
+
+```bash
+pi install git:github.com/maktuzed/pi-kit
+# Pi에서: /reload
+pi update --extensions        # 업데이트
+pi config                     # 필요한 리소스만 활성화
+```
+
+패키지와 함께 `~/.pi/agent/extensions/` 또는 `~/.pi/agent/skills/`에 로컬 사본을 두지 마세요. Pi가 둘 다 불러옵니다.
+
+## 개발
+
+```bash
+npm test                      # 확장 테스트
+(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
+```
+
+라이선스 — **GPL-3.0-only**. 출처는 [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md)에 있습니다.
