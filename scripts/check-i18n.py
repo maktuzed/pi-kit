@@ -6,7 +6,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "zh-CN", "es", "ja", "pt-BR", "de", "fr", "ko", "ru", "tr"]
-FILES = ["README.md", "docs/i18n/README.md"]
+FILES = ["README.md", "AGENTS.md", "TZ.md", "DIRECTION.md", "docs/i18n/README.md"]
 FILES += [f"docs/i18n/{l}/README.md" for l in LANGS]
 FILES += [f"docs/i18n/{l}/compaction-plus/README.md" for l in LANGS]
 

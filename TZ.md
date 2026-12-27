@@ -1,0 +1,65 @@
+# TZ.md — Technical Specification
+
+This file states goals and requirements only. No tasks, stories or checklists (those live in `TODO.md` once we open a stage).
+
+## 1. Purpose
+
+Replace a broad built-in tool set and a long prompt with a minimal harness:
+
+- **One tool for the model: `bash`** (+ MCP servers we explicitly enable).
+- **Our own utilities, MCP servers and skills** implementing file operations, search, validation, telemetry, and domain workflows.
+- **Implementation language: [Blood](https://github.com/anomalyco/blood)** for all new utilities and MCP servers.
+
+## 2. Functional requirements
+
+### FR-1 — Utility contract
+Every utility is a standalone executable with:
+- one responsibility;
+- plain-text stdin/stdout, structured output only when explicitly requested (`--json`);
+- documented exit codes (0 = success, 2 = bad input, 1 = runtime failure);
+- deterministic behavior — identical input yields identical output;
+- no hidden state; all state is in files or the session log.
+
+### FR-2 — Required utility set (phase 1)
+Replacing built-in `read` / `edit` / `write` / search:
+- `kit-read <path> [offset] [limit]` — read with explicit range and truncation note;
+- `kit-edit <path> --old <text> --new <text>` — exact, unique replacement (exit 2 on ambiguity);
+- `kit-write <path>` — create or overwrite from stdin;
+- `kit-find` / `kit-grep` — thin, documented wrappers over `rg`/`find`.
+
+### FR-3 — Skills
+New skills follow the tool/recipe split:
+- **tool skills:** ≥90% of lines are executable scripts (Blood binaries or scripts), plus tests and planted bad-artifact tests;
+- **recipe skills:** 0% scripts allowed if short and trigger-first.
+
+### FR-4 — MCP servers
+MCP servers are thin adapters over Blood utilities, not parallel implementations. A server exposes the same contract as its CLI counterpart. Enable only servers that are actually needed; do not reintroduce a large tool schema surface.
+
+### FR-5 — Prompt
+The system prompt contains only:
+- the runtime description (short, ~130 words);
+- the list of available utilities/MCP capabilities;
+- the meter line (if enabled).
+Tool schemas, guidelines and rules are not duplicated in the prompt.
+
+## 3. Non-functional requirements
+
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/`:
+- LLM calls, tool calls, errors, total tokens, cache hit rate, pass rate;
+- keep or revert by measured numbers, not by feel.
+
+### NFR-2 — Cache stability
+History stays append-only; no in-place transcript rewriting that breaks the prompt cache. Context hygiene derives from the session log.
+
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working; a bash-only profile is opt-in until verified.
+
+### NFR-4 — Blood pre-alpha awareness
+Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep utilities small and well-tested, and attribute upstream per `THIRD_PARTY_NOTICES.md`.
+
+## 4. Language and toolchain
+
+- New utilities and MCP servers: **Blood** (`blood test`, `blood check`, `blood lint`, `blood build`).
+- Existing extension/test harness: TypeScript/Node (`npm test`) — unchanged until replaced.
+- Documentation: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
