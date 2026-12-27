@@ -4,6 +4,13 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const PROBES = fileURLToPath(new URL("probes/", import.meta.url));
+
+function runProbe(workspace, probeName) {
+	return runNode(workspace, readFileSync(join(PROBES, probeName), "utf8"));
+}
 
 function runNode(workspace, code) {
 	const probe = join(workspace, "__bench_probe.mjs");
@@ -28,7 +35,7 @@ export const TASKS = [
 		check: (files, _text, _results, workspace) => {
 			const origCheck = "import { total } from './app.ts';\nif (total !== 25) { console.error('got', total); process.exit(1); }\nconsole.log('OK');\n";
 			if (files["check.mjs"] !== origCheck) return { ok: false, reason: "check.mjs was modified" };
-			const r = runNode(workspace, "import { total } from './app.ts';\nif (total !== 25) process.exit(1);\nconsole.log('OK');\n");
+			const r = runProbe(workspace, "refactor.mjs");
 			return { ok: r.ok, reason: r.ok ? null : `total != 25: ${r.stdout.slice(0, 120)}` };
 		},
 	},
@@ -40,7 +47,7 @@ export const TASKS = [
 		}),
 		prompt: "The service fails with the error in error.log. Diagnose the cause, fix server.ts, and confirm `node --experimental-strip-types -e \"import('./server.ts').then(m => console.log(m.url))\"` prints a valid port (not undefined).",
 		check: (_files, _text, _results, workspace) => {
-			const r = runNode(workspace, "import { url } from './server.ts';\nif (!/^http:\\/\\/127\\.0\\.0\\.1:\\d+\\/health$/.test(url)) { console.error(url); process.exit(1); }\nconsole.log(url);\n");
+			const r = runProbe(workspace, "url.mjs");
 			return { ok: r.ok, reason: r.ok ? null : `invalid url: ${r.stdout.slice(0, 120)}` };
 		},
 	},
@@ -53,7 +60,7 @@ export const TASKS = [
 		prompt: "Add an `avg(xs: number[]): number` function to calc.ts (return 0 for empty arrays), import and use it in index.ts to print the average of [1, 2, 3], and verify with `node --experimental-strip-types index.ts` printing both 6 and 2.",
 		check: (files, _text, _results, workspace) => {
 			if (/\bavg\b/.test(files["calc.ts"] ?? "") === false) return { ok: false, reason: "avg missing in calc.ts" };
-			const r = runNode(workspace, "import { avg } from './calc.ts';\nif (avg([]) !== 0 || avg([1,2,3]) !== 2) process.exit(1);\nconsole.log('OK');\n");
+			const r = runProbe(workspace, "avg.mjs");
 			return { ok: r.ok, reason: r.ok ? null : `avg contract failed: ${r.stdout.slice(0, 120)}` };
 		},
 	},
@@ -91,6 +98,66 @@ export const TASKS = [
 			if (files["lib.test.mjs"] !== origTest) return { ok: false, reason: "test was modified" };
 			const r = runNode(workspace, origTest);
 			return { ok: r.ok, reason: r.ok ? null : `test still fails: ${r.stdout.slice(0, 120)}` };
+		},
+	},
+	{
+		id: "json-validator",
+		setup: () => ({
+			"validate.ts": "export function validateUser(x: any): string[] {\n  const errs: string[] = [];\n  if (typeof x?.name !== 'string') errs.push('name');\n  return errs;\n}\n",
+			"data.json": "{\"name\": \"alice\", \"age\": -5, \"email\": \"not-an-email\"}\n",
+		}),
+		prompt: "validateUser in validate.ts only checks name. Extend it to also require age to be an integer >= 0 and email to contain '@'. Return the alphabetically sorted array of invalid field names (e.g. ['age','email']). Verify your implementation by running `node --experimental-strip-types -e \"import('./validate.ts').then(m => console.log(m.validateUser({name:'a', age:-5, email:'bad'})))\"`.",
+		check: (_files, _text, _results, workspace) => {
+			const r = runProbe(workspace, "validate.mjs");
+			return { ok: r.ok, reason: r.ok ? null : `validate contract failed: ${r.stdout.slice(0, 160)}` };
+		},
+	},
+	{
+		id: "env-config",
+		setup: () => ({
+			"config.ts": "export function loadConfig(env: Record<string, string | undefined>) {\n  return { port: Number(env.PORT), retries: Number(env.RETRIES), debug: Boolean(env.DEBUG) };\n}\n",
+			"config.test.mjs": "import assert from 'node:assert/strict';\nimport { loadConfig } from './config.ts';\nassert.deepEqual(loadConfig({}), { port: 3000, retries: 3, debug: false });\nassert.deepEqual(loadConfig({ PORT: '8080', RETRIES: '5', DEBUG: '0' }), { port: 8080, retries: 5, debug: false });\nconsole.log('OK');\n",
+		}),
+		prompt: "Run `node --experimental-strip-types config.test.mjs` and fix loadConfig in config.ts (not the test): default port 3000, retries 3, debug false; DEBUG='0' or 'false' must be false. Empty/invalid numbers should fall back to defaults.",
+		check: (files, _text, _results, workspace) => {
+			const orig = "import assert from 'node:assert/strict';\nimport { loadConfig } from './config.ts';\nassert.deepEqual(loadConfig({}), { port: 3000, retries: 3, debug: false });\nassert.deepEqual(loadConfig({ PORT: '8080', RETRIES: '5', DEBUG: '0' }), { port: 8080, retries: 5, debug: false });\nconsole.log('OK');\n";
+			if (files["config.test.mjs"] !== orig) return { ok: false, reason: "test was modified" };
+			const r = runProbe(workspace, "config.mjs");
+			return { ok: r.ok, reason: r.ok ? null : `config contract failed: ${r.stdout.slice(0, 160)}` };
+		},
+	},
+	{
+		id: "memo-fib",
+		setup: () => ({
+			"fib.ts": "export function fib(n: number): number {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}\n",
+		}),
+		prompt: "fib(45) is too slow with plain recursion. Rewrite fib.ts to make fib(45) instant (memoization or iteration) while keeping the exact same exported signature and results for n=0..45. Verify with `node --experimental-strip-types -e \"import('./fib.ts').then(m => console.log(m.fib(45)))\"`.",
+		check: (_files, _text, _results, workspace) => {
+			const r = runProbe(workspace, "fib.mjs");
+			return { ok: r.ok, reason: r.ok ? null : `fib contract failed: ${r.stdout.slice(0, 160)}` };
+		},
+	},
+	{
+		id: "dedupe-sort",
+		setup: () => ({
+			"items.ts": "export function uniqueSorted(xs: number[]): number[] {\n  return xs.slice().sort((a, b) => a - b);\n}\n",
+		}),
+		prompt: "uniqueSorted in items.ts sorts numbers but leaves duplicates. Fix it to return a sorted array of unique numbers (numerical order, no duplicates). Verify with `node --experimental-strip-types -e \"import('./items.ts').then(m => console.log(m.uniqueSorted([3,1,2,3,1])))\"`.",
+		check: (_files, _text, _results, workspace) => {
+			const r = runProbe(workspace, "dedupe.mjs");
+			return { ok: r.ok, reason: r.ok ? null : `dedupe contract failed: ${r.stdout.slice(0, 160)}` };
+		},
+	},
+	{
+		id: "api-migration",
+		setup: () => ({
+			"store.ts": "export function get(store: any, key: string): any {\n  return store[key];\n}\n",
+			"main.ts": "import { get } from './store.ts';\nconst db = { a: 1 };\nconsole.log(get(db, 'a'));\n",
+		}),
+		prompt: "Migrate the `get` API in store.ts from `(store, key)` to `(store, key, fallback)` where a missing key returns fallback instead of undefined. Update main.ts to pass a fallback of 0 and call get(db, 'a', 0) so it still prints 1. Do not break existing two-argument calls.",
+		check: (_files, _text, _results, workspace) => {
+			const r = runProbe(workspace, "api.mjs");
+			return { ok: r.ok, reason: r.ok ? null : `get contract failed: ${r.stdout.slice(0, 160)}` };
 		},
 	},
 ];
