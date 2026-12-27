@@ -12,7 +12,7 @@ Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, 
 
 ## Tasks
 
-- [ ] Telemetry module: per-session JSONL + `setStatus` summary.
+- [x] Telemetry module: `roi/index.ts` (per-session JSONL + `setStatus` summary).
 - [ ] Baseline measurements on current `prompt`.
 - [ ] omp-lite `prompt` candidate.
 - [ ] Before/after comparison; keep or revert.
