@@ -1,6 +1,6 @@
 # pi-plugins
 
-Четыре расширения и два скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
+Четыре расширения и три скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md), [`write-a-skill`](write-a-skill/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
 
 ## Расширения
 
@@ -14,6 +14,8 @@
 Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер, карта уровней рассуждения) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
 
 ## Скиллы
+
+[`write-a-skill/`](write-a-skill/SKILL.md) — ручной (`disable-model-invocation: true`), 22 строки: как писать скиллы Pi без дублей и осадка; для скиллов-инструментов требует ≥90% строк в `scripts/` с exit-кодами и тестами, для скиллов-рецептов — 0% скриптов. Порт из `veschin/skilliosis`, сокращён до сути.
 
 [`ponytail/`](ponytail/SKILL.md) — минимальный полный diff без лишних абстракций, с атрибуцией MIT-оригинала Dietrich Gebert. Видим модели, вызывается по описанию или `/skill:ponytail`.
 
@@ -32,7 +34,7 @@ pi install git:github.com/maktuzed/pi-plugins
 pi update --extensions
 ```
 
-> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/` или `~/.pi/agent/skills/ponytail/` дадут дубль в списке доступных скиллов.
+> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/`, `~/.pi/agent/skills/ponytail/` или `~/.pi/agent/skills/write-a-skill/` дадут дубль в списке доступных скиллов.
 
 Чтобы включить только часть ресурсов, укажите пакет объектом в `~/.pi/agent/settings.json`:
 
@@ -56,4 +58,4 @@ npm test                        # тесты расширений (node --experi
 pi install /path/to/pi-plugins  # локальная проверка клона (после правок — /reload)
 ```
 
-Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT); скилл [`rdd/`](rdd/SKILL.md) перенесён из [veschin/skilliosis](https://github.com/veschin/skilliosis); [`ponytail/`](ponytail/SKILL.md) адаптирован из [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT); скиллы [`rdd/`](rdd/SKILL.md) и [`write-a-skill/`](write-a-skill/SKILL.md) адаптированы из [veschin/skilliosis](https://github.com/veschin/skilliosis); [`ponytail/`](ponytail/SKILL.md) адаптирован из [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

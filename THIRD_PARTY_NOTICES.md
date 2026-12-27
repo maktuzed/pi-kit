@@ -64,3 +64,11 @@ PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS 
 FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+---
+
+`write-a-skill/SKILL.md` is a condensed adaptation of the `write-a-skill` skill from
+https://github.com/veschin/skilliosis by veschin (upstream declares no license).
+The 120-line port was reduced to 22 lines preserving the hard gates, tool/recipe
+class split (>=90% scripts for tool skills), scout/action script rules and live
+Pi verification.
