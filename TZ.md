@@ -60,7 +60,7 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 
 ## 4. Language and toolchain
 
-- New utilities and MCP servers: **Blood** (`blood test`, `blood check`, `blood lint`, `blood build`).
+- New utilities and MCP servers: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). System `blood` 0.0.23 is left untouched for other software.
 - Existing extension/test harness: TypeScript/Node (`npm test`) — unchanged until replaced.
 - Documentation: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
 

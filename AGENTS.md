@@ -8,7 +8,7 @@ Build a minimal Pi harness: **one tool (`bash`) + our own small CLI/MCP utilitie
 
 ## Rules
 
-- **Language for new utilities: Blood.** Use `blood test` in the inner loop; `blood check` + `blood lint` as the finish gate. Read `skills/blood/SKILL.md` from upstream before writing `.blood` code (pre-alpha, no back-compat before 1.0).
+- **Language for new utilities: Blood.** Use `blood-0.0.25` for this project (system `blood` stays 0.0.23 for other software). `blood-0.0.25 test` in the inner loop; `blood-0.0.25 check` + `blood-0.0.25 lint` as the finish gate; `blood-0.0.25 build` -> `bin/blk-*`. Read `skills/blood/SKILL.md` from upstream before writing `.blood` code (pre-alpha, no back-compat before 1.0).
 - **Unix contract:** one utility does one thing; stdin/stdout plain text; explicit exit codes; no hidden state; composable in bash.
 - **Don't duplicate what the model already sees** in tool schemas / request (e.g. tool names in `<tools>`).
 - **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks) or `bench/tb/` (Terminal-Bench Docker). Apply prompt/model-facing changes only on explicit approval.
