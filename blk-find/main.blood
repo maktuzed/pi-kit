@@ -1,10 +1,58 @@
-/// blk-find — list paths under root matching a simple glob (`*`, `prefix*`, `*suffix`).
-/// Contract: stdout = paths (relative to cwd or prefixed with root), one per line; exit 0 = ok, 2 = bad args / missing root, 1 = IO error.
-/// Usage: blk-find <glob> [root]
+/// blk-find v2 — recursive path finder with type, depth, hidden, sort and glob filters.
+/// Contract: exit 0 = ok, 2 = bad args / missing root, 1 = IO error.
+/// Usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden] [--sort]
 namespace blk_find
 
-/// Match a glob with at most one `*` wildcard.
+struct Args {
+    pattern: str,
+    root: str,
+    kind: str,
+    max_depth: Option<u64>,
+    hidden: bool,
+    sort: bool,
+}
+
+fn parse_args(args: Vec<str>) -> Option<Args> {
+    let n = args.len()
+    if n < 1 { return .None }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, kind: str = "a", depth: Option<u64> = .None, hidden: bool = false, sort: bool = false) {
+        if i >= n { break (pattern, root, kind, depth, hidden, sort, true) }
+        let a = args[i]
+        if a == "--hidden" { continue(i + 1, pattern, root, kind, depth, true, sort) }
+        if a == "--sort" { continue(i + 1, pattern, root, kind, depth, hidden, true) }
+        if a == "--type" || a == "--max-depth" {
+            if i + 1 >= n { break (pattern, root, kind, depth, hidden, sort, false) }
+            let v = args[i + 1].clone()
+            if a == "--type" {
+                if v != "f" && v != "d" && v != "a" { break (pattern, root, kind, depth, hidden, sort, false) }
+                continue(i + 2, pattern, root, v, depth, hidden, sort)
+            }
+            let d = std.num.parse_u64(v) catch {
+                std.Malformed | std.Overflow => break (pattern, root, kind, depth, hidden, sort, false)
+            }
+            continue(i + 2, pattern, root, kind, .Some(d), hidden, sort)
+        }
+        if a.starts_with("--") { break (pattern, root, kind, depth, hidden, sort, false) }
+        match pattern {
+            .None => continue(i + 1, .Some(a.clone()), root, kind, depth, hidden, sort),
+            .Some(_) => match root {
+                .None => continue(i + 1, pattern, .Some(a.clone()), kind, depth, hidden, sort),
+                .Some(_) => break (pattern, root, kind, depth, hidden, sort, false),
+            },
+        }
+    }
+    match parsed {
+        (.Some(p), r, k, d, h, s, true) => .Some(Args {
+            pattern: p, root: match r { .Some(x) => x, .None => "." },
+            kind: k, max_depth: d, hidden: h, sort: s,
+        }),
+        _ => .None,
+    }
+}
+
+/// Match glob: `**` (any), `*`, `prefix*`, `*suffix`.
 pub fn glob_match(pattern: str, name: str) -> bool {
+    if pattern == "**" { return true }
     let star = pattern.find("*") catch {
         std.NotFound => return pattern == name
     }
@@ -13,40 +61,53 @@ pub fn glob_match(pattern: str, name: str) -> bool {
     name.starts_with(prefix) && name.ends_with(suffix) && name.len() >= prefix.len() + suffix.len()
 }
 
-/// Collect matching relative paths recursively, skipping hidden entries.
-pub fn walk(dir: str, base: str, pattern: str, mut out: std.Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+/// Recursive walk with depth and kind filters.
+pub fn walk(dir: str, base: str, args: Args, level: u64, mut out: std.Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let beyond = match args.max_depth {
+        .Some(d) => level > d,
+        .None => false,
+    }
+    if beyond { return }
     for entry in std.sys.Fs.list(dir)? {
-        if entry.hidden { continue }
+        if entry.hidden && !args.hidden { continue }
         let rel = if base == "." { entry.name.clone() } else { "${base}/${entry.name}" }
         let full = if dir == "." { entry.name.clone() } else { "${dir}/${entry.name}" }
-        if glob_match(pattern, entry.name) {
+        let is_dir = entry.kind is std.sys.FileKind.Dir
+        let wanted = match args.kind {
+            "f" => !is_dir,
+            "d" => is_dir,
+            _ => true,
+        }
+        if wanted && glob_match(args.pattern, entry.name) {
             out.push(rel.clone())
         }
-        if entry.kind is std.sys.FileKind.Dir {
-            walk(full, rel, pattern, mut out)?
+        if is_dir {
+            walk(full, rel, args, level + 1, mut out)?
         }
     }
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = std.os.args()
-    if args.len() < 1 || args.len() > 2 {
-        std.sys.Stdio.eprintln("blk-find: usage: blk-find <glob> [root]")
-        return 2
+    let args = match parse_args(std.os.args()) {
+        .Some(a) => a,
+        .None => {
+            std.sys.Stdio.eprintln("blk-find: usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden] [--sort]")
+            return 2
+        }
     }
-    let pattern = args[0]
-    let root = if args.len() == 2 { args[1] } else { "." }
-    if !(std.sys.Fs.exists(root) ?? false) {
-        std.sys.Stdio.eprintln("blk-find: no such root: ${root}")
-        return 2
+    let st = std.sys.Fs.stat(args.root) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-find: no such root: ${args.root}")
+            return 2
+        }
     }
     let out = std.Vec.new<str>()
-    let st = std.sys.Fs.stat(root)?
     if st.kind is std.sys.FileKind.File {
-        if glob_match(pattern, root) { out.push(root.clone()) }
+        if glob_match(args.pattern, args.root) { out.push(args.root.clone()) }
     } else {
-        walk(root, root, pattern, mut out)?
+        walk(args.root, args.root, args, 0, mut out)?
     }
+    if args.sort { out.sort() }
     for p in out {
         std.sys.Stdio.write_out("${p}\n")?
     }
@@ -58,8 +119,20 @@ test "exact glob" {
     assert !glob_match("main.blood", "other.blood")
 }
 
-test "prefix and suffix glob" {
+test "prefix suffix and any glob" {
     assert glob_match("blk-*", "blk-read")
     assert glob_match("*.blood", "main.blood")
+    assert glob_match("**", "anything.txt")
     assert !glob_match("blk-*", "read.blk")
+}
+
+test "parses flags" {
+    let a = parse_args(["*.txt", "/tmp", "--type", "f", "--max-depth", "2", "--hidden", "--sort"])
+    assert a is .Some(v) && v.pattern == "*.txt" && v.root == "/tmp" && v.kind == "f" && v.sort && v.hidden
+}
+
+test "rejects bad flags" {
+    assert parse_args(["*.txt", "--type", "x"]) is .None
+    assert parse_args(["*.txt", "--max-depth", "abc"]) is .None
+    assert parse_args([]) is .None
 }

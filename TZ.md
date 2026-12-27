@@ -112,3 +112,15 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 - `--max-bytes N` (default 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling.
 - 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+
+### Production upgrade of all five utilities (v2)
+
+| Utility | Added |
+|---|---|
+| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
+
+`blk-toolkit`: 25 planted bad-artifact tests (updated to v2 exit contract), 94% script lines, 0 diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings; verified in separate bash-only Pi.

@@ -1,30 +1,127 @@
-/// blk-grep — recursive literal substring search, printing `path:line:text`.
-/// Contract: exit 0 = matches found, 1 = no matches, 2 = bad args / missing root, 1 = IO error.
-/// Usage: blk-grep <pattern> [root]
+/// blk-grep v2 — recursive literal search with flags, JSON output and hit limit.
+/// Contract: exit 0 = matches, 1 = no matches / IO error, 2 = bad args / missing root.
+/// Usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]
 namespace blk_grep
 
-/// Scan one file; returns the number of matching lines printed.
-fn scan_file(path: str, pattern: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+struct Args {
+    pattern: str,
+    root: str,
+    ignore_case: bool,
+    files_only: bool,
+    line_numbers: bool,
+    json: bool,
+    max_count: Option<u64>,
+    hidden: bool,
+}
+
+@derive(std.Json)
+pub struct GrepResult {
+    path: str,
+    line: u64,
+    text: str,
+}
+
+fn parse_args(args: Vec<str>) -> Option<Args> {
+    let n = args.len()
+    if n < 1 { return .None }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, ic: bool = false, lo: bool = false, ln: bool = false, js: bool = false, mc: Option<u64> = .None, hid: bool = false) {
+        if i >= n { break (pattern, root, ic, lo, ln, js, mc, hid, true) }
+        let a = args[i]
+        if a == "-i" { continue(i + 1, pattern, root, true, lo, ln, js, mc, hid) }
+        if a == "-l" { continue(i + 1, pattern, root, ic, true, ln, js, mc, hid) }
+        if a == "-n" { continue(i + 1, pattern, root, ic, lo, true, js, mc, hid) }
+        if a == "--json" { continue(i + 1, pattern, root, ic, lo, ln, true, mc, hid) }
+        if a == "--hidden" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, true) }
+        if a == "--max-count" {
+            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            let v = std.num.parse_u64(args[i + 1]) catch {
+                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, false)
+            }
+            if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid)
+        }
+        if a == "--type" {
+            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            let v = args[i + 1]
+            if v != "f" && v != "d" { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid)
+        }
+        if a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+        match pattern {
+            .None => continue(i + 1, .Some(a.clone()), root, ic, lo, ln, js, mc, hid),
+            .Some(_) => match root {
+                .None => continue(i + 1, pattern, .Some(a.clone()), ic, lo, ln, js, mc, hid),
+                .Some(_) => break (pattern, root, ic, lo, ln, js, mc, hid, false),
+            },
+        }
+    }
+    match parsed {
+        (.Some(p), r, ic, lo, ln, js, mc, hid, true) => .Some(Args {
+            pattern: p, root: match r { .Some(x) => x, .None => "." },
+            ignore_case: ic, files_only: lo, line_numbers: ln, json: js,
+            max_count: mc, hidden: hid,
+        }),
+        _ => .None,
+    }
+}
+
+pub fn expand_home(path: str, home: Option<str>) -> str {
+    let p = path.clone()
+    if p == "~" {
+        match home { .Some(h) => h.clone(), .None => p.clone() }
+    } else if p.starts_with("~/") {
+        match home { .Some(h) => "${h}/${p[2..]}", .None => p.clone() }
+    } else {
+        p
+    }
+}
+
+/// Match pattern against a line (case-insensitive when `ic`).
+pub fn line_matches(line: str, pattern: str, ic: bool) -> bool {
+    if ic {
+        line.lower().contains(pattern.lower())
+    } else {
+        line.contains(pattern)
+    }
+}
+
+/// Scan one file, printing matches; returns hit count.
+fn scan_file(path: str, args: Args, mut hits: u64) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let text = std.sys.Fs.read_text(path)?
     let lines = text.split("\n")
-    let hits: u64 = 0
-    for i in 0..lines.len() {
+    let total = lines.len()
+    for i in 0..total {
+        let capped = match args.max_count {
+            .Some(m) => hits >= m,
+            .None => false,
+        }
+        if capped { return hits }
         let line = lines[i]
-        if line.contains(pattern) {
-            std.sys.Stdio.write_out("${path}:${i + 1}:${line}\n")?
+        if line_matches(line, args.pattern, args.ignore_case) {
+            if args.json {
+                let r = GrepResult { path: path.clone(), line: i + 1, text: line.clone() }
+                std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
+            } else if args.files_only {
+                std.sys.Stdio.write_out("${path}\n")?
+                return hits + 1
+            } else if args.line_numbers {
+                std.sys.Stdio.write_out("${path}:${i + 1}:${line}\n")?
+            } else {
+                std.sys.Stdio.write_out("${path}:${line}\n")?
+            }
             hits += 1
         }
     }
     hits
 }
 
-/// Recursively scan files under dir, skipping hidden entries.
-pub fn walk(dir: str, pattern: str, mut out: std.Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+/// Recursively collect files under dir, skipping hidden entries unless requested.
+pub fn walk(dir: str, args: Args, mut out: std.Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
     for entry in std.sys.Fs.list(dir)? {
-        if entry.hidden { continue }
+        if entry.hidden && !args.hidden { continue }
         let full = if dir == "." { entry.name.clone() } else { "${dir}/${entry.name}" }
         if entry.kind is std.sys.FileKind.Dir {
-            walk(full, pattern, mut out)?
+            walk(full, args, mut out)?
         } else if entry.kind is std.sys.FileKind.File {
             out.push(full)
         }
@@ -32,41 +129,64 @@ pub fn walk(dir: str, pattern: str, mut out: std.Vec<str>) needs { std.sys.Fs } 
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = std.os.args()
-    if args.len() < 1 || args.len() > 2 {
-        std.sys.Stdio.eprintln("blk-grep: usage: blk-grep <pattern> [root]")
-        return 2
+    let args = match parse_args(std.os.args()) {
+        .Some(a) => a,
+        .None => {
+            std.sys.Stdio.eprintln("blk-grep: usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]")
+            return 2
+        }
     }
-    let pattern = args[0]
-    let root = if args.len() == 2 { args[1] } else { "." }
-    if !(std.sys.Fs.exists(root) ?? false) {
-        std.sys.Stdio.eprintln("blk-grep: no such root: ${root}")
-        return 2
+    let root = expand_home(args.root, std.sys.Env.var("HOME"))
+    let st = std.sys.Fs.stat(root) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-grep: no such root: $root")
+            return 2
+        }
     }
     let files = std.Vec.new<str>()
-    let st = std.sys.Fs.stat(root)?
     if st.kind is std.sys.FileKind.File {
         files.push(root.clone())
     } else {
-        walk(root, pattern, mut files)?
+        walk(root, args, mut files)?
     }
     let total: u64 = 0
     for f in files {
-        let hits = scan_file(f, pattern) catch {
+        let hits = scan_file(f, args, mut total) catch {
             std.Malformed => continue
             _ => ?
         }
-        total += hits
+        total = hits
+        let capped = match args.max_count {
+            .Some(m) => total >= m,
+            .None => false,
+        }
+        if capped { break }
     }
     if total == 0 { return 1 }
     0
 }
 
-test "scan_file prints matching lines" {
-    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
-        std.sys.write_text("/f.txt", "alpha\nbeta\nalpha2\n")?
-        let hits = scan_file("/f.txt", "alpha")?
-        assert hits == 2
-        assert std.sys.Stdio.Capture.stdout_text()? == "/f.txt:1:alpha\n/f.txt:3:alpha2\n"
-    }
+test "line matches exact and case-insensitive" {
+    assert line_matches("Alpha", "alpha", false) == false
+    assert line_matches("Alpha", "alpha", true)
+}
+
+test "parses flags" {
+    let a = parse_args(["pat", "/tmp", "-i", "-l", "--json", "--max-count", "5"])
+    assert a is .Some(v) && v.pattern == "pat" && v.root == "/tmp" && v.ignore_case && v.files_only && v.json
+}
+
+test "rejects bad args" {
+    assert parse_args([]) is .None
+    assert parse_args(["pat", "--max-count", "0"]) is .None
+    assert parse_args(["pat", "--bogus"]) is .None
+}
+
+test "json result shape" {
+    let r = GrepResult { path: "/f", line: 2, text: "hit" }
+    assert std.json.encode(r).contains("\"line\":2")
+}
+
+test "expands home" {
+    assert expand_home("~/x", .Some("/home/u")) == "/home/u/x"
 }

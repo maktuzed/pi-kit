@@ -1,67 +1,126 @@
-/// blk-edit — exact, unique text replacement in a file.
-/// Contract: exit 0 = ok, 2 = bad args / old text not unique or missing, 1 = IO error.
-/// Usage: blk-edit <path> --old <text> --new <text>
+/// blk-edit v2 — exact, unique text replacement with dry-run and JSON output.
+/// Contract: exit 0 = ok, 2 = bad args / missing file / directory / not writable,
+/// 3 = old text not found, 4 = old text not unique, 1 = IO error.
+/// Usage: blk-edit <path> --old <text> --new <text> [--dry-run] [--json]
 namespace blk_edit
 
-struct Args { path: str, old: str, new: str }
+struct Args {
+    path: str,
+    old: str,
+    new: str,
+    dry_run: bool,
+    json: bool,
+}
 
-/// Parse argv (compiled binary has no argv[0]): path, --old, --new in any order.
+@derive(std.Json)
+pub struct EditResult {
+    path: str,
+    old: str,
+    new: str,
+    dry_run: bool,
+    occurrences: u64,
+}
+
+/// Parse argv (compiled binary has no argv[0]).
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 5 { return .None }
-    let parsed = loop (i: u64 = 0, path: Option<str> = .None, old: Option<str> = .None, new: Option<str> = .None) {
-        if i >= n { break (path, old, new, true) }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, old: Option<str> = .None, new: Option<str> = .None, dry: bool = false, js: bool = false) {
+        if i >= n { break (p, old, new, dry, js, true) }
         let a = args[i]
+        if a == "--dry-run" { continue(i + 1, p, old, new, true, js) }
+        if a == "--json" { continue(i + 1, p, old, new, dry, true) }
         if a == "--old" || a == "--new" {
-            if i + 1 >= n { break (path, old, new, false) }
+            if i + 1 >= n { break (p, old, new, dry, js, false) }
             let v = args[i + 1].clone()
-            if a == "--old" { continue(i + 2, path, .Some(v), new) }
-            continue(i + 2, path, old, .Some(v))
+            if a == "--old" { continue(i + 2, p, .Some(v), new, dry, js) }
+            continue(i + 2, p, old, .Some(v), dry, js)
         }
-        if a.starts_with("--") { break (path, old, new, false) }
-        if path is .Some(_) { break (path, old, new, false) }
-        continue(i + 1, .Some(a.clone()), old, new)
+        if a.starts_with("--") { break (p, old, new, dry, js, false) }
+        if p is .Some(_) { break (p, old, new, dry, js, false) }
+        continue(i + 1, .Some(a.clone()), old, new, dry, js)
     }
     match parsed {
-        (.Some(p), .Some(o), .Some(nw), true) => .Some(Args { path: p, old: o, new: nw }),
+        (.Some(fp), .Some(o), .Some(nw), dry, js, true) =>
+            .Some(Args { path: fp, old: o, new: nw, dry_run: dry, json: js }),
         _ => .None,
     }
 }
 
-/// Replace `old` with `new` only if it occurs exactly once; otherwise .None.
+/// Expand leading `~` to HOME.
+pub fn expand_home(path: str, home: Option<str>) -> str {
+    let p = path.clone()
+    if p == "~" {
+        match home { .Some(h) => h.clone(), .None => p.clone() }
+    } else if p.starts_with("~/") {
+        match home { .Some(h) => "${h}/${p[2..]}", .None => p.clone() }
+    } else {
+        p
+    }
+}
+
+/// Count occurrences of `old` in `text` (non-overlapping).
+pub fn count_occurrences(text: str, old: str) -> u64 {
+    if old.is_empty() { return 0 }
+    loop (rest: str = text, count: u64 = 0) {
+        let pos = rest.find(old) catch {
+            std.NotFound => break count
+        }
+        continue(rest[pos + old.len()..], count + 1)
+    }
+}
+
+/// Replace `old` only when unique; otherwise .None.
 pub fn replace_once(text: str, old: str, new: str) -> Option<str> {
-    if old.is_empty() { return .None }
+    if count_occurrences(text, old) != 1 { return .None }
     let first = text.find(old) catch {
         std.NotFound => return .None
     }
-    let after = text[first + old.len()..]
-    after.find(old) catch {
-        std.NotFound => return .Some("${text[..first]}$new$after")
-    }
-    .None
+    .Some("${text[..first]}$new${text[first + old.len()..]}")
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let args = match parse_args(std.os.args()) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-edit: usage: blk-edit <path> --old <text> --new <text>")
+            std.sys.Stdio.eprintln("blk-edit: usage: blk-edit <path> --old <text> --new <text> [--dry-run] [--json]")
             return 2
         }
     }
-    if !(std.sys.Fs.exists(args.path) ?? false) {
-        std.sys.Stdio.eprintln("blk-edit: no such file: ${args.path}")
+    let path = expand_home(args.path, std.sys.Env.var("HOME"))
+    let st = std.sys.Fs.stat(path) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-edit: no such path: $path")
+            return 2
+        }
+    }
+    if st.kind is std.sys.FileKind.Dir {
+        std.sys.Stdio.eprintln("blk-edit: is a directory: $path")
         return 2
     }
-    let text = std.sys.Fs.read_text(args.path)?
-    let updated = match replace_once(text, args.old, args.new) {
-        .Some(s) => s,
-        .None => {
-            std.sys.Stdio.eprintln("blk-edit: old text not found or not unique")
-            return 2
+    let text = std.sys.Fs.read_text(path)?
+    let count = count_occurrences(text, args.old)
+    if count == 0 {
+        std.sys.Stdio.eprintln("blk-edit: old text not found")
+        return 3
+    }
+    if count > 1 {
+        std.sys.Stdio.eprintln("blk-edit: old text not unique ($count occurrences)")
+        return 4
+    }
+    let res = EditResult {
+        path: path.clone(), old: args.old.clone(), new: args.new.clone(),
+        dry_run: args.dry_run, occurrences: count,
+    }
+    if args.json {
+        std.sys.Stdio.write_out("${std.json.encode(res)}\n")?
+    }
+    if !args.dry_run {
+        match replace_once(text, args.old, args.new) {
+            .Some(updated) => std.sys.write_text(path, updated)?,
+            .None => return 4,
         }
     }
-    std.sys.write_text(args.path, updated)?
     0
 }
 
@@ -85,7 +144,32 @@ test "rejects empty old text" {
     assert replace_once("abc", "", "y") is .None
 }
 
+test "counts occurrences" {
+    assert count_occurrences("aaa", "a") == 3
+    assert count_occurrences("abc", "z") == 0
+    assert count_occurrences("a", "") == 0
+}
+
 test "parses flags" {
     let a = parse_args(["/tmp/f.txt", "--new", "B", "--old", "A"])
-    assert a is .Some(v) && v.path == "/tmp/f.txt" && v.old == "A" && v.new == "B"
+    assert a is .Some(v) && v.path == "/tmp/f.txt" && v.old == "A" && v.new == "B" && !v.dry_run
+}
+
+test "parses dry-run and json" {
+    let a = parse_args(["/tmp/f.txt", "--old", "A", "--new", "B", "--dry-run", "--json"])
+    assert a is .Some(v) && v.dry_run && v.json
+}
+
+test "rejects bad args" {
+    assert parse_args(["/tmp/f.txt", "--old", "A"]) is .None
+    assert parse_args([]) is .None
+}
+
+test "expands home" {
+    assert expand_home("~/a.txt", .Some("/home/u")) == "/home/u/a.txt"
+}
+
+test "json result shape" {
+    let r = EditResult { path: "/f", old: "A", new: "B", dry_run: true, occurrences: 1 }
+    assert std.json.encode(r).contains("\"dry_run\":true")
 }

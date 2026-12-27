@@ -37,7 +37,11 @@ case "$cmd" in
     fi
     ;;
   write)
-    [[ $# -eq 1 ]] || { printf 'blk-toolkit: write needs exactly one <path>\n' >&2; exit 2; }
+    [[ $# -ge 1 ]] || { printf 'blk-toolkit: write needs <path>\n' >&2; exit 2; }
+    if [[ "$1" == --* ]]; then
+      printf 'blk-toolkit: write needs <path> first\n' >&2
+      exit 2
+    fi
     if [[ -e "$1" && ! -w "$1" ]]; then
       printf 'blk-toolkit: target is not writable: %s\n' "$1" >&2
       exit 2

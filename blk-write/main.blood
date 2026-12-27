@@ -1,22 +1,74 @@
-/// blk-write — create or overwrite a file from stdin, verbatim.
-/// Contract: exit 0 = ok, 2 = bad args, 1 = IO / malformed UTF-8 error.
-/// Usage: blk-write <path>
+/// blk-write v2 — create or overwrite a file from stdin, verbatim, with optional backup.
+/// Contract: exit 0 = ok, 2 = bad args / parent missing / not writable, 1 = IO / malformed UTF-8.
+/// Usage: blk-write <path> [--dry-run] [--json] [--backup]
 namespace blk_write
 
-/// Parse argv (compiled binary has no argv[0]): exactly one non-flag path.
-fn parse_args(args: Vec<str>) -> Option<str> {
+struct Args { path: str, dry_run: bool, json: bool, backup: bool }
+
+@derive(std.Json)
+pub struct WriteResult { path: str, bytes: u64, existed: bool, dry_run: bool, backup: str }
+
+fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
-    if n != 1 { return .None }
-    let a = args[0]
-    if a.starts_with("--") { return .None }
-    .Some(a.clone())
+    if n < 1 { return .None }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, dry: bool = false, js: bool = false, bak: bool = false) {
+        if i >= n { break (p, dry, js, bak, true) }
+        let a = args[i]
+        if a == "--dry-run" { continue(i + 1, p, true, js, bak) }
+        if a == "--json" { continue(i + 1, p, dry, true, bak) }
+        if a == "--backup" { continue(i + 1, p, dry, js, true) }
+        if a.starts_with("--") || p is .Some(_) { break (p, dry, js, bak, false) }
+        continue(i + 1, .Some(a.clone()), dry, js, bak)
+    }
+    match parsed {
+        (.Some(fp), dry, js, bak, true) => .Some(Args { path: fp, dry_run: dry, json: js, backup: bak }),
+        _ => .None,
+    }
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let path = match parse_args(std.os.args()) {
-        .Some(p) => p,
+pub fn expand_home(path: str, home: Option<str>) -> str {
+    let p = path.clone()
+    if p == "~" {
+        match home { .Some(h) => h.clone(), .None => p.clone() }
+    } else if p.starts_with("~/") {
+        match home { .Some(h) => "${h}/${p[2..]}", .None => p.clone() }
+    } else {
+        p
+    }
+}
+
+pub fn parent_of(path: str) -> str {
+    let slash = path.rfind("/") catch {
+        std.NotFound => return "."
+    }
+    if slash == 0 { "/" } else { path[..slash] }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let args = match parse_args(std.os.args()) {
+        .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-write: usage: blk-write <path>")
+            std.sys.Stdio.eprintln("blk-write: usage: blk-write <path> [--dry-run] [--json] [--backup]")
+            return 2
+        }
+    }
+    let path = expand_home(args.path, std.sys.Env.var("HOME"))
+    let parent = parent_of(path)
+    let pst = std.sys.Fs.stat(parent) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-write: missing parent dir: $parent")
+            return 2
+        }
+    }
+    if !(pst.kind is std.sys.FileKind.Dir) {
+        std.sys.Stdio.eprintln("blk-write: parent is not a directory: $parent")
+        return 2
+    }
+    let existed = std.sys.Fs.exists(path) ?? false
+    if existed {
+        let st = std.sys.Fs.stat(path)?
+        if st.kind is std.sys.FileKind.Dir {
+            std.sys.Stdio.eprintln("blk-write: is a directory: $path")
             return 2
         }
     }
@@ -27,22 +79,50 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
             return 1
         }
     }
-    std.sys.write_text(path, text)?
+    let backup = if args.backup && existed && !args.dry_run {
+        let bak = "${path}.bak"
+        std.sys.write_text(bak, std.sys.Fs.read_text(path)?)?
+        bak
+    } else {
+        ""
+    }
+    if !args.dry_run {
+        std.sys.write_text(path, text)?
+    }
+    if args.json {
+        let res = WriteResult { path: path, bytes: bytes_len(text), existed: existed, dry_run: args.dry_run, backup: backup }
+        std.sys.Stdio.write_out("${std.json.encode(res)}\n")?
+    }
     0
 }
 
+fn bytes_len(s: str) -> u64 {
+    let b = std.bytes.of_str(s)
+    b.len()
+}
+
 test "parses one path" {
-    assert parse_args(["/tmp/out.txt"]) is .Some("/tmp/out.txt")
+    let a = parse_args(["/tmp/out.txt"])
+    assert a is .Some(v) && v.path == "/tmp/out.txt" && !v.dry_run && !v.json && !v.backup
 }
 
-test "rejects missing path" {
+test "parses all flags" {
+    let a = parse_args(["/tmp/out.txt", "--dry-run", "--json", "--backup"])
+    assert a is .Some(v) && v.dry_run && v.json && v.backup
+}
+
+test "rejects bad args" {
     assert parse_args([]) is .None
-}
-
-test "rejects extra path" {
     assert parse_args(["/tmp/a", "/tmp/b"]) is .None
+    assert parse_args(["--force"]) is .None
 }
 
-test "rejects flag as path" {
-    assert parse_args(["--force"]) is .None
+test "parent of path" {
+    assert parent_of("/a/b/c.txt") == "/a/b"
+    assert parent_of("c.txt") == "."
+    assert parent_of("/c.txt") == "/"
+}
+
+test "expands home" {
+    assert expand_home("~/a.txt", .Some("/home/u")) == "/home/u/a.txt"
 }

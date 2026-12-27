@@ -40,7 +40,15 @@ check "write ok" 0 bash -c "printf 'READY\n' | bash '$SCRIPT' write '$TMP/out.tx
 [[ "$(cat "$TMP/out.txt")" == "READY" ]] || { printf 'FAIL write content\n' >&2; fail=$((fail + 1)); } || pass=$((pass + 1))
 check "edit ok" 0 bash "$SCRIPT" edit "$TMP/out.txt" --old READY --new DONE
 printf 'a a\n' > "$TMP/dup.txt"
-check "edit duplicate" 2 bash "$SCRIPT" edit "$TMP/dup.txt" --old a --new b
+check "edit duplicate" 4 bash "$SCRIPT" edit "$TMP/dup.txt" --old a --new b
+check "edit not found" 3 bash "$SCRIPT" edit "$TMP/dup.txt" --old ZZZ --new b
+check "edit dry-run" 0 bash "$SCRIPT" edit "$TMP/out.txt" --old DONE --new OK --dry-run --json
+check "read json" 0 bash "$SCRIPT" read "$TMP/f.txt" --json
+check "read truncated" 0 bash "$SCRIPT" read "$TMP/f.txt" --max-bytes 4
+check "write json" 0 bash -c "printf 'OK\n' | bash '$SCRIPT' write '$TMP/j.txt' --json"
+check "grep json" 0 bash "$SCRIPT" grep beta "$TMP/f.txt" --json
+check "grep max-count" 0 bash "$SCRIPT" grep a "$TMP/f.txt" --max-count 1
+check "find sorted" 0 bash "$SCRIPT" find "*.txt" "$TMP" --sort
 check "find ok" 0 bash "$SCRIPT" find '*.txt' "$TMP"
 check "grep hit" 0 bash "$SCRIPT" grep beta "$TMP/f.txt"
 check "grep miss" 1 bash "$SCRIPT" grep ZZZ "$TMP/f.txt"
