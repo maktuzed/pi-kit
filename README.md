@@ -1,6 +1,9 @@
 # pi-kit
 
-🌐 **Languages:** 🇬🇧 [English](docs/i18n/en/README.md) · 🇨🇳 [简体中文](docs/i18n/zh-CN/README.md) · 🇪🇸 [Español](docs/i18n/es/README.md) · 🇯🇵 [日本語](docs/i18n/ja/README.md) · 🇧🇷 [Português (BR)](docs/i18n/pt-BR/README.md) · 🇩🇪 [Deutsch](docs/i18n/de/README.md) · 🇫🇷 [Français](docs/i18n/fr/README.md) · 🇰🇷 [한국어](docs/i18n/ko/README.md) · 🇷🇺 [Русский](docs/i18n/ru/README.md) · 🇹🇷 [Türkçe](docs/i18n/tr/README.md)
+<p align="center">🌐 <b>In 10 languages</b></p>
+<p align="center">
+<a href="docs/i18n/en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="en"/></a> <a href="docs/i18n/zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="zh-CN"/></a> <a href="docs/i18n/es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="es"/></a> <a href="docs/i18n/ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="ja"/></a> <a href="docs/i18n/pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="pt-BR"/></a> <a href="docs/i18n/de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="de"/></a> <a href="docs/i18n/fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="fr"/></a> <a href="docs/i18n/ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="ko"/></a> <a href="docs/i18n/ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="ru"/></a> <a href="docs/i18n/tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="tr"/></a>
+</p>
 
 Четыре расширения и три скилла для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном пакете.
 
