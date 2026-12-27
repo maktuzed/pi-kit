@@ -55,7 +55,10 @@ export default function connectTimeout(pi: ExtensionAPI): void {
 	let currentIdle: number | undefined;
 
 	const apply = async (): Promise<void> => {
-		const { parseHttpIdleTimeoutMs, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = await piHttp;
+		let piHttpMod: any;
+		try { piHttpMod = await piHttp; } catch { return; }
+		const { parseHttpIdleTimeoutMs, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = piHttpMod;
+		if (typeof parseHttpIdleTimeoutMs !== "function") return;
 		let raw: unknown;
 		try { raw = pi.getSettings().httpIdleTimeoutMs; } catch { raw = undefined; }
 		const idle = parseHttpIdleTimeoutMs(raw) ?? DEFAULT_HTTP_IDLE_TIMEOUT_MS;

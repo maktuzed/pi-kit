@@ -1,6 +1,9 @@
 # compaction-plus
 
-🌐 **Languages:** 🇬🇧 [English](../../en/README.md) · 🇨🇳 [简体中文](../../zh-CN/README.md) · 🇪🇸 [Español](../../es/README.md) · 🇯🇵 [日本語](../../ja/README.md) · 🇧🇷 [Português (BR)](../../pt-BR/README.md) · 🇩🇪 [Deutsch](../../de/README.md) · 🇫🇷 [Français](../../fr/README.md) · 🇰🇷 [한국어](../../ko/README.md) · 🇷🇺 [Русский](../README.md) · 🇹🇷 [Türkçe](../../tr/README.md)
+<p align="center">🌐 <b>На 10 языках</b></p>
+<p align="center">
+<a href="../../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
+</p>
 
 Handoff-компакция и гигиена живого контекста в одном расширении. Настроек нет; тесты — `npm test` из корня репозитория.
 
