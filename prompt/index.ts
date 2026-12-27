@@ -21,11 +21,11 @@ import {
  *   when content changes.
  */
 const RULES = [
-  "Every turn costs: batch independent calls; named file -> read on turn 1 (no ls/cat/git log); never re-read content in context.",
-  "Single-pass edits: batch all known edits once; read before editing, never re-read to confirm.",
-  "Verify once after last edit with the cheapest covering check; no full suite when a narrow test covers it.",
+  "Verify done with observed output; never pass off stubs or hidden errors as done.",
+  "Read a file before editing it.",
+  "Batch independent tool calls in one turn.",
   "After two failures, diagnose the root cause before retrying.",
-  "Verify done with observed output; never pass off stubs or hidden errors as done. Stay in scope; propose extras, don't start them.",
+  "Stay in scope and match conventions; propose extras, don't start them.",
 ];
 
 function renderSkill(): string {
@@ -49,10 +49,7 @@ export default function prompt(pi: ExtensionAPI): void {
   pi.on("before_agent_start", (event) => {
     const o = event.systemPromptOptions;
     if (o.customPrompt) return;
-    const active = (o.selectedTools ?? []).filter((t: string) => !(o.hiddenTools ?? []).includes(t));
-    const snippets = (o.toolSnippets ?? {}) as Record<string, string>;
-    const lines = active.map((t: string) => snippets[t] && `- ${t}: ${snippets[t]}`).filter(Boolean);
-    o.sections.tools = lines.length ? lines.join("\n") : "Tools are declared in the request.";
+    o.sections.tools = "Tools are declared in the request.";
     o.sections.docs = 'Pi docs: use the "pi" skill before working on Pi itself.';
     delete o.toolGuidelines.edit;
     o.promptGuidelines = [...o.promptGuidelines, ...RULES];

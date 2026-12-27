@@ -530,8 +530,6 @@ async function testPrompt() {
   const baseOptions = () => ({
     customPrompt: undefined,
     sections: { docs: "old", tools: "old" },
-    selectedTools: ["read", "edit"],
-    toolSnippets: { read: "Read file contents", edit: "Exact text edits" },
     toolGuidelines: { read: ["r"], bash: ["PI_* hint"], edit: ["e"], write: ["w"], customTool: ["keep me"] },
     promptGuidelines: ["User rule"],
   });
@@ -540,12 +538,12 @@ async function testPrompt() {
     assert.deepEqual(Object.keys(h.handlers).sort(), ["before_agent_start", "resources_discover"]);
     const o = baseOptions();
     assert.equal(await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx()), undefined);
-    assert.ok(o.sections.tools.includes("- read:"), "tool-aware inventory from Pi snippets");
+    assert.equal(o.sections.tools, "Tools are declared in the request.");
     assert.ok(o.sections.docs.includes('"pi" skill'));
     assert.deepEqual(o.toolGuidelines, { read: ["r"], bash: ["PI_* hint"], write: ["w"], customTool: ["keep me"] });
     assert.equal(o.promptGuidelines[0], "User rule");
-    assert.equal(o.promptGuidelines.length, 6, "5 engineering rules appended");
-    assert.ok(o.promptGuidelines.slice(1).every(r => r.length < 140), "rules stay compact");
+    assert.equal(o.promptGuidelines.length, 6, "5 compact engineering rules appended");
+    assert.ok(o.promptGuidelines.slice(1).every(r => r.length < 85), "rules are compact");
 
     const custom = { ...baseOptions(), customPrompt: "mine" };
     await h.emit("before_agent_start", { systemPromptOptions: custom }, mockCtx());
