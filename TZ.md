@@ -22,10 +22,10 @@ Every utility is a standalone executable with:
 
 ### FR-2 — Required utility set (phase 1)
 Replacing built-in `read` / `edit` / `write` / search:
-- `kit-read <path> [offset] [limit]` — read with explicit range and truncation note;
-- `kit-edit <path> --old <text> --new <text>` — exact, unique replacement (exit 2 on ambiguity);
-- `kit-write <path>` — create or overwrite from stdin;
-- `kit-find` / `kit-grep` — thin, documented wrappers over `rg`/`find`.
+- `blood-read <path> [offset] [limit]` — read with explicit range and truncation note;
+- `blood-edit <path> --old <text> --new <text>` — exact, unique replacement (exit 2 on ambiguity);
+- `blood-write <path>` — create or overwrite from stdin;
+- `blood-find` / `blood-grep` — thin, documented wrappers over `rg`/`find`.
 
 ### FR-3 — Skills
 New skills follow the tool/recipe split:
