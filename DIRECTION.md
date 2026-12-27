@@ -15,3 +15,5 @@ Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, 
 - [x] Telemetry module: `roi/index.ts` (per-session JSONL + `setStatus` summary).
 - [x] Baseline: 715 prompt tokens (rules 158, tools 13, docs 18) + 221 tokens of 4 visible skill descriptions.
 - [x] omp-lite `prompt` candidate tested A/B on `farm-16k/deepseek-v4.1-flash-free` (4 tasks): 12 vs 14 LLM calls, 34,297 vs 41,598 tokens, 4.7s vs 5.6s, cache hit 81% vs 89%. Reverted: +104 prompt tokens did not save turns.
+
+- [x] Docker-backed Terminal-Bench mode (`bench/tb/`, 5 real tasks, upstream pytest): baseline 5/5, 20 calls, 81,504 tokens, 57% cache vs omp-lite 5/5, 22 calls, 96,521 tokens (+18.4%), 51% cache. Baseline kept.
