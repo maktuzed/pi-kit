@@ -141,3 +141,7 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 | ms | 689,352 | 762,953 | +10.7% |
 
 v2 utilities won on quality at effectively equal token cost; production tool set unchanged pending owner decision.
+
+### blk-grep v3
+- Added `-C N` / `-A N` / `-B N` context lines (`path:sep:line:text`, `:` for match, `-` for context), `--count`, `--json` for context lines.
+- `blk-toolkit` + `bench/blk-prompt.txt` updated; 27 planted bad-artifact tests, 6 Blood unit tests, 0 lint findings.

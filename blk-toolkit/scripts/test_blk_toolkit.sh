@@ -59,5 +59,8 @@ chmod 444 "$TMP/ro.txt"
 check "edit read-only" 2 bash "$SCRIPT" edit "$TMP/ro.txt" --old locked --new open
 check "write read-only" 2 bash -c "printf 'x' | bash '$SCRIPT' write '$TMP/ro.txt'"
 
+check "grep context" 0 bash "$SCRIPT" grep beta "$TMP/f.txt" -C 1 -n
+check "grep count" 0 bash "$SCRIPT" grep beta "$TMP/f.txt" --count
+
 printf 'blk-toolkit tests: %s passed, %s failed\n' "$pass" "$fail"
 [[ "$fail" -eq 0 ]]

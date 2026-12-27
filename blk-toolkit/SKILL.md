@@ -4,4 +4,4 @@ description: "Use when inspecting, searching or verifying files with the Blood-b
 ---
 # blk-toolkit
 
-Run `scripts/blk-toolkit.sh` with absolute paths. Exit: `0` ok (`grep` found), `1` no matches / IO error, `2` bad args / missing target / ambiguous edit. Commands: `read <path> [--offset N] [--limit N]`, `edit <path> --old <text> --new <text>`, `write <path>` (stdin), `find <glob> [root]`, `grep <pattern> [root]`. Report observed stdout and exit code; never duplicate tool schemas in prose.
+Run `scripts/blk-toolkit.sh` with absolute paths. Exit: `0` ok (`grep` found), `1` no matches / IO error, `2` bad args / missing target / ambiguous edit. Commands: `read <path> [--offset N] [--limit N]`, `edit <path> --old <text> --new <text>`, `write <path>` (stdin), `find <glob> [root]`, `grep <pattern> [root] [-i] [-l] [-n] [-C N] [-A N] [-B N] [--count] [--json] [--max-count N] [--hidden]`. Report observed stdout and exit code; never duplicate tool schemas in prose.
