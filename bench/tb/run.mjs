@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Docker-backed Terminal-Bench runner for Pi.
+ * Usage: node bench/tb/run.mjs --variant baseline --out /tmp/tb-a.json [--tasks hello-world,...]
+ *
+ * Requires: docker, node bench/tb/sync.mjs <terminal-bench.tar.gz> once,
+ * and ~/.pi/agent/models.json with the provider used by the benchmark.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL(".", import.meta.url));
+const dataDir = join(root, "data");
+if (!existsSync(dataDir)) {
+	console.error("Missing bench/tb/data — run: node bench/tb/sync.mjs <terminal-bench.tar.gz>");
+	process.exit(2);
+}
+const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) =>
+	a.startsWith("--") ? [a.slice(2), arr[i + 1]?.startsWith("--") ? true : arr[i + 1]] : [null, null],
+).filter(([k]) => k));
+
+const out = args.out ?? "bench/tb/last.json";
+const variant = args.variant ?? "baseline";
+const model = args.model ?? process.env.BENCH_MODEL ?? "farm-16k/deepseek-v4.1-flash-free";
+const piBin = args["pi-bin"] ?? process.env.BENCH_PI_BIN ?? "/nix/store/lnb025c9cw3w19b185gga4yk4n0cix4y-pi-1.12.0/bin/pi";
+const nixStore = join(piBin, "..", "..", "..");
+const tasks = (args.tasks ?? readFileSync(join(root, "tasks.txt"), "utf8").trim())
+	.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+const settingsJson = JSON.stringify({ packages: ["git:github.com/maktuzed/pi-kit"] });
+const BASE_PROMPT = `You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.
+<tools>
+- read: Read file contents
+- bash: Execute bash commands (ls, grep, find, etc.)
+- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call
+- write: Create or overwrite files
+</tools>
+<rules>
+- Use bash for file operations like ls, rg, find
+- Use read to examine files instead of cat or sed.
+- Use write only for new files or complete rewrites.
+- Verify done with observed output; never pass off stubs or hidden errors as done.
+- Read a file before editing it.
+- Batch independent tool calls in one turn.
+- After two failures, diagnose the root cause before retrying.
+- Stay in scope and match conventions; propose extras, don't start them.
+- Be concise in your responses
+- Show file paths clearly when working with files
+</rules>
+<docs>
+Pi docs: use the "pi" skill before working on Pi itself.
+</docs>`;
+const modelsJson = readFileSync(join(homedir(), ".pi/agent/models.json"), "utf8");
+
+function sh(cmd, cmdArgs, opts = {}) {
+	return execFileSync(cmd, cmdArgs, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...opts });
+}
+function instructionOf(taskDir) {
+	const raw = readFileSync(join(taskDir, "task.yaml"), "utf8");
+	const m = raw.match(/^instruction:\s*\|-?\s*\n((?:[ \t]+.*\n?)+)/m);
+	if (!m) throw new Error(`no instruction in ${taskDir}`);
+	return m[1].split("\n").map((l) => l.replace(/^[ \t]+/, "")).join("\n").trim();
+}
+function systemPromptFor() {
+	if (variant === "baseline") return BASE_PROMPT;
+	if (variant.startsWith("file:")) return readFileSync(variant.slice(5), "utf8");
+	if (variant === "omp-lite") {
+		return BASE_PROMPT + "\n\n" + `Every turn costs: batch independent calls; named file -> read on turn 1 (no ls/cat/git log); never re-read content in context.\n` +
+			`Single-pass edits: batch all known edits once; read before editing, never re-read to confirm.\n` +
+			`Verify once after last edit with the cheapest covering check; no full suite when a narrow test covers it.\n` +
+			`After two failures, diagnose the root cause before retrying.\n` +
+			`Verify done with observed output; never pass off stubs or hidden errors as done. Stay in scope; propose extras, don't start them.`;
+	}
+	throw new Error(`unknown variant: ${variant}`);
+}
+function parsePiJsonl(text) {
+	const stats = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, calls: 0, tools: 0, errors: 0, promptTokens: 0 };
+	for (const line of text.split("\n")) {
+		if (!line.startsWith("{")) continue;
+		let e;
+		try { e = JSON.parse(line); } catch { continue; }
+		if (e.type === "agent_end" && e.messages?.[0]?.sections) {
+			stats.promptTokens = Math.round(JSON.stringify(e.messages[0].sections).length / 4);
+		}
+		if (e.type === "message_end" && e.message?.role === "assistant" && e.message.usage) {
+			const u = e.message.usage;
+			stats.calls++; stats.input += u.input ?? 0; stats.output += u.output ?? 0;
+			stats.cacheRead += u.cacheRead ?? 0; stats.cacheWrite += u.cacheWrite ?? 0;
+		}
+		if (e.type === "tool_execution_end") { stats.tools++; if (e.isError) stats.errors++; }
+	}
+	return stats;
+}
+
+const rows = [];
+for (const task of tasks) {
+	const taskDir = join(dataDir, task);
+	if (!existsSync(taskDir)) throw new Error(`task not synced: ${task}`);
+	const image = `pi-bench-tb-${task}`.toLowerCase();
+	const container = `pi-bench-run-${task}-${Date.now()}`;
+	const instruction = instructionOf(taskDir);
+	const t0 = Date.now();
+	let pass = false, fail = null, pi = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, calls: 0, tools: 0, errors: 0, promptTokens: 0 };
+	try {
+		sh("docker", ["build", "-q", "-t", image, taskDir], { stdio: "pipe" });
+		// Keep the container alive with the task's own environment; /tests holds upstream pytest tests.
+		sh("docker", ["run", "-d", "--name", container, "--network=host",
+			"-v", `${nixStore}:/nix/store:ro`,
+			"-v", `${join(homedir(), ".pi/agent/models.json")}:/root/.pi/agent/models.json:ro`,
+			"-e", "PI_CODING_AGENT_DIR=/root/.pi/agent",
+			image, "sh", "-c", "sleep infinity"], { stdio: "pipe" });
+		sh("docker", ["exec", "-w", "/app", container, "mkdir", "-p", "/root/.pi/agent", "/tests"]);
+		sh("docker", ["exec", "-w", "/app", container, "cp", "/dev/stdin", "/root/.pi/agent/settings.json"],
+			{ input: settingsJson });
+		// Copy the whole tests/ directory (test_outputs.py plus any fixtures) and the harness test script.
+		sh("docker", ["cp", `${join(taskDir, "tests")}/.`, `${container}:/tests`]);
+		sh("docker", ["cp", `${join(taskDir, "run-tests.sh")}`, `${container}:/app/run-tests.sh`]);
+		// Run Pi on the task instruction.
+		let piLog = "";
+		try {
+			const sys = systemPromptFor();
+			piLog = sh("docker", ["exec", "-w", "/app", "-e", "PI_CODING_AGENT_DIR=/root/.pi/agent", container,
+				piBin, "-p", "--mode", "json", "--no-extensions",
+				"--model", model, "--thinking", "off", ...(sys ? ["--system-prompt", sys] : []),
+				instruction], { maxBuffer: 64 * 1024 * 1024 });
+			pi = parsePiJsonl(piLog);
+		} catch (err) {
+			piLog = `${err.stdout ?? ""}${err.stderr ?? ""}`;
+			pi = parsePiJsonl(piLog);
+			fail = `pi exited nonzero: ${String(err.stderr ?? "").slice(0, 200)}`;
+		}
+		// Run upstream test script via its pytest parser.
+		try {
+			sh("docker", ["exec", "-w", "/app", "-e", "TEST_DIR=/tests", container, "bash", "/app/run-tests.sh"], { stdio: "pipe" });
+			pass = fail === null;
+		} catch (err) {
+			pass = false;
+			fail = fail ?? `tests failed: ${String(err.stdout ?? err.stderr ?? "").slice(-1200)}`;
+		}
+	} catch (err) {
+		pass = false;
+		fail = String(err.stderr ?? err.message ?? err).slice(0, 300);
+	} finally {
+		sh("docker", ["rm", "-f", container], { stdio: "pipe" });
+	}
+	const total = pi.input + pi.output + pi.cacheRead;
+	rows.push({ task, pass, fail, ...pi, total, ms: Date.now() - t0 });
+	console.log(`${task.padEnd(22)} ${pass ? "PASS" : "FAIL"}  calls=${pi.calls} tools=${pi.tools} tok=${total} ${Date.now() - t0}ms${fail ? ` (${fail.slice(0, 100)})` : ""}`);
+}
+
+const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
+const report = {
+	variant, mode: "terminal-bench-docker", provider: model.split("/")[0], model: model.split("/").slice(1).join("/"),
+	repeats: 1, generatedAt: new Date().toISOString(),
+	summary: {
+		passed: rows.filter((r) => r.pass).length, total: rows.length,
+		promptTokens: rows[0]?.promptTokens ?? 0, calls: sum("calls"), tools: sum("tools"), errors: sum("errors"),
+		input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"),
+		totalTokens: sum("total"), ms: sum("ms"),
+		cacheHitRate: sum("cacheRead") + sum("input") > 0
+			? Math.round(sum("cacheRead") / (sum("cacheRead") + sum("input")) * 100) : 0,
+	},
+	rows,
+};
+writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
+console.log("\nSUMMARY", report.summary);
+console.log("Saved", out);
