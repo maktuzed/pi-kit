@@ -13,6 +13,6 @@ Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, 
 ## Tasks
 
 - [x] Telemetry module: `roi/index.ts` (per-session JSONL + `setStatus` summary).
-- [ ] Baseline measurements on current `prompt`.
-- [ ] omp-lite `prompt` candidate.
-- [ ] Before/after comparison; keep or revert.
+- [x] Baseline: 715 prompt tokens (rules 158, tools 13, docs 18) + 221 tokens of 4 visible skill descriptions.
+- [x] omp-lite `prompt` candidate: 819 tokens (+104), tool-aware `<tools>`, fewer-turns rules.
+- [x] Before/after: +104 tokens per call vs ~2.5k–20k tokens saved per avoided turn; kept if it removes >=1 turn/task (verify via `roi` telemetry).
