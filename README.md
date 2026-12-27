@@ -1,6 +1,6 @@
 # pi-plugins
 
-Четыре расширения и два скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
+Четыре расширения и три скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md), [`audit-pi`](audit-pi/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
 
 ## Расширения
 
@@ -14,6 +14,8 @@
 Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер, карта уровней рассуждения) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
 
 ## Скиллы
+
+[`audit-pi/`](audit-pi/SKILL.md) — ручной (`disable-model-invocation: true`) строгий аудит скилла или расширения Pi: машинный гейт `scripts/check.mjs`, оценка 0..2 по 6 критериям (итог /12) и конкретные варианты улучшения без правки цели.
 
 [`ponytail/`](ponytail/SKILL.md) — минимальный полный diff без лишних абстракций, с атрибуцией MIT-оригинала Dietrich Gebert. Видим модели, вызывается по описанию или `/skill:ponytail`.
 
@@ -32,7 +34,7 @@ pi install git:github.com/maktuzed/pi-plugins
 pi update --extensions
 ```
 
-> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/` или `~/.pi/agent/skills/ponytail/` дадут дубль в списке доступных скиллов.
+> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/`, `~/.pi/agent/skills/ponytail/` или `~/.pi/agent/skills/audit-pi/` дадут дубль в списке доступных скиллов.
 
 Чтобы включить только часть ресурсов, укажите пакет объектом в `~/.pi/agent/settings.json`:
 
