@@ -1,0 +1,5 @@
+Package {
+    name: "blk_edit"
+    version: "0.1.0"
+    entry: "blk_edit.main"
+}

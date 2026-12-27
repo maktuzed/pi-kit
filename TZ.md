@@ -70,3 +70,8 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = bad args / missing file, 1 = IO error.
   - `blood test` (5 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
   - Verified in a **separate `pi -p --tools bash --no-extensions` session** (without touching the working session's tools).
+
+- `blk-edit` — Blood 0.0.25 package `blk-edit/`, compiled binary `bin/blk-edit`.
+  - Contract: `blk-edit <path> --old <text> --new <text>`, exact unique replacement; exit 0 = ok, 2 = bad args / missing file / old text not unique or missing, 1 = IO error.
+  - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` all pass.
+  - Verified in a separate `pi -p --tools bash --no-extensions` session.
