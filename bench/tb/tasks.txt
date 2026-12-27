@@ -1,10 +1,10 @@
+analyze-access-logs
+jsonl-aggregator
+log-summary
 log-summary-date-ranges
 regex-log
-cancel-async-tasks
 sqlite-db-truncate
-sparql-university
-dna-assembly
 classifier-debug
 dna-insert
+sparql-university
 sqlite-with-gcov
-feal-differential-cryptanalysis

@@ -124,3 +124,20 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 planted bad-artifact tests (updated to v2 exit contract), 94% script lines, 0 diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings; verified in separate bash-only Pi.
+
+## 7. A/B of v2 `blk` profile on 10 medium-hard Terminal-Bench tasks
+
+`bench/tb/` (10 tasks, all ORACLE OK, no timeouts, full finish), `farm-16k/deepseek-v4.1-flash-free`:
+
+| metric | baseline | blk (v2) | delta |
+|---|---:|---:|---:|
+| pass | 7/10 | **10/10** | +3 |
+| promptTokens | 299 | 186 | -37.8% |
+| calls | 80 | 83 | +3.8% |
+| tools | 84 | 74 | -11.9% |
+| input | 376,500 | 287,374 | -23.7% |
+| totalTokens | 799,695 | 796,047 | -0.5% |
+| cacheHitRate | 51% | 62% | +11 pp |
+| ms | 689,352 | 762,953 | +10.7% |
+
+v2 utilities won on quality at effectively equal token cost; production tool set unchanged pending owner decision.
