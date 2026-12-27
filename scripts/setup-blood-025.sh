@@ -2,14 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Add Blood 0.0.25 alongside the existing system Blood 0.0.23 in /etc/nixos/blood.nix.
 # System `blood` stays on 0.0.23 for other software; `blood-0.0.25` is available for pi-kit.
-# Usage: sudo bash scripts/setup-blood-025.sh [--apply]
+# Usage: sudo bash scripts/setup-blood-025.sh
 set -euo pipefail
 
 BLOOD_NIX=/etc/nixos/blood.nix
 VERSION=0.0.25
 SHA_SRI='sha256-DF6Qh37aKhdFANvgLzezWwxedxp+YJGbPrQstRf9foQ='
-APPLY=0
-[[ "${1:-}" == "--apply" ]] && APPLY=1
 
 [[ -f "$BLOOD_NIX" ]] || { echo "missing $BLOOD_NIX" >&2; exit 1; }
 [[ "$(id -u)" -eq 0 ]] || { echo "run as root (sudo)" >&2; exit 1; }
@@ -61,11 +59,6 @@ echo "Updated $BLOOD_NIX"
 echo "  system 'blood' remains 0.0.23"
 echo "  'blood-0.0.25' / 'blood-dev-0.0.25' added for pi-kit"
 
-if [[ "$APPLY" -eq 1 ]]; then
-  nixos-rebuild switch
-  echo "blood:      $(blood --version)"
-  echo "blood-0.0.25: $(blood-0.0.25 --version)"
-else
-  echo "Dry run only. Review $BLOOD_NIX, then run: sudo nixos-rebuild switch"
-  echo "Or re-run with --apply to rebuild automatically."
-fi
+nixos-rebuild switch
+echo "blood:        $(blood --version)"
+echo "blood-0.0.25: $(blood-0.0.25 --version)"
