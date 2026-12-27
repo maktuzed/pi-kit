@@ -2,7 +2,7 @@
   "name": "pi-plugins",
   "version": "0.3.1",
   "type": "module",
-  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, 60s TCP connect timeout, provider-grounded thinking levels, plus rdd, ponytail and audit-pi skills.",
+  "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, 60s TCP connect timeout, provider-grounded thinking levels, plus rdd, ponytail, audit-pi and pi-impact skills.",
   "license": "GPL-3.0-only",
   "keywords": [
     "pi-package"
@@ -20,7 +20,8 @@
     "skills": [
       "./rdd",
       "./ponytail",
-      "./audit-pi"
+      "./audit-pi",
+      "./pi-impact"
     ]
   },
   "scripts": {

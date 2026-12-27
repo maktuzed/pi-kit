@@ -1,6 +1,6 @@
 # pi-plugins
 
-Четыре расширения и три скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md), [`audit-pi`](audit-pi/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
+Четыре расширения и четыре скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md), [`audit-pi`](audit-pi/SKILL.md), [`pi-impact`](pi-impact/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
 
 ## Расширения
 
@@ -14,6 +14,8 @@
 Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер, карта уровней рассуждения) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
 
 ## Скиллы
+
+[`pi-impact/`](pi-impact/SKILL.md) — ручной (`disable-model-invocation: true`) разбор влияния скилла или расширения Pi на модель: побочные эффекты, чистая полезность, ожидаемый эффект на метрики и точность триггера (0/50/100 по 4 осям, среднее /100; наблюдение отделено от прогноза).
 
 [`audit-pi/`](audit-pi/SKILL.md) — ручной (`disable-model-invocation: true`) строгий аудит скилла или расширения Pi: машинный гейт `scripts/check.mjs`, оценка 0..2 по 6 критериям (итог /12) и конкретные варианты улучшения без правки цели.
 
@@ -34,7 +36,7 @@ pi install git:github.com/maktuzed/pi-plugins
 pi update --extensions
 ```
 
-> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/`, `~/.pi/agent/skills/ponytail/` или `~/.pi/agent/skills/audit-pi/` дадут дубль в списке доступных скиллов.
+> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/`, `~/.pi/agent/skills/ponytail/` или `~/.pi/agent/skills/audit-pi/` или `~/.pi/agent/skills/pi-impact/` дадут дубль в списке доступных скиллов.
 
 Чтобы включить только часть ресурсов, укажите пакет объектом в `~/.pi/agent/settings.json`:
 
