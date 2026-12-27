@@ -1,0 +1,5 @@
+Package {
+    name: "blk_read"
+    version: "0.1.0"
+    entry: "blk_read.main"
+}

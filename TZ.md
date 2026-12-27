@@ -63,3 +63,10 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 - New utilities and MCP servers: **Blood** (`blood test`, `blood check`, `blood lint`, `blood build`).
 - Existing extension/test harness: TypeScript/Node (`npm test`) — unchanged until replaced.
 - Documentation: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+
+## 5. Implemented (phase 1, first utility)
+
+- `blk-read` — Blood package `blk-read/`, compiled binary `bin/blk-read`.
+  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = bad args / missing file, 1 = IO error.
+  - `blood test` (5 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
+  - Verified in a **separate `pi -p --tools bash --no-extensions` session** (without touching the working session's tools).

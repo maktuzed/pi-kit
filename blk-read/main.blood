@@ -1,0 +1,98 @@
+/// blk-read — read a file with an explicit line range and truncation notice.
+/// Contract: stdout = text, exit 0 = ok, 2 = bad args / missing file, 1 = IO error.
+namespace blk_read
+
+struct Args { path: str, offset: u64, limit: Option<u64> }
+
+/// Parse `--offset N` / `--limit N` / positional path from argv.
+fn parse_args(args: Vec<str>) -> Option<Args> {
+    let n = args.len()
+    if n < 1 { return .None }
+    let path = loop (i: u64 = 0, p: Option<str> = .None, offset: u64 = 1, limit: Option<u64> = .None) {
+        if i >= n { break (p, offset, limit, true) }
+        let a = args[i]
+        if a == "--offset" {
+            if i + 1 >= n { break (p, offset, limit, false) }
+            let v = std.num.parse_u64(args[i + 1]) catch {
+                std.Malformed | std.Overflow => break (p, offset, limit, false)
+            }
+            if v == 0 { break (p, offset, limit, false) }
+            continue(i + 2, p, v, limit)
+        }
+        if a == "--limit" {
+            if i + 1 >= n { break (p, offset, limit, false) }
+            let v = std.num.parse_u64(args[i + 1]) catch {
+                std.Malformed | std.Overflow => break (p, offset, limit, false)
+            }
+            if v == 0 { break (p, offset, limit, false) }
+            continue(i + 2, p, offset, .Some(v))
+        }
+        if a.starts_with("--") { break (p, offset, limit, false) }
+        if p is .Some(_) { break (p, offset, limit, false) }
+        continue(i + 1, .Some(a.clone()), offset, limit)
+    }
+    match path {
+        (.Some(fp), off, lim, true) => .Some(Args { path: fp, offset: off, limit: lim }),
+        _ => .None,
+    }
+}
+
+/// Return the selected lines, 1-indexed, preserving trailing newline.
+pub fn read_range(text: str, offset: u64, limit: Option<u64>) -> str {
+    let lines = text.split("\n")
+    let start = if offset > 1 { offset - 1 } else { 0 }
+    let end = match limit {
+        .Some(n) => {
+            let e = start + n
+            if e < lines.len() { e } else { lines.len() }
+        }
+        .None => lines.len(),
+    }
+    if start >= lines.len() { return "" }
+    let mut_out = Vec.new<str>()
+    for i in start..end {
+        mut_out.push(lines[i].clone())
+    }
+    let out = std.text.join(mut_out, "\n")
+    if end < lines.len() { "$out\n" } else { out }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let args = match parse_args(std.os.args()) {
+        .Some(a) => a,
+        .None => {
+            std.sys.Stdio.eprintln("blk-read: usage: blk-read <path> [--offset N] [--limit N]")
+            return 2
+        }
+    }
+    if !(std.sys.Fs.exists(args.path) ?? false) {
+        std.sys.Stdio.eprintln("blk-read: no such file: ${args.path}")
+        return 2
+    }
+    let text = std.sys.Fs.read_text(args.path)?
+    let out = read_range(text, args.offset, args.limit)
+    std.sys.Stdio.write_out(out)?
+    0
+}
+
+test "reads whole file" {
+    assert read_range("a\nb\nc\n", 1, .None) == "a\nb\nc\n"
+}
+
+test "reads offset and limit" {
+    assert read_range("a\nb\nc\nd\n", 2, .Some(2)) == "b\nc\n"
+}
+
+test "reads past end" {
+    assert read_range("a\nb\n", 5, .None) == ""
+}
+
+test "parses path only" {
+    let a = parse_args(["/tmp/x.txt"])
+    assert a is .Some(v) && v.path == "/tmp/x.txt" && v.offset == 1
+}
+
+test "parses offset and limit" {
+    let a = parse_args(["/tmp/x.txt", "--offset", "2", "--limit", "3"])
+    assert a is .Some(v) && v.offset == 2 && v.limit is .Some(3)
+}
