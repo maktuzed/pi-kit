@@ -20,7 +20,12 @@ Never edit the target. Produce facts first, then a score, then concrete improvem
    - **Safety** — 100: no cancellation of compaction, no session abort, no dead-end markers, no destructive git or auto-commit, and errors isolated; 50: one bounded risk; 0: unsafe.
    - **Pi 1.12 conformance** — 100: frontmatter valid, native structured `systemPromptOptions.sections`, installed paths not hardcoded; 50: works but bypasses native API; 0: broken or foreign-harness paths (`~/.omp`).
    - **Documentation** — 100: README + `THIRD_PARTY_NOTICES.md` accurate, attribution present, no stale claims; 50: one outdated line or missing local notice/README for a copied skill; 0: missing or wrong.
-   Cap the matching criterion at 50 per `check.mjs` FAIL (`fail` array), and at 0 for two or more FAILs in the same criterion. State the six scores, their sum `N/600`, and the rounded mean `M/100` (e.g. `450/600 -> 75/100`), quoting the line for every deduction.
+   - **Prompt budget** — 100: manual-only (0 tokens in `<skills>`) or visible description <=80 tokens; 50: 81..200 tokens; 0: >200 tokens (`descriptionTokens` in JSON; N/A for extensions with no description).
+   - **Installability** — 100: `install.loaded: true`, `extErrors: 0`, `skillDiagnostics: 0`; 50: loads with one hardcoded path or external CLI; 0: does not load or has errors.
+   - **Testability** — 100: a machine gate (`scripts/check.mjs`) or >=2 passing tests; 50: exactly one passing test command and no gate; 0: no executable checks (`testability` in JSON).
+   - **Idempotency** — 100: `idempotent: true` and `fail: []`; 50: `idempotent: true` with one FAIL; 0: non-deterministic output.
+   - **Attribution / license** — 100: borrowed work has attribution + full license text nearby (`licenseNotice: true`); 50: attribution without full license text locally; 0: borrowed without attribution (N/A if original).
+   Cap the matching criterion at 50 per `check.mjs` FAIL (`fail` array), and at 0 for two or more FAILs in the same criterion. State all eleven scores, their sum `N/1100`, and the rounded mean `M/100` (e.g. `800/1100 -> 73/100`), quoting the line for every deduction.
 3. For every criterion scoring <100, output one concrete improvement option in this exact form:
    `- <criterion> (<score>/100): <observed line/fact> → <specific change, exact file/line> | gain: <what improves> | cost: <tokens/lines/risk>`
    Never propose adding a new layer to fix a problem caused by an existing layer; prefer deleting or reusing.
