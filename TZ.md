@@ -142,10 +142,6 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 
 v2 utilities won on quality at effectively equal token cost; production tool set unchanged pending owner decision.
 
-### blk-grep v3
-- Added `-C N` / `-A N` / `-B N` context lines (`path:sep:line:text`, `:` for match, `-` for context), `--count`, `--json` for context lines.
-- `blk-toolkit` + `bench/blk-prompt.txt` updated; 27 planted bad-artifact tests, 6 Blood unit tests, 0 lint findings.
+### v3 experiment (reverted)
 
-### blk-read v3
-- Added `--grep <pattern>` (line filter) and `--tail N` (last N lines), preserving `total_lines` and `--json` contract; 13 Blood unit tests, 0 lint findings.
-- `blk-toolkit` updated to 29 planted bad-artifact tests (94.8% script lines).
+`blk-read` v3 (`--grep`, `--tail`) and `blk-grep` v3 (`-C/-A/-B`, `--count`) were tested on the same 10 medium-hard tasks: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lower cost did not compensate for 10/10 -> 6/10 quality regression; both utilities were reverted to v2, `blk-toolkit` back to 25 tests.

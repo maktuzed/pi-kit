@@ -1,6 +1,6 @@
-/// blk-grep v3 — recursive literal search with context lines, count and JSON output.
+/// blk-grep v2 — recursive literal search with flags, JSON output and hit limit.
 /// Contract: exit 0 = matches, 1 = no matches / IO error, 2 = bad args / missing root.
-/// Usage: blk-grep <pattern> [root] [-i] [-l] [-n] [-C N] [-A N] [-B N] [--count] [--json] [--max-count N] [--hidden]
+/// Usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]
 namespace blk_grep
 
 struct Args {
@@ -12,9 +12,6 @@ struct Args {
     json: bool,
     max_count: Option<u64>,
     hidden: bool,
-    before: u64,
-    after: u64,
-    count_only: bool,
 }
 
 @derive(std.Json)
@@ -27,50 +24,42 @@ pub struct GrepResult {
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (
-        i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None,
-        ic: bool = false, lo: bool = false, ln: bool = false, js: bool = false,
-        mc: Option<u64> = .None, hid: bool = false, bf: u64 = 0, af: u64 = 0, co: bool = false,
-    ) {
-        if i >= n { break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, true) }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, ic: bool = false, lo: bool = false, ln: bool = false, js: bool = false, mc: Option<u64> = .None, hid: bool = false) {
+        if i >= n { break (pattern, root, ic, lo, ln, js, mc, hid, true) }
         let a = args[i]
-        if a == "-i" { continue(i + 1, pattern, root, true, lo, ln, js, mc, hid, bf, af, co) }
-        if a == "-l" { continue(i + 1, pattern, root, ic, true, ln, js, mc, hid, bf, af, co) }
-        if a == "-n" { continue(i + 1, pattern, root, ic, lo, true, js, mc, hid, bf, af, co) }
-        if a == "--json" { continue(i + 1, pattern, root, ic, lo, ln, true, mc, hid, bf, af, co) }
-        if a == "--hidden" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, true, bf, af, co) }
-        if a == "--count" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, hid, bf, af, true) }
-        if a == "-C" || a == "-A" || a == "-B" {
-            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false) }
-            let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false)
-            }
-            if a == "-B" { continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid, v, af, co) }
-            if a == "-A" { continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid, bf, v, co) }
-            continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid, v, v, co)
-        }
+        if a == "-i" { continue(i + 1, pattern, root, true, lo, ln, js, mc, hid) }
+        if a == "-l" { continue(i + 1, pattern, root, ic, true, ln, js, mc, hid) }
+        if a == "-n" { continue(i + 1, pattern, root, ic, lo, true, js, mc, hid) }
+        if a == "--json" { continue(i + 1, pattern, root, ic, lo, ln, true, mc, hid) }
+        if a == "--hidden" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, true) }
         if a == "--max-count" {
-            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false) }
+            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
             let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false)
+                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, false)
             }
-            if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false) }
-            continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid, bf, af, co)
+            if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid)
         }
-        if a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false) }
+        if a == "--type" {
+            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            let v = args[i + 1]
+            if v != "f" && v != "d" { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid)
+        }
+        if a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
         match pattern {
-            .None => continue(i + 1, .Some(a.clone()), root, ic, lo, ln, js, mc, hid, bf, af, co),
+            .None => continue(i + 1, .Some(a.clone()), root, ic, lo, ln, js, mc, hid),
             .Some(_) => match root {
-                .None => continue(i + 1, pattern, .Some(a.clone()), ic, lo, ln, js, mc, hid, bf, af, co),
-                .Some(_) => break (pattern, root, ic, lo, ln, js, mc, hid, bf, af, co, false),
+                .None => continue(i + 1, pattern, .Some(a.clone()), ic, lo, ln, js, mc, hid),
+                .Some(_) => break (pattern, root, ic, lo, ln, js, mc, hid, false),
             },
         }
     }
     match parsed {
-        (.Some(p), r, ic, lo, ln, js, mc, hid, bf, af, co, true) => .Some(Args {
+        (.Some(p), r, ic, lo, ln, js, mc, hid, true) => .Some(Args {
             pattern: p, root: match r { .Some(x) => x, .None => "." },
             ignore_case: ic, files_only: lo, line_numbers: ln, json: js,
-            max_count: mc, hidden: hid, before: bf, after: af, count_only: co,
+            max_count: mc, hidden: hid,
         }),
         _ => .None,
     }
@@ -87,6 +76,7 @@ pub fn expand_home(path: str, home: Option<str>) -> str {
     }
 }
 
+/// Match pattern against a line (case-insensitive when `ic`).
 pub fn line_matches(line: str, pattern: str, ic: bool) -> bool {
     if ic {
         line.lower().contains(pattern.lower())
@@ -95,58 +85,32 @@ pub fn line_matches(line: str, pattern: str, ic: bool) -> bool {
     }
 }
 
-/// Print one result line in the selected format.
-fn emit(path: str, num: u64, text: str, args: Args) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    if args.json {
-        let r = GrepResult { path: path.clone(), line: num, text: text.clone() }
-        std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
-    } else if args.files_only {
-        std.sys.Stdio.write_out("${path}\n")?
-    } else if args.line_numbers {
-        std.sys.Stdio.write_out("${path}:$num:$text\n")?
-    } else {
-        std.sys.Stdio.write_out("${path}:$text\n")?
-    }
-}
-
-/// Scan one file, returning hit count.
+/// Scan one file, printing matches; returns hit count.
 fn scan_file(path: str, args: Args, mut hits: u64) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let text = std.sys.Fs.read_text(path)?
     let lines = text.split("\n")
     let total = lines.len()
-    let ctx = args.before + args.after
     for i in 0..total {
         let capped = match args.max_count {
             .Some(m) => hits >= m,
             .None => false,
         }
         if capped { return hits }
-        if !line_matches(lines[i], args.pattern, args.ignore_case) { continue }
-        let num = i + 1
-        if args.count_only {
-            hits += 1
-            continue
-        }
-        if args.files_only {
-            emit(path, num, lines[i], args)?
-            return hits + 1
-        }
-        if ctx == 0 {
-            emit(path, num, lines[i], args)?
-        } else {
-            let lo = if i >= args.before { i - args.before } else { 0 }
-            let hi = if i + args.after + 1 < total { i + args.after + 1 } else { total }
-            for k in lo..hi {
-                let sep = if k == i { ":" } else { "-" }
-                if args.json {
-                    let r = GrepResult { path: path.clone(), line: k + 1, text: lines[k].clone() }
-                    std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
-                } else {
-                    std.sys.Stdio.write_out("$path:$sep${k + 1}:${lines[k]}\n")?
-                }
+        let line = lines[i]
+        if line_matches(line, args.pattern, args.ignore_case) {
+            if args.json {
+                let r = GrepResult { path: path.clone(), line: i + 1, text: line.clone() }
+                std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
+            } else if args.files_only {
+                std.sys.Stdio.write_out("${path}\n")?
+                return hits + 1
+            } else if args.line_numbers {
+                std.sys.Stdio.write_out("${path}:${i + 1}:${line}\n")?
+            } else {
+                std.sys.Stdio.write_out("${path}:${line}\n")?
             }
+            hits += 1
         }
-        hits += 1
     }
     hits
 }
@@ -168,7 +132,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
     let args = match parse_args(std.os.args()) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-grep: usage: blk-grep <pattern> [root] [-i] [-l] [-n] [-C N] [-A N] [-B N] [--count] [--json] [--max-count N] [--hidden]")
+            std.sys.Stdio.eprintln("blk-grep: usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]")
             return 2
         }
     }
@@ -198,9 +162,6 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
         }
         if capped { break }
     }
-    if args.count_only {
-        std.sys.Stdio.write_out("$total\n")?
-    }
     if total == 0 { return 1 }
     0
 }
@@ -211,19 +172,14 @@ test "line matches exact and case-insensitive" {
 }
 
 test "parses flags" {
-    let a = parse_args(["pat", "/tmp", "-i", "-l", "-C", "2", "--json", "--max-count", "5"])
-    assert a is .Some(v) && v.pattern == "pat" && v.root == "/tmp" && v.ignore_case && v.files_only && v.json && v.before == 2 && v.after == 2
-}
-
-test "parses asymmetric context" {
-    let a = parse_args(["pat", "-B", "1", "-A", "3", "--count"])
-    assert a is .Some(v) && v.before == 1 && v.after == 3 && v.count_only
+    let a = parse_args(["pat", "/tmp", "-i", "-l", "--json", "--max-count", "5"])
+    assert a is .Some(v) && v.pattern == "pat" && v.root == "/tmp" && v.ignore_case && v.files_only && v.json
 }
 
 test "rejects bad args" {
     assert parse_args([]) is .None
     assert parse_args(["pat", "--max-count", "0"]) is .None
-    assert parse_args(["pat", "-C", "x"]) is .None
+    assert parse_args(["pat", "--bogus"]) is .None
 }
 
 test "json result shape" {
