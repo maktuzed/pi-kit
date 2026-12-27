@@ -1,6 +1,6 @@
 # pi-plugins
 
-Четыре расширения и скилл [`rdd`](rdd/SKILL.md) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
+Четыре расширения и два скилла ([`rdd`](rdd/SKILL.md), [`ponytail`](ponytail/SKILL.md)) для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном pi package (`pi.extensions` + `pi.skills`).
 
 ## Расширения
 
@@ -13,9 +13,11 @@
 
 Модули правят разные слои (лог контекста, системный промпт, HTTP-диспетчер, карта уровней рассуждения) и не пересекаются. Ни один не возвращает `cancel: true` и не вызывает `ctx.abort()`.
 
-## Скилл
+## Скиллы
 
-[`rdd/`](rdd/SKILL.md) — Result-Driven Development: карта результата до начала работы, конвейер задач, Gherkin-сценарии, трекер/валидатор `scripts/todo.py` и ретроспективы.В составе: `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, 16 `packs/`, `grill-me.md`, `card.json`, `ledger.jsonl`. Установлен как ресурс `pi.skills` — **видим модели** (без `disable-model-invocation`), вызывается по описанию или `/skill:rdd`.
+[`ponytail/`](ponytail/SKILL.md) — минимальный полный diff без лишних абстракций, с атрибуцией MIT-оригинала Dietrich Gebert. Видим модели, вызывается по описанию или `/skill:ponytail`.
+
+[`rdd/`](rdd/SKILL.md) — Result-Driven Development: карта результата до начала работы, конвейер задач, Gherkin-сценарии, трекер/валидатор `scripts/todo.py` и ретроспективы. В составе: `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, 16 `packs/`, `grill-me.md`, `card.json`, `ledger.jsonl`. Установлен как ресурс `pi.skills` — **видим модели** (без `disable-model-invocation`), вызывается по описанию или `/skill:rdd`.
 
 ## Установка
 
@@ -30,7 +32,7 @@ pi install git:github.com/maktuzed/pi-plugins
 pi update --extensions
 ```
 
-> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично `~/.pi/agent/skills/rdd/` даст дубль скилла в списке доступных.
+> Не кладите копии модулей в `~/.pi/agent/extensions/` одновременно с установленным пакетом — Pi загрузит оба расширения и обработчики отработают дважды. Аналогично локальные копии в `~/.pi/agent/skills/rdd/` или `~/.pi/agent/skills/ponytail/` дадут дубль в списке доступных скиллов.
 
 Чтобы включить только часть ресурсов, укажите пакет объектом в `~/.pi/agent/settings.json`:
 
@@ -54,4 +56,4 @@ npm test                        # тесты расширений (node --experi
 pi install /path/to/pi-plugins  # локальная проверка клона (после правок — /reload)
 ```
 
-Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT); скилл [`rdd/`](rdd/SKILL.md) перенесён из [veschin/skilliosis](https://github.com/veschin/skilliosis) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Лицензия — **GPL-3.0-only**. Идеи механизмов handoff и гигиены контекста адаптированы из [omp](https://github.com/can1357/oh-my-pi) (MIT); скилл [`rdd/`](rdd/SKILL.md) перенесён из [veschin/skilliosis](https://github.com/veschin/skilliosis); [`ponytail/`](ponytail/SKILL.md) адаптирован из [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
