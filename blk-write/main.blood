@@ -1,0 +1,48 @@
+/// blk-write — create or overwrite a file from stdin, verbatim.
+/// Contract: exit 0 = ok, 2 = bad args, 1 = IO / malformed UTF-8 error.
+/// Usage: blk-write <path>
+namespace blk_write
+
+/// Parse argv (compiled binary has no argv[0]): exactly one non-flag path.
+fn parse_args(args: Vec<str>) -> Option<str> {
+    let n = args.len()
+    if n != 1 { return .None }
+    let a = args[0]
+    if a.starts_with("--") { return .None }
+    .Some(a.clone())
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let path = match parse_args(std.os.args()) {
+        .Some(p) => p,
+        .None => {
+            std.sys.Stdio.eprintln("blk-write: usage: blk-write <path>")
+            return 2
+        }
+    }
+    let bytes = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    let text = bytes.to_str() catch {
+        std.Malformed => {
+            std.sys.Stdio.eprintln("blk-write: stdin is not valid UTF-8")
+            return 1
+        }
+    }
+    std.sys.write_text(path, text)?
+    0
+}
+
+test "parses one path" {
+    assert parse_args(["/tmp/out.txt"]) is .Some("/tmp/out.txt")
+}
+
+test "rejects missing path" {
+    assert parse_args([]) is .None
+}
+
+test "rejects extra path" {
+    assert parse_args(["/tmp/a", "/tmp/b"]) is .None
+}
+
+test "rejects flag as path" {
+    assert parse_args(["--force"]) is .None
+}

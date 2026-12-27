@@ -75,3 +75,8 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-edit <path> --old <text> --new <text>`, exact unique replacement; exit 0 = ok, 2 = bad args / missing file / old text not unique or missing, 1 = IO error.
   - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
+
+- `blk-write` — Blood 0.0.25 package `blk-write/`, compiled binary `bin/blk-write`.
+  - Contract: `blk-write <path>` reads stdin verbatim and creates/overwrites the file; exit 0 = ok, 2 = bad args, 1 = IO / malformed UTF-8 error.
+  - `blood-0.0.25 test` (4 tests), `check`, `lint` (0 findings), `build` all pass.
+  - Verified in a separate `pi -p --tools bash --no-extensions` session.
