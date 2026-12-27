@@ -17,6 +17,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | スキル | 結果駆動開発：結果カード、タスク、シナリオ、`todo.py` トラッカー。 |
 | [`ponytail`](../../../ponytail/SKILL.md) | スキル | 不要な抽象化なしの、最小かつ完全な差分。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | スキル・手動 | Pi スキルの書き方：ツール系はスクリプト ≥90%、レシピ系は 0%。 |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | スキル・ツール | 引数検証と exit コード付き `blk-*` ディスパッチャ；17 テスト。 |
 
 ## インストール
 

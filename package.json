@@ -21,7 +21,8 @@
     "skills": [
       "./rdd",
       "./ponytail",
-      "./write-a-skill"
+      "./write-a-skill",
+      "./blk-toolkit"
     ]
   },
   "scripts": {

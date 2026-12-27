@@ -87,3 +87,5 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 - `blk-grep` — Blood 0.0.25 package `blk-grep/`, binary `bin/blk-grep`.
   - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root.
   - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
+
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `scripts/blk-toolkit.sh` + `scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.

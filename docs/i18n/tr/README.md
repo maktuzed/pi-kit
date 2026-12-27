@@ -17,6 +17,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | skill | Sonuç Odaklı Geliştirme: sonuç kartı, görevler, senaryolar, `todo.py` izleyici. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Gereksiz soyutlamasız, en küçük tam diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, elle | Pi skill yazma: araçlar için ≥90% betik, tarifler için 0%. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, araç | Argüman doğrulamalı ve çıkış kodlu `blk-*` dağıtıcısı; 17 test. |
 
 ## Kurulum
 

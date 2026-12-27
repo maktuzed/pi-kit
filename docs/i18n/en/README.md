@@ -17,6 +17,7 @@ Five extensions and three skills for [Pi](https://github.com/earendil-works/pi) 
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: result card, tasks, scenarios, `todo.py` tracker. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal complete diff without unnecessary abstractions. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | How to write Pi skills: >=90% scripts for tool skills, 0% for recipes. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher for `blk-*` with argument validation and exit codes; 17 tests. |
 
 ## Installation
 

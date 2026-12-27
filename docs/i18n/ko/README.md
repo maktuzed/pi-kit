@@ -17,6 +17,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | 스킬 | 결과 중심 개발: 결과 카드, 작업, 시나리오, `todo.py` 추적기. |
 | [`ponytail`](../../../ponytail/SKILL.md) | 스킬 | 불필요한 추상화 없는 최소 완전 diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 스킬, 수동 | Pi 스킬 작성법: 도구형 ≥90% 스크립트, 레시피형 0%. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 스킬, 도구 | 인자 검증 및 exit 코드가 있는 `blk-*` 디스패처; 17개 테스트. |
 
 ## 설치
 

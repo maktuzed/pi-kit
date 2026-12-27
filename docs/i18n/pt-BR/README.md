@@ -17,6 +17,7 @@ Quatro extensões e três skills para [Pi](https://github.com/earendil-works/pi)
 | [`rdd`](../../../rdd/SKILL.md) | skill | Desenvolvimento orientado a resultado: cartão, tarefas, cenários, rastreador `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff mínimo e completo sem abstrações desnecessárias. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Como escrever skills para Pi: ≥90% scripts para ferramentas, 0% para receitas. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, ferramenta | Despachante de `blk-*` com validação e códigos de saída; 17 testes. |
 
 ## Instalação
 

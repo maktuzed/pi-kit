@@ -17,6 +17,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | 技能 | 结果驱动开发：结果卡片、任务、场景、`todo.py` 跟踪器。 |
 | [`ponytail`](../../../ponytail/SKILL.md) | 技能 | 最小但完整的代码改动，不引入多余抽象。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 技能，手动 | 如何编写 Pi 技能：工具类 ≥90% 脚本，配方类 0% 脚本。 |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能，工具 | `blk-*` 调度器，带参数校验与退出码；17 个测试。 |
 
 ## 安装
 
