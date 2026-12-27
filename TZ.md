@@ -145,3 +145,7 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 ### blk-grep v3
 - Added `-C N` / `-A N` / `-B N` context lines (`path:sep:line:text`, `:` for match, `-` for context), `--count`, `--json` for context lines.
 - `blk-toolkit` + `bench/blk-prompt.txt` updated; 27 planted bad-artifact tests, 6 Blood unit tests, 0 lint findings.
+
+### blk-read v3
+- Added `--grep <pattern>` (line filter) and `--tail N` (last N lines), preserving `total_lines` and `--json` contract; 13 Blood unit tests, 0 lint findings.
+- `blk-toolkit` updated to 29 planted bad-artifact tests (94.8% script lines).

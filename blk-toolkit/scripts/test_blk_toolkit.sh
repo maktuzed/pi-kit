@@ -62,5 +62,8 @@ check "write read-only" 2 bash -c "printf 'x' | bash '$SCRIPT' write '$TMP/ro.tx
 check "grep context" 0 bash "$SCRIPT" grep beta "$TMP/f.txt" -C 1 -n
 check "grep count" 0 bash "$SCRIPT" grep beta "$TMP/f.txt" --count
 
+check "read grep" 0 bash "$SCRIPT" read "$TMP/f.txt" --grep beta
+check "read tail" 0 bash "$SCRIPT" read "$TMP/f.txt" --tail 1
+
 printf 'blk-toolkit tests: %s passed, %s failed\n' "$pass" "$fail"
 [[ "$fail" -eq 0 ]]
