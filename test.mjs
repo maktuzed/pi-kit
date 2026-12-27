@@ -564,10 +564,10 @@ async function testPrompt() {
     const text = readFileSync(skillFile, "utf8");
     assert.ok(text.includes("name: pi") && text.includes("description:"));
     assert.ok(!text.includes("Session mistakes") && !existsSync(join(root, "prompt", "skill")));
-    const past = new Date(Date.now() - 60_000);
+    const past = new Date(Math.floor((Date.now() - 60_000) / 1000) * 1000);
     utimesSync(skillFile, past, past);
     await h.emit("resources_discover", { cwd: tmp, reason: "reload" }, mockCtx());
-    assert.equal(statSync(skillFile).mtimeMs, past.getTime());
+    assert.ok(Math.abs(statSync(skillFile).mtimeMs - past.getTime()) < 1);
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;
