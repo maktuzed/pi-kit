@@ -703,7 +703,13 @@ async function testRoi() {
     await h.emit("session_compact", { type: "session_compact" }, {});
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
 
-    const lines = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+    const raw = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8");
+    const lines = raw.trim().split("\n").map(JSON.parse);
+    // Deltas only for intermediate events; full snapshot on shutdown.
+    assert.deepEqual(lines[1], { ts: lines[1].ts, event: "message_end", llmCalls: 1, input: 1000, output: 200, cacheRead: 3000, cacheWrite: 0 });
+    assert.equal(lines[2].wastedReads, undefined);
+    assert.equal(lines[3].wastedReads, 1);
+    assert.ok(!("turns" in lines[3]));
     const last = lines.at(-1);
     assert.equal(last.event, "session_shutdown");
     assert.equal(last.llmCalls, 1);
@@ -717,9 +723,16 @@ async function testRoi() {
     assert.equal(last.turns, 1);
     assert.equal(last.compactions, 1);
     assert.equal(last.toolMs, 20);
-    assert.equal(last.promptTokens, 100);
+    assert.ok(last.promptTokens > 0 && last.promptTokens < 200, "estimateTokens on system message");
     assert.ok(statuses.some(([k, v]) => k === "roi" && typeof v === "string" && v.includes("75% cache")));
     assert.equal(statuses.at(-1)[1], undefined);
+
+    // Aggregator for A/B comparison.
+    const summary = roi.summarizeRoiLog(raw);
+    assert.equal(summary.session, "sess-1");
+    assert.equal(summary.turns, 1);
+    assert.equal(summary.cacheHitRate, 75);
+    assert.equal(roi.summarizeRoiLog('{"event":"session_start"}\n'), undefined);
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;

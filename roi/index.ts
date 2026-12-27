@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { estimateTokens, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 /**
  * roi — measure what the model actually sees and pays for.
@@ -48,21 +48,26 @@ export default function roi(pi: ExtensionAPI): void {
 	let dir: string | undefined;
 	let seenReads = new Set<string>();
 
-	const log = (event: string): void => {
+	const log = (event: string, delta: Record<string, number>, final = false): void => {
 		if (!dir) return;
 		try {
 			appendFileSync(
 				join(dir, `${stats.session}.jsonl`),
-				JSON.stringify({ ts: Date.now(), event, ...stats, cacheHitRate: cacheHitRate(stats) }) + "\n",
+				JSON.stringify({ ts: Date.now(), event, ...delta, ...(final ? { ...stats, cacheHitRate: cacheHitRate(stats) } : {}) }) + "\n",
 			);
 		} catch {
 			// Telemetry must never break a turn.
 		}
 	};
 
-	const publish = (event: string, ctx?: { setStatus?: (key: string, text: string | undefined) => void }): void => {
+	const publish = (
+		event: string,
+		delta: Record<string, number>,
+		ctx?: { setStatus?: (key: string, text: string | undefined) => void },
+		final = false,
+	): void => {
 		try { ctx?.setStatus?.("roi", statusLine(stats)); } catch { /* ignore */ }
-		log(event);
+		log(event, delta, final);
 	};
 
 	pi.on("session_start", (_event, ctx) => {
@@ -73,52 +78,72 @@ export default function roi(pi: ExtensionAPI): void {
 			seenReads = new Set();
 			dir = join(getAgentDir(), "roi");
 			mkdirSync(dir, { recursive: true });
-			stats.promptTokens = typeof ctx.getSystemPrompt === "function"
-				? Math.ceil(ctx.getSystemPrompt().length / 4) : null;
+			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
+			stats.promptTokens = prompt ? estimateTokens({ role: "system", content: prompt }) : null;
 		} catch {
 			dir = undefined;
 		}
-		publish("session_start", ctx);
+		publish("session_start", {}, ctx);
 	});
 
 	pi.on("message_end", (event, ctx) => {
 		const u: Usage | undefined = (event.message as any)?.usage;
 		if (event.message?.role !== "assistant" || !u) return;
-		stats.llmCalls += 1;
-		stats.input += u.input ?? 0;
-		stats.output += u.output ?? 0;
-		stats.cacheRead += u.cacheRead ?? 0;
-		stats.cacheWrite += u.cacheWrite ?? 0;
-		publish("message_end", ctx);
+		const delta = {
+			llmCalls: 1,
+			input: u.input ?? 0,
+			output: u.output ?? 0,
+			cacheRead: u.cacheRead ?? 0,
+			cacheWrite: u.cacheWrite ?? 0,
+		};
+		for (const [k, v] of Object.entries(delta)) (stats as any)[k] += v;
+		publish("message_end", delta, ctx);
 	});
 
 	pi.on("tool_execution_end", (event, ctx) => {
-		stats.toolCalls += 1;
-		if (event.isError) stats.toolErrors += 1;
-		if (typeof event.durationMs === "number") stats.toolMs += event.durationMs;
+		const delta: Record<string, number> = { toolCalls: 1, toolErrors: event.isError ? 1 : 0 };
+		if (typeof event.durationMs === "number") delta.toolMs = event.durationMs;
 		if (event.toolName === "read" && !event.isError) {
 			const p = (event.result as any)?.path ?? (event.result as any)?.content;
 			const key = typeof p === "string" ? p : "";
-			if (key && seenReads.has(key)) stats.wastedReads += 1;
+			if (key && seenReads.has(key)) delta.wastedReads = 1;
 			if (key) seenReads.add(key);
 		}
-		publish("tool_execution_end", ctx);
+		for (const [k, v] of Object.entries(delta)) (stats as any)[k] += v;
+		publish("tool_execution_end", delta, ctx);
 	});
 
 	pi.on("turn_end", (event, ctx) => {
 		stats.turns += 1;
-		publish("turn_end", ctx);
+		publish("turn_end", { turns: 1 }, ctx);
 	});
 
 	pi.on("session_compact", (event, ctx) => {
 		stats.compactions += 1;
-		publish("session_compact", ctx);
+		publish("session_compact", { compactions: 1 }, ctx);
 	});
 
 	pi.on("session_shutdown", (_event, ctx) => {
-		publish("session_shutdown", ctx);
+		publish("session_shutdown", {}, ctx, true);
 		try { ctx?.setStatus?.("roi", undefined); } catch { /* ignore */ }
 	});
 }
 
 export { cacheHitRate, emptyStats, statusLine };
+
+/** Aggregate a session JSONL log into comparable per-session metrics. */
+export function summarizeRoiLog(text: string): Stats | undefined {
+	const lines = text.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+	const final = lines.findLast((l: any) => l.event === "session_shutdown" && l.session);
+	if (!final) return undefined;
+	const stats = emptyStats(final.session);
+	for (const line of lines.slice(0, -1)) {
+		for (const key of Object.keys(stats) as Array<keyof Stats>) {
+			if (key === "session" || typeof line[key] !== "number") continue;
+			(stats as any)[key] += line[key];
+		}
+	}
+	if (final.promptTokens) stats.promptTokens = final.promptTokens;
+	(stats as any).cacheHitRate = cacheHitRate(stats);
+	return stats;
+}
