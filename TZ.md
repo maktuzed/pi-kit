@@ -89,3 +89,19 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
 - `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `scripts/blk-toolkit.sh` + `scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
+
+## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
+
+`bench/tb/run.mjs --variant blk` (86-word prompt, `--tools bash`, `blk-*` in PATH) vs `baseline`:
+
+| metric | baseline | blk |
+|---|---:|---:|
+| promptTokens | 299 | 186 (-37.8%) |
+| calls | 16 | 21 |
+| tools | 19 | 19 |
+| errors | 2 | 1 |
+| totalTokens | 112,970 | 158,778 (+40.5%) |
+| cacheHitRate | 40% | 53% |
+| pass | 1/3 | 2/3 |
+
+On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more accurate but ~40% more expensive; no production tool set change applied.

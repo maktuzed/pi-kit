@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const dataDir = join(root, "data");
 if (!existsSync(dataDir)) {
 	console.error("Missing bench/tb/data — run: node bench/tb/sync.mjs <terminal-bench.tar.gz>");
@@ -65,6 +66,7 @@ function instructionOf(taskDir) {
 }
 function systemPromptFor() {
 	if (variant === "baseline") return BASE_PROMPT;
+	if (variant === "blk") return readFileSync(join(repoRoot, "bench", "blk-prompt.txt"), "utf8").trim();
 	if (variant.startsWith("file:")) return readFileSync(variant.slice(5), "utf8");
 	if (variant === "omp-lite") {
 		return BASE_PROMPT + "\n\n" + `Every turn costs: batch independent calls; named file -> read on turn 1 (no ls/cat/git log); never re-read content in context.\n` +
@@ -108,6 +110,7 @@ for (const task of tasks) {
 		// Keep the container alive with the task's own environment; /tests holds upstream pytest tests.
 		sh("docker", ["run", "-d", "--name", container, "--network=host",
 			"-v", `${nixStore}:/nix/store:ro`,
+			"-v", `${join(repoRoot, "bin")}:/opt/blk-bin:ro`,
 			"-v", `${join(homedir(), ".pi/agent/models.json")}:/root/.pi/agent/models.json:ro`,
 			"-e", "PI_CODING_AGENT_DIR=/root/.pi/agent",
 			image, "sh", "-c", "sleep infinity"], { stdio: "pipe" });
@@ -121,8 +124,12 @@ for (const task of tasks) {
 		let piLog = "";
 		try {
 			const sys = systemPromptFor();
-			piLog = sh("docker", ["exec", "-w", "/app", "-e", "PI_CODING_AGENT_DIR=/root/.pi/agent", container,
-				piBin, "-p", "--mode", "json", "--no-extensions",
+			const tools = variant === "blk" ? ["--tools", "bash"] : [];
+			const env = variant === "blk"
+				? ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent", "-e", "PATH=/opt/blk-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+				: ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent"];
+			piLog = sh("docker", ["exec", "-w", "/app", ...env, container,
+				piBin, "-p", "--mode", "json", "--no-extensions", ...tools,
 				"--model", model, "--thinking", "off", ...(sys ? ["--system-prompt", sys] : []),
 				instruction], { maxBuffer: 64 * 1024 * 1024 });
 			pi = parsePiJsonl(piLog);

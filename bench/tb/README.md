@@ -19,6 +19,6 @@ node bench/tb/run.mjs --variant file:/tmp/my-system-prompt.txt --out /tmp/tb-b.j
 node bench/compare.mjs /tmp/tb-a.json /tmp/tb-b.json
 ```
 
-Variants: `baseline`, `file:<path>`. Uses `pi -p --mode json` with the provider from `~/.pi/agent/models.json` (`BENCH_MODEL` overrides). Metrics are parsed from Pi's JSON event stream; pass/fail comes from the upstream pytest script.
+Variants: `baseline`, `blk` (bash-only + `blk-*` from `bin/`), `file:<path>`. Uses `pi -p --mode json` with the provider from `~/.pi/agent/models.json` (`BENCH_MODEL` overrides). Metrics are parsed from Pi's JSON event stream; pass/fail comes from the upstream pytest script.
 
 Requires Docker and a local `$PI_CODING_AGENT` store (`BENCH_PI_BIN` overrides the Pi CLI path).
