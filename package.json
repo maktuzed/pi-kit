@@ -1,5 +1,5 @@
 {
-  "name": "pi-plugins",
+  "name": "pi-kit",
   "version": "0.3.1",
   "type": "module",
   "description": "Personal collection of Pi extensions: handoff compaction with context pruning, lean prompt with on-demand Pi docs, 60s TCP connect timeout, provider-grounded thinking levels, plus rdd, ponytail and write-a-skill skills.",

@@ -1,4 +1,4 @@
-# pi-plugins
+# pi-kit
 
 Четыре расширения и три скилла для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном пакете.
 
@@ -15,7 +15,7 @@
 ## Установка
 
 ```bash
-pi install git:github.com/maktuzed/pi-plugins
+pi install git:github.com/maktuzed/pi-kit
 # в Pi: /reload
 pi update --extensions        # обновление
 pi config                     # включить только нужные ресурсы
