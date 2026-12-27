@@ -80,3 +80,10 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-write <path>` reads stdin verbatim and creates/overwrites the file; exit 0 = ok, 2 = bad args, 1 = IO / malformed UTF-8 error.
   - `blood-0.0.25 test` (4 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
+
+- `blk-find` — Blood 0.0.25 package `blk-find/`, binary `bin/blk-find`.
+  - Contract: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), recursive, skips hidden; exit 0 = ok, 2 = bad args / missing root, 1 = IO error.
+  - `blood-0.0.25 test` (2 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+- `blk-grep` — Blood 0.0.25 package `blk-grep/`, binary `bin/blk-grep`.
+  - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root.
+  - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
