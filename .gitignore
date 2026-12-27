@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 blk-read/blk_read
 blk-read/.blood/
+bench/tb/data/
