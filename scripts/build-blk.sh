@@ -6,6 +6,7 @@ ROOT=/home/anonymous/Projects/pi-plugins
 BLOOD=$(command -v blood-0.0.25)
 mkdir -p "$ROOT/bin"
 for dir in "$ROOT"/blk-*; do
+  [[ -f "$dir/package.blood" ]] || continue
   name=$(basename "$dir")
   (cd "$dir" && "$BLOOD" check && "$BLOOD" lint && "$BLOOD" test && "$BLOOD" build)
   cp "$dir/${name//-/_}" "$ROOT/bin/$name"

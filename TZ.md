@@ -105,3 +105,10 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 | pass | 1/3 | 2/3 |
 
 On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more accurate but ~40% more expensive; no production tool set change applied.
+
+### blk-read v2 (production contract)
+
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--max-bytes N` (default 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`.
+- `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling.
+- 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.

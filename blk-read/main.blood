@@ -1,98 +1,218 @@
-/// blk-read — read a file with an explicit line range and truncation notice.
-/// Contract: stdout = text, exit 0 = ok, 2 = bad args / missing file, 1 = IO error.
+/// blk-read v2 — read a file with explicit range, byte budget and truncation notice.
+/// Contract: exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / binary / malformed UTF-8.
+/// Usage: blk-read <path> [--offset N] [--limit N] [--max-bytes N] [--json]
 namespace blk_read
 
-struct Args { path: str, offset: u64, limit: Option<u64> }
+const DEFAULT_MAX_BYTES: u64 = 16384
 
-/// Parse `--offset N` / `--limit N` / positional path from argv.
+struct Args {
+    path: str,
+    offset: u64,
+    limit: Option<u64>,
+    max_bytes: u64,
+    json: bool,
+}
+
+@derive(std.Json)
+pub struct ReadResult {
+    path: str,
+    offset: u64,
+    total_lines: u64,
+    lines: Vec<str>,
+    truncated: bool,
+    full_output: str,
+}
+
+/// Parse argv (compiled binary has no argv[0]).
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let path = loop (i: u64 = 0, p: Option<str> = .None, offset: u64 = 1, limit: Option<u64> = .None) {
-        if i >= n { break (p, offset, limit, true) }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, offset: u64 = 1, limit: Option<u64> = .None, max_bytes: u64 = DEFAULT_MAX_BYTES, json: bool = false) {
+        if i >= n { break (p, offset, limit, max_bytes, json, true) }
         let a = args[i]
-        if a == "--offset" {
-            if i + 1 >= n { break (p, offset, limit, false) }
-            let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (p, offset, limit, false)
-            }
-            if v == 0 { break (p, offset, limit, false) }
-            continue(i + 2, p, v, limit)
+        if a == "--json" {
+            continue(i + 1, p, offset, limit, max_bytes, true)
         }
-        if a == "--limit" {
-            if i + 1 >= n { break (p, offset, limit, false) }
+        if a == "--offset" || a == "--limit" || a == "--max-bytes" {
+            if i + 1 >= n { break (p, offset, limit, max_bytes, json, false) }
             let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (p, offset, limit, false)
+                std.Malformed | std.Overflow => break (p, offset, limit, max_bytes, json, false)
             }
-            if v == 0 { break (p, offset, limit, false) }
-            continue(i + 2, p, offset, .Some(v))
+            if v == 0 { break (p, offset, limit, max_bytes, json, false) }
+            if a == "--offset" { continue(i + 2, p, v, limit, max_bytes, json) }
+            if a == "--limit" { continue(i + 2, p, offset, .Some(v), max_bytes, json) }
+            continue(i + 2, p, offset, limit, v, json)
         }
-        if a.starts_with("--") { break (p, offset, limit, false) }
-        if p is .Some(_) { break (p, offset, limit, false) }
-        continue(i + 1, .Some(a.clone()), offset, limit)
+        if a.starts_with("--") { break (p, offset, limit, max_bytes, json, false) }
+        if p is .Some(_) { break (p, offset, limit, max_bytes, json, false) }
+        continue(i + 1, .Some(a.clone()), offset, limit, max_bytes, json)
     }
-    match path {
-        (.Some(fp), off, lim, true) => .Some(Args { path: fp, offset: off, limit: lim }),
+    match parsed {
+        (.Some(fp), off, lim, mb, js, true) => .Some(Args { path: fp, offset: off, limit: lim, max_bytes: mb, json: js }),
         _ => .None,
     }
 }
 
-/// Return the selected lines, 1-indexed, preserving trailing newline.
-pub fn read_range(text: str, offset: u64, limit: Option<u64>) -> str {
+/// Expand leading `~` to HOME (returns path unchanged when HOME is unset).
+pub fn expand_home(path: str, home: Option<str>) -> str {
+    let p = path.clone()
+    if p == "~" {
+        match home {
+            .Some(h) => h.clone(),
+            .None => p.clone(),
+        }
+    } else if p.starts_with("~/") {
+        match home {
+            .Some(h) => "${h}/${p[2..]}",
+            .None => p.clone(),
+        }
+    } else {
+        p
+    }
+}
+
+/// Build a read result with byte-budget truncation and line accounting.
+pub fn build_result(text: str, path: str, offset: u64, limit: Option<u64>, max_bytes: u64) -> ReadResult {
     let lines = text.split("\n")
+    let raw_total = lines.len()
+    let total = if text.is_empty() {
+        0
+    } else if text.ends_with("\n") {
+        raw_total - 1
+    } else {
+        raw_total
+    }
     let start = if offset > 1 { offset - 1 } else { 0 }
     let end = match limit {
         .Some(n) => {
             let e = start + n
-            if e < lines.len() { e } else { lines.len() }
+            if e < total { e } else { total }
         }
-        .None => lines.len(),
+        .None => total,
     }
-    if start >= lines.len() { return "" }
-    let mut_out = Vec.new<str>()
-    for i in start..end {
-        mut_out.push(lines[i].clone())
+    if start >= total { end = start }
+    let picked = std.Vec.new<str>()
+    let used: u64 = 0
+    let truncated = for i in start..end {
+        let line = lines[i]
+        if used + line.len() + 1 > max_bytes { break true }
+        picked.push(line.clone())
+        used += line.len() + 1
+    } else {
+        false
     }
-    let out = std.text.join(mut_out, "\n")
-    if end < lines.len() { "$out\n" } else { out }
+    ReadResult {
+        path: path.clone(), offset: offset, total_lines: total,
+        lines: picked, truncated: truncated, full_output: path.clone(),
+    }
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+/// Render text output with Pi-compatible truncation notice.
+pub fn render(r: ReadResult) -> str {
+    let body = std.text.join(r.lines, "\n")
+    if !r.truncated && !body.is_empty() { return "$body\n" }
+    let first = r.offset
+    let last = r.offset + r.lines.len() - 1
+    let next = r.offset + r.lines.len()
+    let notice = "[Showing lines $first-$last of ${r.total_lines}. Use --offset $next to continue.]"
+    if body.is_empty() {
+        "$notice\n"
+    } else {
+        "$body\n$notice\n"
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     let args = match parse_args(std.os.args()) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-read: usage: blk-read <path> [--offset N] [--limit N]")
+            std.sys.Stdio.eprintln("blk-read: usage: blk-read <path> [--offset N] [--limit N] [--max-bytes N] [--json]")
             return 2
         }
     }
-    if !(std.sys.Fs.exists(args.path) ?? false) {
-        std.sys.Stdio.eprintln("blk-read: no such file: ${args.path}")
+    let path = expand_home(args.path, std.sys.Env.var("HOME"))
+    let st = std.sys.Fs.stat(path) catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-read: no such path: $path")
+            return 2
+        }
+    }
+    if st.kind is std.sys.FileKind.Dir {
+        std.sys.Stdio.eprintln("blk-read: is a directory: $path")
         return 2
     }
-    let text = std.sys.Fs.read_text(args.path)?
-    let out = read_range(text, args.offset, args.limit)
-    std.sys.Stdio.write_out(out)?
+    let text = std.sys.Fs.read_text(path) catch {
+        std.Malformed => {
+            std.sys.Stdio.eprintln("blk-read: not valid UTF-8: $path")
+            return 1
+        }
+        e => fail e
+    }
+    let r = build_result(text, path, args.offset, args.limit, args.max_bytes)
+    if args.json {
+        std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
+    } else {
+        std.sys.Stdio.write_out(render(r))?
+    }
     0
 }
 
 test "reads whole file" {
-    assert read_range("a\nb\nc\n", 1, .None) == "a\nb\nc\n"
+    let r = build_result("a\nb\nc\n", "/f", 1, .None, 16384)
+    assert render(r) == "a\nb\nc\n"
 }
 
 test "reads offset and limit" {
-    assert read_range("a\nb\nc\nd\n", 2, .Some(2)) == "b\nc\n"
+    let r = build_result("a\nb\nc\nd\n", "/f", 2, .Some(2), 16384)
+    assert render(r) == "b\nc\n"
 }
 
 test "reads past end" {
-    assert read_range("a\nb\n", 5, .None) == ""
+    let r = build_result("a\nb\n", "/f", 5, .None, 16384)
+    assert r.lines.len() == 0 && r.total_lines == 2
+}
+
+test "empty file" {
+    let r = build_result("", "/f", 1, .None, 16384)
+    assert r.lines.len() == 0 && r.total_lines == 0
+}
+
+test "no trailing newline" {
+    let r = build_result("a\nb", "/f", 1, .None, 16384)
+    assert render(r) == "a\nb\n" && r.total_lines == 2
+}
+
+test "truncation notice" {
+    let r = build_result("aaaa\nbbbb\ncccc\n", "/f", 1, .None, 6)
+    assert r.truncated && r.lines.len() == 1
+    let out = render(r)
+    assert out.contains("[Showing lines 1-1 of 3. Use --offset 2 to continue.]")
+}
+
+test "json output" {
+    let r = build_result("a\nb\n", "/f", 1, .None, 16384)
+    let j = std.json.encode(r)
+    assert j.contains("\"total_lines\":2") && j.contains("\"truncated\":false")
 }
 
 test "parses path only" {
     let a = parse_args(["/tmp/x.txt"])
-    assert a is .Some(v) && v.path == "/tmp/x.txt" && v.offset == 1
+    assert a is .Some(v) && v.path == "/tmp/x.txt" && v.offset == 1 && v.max_bytes == 16384
 }
 
-test "parses offset and limit" {
-    let a = parse_args(["/tmp/x.txt", "--offset", "2", "--limit", "3"])
-    assert a is .Some(v) && v.offset == 2 && v.limit is .Some(3)
+test "parses all flags" {
+    let a = parse_args(["/tmp/x.txt", "--offset", "2", "--limit", "3", "--max-bytes", "100", "--json"])
+    assert a is .Some(v) && v.offset == 2 && v.limit is .Some(3) && v.max_bytes == 100 && v.json
 }
+
+test "rejects bad flags" {
+    assert parse_args(["/tmp/x.txt", "--offset", "0"]) is .None
+    assert parse_args(["/tmp/x.txt", "--bogus"]) is .None
+    assert parse_args([]) is .None
+}
+
+test "expands home" {
+    assert expand_home("~/a.txt", .Some("/home/u")) == "/home/u/a.txt"
+    assert expand_home("~", .Some("/home/u")) == "/home/u"
+}
+
