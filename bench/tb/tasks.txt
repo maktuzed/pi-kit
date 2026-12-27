@@ -1,5 +1,10 @@
-hello-world
-analyze-access-logs
-jsonl-aggregator
-log-summary
-broken-python
+log-summary-date-ranges
+regex-log
+cancel-async-tasks
+sqlite-db-truncate
+sparql-university
+dna-assembly
+classifier-debug
+dna-insert
+sqlite-with-gcov
+feal-differential-cryptanalysis

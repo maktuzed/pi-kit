@@ -17,3 +17,5 @@ Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, 
 - [x] omp-lite `prompt` candidate tested A/B on `farm-16k/deepseek-v4.1-flash-free` (4 tasks): 12 vs 14 LLM calls, 34,297 vs 41,598 tokens, 4.7s vs 5.6s, cache hit 81% vs 89%. Reverted: +104 prompt tokens did not save turns.
 
 - [x] Docker-backed Terminal-Bench mode (`bench/tb/`, 5 real tasks, upstream pytest): baseline 5/5, 20 calls, 81,504 tokens, 57% cache vs omp-lite 5/5, 22 calls, 96,521 tokens (+18.4%), 51% cache. Baseline kept.
+
+- [x] 10 hard Terminal-Bench Docker tasks (no timeouts, full finish): baseline 5/10, 99 calls, 2,469,978 tokens, 74% cache; omp-lite 4/10, 96 calls, 1,625,734 tokens (-34.2%), 65% cache. omp-lite restored: large token savings at comparable pass rate.
