@@ -61,5 +61,7 @@ check "write read-only" 2 bash -c "printf 'x' | bash '$SCRIPT' write '$TMP/ro.tx
 
 
 
+check "help" 0 bash "$SCRIPT" help
+
 printf 'blk-toolkit tests: %s passed, %s failed\n' "$pass" "$fail"
 [[ "$fail" -eq 0 ]]

@@ -11,8 +11,20 @@ cmd="${1:-}"
 shift || true
 
 case "$cmd" in
+  help)
+    printf '%s\n' \
+      'blk-toolkit: deterministic dispatcher for Blood-built blk-* utilities' \
+      'read <path> [--offset N] [--limit N] [--max-bytes N] [--json]   (default 16 KiB; truncation notice)' \
+      'edit <path> --old <text> --new <text> [--dry-run] [--json]     (exit 3 not found, 4 not unique)' \
+      'write <path> [--dry-run] [--json] [--backup]                  (stdin -> file)' \
+      'find <glob> [root] [--type f|d] [--max-depth N] [--hidden] [--sort]' \
+      'grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--hidden]' \
+      'exit: 0 ok, 1 no matches / IO error, 2 bad args' \
+      'all paths support ~ expansion; report stdout and exit code'
+    exit 0
+    ;;
   read|edit|write|find|grep) ;;
-  *) printf 'blk-toolkit: usage: blk-toolkit.sh {read|edit|write|find|grep} ...\n' >&2; exit 2 ;;
+  *) printf 'blk-toolkit: usage: blk-toolkit.sh {help|read|edit|write|find|grep} ...\n' >&2; exit 2 ;;
 esac
 
 tool="$BIN/blk-$cmd"
