@@ -47,6 +47,7 @@ export default function roi(pi: ExtensionAPI): void {
 	let stats = emptyStats("unknown");
 	let dir: string | undefined;
 	let seenReads = new Set<string>();
+	const activeReadPaths = new Map<string, string>();
 	let started = false;
 
 	const log = (event: string, delta: Record<string, number>, final = false): void => {
@@ -79,6 +80,7 @@ export default function roi(pi: ExtensionAPI): void {
 			started = true;
 			stats = emptyStats(id || "unknown");
 			seenReads = new Set();
+			activeReadPaths.clear();
 			dir = join(getAgentDir(), "roi");
 			mkdirSync(dir, { recursive: true });
 			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
@@ -103,12 +105,19 @@ export default function roi(pi: ExtensionAPI): void {
 		publish("message_end", delta, ctx);
 	});
 
+	pi.on("tool_execution_start", (event) => {
+		if (event.toolName === "read" && typeof event.toolCallId === "string") {
+			const p = (event.args as any)?.path;
+			if (typeof p === "string" && p) activeReadPaths.set(event.toolCallId, p);
+		}
+	});
+
 	pi.on("tool_execution_end", (event, ctx) => {
 		const delta: Record<string, number> = { toolCalls: 1, toolErrors: event.isError ? 1 : 0 };
 		if (typeof event.durationMs === "number") delta.toolMs = event.durationMs;
 		if (event.toolName === "read" && !event.isError) {
-			const p = (event.result as any)?.path ?? (event.result as any)?.content;
-			const key = typeof p === "string" ? p : "";
+			const key = activeReadPaths.get(event.toolCallId) ?? "";
+			activeReadPaths.delete(event.toolCallId);
 			if (key && seenReads.has(key)) delta.wastedReads = 1;
 			if (key) seenReads.add(key);
 		}

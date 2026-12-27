@@ -24,3 +24,10 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_todo.py'
       - name: Check i18n links
         run: python3 scripts/check-i18n.py
+      - name: Bench syntax check
+        run: |
+          node --check bench/run.mjs
+          node --check bench/tasks.mjs
+          node --check bench/compare.mjs
+          node --check bench/tb/run.mjs
+          node --check bench/tb/sync.mjs

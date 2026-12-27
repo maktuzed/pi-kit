@@ -13,6 +13,7 @@ Vier Erweiterungen und drei Skills für [Pi](https://github.com/earendil-works/p
 | [`prompt`](../../../prompt/index.ts) | Erweiterung | Kompakter System-Prompt und `pi`-Skill mit Pfaden zur aktuellen Pi-Dokumentation. |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | Erweiterung | TCP-Verbindungstimeout 60 s statt 10 s. |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | Erweiterung | Zeigt nur die Reasoning-Level, die das gewählte Modell wirklich unterstützt. |
+| [`roi`](../../../roi/index.ts) | Erweiterung | Telemetrie aus Pis nativen Ereignissen: Tokens, Cache, Turns, Tool-Calls; JSONL + `npm run roi`. |
 | [`rdd`](../../../rdd/SKILL.md) | Skill | Result-Driven Development: Ergebniskarte, Aufgaben, Szenarien, `todo.py`-Tracker. |
 | [`ponytail`](../../../ponytail/SKILL.md) | Skill | Minimaler, vollständiger Diff ohne unnötige Abstraktionen. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | Skill, manuell | Pi-Skills schreiben: ≥90 % Skripte für Werkzeuge, 0 % für Rezepte. |

@@ -13,6 +13,7 @@ Cuatro extensiones y tres skills para [Pi](https://github.com/earendil-works/pi)
 | [`prompt`](../../../prompt/index.ts) | extensión | System prompt compacto y skill `pi` apuntando a la documentación viva de Pi. |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | extensión | Timeout de conexión TCP de 60 s en vez de 10 s. |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | extensión | Muestra solo los niveles de razonamiento que el modelo admite realmente. |
+| [`roi`](../../../roi/index.ts) | extensión | Telemetría de eventos nativos de Pi: tokens, caché, turnos, llamadas; JSONL + `npm run roi`. |
 | [`rdd`](../../../rdd/SKILL.md) | skill | Desarrollo guiado por resultados: tarjeta, tareas, escenarios, tracker `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff mínimo y completo sin abstracciones innecesarias. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Cómo escribir skills de Pi: ≥90 % scripts para herramientas, 0 % para recetas. |

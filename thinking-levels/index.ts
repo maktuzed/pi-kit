@@ -2,7 +2,7 @@
 import type { ExtensionAPI, ExtensionContext, Model } from "@earendil-works/pi-coding-agent";
 
 const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
-const PROVIDERS = ["cheapvibecode"];
+const PROVIDERS = ["openai-compatible"];
 
 /** Map provider effort names to Pi's canonical thinking levels. */
 export function buildThinkingLevelMap(efforts: readonly string[]): Record<string, string | null> {

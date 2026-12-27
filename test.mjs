@@ -661,7 +661,7 @@ async function testThinkingLevels() {
   });
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   try {
-    const model = { provider: "cheapvibecode", id: "test-model", baseUrl: `http://127.0.0.1:${server.address().port}`, reasoning: true };
+    const model = { provider: "openai-compatible", id: "test-model", baseUrl: `http://127.0.0.1:${server.address().port}`, reasoning: true };
     const h = harness(tl.default, () => ({}), { model, modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "secret" }) } });
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
     assert.deepEqual(model.thinkingLevelMap, tl.buildThinkingLevelMap(["none", "high"]));
@@ -694,8 +694,10 @@ async function testRoi() {
     const h = harness(roi.default, () => ({}), ctx);
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
     await h.emit("message_end", { type: "message_end", message: { role: "assistant", usage: { input: 1000, output: 200, cacheRead: 3000 } } }, {});
-    await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 12, result: { path: "/a.ts" } }, {});
-    await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 5, result: { path: "/a.ts" } }, {});
+    await h.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: "c1", toolName: "read", args: { path: "/a.ts" } }, {});
+    await h.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: "c1", toolName: "read", isError: false, durationMs: 12, result: { content: [{ type: "text", text: "file body" }] } }, {});
+    await h.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: "c2", toolName: "read", args: { path: "/a.ts" } }, {});
+    await h.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: "c2", toolName: "read", isError: false, durationMs: 5, result: { content: [{ type: "text", text: "file body" }] } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "bash", isError: true, durationMs: 3 }, {});
     await h.emit("turn_end", { type: "turn_end" }, {});
     await h.emit("session_compact", { type: "session_compact" }, {});

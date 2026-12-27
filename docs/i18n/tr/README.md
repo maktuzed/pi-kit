@@ -13,6 +13,7 @@
 | [`prompt`](../../../prompt/index.ts) | uzantı | Kısa sistem istemi ve canlı Pi belgelerine yönelen `pi` skill'i. |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | uzantı | TCP bağlantı zaman aşımı 10 s yerine 60 s. |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | uzantı | Menüde yalnızca seçili modelin gerçekten desteklediği akıl yürütme düzeylerini gösterir. |
+| [`roi`](../../../roi/index.ts) | uzantı | Pi'nin yerel olaylarından telemetri: token, önbellek, tur, araç çağrıları; JSONL + `npm run roi`. |
 | [`rdd`](../../../rdd/SKILL.md) | skill | Sonuç Odaklı Geliştirme: sonuç kartı, görevler, senaryolar, `todo.py` izleyici. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Gereksiz soyutlamasız, en küçük tam diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, elle | Pi skill yazma: araçlar için ≥90% betik, tarifler için 0%. |

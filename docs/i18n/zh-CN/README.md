@@ -13,6 +13,7 @@
 | [`prompt`](../../../prompt/index.ts) | 扩展 | 精简系统提示词，以及指向实时 Pi 文档的 `pi` 技能。 |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | 扩展 | 将 TCP 连接超时从 10 秒提高到 60 秒。 |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | 扩展 | 菜单中只显示当前模型实际支持的推理级别。 |
+| [`roi`](../../../roi/index.ts) | 扩展 | 来自 Pi 原生事件的遥测：token、缓存、回合、工具调用；JSONL + `npm run roi`。 |
 | [`rdd`](../../../rdd/SKILL.md) | 技能 | 结果驱动开发：结果卡片、任务、场景、`todo.py` 跟踪器。 |
 | [`ponytail`](../../../ponytail/SKILL.md) | 技能 | 最小但完整的代码改动，不引入多余抽象。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 技能，手动 | 如何编写 Pi 技能：工具类 ≥90% 脚本，配方类 0% 脚本。 |
