@@ -695,6 +695,7 @@ async function testRoi() {
     };
     const h = harness(roi.default, () => ({}), ctx);
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    await h.emit("session_start", { type: "session_start", reason: "reload" }, {});
     await h.emit("message_end", { type: "message_end", message: { role: "assistant", usage: { input: 1000, output: 200, cacheRead: 3000 } } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 12, result: { path: "/a.ts" } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 5, result: { path: "/a.ts" } }, {});
@@ -706,10 +707,13 @@ async function testRoi() {
     const raw = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8");
     const lines = raw.trim().split("\n").map(JSON.parse);
     // Deltas only for intermediate events; full snapshot on shutdown.
-    assert.deepEqual(lines[1], { ts: lines[1].ts, event: "message_end", llmCalls: 1, input: 1000, output: 200, cacheRead: 3000, cacheWrite: 0 });
-    assert.equal(lines[2].wastedReads, undefined);
-    assert.equal(lines[3].wastedReads, 1);
-    assert.ok(!("turns" in lines[3]));
+    const msgLine = lines.find(l => l.event === "message_end");
+    assert.deepEqual(msgLine, { ts: msgLine.ts, event: "message_end", llmCalls: 1, input: 1000, output: 200, cacheRead: 3000, cacheWrite: 0 });
+    const toolLines = lines.filter(l => l.event === "tool_execution_end");
+    assert.equal(toolLines[0].wastedReads, undefined);
+    assert.equal(toolLines[1].wastedReads, 1);
+    assert.ok(!("turns" in toolLines[1]));
+    assert.equal(lines.filter(l => l.event === "session_start").length, 2, "duplicate session_start logged but counters preserved");
     const last = lines.at(-1);
     assert.equal(last.event, "session_shutdown");
     assert.equal(last.llmCalls, 1);

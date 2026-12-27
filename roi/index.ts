@@ -47,13 +47,14 @@ export default function roi(pi: ExtensionAPI): void {
 	let stats = emptyStats("unknown");
 	let dir: string | undefined;
 	let seenReads = new Set<string>();
+	let started = false;
 
 	const log = (event: string, delta: Record<string, number>, final = false): void => {
 		if (!dir) return;
 		try {
 			appendFileSync(
 				join(dir, `${stats.session}.jsonl`),
-				JSON.stringify({ ts: Date.now(), event, ...delta, ...(final ? { ...stats, cacheHitRate: cacheHitRate(stats) } : {}) }) + "\n",
+				JSON.stringify({ ts: Date.now(), event, ...delta, ...(final ? { ...stats, cacheHitRate: cacheHitRate(stats) } : { session: undefined }) }) + "\n",
 			);
 		} catch {
 			// Telemetry must never break a turn.
@@ -74,6 +75,8 @@ export default function roi(pi: ExtensionAPI): void {
 		try {
 			const id = typeof ctx.sessionManager.getSessionId === "function"
 				? ctx.sessionManager.getSessionId() : "unknown";
+			if (started && stats.session === (id || "unknown")) { publish("session_start", {}, ctx); return; }
+			started = true;
 			stats = emptyStats(id || "unknown");
 			seenReads = new Set();
 			dir = join(getAgentDir(), "roi");
@@ -134,7 +137,7 @@ export { cacheHitRate, emptyStats, statusLine };
 /** Aggregate a session JSONL log into comparable per-session metrics. */
 export function summarizeRoiLog(text: string): Stats | undefined {
 	const lines = text.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
-	const final = lines.findLast((l: any) => l.event === "session_shutdown" && l.session);
+	const final = lines.findLast((l: any) => l.event === "session_shutdown");
 	if (!final) return undefined;
 	const stats = emptyStats(final.session);
 	for (const line of lines.slice(0, -1)) {
