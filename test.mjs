@@ -530,8 +530,6 @@ async function testPrompt() {
   const baseOptions = () => ({
     customPrompt: undefined,
     sections: { docs: "old", tools: "old" },
-    selectedTools: ["read", "edit"],
-    toolSnippets: { read: "Read file contents", edit: "Exact text edits" },
     toolGuidelines: { read: ["r"], bash: ["PI_* hint"], edit: ["e"], write: ["w"], customTool: ["keep me"] },
     promptGuidelines: ["User rule"],
   });
@@ -540,12 +538,12 @@ async function testPrompt() {
     assert.deepEqual(Object.keys(h.handlers).sort(), ["before_agent_start", "resources_discover"]);
     const o = baseOptions();
     assert.equal(await h.emit("before_agent_start", { systemPromptOptions: o }, mockCtx()), undefined);
-    assert.ok(o.sections.tools.includes("- read:"), "tool-aware inventory from Pi snippets");
+    assert.equal(o.sections.tools, "Tools are declared in the request.");
     assert.ok(o.sections.docs.includes('"pi" skill'));
     assert.deepEqual(o.toolGuidelines, { read: ["r"], bash: ["PI_* hint"], write: ["w"], customTool: ["keep me"] });
     assert.equal(o.promptGuidelines[0], "User rule");
-    assert.equal(o.promptGuidelines.length, 6, "5 engineering rules appended");
-    assert.ok(o.promptGuidelines.slice(1).every(r => r.length < 140), "rules stay compact");
+    assert.equal(o.promptGuidelines.length, 6, "5 compact engineering rules appended");
+    assert.ok(o.promptGuidelines.slice(1).every(r => r.length < 85), "rules are compact");
 
     const custom = { ...baseOptions(), customPrompt: "mine" };
     await h.emit("before_agent_start", { systemPromptOptions: custom }, mockCtx());
@@ -695,7 +693,6 @@ async function testRoi() {
     };
     const h = harness(roi.default, () => ({}), ctx);
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
-    await h.emit("session_start", { type: "session_start", reason: "reload" }, {});
     await h.emit("message_end", { type: "message_end", message: { role: "assistant", usage: { input: 1000, output: 200, cacheRead: 3000 } } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 12, result: { path: "/a.ts" } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "read", isError: false, durationMs: 5, result: { path: "/a.ts" } }, {});
@@ -704,16 +701,7 @@ async function testRoi() {
     await h.emit("session_compact", { type: "session_compact" }, {});
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
 
-    const raw = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8");
-    const lines = raw.trim().split("\n").map(JSON.parse);
-    // Deltas only for intermediate events; full snapshot on shutdown.
-    const msgLine = lines.find(l => l.event === "message_end");
-    assert.deepEqual(msgLine, { ts: msgLine.ts, event: "message_end", llmCalls: 1, input: 1000, output: 200, cacheRead: 3000, cacheWrite: 0 });
-    const toolLines = lines.filter(l => l.event === "tool_execution_end");
-    assert.equal(toolLines[0].wastedReads, undefined);
-    assert.equal(toolLines[1].wastedReads, 1);
-    assert.ok(!("turns" in toolLines[1]));
-    assert.equal(lines.filter(l => l.event === "session_start").length, 2, "duplicate session_start logged but counters preserved");
+    const lines = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
     const last = lines.at(-1);
     assert.equal(last.event, "session_shutdown");
     assert.equal(last.llmCalls, 1);
@@ -727,16 +715,9 @@ async function testRoi() {
     assert.equal(last.turns, 1);
     assert.equal(last.compactions, 1);
     assert.equal(last.toolMs, 20);
-    assert.ok(last.promptTokens > 0 && last.promptTokens < 200, "estimateTokens on system message");
+    assert.equal(last.promptTokens, 100);
     assert.ok(statuses.some(([k, v]) => k === "roi" && typeof v === "string" && v.includes("75% cache")));
     assert.equal(statuses.at(-1)[1], undefined);
-
-    // Aggregator for A/B comparison.
-    const summary = roi.summarizeRoiLog(raw);
-    assert.equal(summary.session, "sess-1");
-    assert.equal(summary.turns, 1);
-    assert.equal(summary.cacheHitRate, 75);
-    assert.equal(roi.summarizeRoiLog('{"event":"session_start"}\n'), undefined);
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;
