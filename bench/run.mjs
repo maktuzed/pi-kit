@@ -78,7 +78,9 @@ try {
 	for (let rep = 0; rep < repeats; rep++) {
 		for (const task of TASKS) {
 			for (const [name, content] of Object.entries(task.setup())) {
-				writeFileSync(join(workspace, name), content);
+				const full = join(workspace, name);
+				mkdirSync(join(full, ".."), { recursive: true });
+				writeFileSync(full, content);
 			}
 			const { session } = await createAgentSession({
 				resourceLoader: loader, settingsManager: settings, model: MODEL, thinkingLevel: "off", cwd: workspace,
@@ -88,13 +90,27 @@ try {
 			const promptTokens = estimateTokens({ role: "system", content: buildSystemPrompt(opts) });
 
 			let calls = 0, tools = 0, errors = 0, input = 0, output = 0, cacheRead = 0, cacheWrite = 0;
+			const results = [];
+			const activeBash = new Map();
 			const unsub = session.agent.subscribe((e) => {
 				if (e.type === "message_end" && e.message.role === "assistant" && e.message.usage) {
 					const u = e.message.usage;
 					calls++; input += u.input ?? 0; output += u.output ?? 0;
 					cacheRead += u.cacheRead ?? 0; cacheWrite += u.cacheWrite ?? 0;
 				}
-				if (e.type === "tool_execution_end") { tools++; if (e.isError) errors++; }
+				if (e.type === "tool_execution_start" && e.toolName === "bash") {
+					activeBash.set(e.toolCallId, String(e.args?.command ?? ""));
+				}
+				if (e.type === "tool_execution_end") {
+					tools++; if (e.isError) errors++;
+					if (e.toolName === "bash") {
+						const cmd = activeBash.get(e.toolCallId) ?? "";
+						activeBash.delete(e.toolCallId);
+						const out = typeof e.result?.content === "string" ? e.result.content : "";
+						const m = out.match(/Command exited with code (\d+)/);
+						results.push({ cmd, code: e.isError ? 1 : (m ? Number(m[1]) : 0) });
+					}
+				}
 			});
 			const t0 = Date.now();
 			let finalText = "", runError = null;
@@ -107,10 +123,15 @@ try {
 				unsub();
 			}
 			const ms = Date.now() - t0;
-			const files = Object.fromEntries(readdirSync(workspace)
-				.filter((f) => readdirSync(workspace, { withFileTypes: true }).some((d) => d.name === f && d.isFile()))
-				.map((f) => [f, readFileSync(join(workspace, f), "utf8")]));
-			const fail = runError ?? task.check(files, finalText);
+			const entries = readdirSync(workspace, { withFileTypes: true, recursive: true });
+			const files = Object.fromEntries(entries.filter((d) => d.isFile())
+				.map((d) => {
+					const dir = d.parentPath ?? d.path ?? workspace;
+					const rel = dir === workspace ? d.name : dir.slice(workspace.length + 1) + "/" + d.name;
+					return [rel, readFileSync(join(dir, d.name), "utf8")];
+				}));
+			const verdict = runError ? { ok: false, reason: runError } : task.check(files, finalText, results, workspace);
+			const fail = verdict.ok ? null : verdict.reason;
 			rows.push({
 				task: task.id, repeat: rep, pass: fail === null, fail, promptTokens,
 				calls, tools, errors, input, output, cacheRead, cacheWrite,
