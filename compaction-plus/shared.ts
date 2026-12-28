@@ -3,8 +3,9 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
+import { parseBlkOps, type BlkOp } from "../blk-command.ts";
 
-export type BlkOp = { kind: "read" | "edit" | "write"; path: string; offset?: number };
+export { parseBlkOps, type BlkOp };
 export type CallSite = { name?: string; path?: string; offset?: number; command?: string; blkOps?: BlkOp[] };
 export type Range = { start: number; end: number | null };
 export type StaleReason = "modified" | "reread" | "modifiedOnDisk" | "spill";
@@ -42,120 +43,6 @@ export function isProtectedPath(path: string): boolean {
 
 export function note(targetId: string, text: string): ContextEditEntryDraft {
 	return { type: "context_edit", targetId, replacement: { content: [{ type: "text", text }] } };
-}
-
-const BLK_KINDS: Record<string, BlkOp["kind"]> = {
-	"blk-read": "read",
-	"blk-edit": "edit",
-	"blk-write": "write",
-};
-const BLK_VALUE_FLAGS = new Set(["--offset", "--limit", "--max-bytes", "--old", "--new", "--max-depth", "--max-count", "--type"]);
-const SHELL_SEPARATORS = new Set(["&&", "||", ";", "|", "&", "|&", "<", ">", ">>"]);
-const COMMAND_SEPARATORS = new Set(["&&", "||", ";", "|", "&", "|&"]);
-const SHELL_WRAPPERS = new Set(["env", "sudo", "command", "nohup", "time", "nice"]);
-
-function shellTokens(command: string): string[] {
-	const out: string[] = [];
-	let cur = "";
-	let quote: string | null = null;
-	const push = (): void => { if (cur) { out.push(cur); cur = ""; } };
-	for (let i = 0; i < command.length; i++) {
-		const ch = command[i];
-		if (quote) {
-			if (ch === quote) quote = null;
-			else cur += ch;
-			continue;
-		}
-		if (ch === '"' || ch === "'") { quote = ch; continue; }
-		if (ch === " " || ch === "\t" || ch === "\r") { push(); continue; }
-		if (ch === "\n") { push(); out.push(";"); continue; }
-		if (ch === ";") { push(); out.push(";"); continue; }
-		if (ch === "&") {
-			push();
-			if (command[i + 1] === "&") { out.push("&&"); i++; } else out.push("&");
-			continue;
-		}
-		if (ch === "|") {
-			push();
-			if (command[i + 1] === "|") { out.push("||"); i++; }
-			else if (command[i + 1] === "&") { out.push("|&"); i++; }
-			else out.push("|");
-			continue;
-		}
-		if (ch === "<" || ch === ">") {
-			push();
-			if (command[i + 1] === ch) { out.push(ch + ch); i++; } else out.push(ch);
-			continue;
-		}
-		cur += ch;
-	}
-	push();
-	return out;
-}
-
-function tokenBaseName(token: string): string {
-	const i = token.lastIndexOf("/");
-	return i >= 0 ? token.slice(i + 1) : token;
-}
-
-/** Extract blk-read/edit/write operations embedded in a bash command line. */
-export function parseBlkOps(command: string): BlkOp[] {
-	const tokens = shellTokens(command);
-	const ops: BlkOp[] = [];
-	let expectCommand = true;
-	for (let i = 0; i < tokens.length; i++) {
-		const token = tokens[i];
-		if (COMMAND_SEPARATORS.has(token)) { expectCommand = true; continue; }
-		if (token === "<" || token === ">" || token === ">>") continue;
-		if (!expectCommand) continue;
-		if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(token)) continue;
-		const base = tokenBaseName(token);
-		if (SHELL_WRAPPERS.has(base)) continue;
-		let kind: BlkOp["kind"] | undefined;
-		let start = -1;
-		if (BLK_KINDS[base]) {
-			kind = BLK_KINDS[base];
-			start = i + 1;
-		} else if (base === "blk-toolkit.sh" || base === "blk-toolkit") {
-			const sub = tokens[i + 1];
-			if (sub === "read" || sub === "edit" || sub === "write") {
-				kind = sub;
-				start = i + 2;
-			}
-		}
-		if (!kind || start < 0) { expectCommand = false; continue; }
-		expectCommand = false;
-		let end = start;
-		while (end < tokens.length && !SHELL_SEPARATORS.has(tokens[end])) end++;
-		const args = tokens.slice(start, end);
-		let path: string | undefined;
-		let offset: number | undefined;
-		for (let j = 0; j < args.length; j++) {
-			const arg = args[j];
-			if (arg === "--") {
-				if (!path && j + 1 < args.length) path = args[j + 1];
-				continue;
-			}
-			if (arg.startsWith("-")) {
-				let flag = arg;
-				let value: string | undefined;
-				const eq = arg.indexOf("=");
-				if (eq > 0) { flag = arg.slice(0, eq); value = arg.slice(eq + 1); }
-				if (flag === "--offset") {
-					if (value === undefined && j + 1 < args.length) value = args[++j];
-					const n = Number(value);
-					if (Number.isInteger(n) && n > 0) offset = n;
-				} else if (BLK_VALUE_FLAGS.has(flag) && value === undefined && j + 1 < args.length) {
-					j++;
-				}
-				continue;
-			}
-			if (!path) path = arg;
-		}
-		if (path) ops.push({ kind, path, ...(kind === "read" && offset !== undefined ? { offset } : {}) });
-		i = end - 1;
-	}
-	return ops;
 }
 
 export function callSite(name: string | undefined, args: any): CallSite {

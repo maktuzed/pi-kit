@@ -861,6 +861,38 @@ async function testRoi() {
     assert.equal(open2.blkCounts.grep, 1);
     assert.equal(open2.wastedReads, 1);
     assert.equal(open2.promptTokens, 20);
+
+    const ctx3 = {
+      cwd: join(agentDir, "work"),
+      sessionManager: { getSessionId: () => "sess-3", getBranch: () => [] },
+      getSystemPrompt: () => "z".repeat(80),
+      setStatus: () => {},
+    };
+    const h3 = harness(roi.default, () => ({}), ctx3);
+    await h3.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    const runs = [
+      ["r1", "blk-read foo.txt --max-bytes 10", "1-4"],
+      ["r2", "blk-read foo.txt --offset 5 --max-bytes 10", "5-8"],
+      ["r3", "blk-read foo.txt --offset 5 --max-bytes 10", "5-8"],
+      ["r4", "blk-read ./foo.txt --max-bytes 10", "1-4"],
+      ["r5", "blk-read foo.txt --offset 20 --max-bytes 10 && blk-edit foo.txt --old a --new b", "20-23"],
+    ];
+    for (const [id, command, span] of runs) {
+      await h3.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: id, toolName: "bash", args: { command } }, {});
+      await h3.emit("tool_execution_end", {
+        type: "tool_execution_end",
+        toolCallId: id,
+        toolName: "bash",
+        isError: false,
+        durationMs: 2,
+        result: { content: [{ type: "text", text: `[Showing lines ${span} of 100. Use --offset 24 to continue.]` }] },
+      }, {});
+    }
+    await h3.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
+    const closed3 = roi.summarizeRoiLog(readFileSync(join(agentDir, "roi", "sess-3.jsonl"), "utf8"));
+    assert.equal(closed3.wastedReads, 2, "range-aware blk-read dedup with canonical paths");
+    assert.equal(closed3.blkCounts.read, 5);
+    assert.equal(closed3.blkCounts.edit, 1);
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;

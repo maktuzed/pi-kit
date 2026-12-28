@@ -1,66 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import { appendFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, mkdirSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
+import { isAbsolute, join, resolve } from "node:path";
 import { estimateTokens, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { blkReadRange, coversRange, parseBlkOps, type BlkOp, type TextRange } from "../blk-command.ts";
 
-
-const BLK_TOOLS = new Set(["blk-read", "blk-edit", "blk-write", "blk-find", "blk-grep"]);
-
-function shellTokens(command: string): string[] {
-	const out: string[] = [];
-	const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(command))) out.push(m[1] ?? m[2] ?? m[3]);
-	return out;
-}
-
-function baseName(token: string): string {
-	const i = token.lastIndexOf("/");
-	return i >= 0 ? token.slice(i + 1) : token;
-}
-
-/** Inspect a bash command line for blk-* calls and blk-read paths. */
-function parseBlkCommand(command: string): { tool?: string; readPaths: string[] } {
-	const tokens = shellTokens(command);
-	const readPaths: string[] = [];
-	let tool: string | undefined;
-	const skip = new Set(["&&", "||", ";", "|", ">", ">>", "<"]);
-	const valueFlags = new Set(["--offset", "--limit", "--max-bytes", "--max-count", "--type", "--max-depth"]);
-	for (let i = 0; i < tokens.length; i++) {
-		const b = baseName(tokens[i]);
-		if (BLK_TOOLS.has(b)) {
-			const short = b.slice(4);
-			if (!tool) tool = short;
-			if (short === "read") {
-				for (let j = i + 1; j < tokens.length; j++) {
-					const t = tokens[j].replace(/[;&|]+$/, "");
-					if (!t || skip.has(t)) continue;
-					if (valueFlags.has(t)) { j++; continue; }
-					if (t.startsWith("-")) continue;
-					readPaths.push(t);
-					break;
-				}
-			}
-		} else if (b === "blk-toolkit.sh") {
-			const sub = tokens[i + 1];
-			if (sub && BLK_TOOLS.has(`blk-${sub}`)) {
-				if (!tool) tool = sub;
-				if (sub === "read") {
-					for (let j = i + 2; j < tokens.length; j++) {
-						const t = tokens[j].replace(/[;&|]+$/, "");
-						if (!t || skip.has(t)) continue;
-						if (valueFlags.has(t)) { j++; continue; }
-						if (t.startsWith("-")) continue;
-						readPaths.push(t);
-						break;
-					}
-				}
-			} else if (sub && !tool) {
-				tool = sub;
-			}
-		}
+function canonicalPath(rawPath: string, cwd: string | undefined): string {
+	let p = rawPath.trim();
+	if (p === "~" || p.startsWith("~/")) p = join(homedir(), p.slice(1));
+	const abs = isAbsolute(p) ? p : resolve(cwd || process.cwd(), p);
+	try {
+		return realpathSync(abs);
+	} catch {
+		return abs;
 	}
-	return { tool, readPaths };
 }
 
 /**
@@ -135,10 +88,17 @@ function statusLine(s: Stats): string {
 export default function roi(pi: ExtensionAPI): void {
 	let stats = emptyStats("unknown");
 	let dir: string | undefined;
-	let seenReads = new Set<string>();
+	let seenReads = new Map<string, TextRange[]>();
 	const activeReadPaths = new Map<string, string>();
-	const activeBashBlk = new Map<string, { tool?: string; readPaths: string[] }>();
+	const activeBashBlk = new Map<string, BlkOp[]>();
 	let started = false;
+	const isWastedRead = (key: string, range: TextRange): boolean =>
+		(seenReads.get(key) ?? []).some((prev) => coversRange(prev, range));
+	const rememberRead = (key: string, range: TextRange): void => {
+		const spans = seenReads.get(key) ?? [];
+		spans.push(range);
+		seenReads.set(key, spans);
+	};
 
 	const log = (event: string, delta: Record<string, number | string>, final = false): void => {
 		if (!dir) return;
@@ -169,7 +129,7 @@ export default function roi(pi: ExtensionAPI): void {
 			if (started && stats.session === (id || "unknown")) { publish("session_start", {}, ctx); return; }
 			started = true;
 			stats = emptyStats(id || "unknown");
-			seenReads = new Set();
+			seenReads = new Map();
 			activeReadPaths.clear();
 			activeBashBlk.clear();
 			dir = join(getAgentDir(), "roi");
@@ -213,7 +173,10 @@ export default function roi(pi: ExtensionAPI): void {
 			if (typeof p === "string" && p) activeReadPaths.set(event.toolCallId, p);
 		} else if (event.toolName === "bash") {
 			const cmd = (event.args as any)?.command;
-			if (typeof cmd === "string" && cmd) activeBashBlk.set(event.toolCallId, parseBlkCommand(cmd));
+			if (typeof cmd === "string" && cmd) {
+				const ops = parseBlkOps(cmd);
+				if (ops.length > 0) activeBashBlk.set(event.toolCallId, ops);
+			}
 		}
 	});
 
@@ -225,22 +188,32 @@ export default function roi(pi: ExtensionAPI): void {
 			stats.toolCounts[event.toolName] = (stats.toolCounts[event.toolName] ?? 0) + 1;
 		}
 		if (event.toolName === "read" && !event.isError) {
-			const key = activeReadPaths.get(event.toolCallId) ?? "";
+			const raw = activeReadPaths.get(event.toolCallId) ?? "";
 			activeReadPaths.delete(event.toolCallId);
-			if (key && seenReads.has(key)) delta.wastedReads = 1;
-			if (key) seenReads.add(key);
+			if (raw) {
+				const key = canonicalPath(raw, (ctx as any)?.cwd);
+				const range: TextRange = { start: 1, end: null };
+				if (isWastedRead(key, range)) delta.wastedReads = 1;
+				rememberRead(key, range);
+			}
 		}
 		if (event.toolName === "bash") {
-			const parsed = activeBashBlk.get(event.toolCallId);
+			const ops = activeBashBlk.get(event.toolCallId);
 			activeBashBlk.delete(event.toolCallId);
-			if (parsed?.tool) {
-				delta.blkTool = parsed.tool;
-				stats.blkCounts[parsed.tool] = (stats.blkCounts[parsed.tool] ?? 0) + 1;
+			if (ops?.length) {
+				delta.blkTools = ops.map((op) => op.kind).join(",");
+				for (const op of ops) stats.blkCounts[op.kind] = (stats.blkCounts[op.kind] ?? 0) + 1;
 			}
-			if (parsed && !event.isError) {
-				for (const p of parsed.readPaths) {
-					if (seenReads.has(p)) delta.wastedReads = ((delta.wastedReads as number) ?? 0) + 1;
-					seenReads.add(p);
+			if (ops?.length && !event.isError) {
+				const readOps = ops.filter((op) => op.kind === "read");
+				for (const op of readOps) {
+					const range = readOps.length === 1 && event.result !== undefined
+						? blkReadRange(event.result, op.offset)
+						: { start: op.offset ?? 1, end: null };
+					if (range.end !== null && range.end < range.start) continue;
+					const key = canonicalPath(op.path, (ctx as any)?.cwd);
+					if (isWastedRead(key, range)) delta.wastedReads = ((delta.wastedReads as number) ?? 0) + 1;
+					rememberRead(key, range);
 				}
 			}
 		}
@@ -294,6 +267,11 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): Stats |
 		}
 		if (typeof line.blkTool === "string" && line.blkTool) {
 			stats.blkCounts[line.blkTool] = (stats.blkCounts[line.blkTool] ?? 0) + 1;
+		}
+		if (typeof line.blkTools === "string" && line.blkTools) {
+			for (const tool of line.blkTools.split(",")) {
+				if (tool) stats.blkCounts[tool] = (stats.blkCounts[tool] ?? 0) + 1;
+			}
 		}
 	}
 	if (stats.promptTokens === null && typeof final?.promptTokens === "number") stats.promptTokens = final.promptTokens;

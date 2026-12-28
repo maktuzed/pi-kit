@@ -1,7 +1,10 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { statSync } from "node:fs";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
+import { blkReadRange, coversRange } from "../blk-command.ts";
 import { canonicalPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type CallSite, type Range, type StaleReason } from "./shared.ts";
+
+export { blkReadRange, coversRange };
 
 const READ_TRUNCATED_NOTICE =
 	/\n\n\[Showing lines (\d+)-(\d+) of \d+(?: \([^)]*\))?\. Use offset=\d+ to continue\.\]\s*$/;
@@ -9,10 +12,6 @@ const READ_FIRST_LINE_NOTICE =
 	/^\[Line \d+ is [^\n]*exceeds [^\n]*\]\s*$/;
 const READ_MORE_LINES_NOTICE =
 	/\n\n\[(\d+) more lines in file\. Use offset=(\d+) to continue\.\]\s*$/;
-
-const BLK_SHOWING_NOTICE =
-	/\[Showing lines (\d+)-(\d+) of \d+[^\]]*Use --offset \d+ to continue\.?\]\s*$/;
-
 
 export function readRange(msg: any, offset?: number): Range {
 	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
@@ -38,34 +37,6 @@ export function readRange(msg: any, offset?: number): Range {
 	const more = text.match(READ_MORE_LINES_NOTICE);
 	if (more) return { start, end: Number(more[2]) - 1 };
 	return { start, end: null };
-}
-
-export function blkReadRange(msg: any, offset?: number): Range {
-	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
-	const text = textOf(msg.content).trim();
-	if (!text || REPLACED_OUTPUT_NOTICE.test(text)) return { start, end: start - 1 };
-	if (text.startsWith("{")) {
-		try {
-			const parsed = JSON.parse(text);
-			if (parsed && Array.isArray(parsed.lines)) {
-				const s = typeof parsed.offset === "number" && Number.isInteger(parsed.offset) && parsed.offset > 0 ? parsed.offset : start;
-				return { start: s, end: s + parsed.lines.length - 1 };
-			}
-		} catch {
-			// Not a blk-read --json payload; fall through to plain-text parsing.
-		}
-	}
-	const shown = text.match(BLK_SHOWING_NOTICE);
-	if (shown) return { start: Number(shown[1]), end: Number(shown[2]) };
-	const lines = text.split("\n");
-	return { start, end: start + lines.length - 1 };
-}
-
-export function coversRange(next: Range, previous: Range): boolean {
-	if (next.start > previous.start) return false;
-	if (next.end === null) return true;
-	if (previous.end === null) return false;
-	return next.end >= previous.end;
 }
 
 export function planStaleReads(
