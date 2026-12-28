@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* SPDX-License-Identifier: GPL-3.0-only
  * Deterministic A/B runner: real AgentSession + real tools + configurable system prompt loadout.
- * Usage: node bench/run.mjs --out /tmp/bench-baseline.json [--variant baseline|omp-lite|custom] [--model id] [--repeats N]
+ * Usage: node bench/run.mjs --out /tmp/bench-baseline.json [--variant baseline|file:<path>] [--model id] [--repeats N]
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,20 +47,6 @@ function mkdtemp(prefix) {
 function applyVariant(options, name) {
 	const o = structuredClone(options);
 	if (name === "baseline") return o;
-	if (name === "omp-lite") {
-		o.sections.tools = (o.selectedTools ?? [])
-			.filter((t) => !(o.hiddenTools ?? []).includes(t) && o.toolSnippets?.[t])
-			.map((t) => `- ${t}: ${o.toolSnippets[t]}`).join("\n");
-		delete o.toolGuidelines.edit;
-		o.promptGuidelines.push(
-			"Every turn costs: batch independent calls; named file -> read on turn 1 (no ls/cat/git log); never re-read content in context.",
-			"Single-pass edits: batch all known edits once; read before editing, never re-read to confirm.",
-			"Verify once after last edit with the cheapest covering check; no full suite when a narrow test covers it.",
-			"After two failures, diagnose the root cause before retrying.",
-			"Verify done with observed output; never pass off stubs or hidden errors as done. Stay in scope; propose extras, don't start them.",
-		);
-		return o;
-	}
 	if (name.startsWith("file:")) {
 		const text = readFileSync(name.slice(5), "utf8");
 		o.customPrompt = text;

@@ -81,13 +81,6 @@ function systemPromptFor() {
 	if (variant === "baseline") return BASE_PROMPT;
 	if (variant === "blk") return readFileSync(join(repoRoot, "bench", "blk-prompt.txt"), "utf8").trim();
 	if (variant.startsWith("file:")) return readFileSync(variant.slice(5), "utf8");
-	if (variant === "omp-lite") {
-		return BASE_PROMPT + "\n\n" + `Every turn costs: batch independent calls; named file -> read on turn 1 (no ls/cat/git log); never re-read content in context.\n` +
-			`Single-pass edits: batch all known edits once; read before editing, never re-read to confirm.\n` +
-			`Verify once after last edit with the cheapest covering check; no full suite when a narrow test covers it.\n` +
-			`After two failures, diagnose the root cause before retrying.\n` +
-			`Verify done with observed output; never pass off stubs or hidden errors as done. Stay in scope; propose extras, don't start them.`;
-	}
 	throw new Error(`unknown variant: ${variant}`);
 }
 function parsePiJsonl(text) {
@@ -123,11 +116,12 @@ const done = new Set(rows.map((r) => `${r.task}#${r.repeat ?? 1}`));
 
 function buildReport() {
 	const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
+	const taskList = rows.length > 0 ? [...new Set(rows.map((r) => r.task))] : tasks.slice();
 	return {
 		variant, mode: "terminal-bench-docker", provider: modelProvider, model: modelName,
-		repeats, generatedAt: new Date().toISOString(),
+		repeats, generatedAt: new Date().toISOString(), taskList,
 		summary: {
-			passed: rows.filter((r) => r.pass).length, total: rows.length, tasks: tasks.length,
+			passed: rows.filter((r) => r.pass).length, total: rows.length, tasks: taskList.length,
 			promptTokens: rows.find((r) => r.promptTokens)?.promptTokens ?? 0,
 			calls: sum("calls"), tools: sum("tools"), errors: sum("errors"),
 			input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"),

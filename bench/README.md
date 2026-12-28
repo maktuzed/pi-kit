@@ -6,11 +6,11 @@ Runs 10 behavioral tasks in fresh `AgentSession` instances with real Pi tools an
 
 ```bash
 node bench/run.mjs --variant baseline --repeats 3 --out /tmp/a.json
-node bench/run.mjs --variant omp-lite --repeats 3 --out /tmp/b.json
+node bench/run.mjs --variant file:/tmp/my-system-prompt.txt --repeats 3 --out /tmp/b.json
 node bench/compare.mjs /tmp/a.json /tmp/b.json
 ```
 
-Variants: `baseline` (current production prompt), `omp-lite`, `file:<path>` (exact system prompt text).
+Variants: `baseline` (current production prompt), `file:<path>` (exact system prompt text).
 
 Default provider: `farm-16k/deepseek-v4.1-flash-free` (`BENCH_MODEL`, `BENCH_PROVIDER`, `BENCH_BASE_URL` override). Reads `~/.pi/agent/models.json` for provider auth.
 
