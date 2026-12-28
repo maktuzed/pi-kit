@@ -5,11 +5,12 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Cinq extensions et cinq skills pour [Pi](https://github.com/earendil-works/pi) 1.12+ dans un seul paquet.
+Six extensions et cinq skills pour [Pi](https://github.com/earendil-works/pi) 1.12+ dans un seul paquet.
 
 | Ressource | Type | Rôle |
 |---|---|---|
 | [`compaction-plus`](../../../compaction-plus/README.md) | extension | Compaction handoff par le moteur de Pi + éviction des `read` obsolètes et élagage des sorties anciennes. |
+| [`handoff`](../../../handoff/index.ts) | extension | Commande `/handoff` : crée une nouvelle session préchargée avec un résumé handoff au format compaction-plus. |
 | [`prompt`](../../../prompt/index.ts) | extension | Prompt système compact et skill `pi` vers la documentation Pi en direct. |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | extension | Délai de connexion TCP de 60 s au lieu de 10 s. |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | extension | Affiche uniquement les niveaux de raisonnement réellement pris en charge par le modèle. |

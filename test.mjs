@@ -15,15 +15,20 @@ const model = { provider: "farm-16k", id: "m1", contextWindow: 200000, maxTokens
 
 function harness(extensionFactory, settings, extraCtx) {
 	const handlers = {};
+	const commands = {};
 	const pi = {
 		on: (name, fn) => {
 			(handlers[name] ??= []).push(fn);
+		},
+		registerCommand: (name, definition) => {
+			commands[name] = definition;
 		},
 		getSettings: () => (settings ? settings() : { retry: { enabled: true, maxRetries: 1, baseDelayMs: 1 } }),
 	};
 	extensionFactory(pi);
 	return {
 		handlers,
+		commands,
 		emit: async (name, event, ctx) => {
 			let result;
 			for (const fn of handlers[name] ?? []) result = (await fn(event, { ...ctx, ...extraCtx })) ?? result;
@@ -583,6 +588,196 @@ async function testPrune() {
 	assert.equal(ids.length, new Set(ids).size, "stale and prune target sets must be disjoint");
 }
 
+
+async function testNewHandoff() {
+	const handoffExtension = (await import(pathToFileURL(join(root, "handoff", "index.ts")).href)).default;
+	const goodResponse = {
+		stopReason: "stop",
+		content: [{ type: "text", text: VALID_HANDOFF }],
+		usage: { input: 100, output: 80, totalTokens: 180, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+	};
+	const parentSession = "/tmp/parent-session.jsonl";
+	const projection = {
+		entries: [
+			{ sourceEntry: { id: "u1", type: "message" }, messages: [{ role: "user", content: "Do feature X" }] },
+			{ sourceEntry: { id: "a1", type: "message" }, messages: [{ role: "assistant", content: [{ type: "toolCall", id: "e1", name: "edit", arguments: { path: "src/a.ts" } }] }] },
+			{ sourceEntry: { id: "r1", type: "message" }, messages: [{ role: "toolResult", toolCallId: "e1", content: [{ type: "text", text: "ok" }] }] },
+		],
+		messages: [
+			{ role: "user", content: "Do feature X" },
+			{ role: "assistant", content: [{ type: "toolCall", id: "e1", name: "edit", arguments: { path: "src/a.ts" } }] },
+		],
+	};
+	function baseCtx(overrides = {}) {
+		const state = { waited: 0, newSessions: [], notices: [], sentUser: 0, aborts: 0 };
+		const ctx = {
+			model,
+			state,
+			ui: { notify(m, level) { state.notices.push({ m, level }); } },
+			abort() { state.aborts++; },
+			async waitForIdle() { state.waited++; },
+			sessionManager: {
+				getSessionId: () => "handoff-session",
+				getSessionFile: () => parentSession,
+				buildSessionProjection: () => projection,
+			},
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k" }),
+				streamSimple() { return { async result() { return goodResponse; } }; },
+			},
+			async newSession(options) {
+				const messages = [];
+				await options.setup?.({ appendMessage(message) { messages.push(message); return "m1"; } });
+				const newCtx = { ui: { notify(m, level) { state.notices.push({ m, level }); } }, async sendUserMessage() { state.sentUser++; } };
+				await options.withSession?.(newCtx);
+				state.newSessions.push({ options, messages });
+				return { cancelled: false };
+			},
+			...overrides,
+		};
+		return ctx;
+	}
+
+	// Success: waits for idle, asks compact() for the compaction-plus handoff format, creates one seeded session, never auto-sends.
+	{
+		let seenPrompt = "";
+		let seenReasoning;
+		const h = harness(handoffExtension);
+		assert.ok(h.commands.handoff, "registers /handoff command");
+		assert.equal(Object.keys(h.handlers).length, 0, "command extension registers no event hooks");
+		const ctx = baseCtx({
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k" }),
+				streamSimple(m, c, o) {
+					seenPrompt = JSON.stringify(c);
+					seenReasoning = o.reasoning;
+					return { async result() { return goodResponse; } };
+				},
+			},
+		});
+		await h.commands.handoff.handler("focus on tests", ctx);
+		assert.equal(ctx.state.waited, 1, "waits for the current run to settle before reading the session");
+		assert.equal(seenReasoning, "low");
+		assert.ok(seenPrompt.includes("## Failed Attempts") && seenPrompt.includes("## Verified State"), "uses compaction-plus handoff structure");
+		assert.ok(seenPrompt.includes("focus on tests"), "passes optional focus to summarizer");
+		assert.equal(ctx.state.newSessions.length, 1);
+		const { options, messages } = ctx.state.newSessions[0];
+		assert.equal(options.parentSession, parentSession);
+		assert.equal(messages.length, 1);
+		assert.equal(messages[0].role, "user");
+		const text = messages[0].content[0].text;
+		assert.ok(text.startsWith("Context replaced."), "keeps compaction-plus framing");
+		assert.ok(text.includes(VALID_HANDOFF));
+		assert.match(text, /<modified-files>[\s\S]*src\/a\.ts[\s\S]*<\/modified-files>/);
+		assert.equal(ctx.state.sentUser, 0, "does not auto-send a user prompt");
+		assert.ok(ctx.state.notices.some((n) => n.level === "info" && /новая сессия/i.test(n.m)));
+		assert.equal(ctx.state.aborts, 0);
+	}
+
+	// Bad path: no model -> warning, no new session.
+	{
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({ model: undefined });
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(ctx.state.newSessions.length, 0);
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /модел/i.test(n.m)));
+	}
+
+	// Bad path: nothing to summarize -> warning, no new session.
+	{
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({
+			sessionManager: {
+				getSessionId: () => "empty",
+				getSessionFile: () => parentSession,
+				buildSessionProjection: () => ({ entries: [], messages: [] }),
+			},
+		});
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(ctx.state.newSessions.length, 0);
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /нечего/i.test(n.m)));
+	}
+
+	// Bad path: auth failure -> warning, no model call, no new session.
+	{
+		let calls = 0;
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: false }),
+				streamSimple() { calls++; return { async result() { return goodResponse; } }; },
+			},
+		});
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(calls, 0);
+		assert.equal(ctx.state.newSessions.length, 0);
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning"));
+	}
+
+	// Bad path: length cap retried once, then succeeds.
+	{
+		let calls = 0;
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k" }),
+				streamSimple() {
+					calls++;
+					const r = calls === 1 ? { stopReason: "length", content: [{ type: "text", text: "partial" }] } : goodResponse;
+					return { async result() { return r; } };
+				},
+			},
+		});
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(calls, 2);
+		assert.equal(ctx.state.newSessions.length, 1);
+	}
+
+	// Bad path: persistent summarizer failure -> warning, no new session, no abort.
+	{
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({
+			modelRegistry: {
+				getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k" }),
+				streamSimple() { return { async result() { return { stopReason: "length", content: [] }; } }; },
+			},
+		});
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(ctx.state.newSessions.length, 0);
+		assert.equal(ctx.state.aborts, 0);
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning"));
+	}
+
+	// Bad path: newSession cancelled -> warning, no crash.
+	{
+		const h = harness(handoffExtension);
+		const ctx = baseCtx({ async newSession() { return { cancelled: true }; } });
+		await h.commands.handoff.handler("", ctx);
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /отмен/i.test(n.m)));
+	}
+
+	// Bad path: malformed historical toolCall.arguments undefined must not crash.
+	{
+		const h = harness(handoffExtension);
+		const badProjection = {
+			entries: [{ sourceEntry: { id: "b1", type: "message" }, messages: [
+				{ role: "assistant", content: [{ type: "toolCall", id: "bad", name: "bash", arguments: undefined }] },
+			] }],
+			messages: [],
+		};
+		const ctx = baseCtx({
+			sessionManager: {
+				getSessionId: () => "bad",
+				getSessionFile: () => parentSession,
+				buildSessionProjection: () => badProjection,
+			},
+		});
+		await h.commands.handoff.handler("", ctx);
+		assert.equal(ctx.state.newSessions.length, 1);
+	}
+}
+
+await testNewHandoff();
 await testHandoff();
 testStaleReads();
 await testPrune();

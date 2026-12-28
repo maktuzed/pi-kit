@@ -4,10 +4,10 @@ import { compact } from "@earendil-works/pi-coding-agent";
 
 export const HANDOFF_TIMEOUT_MS = 300_000;
 
-const HANDOFF_FRAMING =
+export const HANDOFF_FRAMING =
 	"Context replaced. Below is your own working memory from a prior instance; first-person pronouns refer to it. Re-check Next Steps against the latest user message. Do not write another handoff unless asked; rely on previous work.";
 
-const HANDOFF_FORMAT = `Format override — ignore any section layout above and output ONLY a handoff document for another instance of yourself. No preamble, no first person ("I", "me", "my"); address the successor imperatively. It must allow seamless continuation without this conversation: exact file paths, symbol names, commands, test results, observed errors and decisions. No full file listings or line-numbered dumps, but preserve exact signatures, interfaces, constants and short critical snippets (up to 10 lines) needed to edit without re-reading. Never mention writing a handoff or summary as progress or next steps. Keep it concise (aim under 2500 words) so it finishes well within the token budget. Use this EXACT structure:
+export const HANDOFF_FORMAT = `Format override — ignore any section layout above and output ONLY a handoff document for another instance of yourself. No preamble, no first person ("I", "me", "my"); address the successor imperatively. It must allow seamless continuation without this conversation: exact file paths, symbol names, commands, test results, observed errors and decisions. No full file listings or line-numbered dumps, but preserve exact signatures, interfaces, constants and short critical snippets (up to 10 lines) needed to edit without re-reading. Never mention writing a handoff or summary as progress or next steps. Keep it concise (aim under 2500 words) so it finishes well within the token budget. Use this EXACT structure:
 
 ## Goal
 [User's goal; multiple items if several]
@@ -38,7 +38,7 @@ const HANDOFF_FORMAT = `Format override — ignore any section layout above and 
 ## Next Steps
 1. [Concrete next action]`;
 
-function cleanForHandoff(messages: readonly any[]): any[] {
+export function cleanForHandoff(messages: readonly any[]): any[] {
 	const badArgs = (b: any) => b?.type === "toolCall" && (!b.arguments || typeof b.arguments !== "object");
 	return messages.map((msg) =>
 		msg?.role === "assistant" && Array.isArray(msg.content) && msg.content.some(badArgs)
@@ -47,7 +47,7 @@ function cleanForHandoff(messages: readonly any[]): any[] {
 	);
 }
 
-function retryPolicy(pi: ExtensionAPI): any {
+export function retryPolicy(pi: ExtensionAPI): any {
 	try {
 		return (pi as any).getSettings?.()?.retry;
 	} catch {

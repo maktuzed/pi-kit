@@ -5,11 +5,12 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-[Pi](https://github.com/earendil-works/pi) 1.12+ 向けの 5 つの拡張と 5 つのスキルを 1 パッケージに収録。
+[Pi](https://github.com/earendil-works/pi) 1.12+ 向けの 6 つの拡張と 5 つのスキルを 1 パッケージに収録。
 
 | リソース | 種別 | 用途 |
 |---|---|---|
 | [`compaction-plus`](../../../compaction-plus/README.md) | 拡張 | Pi エンジンによる handoff 圧縮 + 古い `read` の破棄とコマンド出力の刈り込み。 |
+| [`handoff`](../../../handoff/index.ts) | 拡張 | コマンド `/handoff`：compaction-plus 形式の handoff 要約を持つ新しいセッションを作成。 |
 | [`prompt`](../../../prompt/index.ts) | 拡張 | コンパクトなシステムプロンプトと、最新 Pi ドキュメントを指す `pi` スキル。 |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | 拡張 | TCP 接続タイムアウトを 10 秒から 60 秒へ。 |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | 拡張 | 選択中のモデルが実際に支える推論レベルだけを表示。 |

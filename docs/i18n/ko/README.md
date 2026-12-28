@@ -5,11 +5,12 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-[Pi](https://github.com/earendil-works/pi) 1.12+용 확장 5개와 스킬 5개를 하나의 패키지로 제공합니다.
+[Pi](https://github.com/earendil-works/pi) 1.12+용 확장 6개와 스킬 5개를 하나의 패키지로 제공합니다.
 
 | 리소스 | 유형 | 용도 |
 |---|---|---|
 | [`compaction-plus`](../../../compaction-plus/README.md) | 확장 | Pi 엔진 기반 handoff 압축 + 오래된 `read` 제거 및 명령 출력 가지치기. |
+| [`handoff`](../../../handoff/index.ts) | 확장 | 명령 `/handoff`: compaction-plus 형식의 handoff 요약으로 새 세션을 생성합니다. |
 | [`prompt`](../../../prompt/index.ts) | 확장 | 간결한 시스템 프롬프트와 최신 Pi 문서를 가리키는 `pi` 스킬. |
 | [`connect-timeout`](../../../connect-timeout/index.ts) | 확장 | TCP 연결 타임아웃을 10초에서 60초로 증가. |
 | [`thinking-levels`](../../../thinking-levels/index.ts) | 확장 | 선택한 모델이 실제로 지원하는 추론 수준만 표시. |
