@@ -159,14 +159,24 @@ export default function roi(pi: ExtensionAPI): void {
 	pi.on("message_end", (event, ctx) => {
 		const u: Usage | undefined = (event.message as any)?.usage;
 		if (event.message?.role !== "assistant" || !u) return;
-		const delta = {
+		const delta: Record<string, number | string> = {
 			llmCalls: 1,
 			input: u.input ?? 0,
 			output: u.output ?? 0,
 			cacheRead: u.cacheRead ?? 0,
 			cacheWrite: u.cacheWrite ?? 0,
 		};
-		for (const [k, v] of Object.entries(delta)) (stats as any)[k] += v;
+		const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
+		if (prompt) {
+			const tokens = estimateTokens({ role: "system", content: prompt });
+			if (tokens !== stats.promptTokens) {
+				delta.promptTokens = tokens;
+				stats.promptTokens = tokens;
+			}
+		}
+		for (const [k, v] of Object.entries(delta)) {
+			if (k !== "promptTokens" && typeof v === "number") (stats as any)[k] += v;
+		}
 		publish("message_end", delta, ctx);
 	});
 
@@ -245,7 +255,7 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): Stats |
 			if (key === "session" || key === "open" || key === "promptTokens" || typeof line[key] !== "number") continue;
 			(stats as any)[key] += line[key];
 		}
-		if (typeof line.promptTokens === "number" && stats.promptTokens === null) stats.promptTokens = line.promptTokens;
+		if (typeof line.promptTokens === "number") stats.promptTokens = line.promptTokens;
 		if (typeof line.toolName === "string" && line.toolName) {
 			stats.toolCounts[line.toolName] = (stats.toolCounts[line.toolName] ?? 0) + 1;
 		}

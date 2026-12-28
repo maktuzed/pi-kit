@@ -707,13 +707,15 @@ async function testRoi() {
   process.env.PI_CODING_AGENT_DIR = agentDir;
   try {
     const statuses = [];
+    let sysPrompt = "x".repeat(400);
     const ctx = {
       sessionManager: { getSessionId: () => "sess-1" },
-      getSystemPrompt: () => "x".repeat(400),
+      getSystemPrompt: () => sysPrompt,
       setStatus: (key, text) => statuses.push([key, text]),
     };
     const h = harness(roi.default, () => ({}), ctx);
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    sysPrompt = "z".repeat(120); // effective prompt after before_agent_start
     await h.emit("message_end", { type: "message_end", message: { role: "assistant", usage: { input: 1000, output: 200, cacheRead: 3000 } } }, {});
     await h.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: "c1", toolName: "read", args: { path: "/a.ts" } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: "c1", toolName: "read", isError: false, durationMs: 12, result: { content: [{ type: "text", text: "file body" }] } }, {});
@@ -738,14 +740,14 @@ async function testRoi() {
     assert.equal(last.turns, 1);
     assert.equal(last.compactions, 1);
     assert.equal(last.toolMs, 20);
-    assert.equal(last.promptTokens, 100);
+    assert.equal(last.promptTokens, 30, "message_end updates promptTokens after extension hooks");
     assert.ok(statuses.some(([k, v]) => k === "roi" && typeof v === "string" && v.includes("75% cache")));
     assert.equal(statuses.at(-1)[1], undefined);
     const openSummary = roi.summarizeRoiLog(lines.slice(0, -1).map((l) => JSON.stringify(l)).join("\n") + "\n", "fallback");
     assert.equal(openSummary.open, true);
     assert.equal(openSummary.session, "fallback");
     assert.equal(openSummary.input, 1000);
-    assert.equal(openSummary.promptTokens, 100);
+    assert.equal(openSummary.promptTokens, 30);
     const closedSummary = roi.summarizeRoiLog(readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8"));
     assert.equal(closedSummary.open, false);
     assert.equal(closedSummary.session, "sess-1");

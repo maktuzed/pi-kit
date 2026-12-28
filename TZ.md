@@ -171,6 +171,11 @@ Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-
 
 Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; all others 2/2 for both. `blk` wins on quality with 11.5% fewer tokens; trade-off is +20.8% wall time. Applied to main Pi after explicit owner approval: `~/.pi/agent/settings.json` now has `defaultTools: ["bash"]` (backup at `settings.json.bak`); verified in an isolated session with the same config: active tools `["bash"]`, 5 extensions / 0 errors, 4 skills / 0 diagnostics, `blk-toolkit` visible.
 
+### Lean bash-only prompt and ROI prompt measurement
+- `prompt/index.ts` now switches to a lean bash-only contract when the declared tool set is exactly `["bash"]`: one-tool contract, `blk-*` usage/flags, 4 rules, docs path, no skill list. Multi-tool sessions and `customPrompt` keep the existing prompt. Rendered prompt: 1,296 chars (~324 tokens) vs ~877 tokens for the previous normal prompt with 5 skills.
+- Isolated check against the installed package confirmed active tools `["bash"]` and lean sections; switch takes effect after `/reload` + `/new` (reload alone keeps already-active `read/edit/write`).
+- `roi/index.ts` refreshes `promptTokens` on `message_end` from `ctx.getSystemPrompt()` after extension hooks, so lean sessions report the effective prompt rather than the pre-hook base prompt (~1114). Latest `promptTokens` wins in `summarizeRoiLog`.
+
 ### ROI tool attribution
 - `roi/index.ts` records `toolName` per tool call, counts `blk-*`/`blk-toolkit.sh` usage from bash commands (`blkCounts`), and counts repeated `blk-read <path>` as `wastedReads` alongside native `read`.
 - `roi/report.mjs` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
