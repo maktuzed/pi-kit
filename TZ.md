@@ -151,11 +151,31 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
 - Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, 10 translations, `package.json`.
 
-## 8. Repeated A/B (superseded by instruction-parser fix)
+## 8. Repeated A/B (valid instruction parser)
 
-> **Correction (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` stopped at the first unindented blank line, truncating 7/10 task instructions (`regex-log` lost `Save your regex in /app/regex.txt`; `classifier-debug` received 68 of 7531 chars). All numbers below and in sections 6–7 were measured with truncated instructions and are invalid. After fixing the parser, a 1×10 run on `farm-16k/deepseek-v4.1-flash-free` gave: baseline **9/10** (584,405 tokens), blk **9/10** (905,344), lean bash-only prompt experiment **9/10** (951,179); `dna-insert` failed in all three on primer Tm, all other tasks passed. Single-run token totals are noisy; use `--repeats` for decisions.
+> **Instruction-parser bug fixed (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` previously stopped at the first unindented blank line, truncating 7/10 task instructions (`regex-log` lost `Save your regex in /app/regex.txt`; `classifier-debug` received 68 of 7531 chars). All numbers labeled "invalid" were measured before this fix. A single 1×10 run after the fix gave baseline **9/10**, blk **9/10**, lean **9/10**, all failing only `dna-insert`. Sections 6–7 were measured with the same truncated parser and are invalid too.
 
-Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free` (invalid — truncated instructions):
+Valid repeated run after the parser fix: same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
+
+| metric | baseline | prod-lean | delta |
+|---|---:|---:|---:|
+| pass | 19/20 | 19/20 | 0 |
+| promptTokens | 299 | 351 | +17.4% |
+| calls | 136 | **134** | -1.5% |
+| tools | 131 | 132 | +0.8% |
+| errors | 16 | **14** | -12.5% |
+| input | 313,519 | **210,360** | -32.9% |
+| output | 70,934 | 79,694 | +12.3% |
+| cacheRead | 839,552 | 834,816 | -0.6% |
+| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
+| cacheHitRate | 73% | **80%** | +7 pp |
+| ms | 1,510,988 | **1,395,395** | -7.7% |
+
+`prod-lean` = current production lean bash-only prompt (`prompt/index.ts`, stripped of dynamic `<model>`/`<cwd>` sections for the benchmark: `/tmp/prod-lean-prompt-bench.txt`, 1,196 chars) with `--tools bash` and `blk-*` in PATH. `promptTokens` 351 for `prod-lean` vs 299 for the minimal hardcoded benchmark baseline, because the lean contract lists `blk-*` flags; compared with the previous production prompt with skills (~973–1114 tokens) it is ~65% smaller. Both variants passed every task except one `dna-insert` repeat each (baseline `#1`, prod-lean `#2`, both failing primer Tm); all other task repeats were 2/2 for both.
+
+### Invalidated 2×10 run (truncated instructions)
+
+Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
 
 | metric | baseline | blk (v2) | delta |
 |---|---:|---:|---:|
@@ -179,4 +199,5 @@ Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-rang
 ### ROI tool attribution
 - `roi/index.ts` records `toolName` per tool call, counts `blk-*`/`blk-toolkit.sh` usage from bash commands (`blkCounts`), and counts repeated `blk-read <path>` as `wastedReads` alongside native `read`.
 - `roi/report.mjs` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
-- Tests cover native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, open sessions, and flag-value parsing.
+- `summarizeRoiLog` handles process restarts that reopen the same session file: only the last lifecycle event determines `open`, and an old mid-file `session_shutdown` no longer overrides the newer effective `promptTokens`.
+- Tests cover native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, open sessions, restarted sessions, and flag-value parsing.
