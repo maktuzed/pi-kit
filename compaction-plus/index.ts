@@ -9,8 +9,8 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { HANDOFF_TIMEOUT_MS, runHandoff } from "./handoff.ts";
 import { planPrune } from "./prune.ts";
-import { buildCallIndex, callSite, type CallSite } from "./shared.ts";
-import { coversRange, planStaleReads, readRange } from "./stale-read.ts";
+import { buildCallIndex, callSite, parseBlkOps, type CallSite } from "./shared.ts";
+import { blkReadRange, coversRange, planStaleReads, readRange } from "./stale-read.ts";
 
 const MAX_CAPTURED_INPUTS = 2048;
 
@@ -65,4 +65,4 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 	});
 }
 
-export { buildCallIndex, coversRange, HANDOFF_TIMEOUT_MS, planPrune, planStaleReads, readRange };
+export { blkReadRange, buildCallIndex, coversRange, HANDOFF_TIMEOUT_MS, parseBlkOps, planPrune, planStaleReads, readRange };

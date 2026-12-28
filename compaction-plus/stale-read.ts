@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { statSync } from "node:fs";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
-import { canonicalPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type Range, type StaleReason } from "./shared.ts";
+import { canonicalPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type CallSite, type Range, type StaleReason } from "./shared.ts";
 
 const READ_TRUNCATED_NOTICE =
 	/\n\n\[Showing lines (\d+)-(\d+) of \d+(?: \([^)]*\))?\. Use offset=\d+ to continue\.\]\s*$/;
@@ -9,6 +9,9 @@ const READ_FIRST_LINE_NOTICE =
 	/^\[Line \d+ is [^\n]*exceeds [^\n]*\]\s*$/;
 const READ_MORE_LINES_NOTICE =
 	/\n\n\[(\d+) more lines in file\. Use offset=(\d+) to continue\.\]\s*$/;
+
+const BLK_SHOWING_NOTICE =
+	/\[Showing lines (\d+)-(\d+) of \d+[^\]]*Use --offset \d+ to continue\.?\]\s*$/;
 
 
 export function readRange(msg: any, offset?: number): Range {
@@ -35,6 +38,27 @@ export function readRange(msg: any, offset?: number): Range {
 	const more = text.match(READ_MORE_LINES_NOTICE);
 	if (more) return { start, end: Number(more[2]) - 1 };
 	return { start, end: null };
+}
+
+export function blkReadRange(msg: any, offset?: number): Range {
+	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
+	const text = textOf(msg.content).trim();
+	if (!text || REPLACED_OUTPUT_NOTICE.test(text)) return { start, end: start - 1 };
+	if (text.startsWith("{")) {
+		try {
+			const parsed = JSON.parse(text);
+			if (parsed && Array.isArray(parsed.lines)) {
+				const s = typeof parsed.offset === "number" && Number.isInteger(parsed.offset) && parsed.offset > 0 ? parsed.offset : start;
+				return { start: s, end: s + parsed.lines.length - 1 };
+			}
+		} catch {
+			// Not a blk-read --json payload; fall through to plain-text parsing.
+		}
+	}
+	const shown = text.match(BLK_SHOWING_NOTICE);
+	if (shown) return { start: Number(shown[1]), end: Number(shown[2]) };
+	const lines = text.split("\n");
+	return { start, end: start + lines.length - 1 };
 }
 
 export function coversRange(next: Range, previous: Range): boolean {
@@ -75,6 +99,21 @@ export function planStaleReads(
 		for (const read of active.get(key) ?? []) evict(key, read, reason);
 		active.delete(key);
 	};
+	const rememberRead = (path: string, range: Range, targetId: string, timestamp: unknown): void => {
+		if (range.end !== null && range.end < range.start) return;
+		const key = canonicalPath(path, cwd);
+		if (spills.has(key)) {
+			evict(key, { targetId, range, timestamp }, "spill");
+			return;
+		}
+		const kept: ActiveRead[] = [];
+		for (const prev of active.get(key) ?? []) {
+			if (coversRange(range, prev.range)) evict(key, prev, "reread");
+			else kept.push(prev);
+		}
+		kept.push({ targetId, range, timestamp });
+		active.set(key, kept);
+	};
 
 	for (const entry of entries) {
 		const source = entry?.sourceEntry;
@@ -91,25 +130,19 @@ export function planStaleReads(
 			if (msg.isError === true) continue;
 			const c = calls.get(msg.toolCallId);
 			const name = c?.name ?? msg.toolName;
+			if (name === "bash" && c?.blkOps?.length) {
+				for (const op of c.blkOps) {
+					if (op.kind === "edit" || op.kind === "write") evictPath(op.path, "modified");
+					else if (op.kind === "read") rememberRead(op.path, blkReadRange(msg, op.offset), source.id, msg.timestamp);
+				}
+				continue;
+			}
 			if (!c?.path) continue;
 
 			if (name === "edit" || name === "write") {
 				evictPath(c.path, "modified");
 			} else if (name === "read") {
-				const range = readRange(msg, c.offset);
-				if (range.end !== null && range.end < range.start) continue;
-				const key = canonicalPath(c.path, cwd);
-				if (spills.has(key)) {
-					evict(key, { targetId: source.id, range, timestamp: msg.timestamp }, "spill");
-					continue;
-				}
-				const kept: ActiveRead[] = [];
-				for (const prev of active.get(key) ?? []) {
-					if (coversRange(range, prev.range)) evict(key, prev, "reread");
-					else kept.push(prev);
-				}
-				kept.push({ targetId: source.id, range, timestamp: msg.timestamp });
-				active.set(key, kept);
+				rememberRead(c.path, readRange(msg, c.offset), source.id, msg.timestamp);
 			}
 		}
 	}

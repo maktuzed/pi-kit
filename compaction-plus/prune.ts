@@ -16,13 +16,18 @@ const READ_MORE_LINES_NOTICE =
 	/\n\n\[(\d+) more lines in file\. Use offset=(\d+) to continue\.\]\s*$/;
 
 
+function hasProtectedBlk(site: CallSite | undefined): boolean {
+	return Array.isArray(site?.blkOps) && site.blkOps.some((op) => isProtectedPath(op.path));
+}
+
 function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite>): boolean {
 	const own = calls.get(msg.toolCallId);
 	if (msg.toolName === "skill" || own?.name === "skill") return true;
 	if (own?.path && isProtectedPath(own.path)) return true;
+	if (hasProtectedBlk(own)) return true;
 	for (const nested of Array.isArray(msg?.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
 		const c = calls.get(nested.id);
-		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path))) return true;
+		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path)) || hasProtectedBlk(c)) return true;
 	}
 	return text.includes("<skill ") && text.includes("</skill>");
 }
@@ -49,6 +54,7 @@ export function planPrune(
 			// Leave read lifecycle to stale-read eviction; prune only noisy command outputs.
 			const site = calls.get(msg.toolCallId);
 			if ((site?.name ?? msg.toolName) === "read") continue;
+			if (msg.isError !== true && Array.isArray(site?.blkOps) && site.blkOps.some((op) => op.kind === "read")) continue;
 			const tokens = estimateTokens(msg);
 			if (tokens <= 0) continue;
 			if (protectedTokens < PROTECT_TOKENS) {

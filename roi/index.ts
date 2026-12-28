@@ -77,6 +77,7 @@ type Stats = {
 	toolCalls: number;
 	toolErrors: number;
 	wastedReads: number;
+	savedTokens: number;
 	compactions: number;
 	input: number;
 	output: number;
@@ -91,7 +92,7 @@ type Stats = {
 
 function emptyStats(session: string): Stats {
 	return {
-		session, turns: 0, llmCalls: 0, toolCalls: 0, toolErrors: 0, wastedReads: 0,
+		session, turns: 0, llmCalls: 0, toolCalls: 0, toolErrors: 0, wastedReads: 0, savedTokens: 0,
 		compactions: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, toolMs: 0,
 		promptTokens: null, open: false, toolCounts: {}, blkCounts: {},
 	};
@@ -101,6 +102,31 @@ const cacheHitRate = (s: Stats): number => {
 	const total = s.cacheRead + s.input;
 	return total > 0 ? Math.round((s.cacheRead / total) * 100) : 0;
 };
+
+function contextEditSavings(entries: unknown, ctx: any): number {
+	if (!Array.isArray(entries) || entries.length === 0) return 0;
+	let branch: any[] = [];
+	try {
+		branch = typeof ctx?.sessionManager?.getBranch === "function" ? ctx.sessionManager.getBranch() : [];
+	} catch {
+		return 0;
+	}
+	if (!Array.isArray(branch)) return 0;
+	const originals = new Map<string, any>();
+	for (const e of branch) if (typeof e?.id === "string") originals.set(e.id, e);
+	let saved = 0;
+	const seen = new Set<string>();
+	for (const draft of entries) {
+		if (draft?.type !== "context_edit" || typeof draft.targetId !== "string" || seen.has(draft.targetId)) continue;
+		seen.add(draft.targetId);
+		const original = originals.get(draft.targetId);
+		if (!original) continue;
+		const before = estimateTokens(original.message ?? original);
+		const after = estimateTokens({ role: "toolResult", content: draft.replacement?.content ?? [] });
+		if (before > after) saved += before - after;
+	}
+	return saved;
+}
 
 function statusLine(s: Stats): string {
 	return `${s.turns}t · ${Math.round((s.input + s.output) / 1000)}k tok · ${cacheHitRate(s)}% cache`;
@@ -226,7 +252,13 @@ export default function roi(pi: ExtensionAPI): void {
 
 	pi.on("turn_end", (event, ctx) => {
 		stats.turns += 1;
-		publish("turn_end", { turns: 1 }, ctx);
+		const delta: Record<string, number | string> = { turns: 1 };
+		const saved = contextEditSavings((event as any)?.entries, ctx);
+		if (saved > 0) {
+			stats.savedTokens += saved;
+			delta.savedTokens = saved;
+		}
+		publish("turn_end", delta, ctx);
 	});
 
 	pi.on("session_compact", (event, ctx) => {

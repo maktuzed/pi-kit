@@ -15,12 +15,12 @@ if (rows.length === 0) {
 	console.log("no roi sessions");
 	process.exit(0);
 }
-console.log("session".padEnd(18), "turns", "calls", "tools", "err", "waste", "in", "out", "cacheR", "hit%", "prompt");
+console.log("session".padEnd(18), "turns", "calls", "tools", "err", "waste", "saved", "in", "out", "cacheR", "hit%", "prompt");
 for (const r of rows) {
 	console.log(
 		(r.session.slice(0, 17) + (r.open ? "*" : "")).padEnd(18),
 		String(r.turns).padStart(5), String(r.llmCalls).padStart(5), String(r.toolCalls).padStart(5),
-		String(r.toolErrors).padStart(3), String(r.wastedReads).padStart(5),
+		String(r.toolErrors).padStart(3), String(r.wastedReads).padStart(5), String(r.savedTokens ?? 0).padStart(6),
 		String(r.input).padStart(5), String(r.output).padStart(4), String(r.cacheRead).padStart(6),
 		String(r.cacheHitRate).padStart(4), String(r.promptTokens ?? "-").padStart(6),
 	);
@@ -42,7 +42,7 @@ const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
 console.log(
 	"TOTAL".padEnd(18),
 	String(sum("turns")).padStart(5), String(sum("llmCalls")).padStart(5), String(sum("toolCalls")).padStart(5),
-	String(sum("toolErrors")).padStart(3), String(sum("wastedReads")).padStart(5),
+	String(sum("toolErrors")).padStart(3), String(sum("wastedReads")).padStart(5), String(sum("savedTokens")).padStart(6),
 	String(sum("input")).padStart(5), String(sum("output")).padStart(4), String(sum("cacheRead")).padStart(6),
 );
 const totalTools = mix(totalMix("toolCounts"));

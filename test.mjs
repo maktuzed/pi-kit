@@ -347,6 +347,60 @@ function testStaleReads() {
 		];
 		assert.deepEqual(run(entries, new Set(["r1"])).map(e => e.targetId), []);
 	}
+
+	// 8. bash-embedded blk-* operations: parser, stale eviction, ranges and spill.
+	{
+		const ops = cp.parseBlkOps("cd /x && blk-read 'a b.txt' --offset 10 --limit 5 && blk-edit a.txt --old 'blk-read nope' --new x ; blk-toolkit.sh write /tmp/out");
+		assert.deepEqual(ops, [
+			{ kind: "read", path: "a b.txt", offset: 10 },
+			{ kind: "edit", path: "a.txt" },
+			{ kind: "write", path: "/tmp/out" },
+		]);
+		assert.deepEqual(cp.parseBlkOps("blk-read /x --offset=7 --json").map(op => op.kind + ":" + op.path + ":" + (op.offset ?? "")), ["read:/x:7"]);
+		assert.deepEqual(cp.parseBlkOps("echo 'blk-edit nope' && grep blk-read /tmp"), []);
+		assert.deepEqual(cp.blkReadRange({ content: [{ type: "text", text: "line\n" + "[Showing lines 1-4 of 100. Use --offset 5 to continue.]" }] }), { start: 1, end: 4 });
+		assert.deepEqual(cp.blkReadRange({ content: [{ type: "text", text: JSON.stringify({ offset: 5, lines: ["a", "b"], total_lines: 20 }) }] }), { start: 5, end: 6 });
+
+		const fBlk = join(tmp, "blk.txt");
+		writeFileSync(fBlk, "one\ntwo\nthree\n");
+		const evEdit = run([
+			...toolPair("br1", "bc1", "bash", { command: `blk-read ${fBlk}` }, "one\ntwo\nthree\n", t),
+			...toolPair("be1", "bc2", "bash", { command: `blk-edit ${fBlk} --old one --new 1` }, "ok", t + 10),
+		]);
+		assert.deepEqual(evEdit.map(e => e.targetId), ["br1"]);
+		assert.match(evEdit[0].replacement.content[0].text, /file was modified later/);
+
+		const evWrite = run([
+			...toolPair("bw1", "bcw1", "bash", { command: `blk-toolkit.sh read ${fBlk}` }, "one\ntwo\nthree\n", t),
+			...toolPair("bw2", "bcw2", "bash", { command: `blk-toolkit.sh write ${fBlk}` }, "ok", t + 10),
+		]);
+		assert.deepEqual(evWrite.map(e => e.targetId), ["bw1"]);
+
+		const partialText = "a\nb\nc\nd\n\n[Showing lines 1-4 of 100. Use --offset 5 to continue.]";
+		const fullText = Array.from({ length: 60 }, (_, i) => "line " + i).join("\n");
+		assert.equal(run([
+			...toolPair("bf", "bcf", "bash", { command: `blk-read ${fBlk}` }, fullText, t),
+			...toolPair("bp", "bcp", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t + 10),
+		]).length, 0, "partial blk-read does not evict full blk-read");
+		const evCover = run([
+			...toolPair("bp1", "bcp1", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t),
+			...toolPair("bf1", "bcf1", "bash", { command: `blk-read ${fBlk}` }, fullText, t + 10),
+		]);
+		assert.deepEqual(evCover.map(e => e.targetId), ["bp1"]);
+		assert.match(evCover[0].replacement.content[0].text, /read again later/);
+		const evReread = run([
+			...toolPair("bp2", "bcp2", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t),
+			...toolPair("bp3", "bcp3", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t + 10),
+		]);
+		assert.deepEqual(evReread.map(e => e.targetId), ["bp2"]);
+
+		const spillPath = "/tmp/pi-bash-spill-blk.log";
+		const spillOut = toolPair("bspill", "cbspill", "bash", { command: "pytest" }, `[Showing lines 1-100 of 999. Full output: ${spillPath}]`, t);
+		const spillRead = toolPair("bsr", "cbsr", "bash", { command: `blk-read ${spillPath}` }, "z".repeat(1000), t + 10);
+		const evSpill = run([...spillRead, ...spillOut]);
+		assert.deepEqual(evSpill.map(e => e.targetId), ["bsr"]);
+		assert.match(evSpill[0].replacement.content[0].text, /bash spill log.*re-read that path/);
+	}
 }
 
 // ============================================================================
@@ -430,6 +484,20 @@ async function testPrune() {
 	const readEntry = [entry("old-read", "r".repeat(120000), { toolName: "read", toolCallId: "c-read" }), entry("recent-big", "x".repeat(180000))];
 	assert.deepEqual(cp.planPrune(readEntry).edits, []);
 	assert.deepEqual(cp.planPrune(readEntry, new Map([["c-read", { name: "read", path: "/repo/src/app.ts" }]])).edits, []);
+
+	// bash blk-read results are owned by stale-read too; bash SKILL.md paths are protected from prune.
+	const bashCall = (id, command) => ({ message: { role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] } });
+	{
+		const oldBlkRead = [entry("old-blk-read", "r".repeat(120000), { toolName: "bash", toolCallId: "c-blk-read" }), entry("recent-big2", "x".repeat(180000))];
+		const calls = cp.buildCallIndex([bashCall("c-blk-read", "blk-read /repo/src/app.ts")], new Map());
+		assert.deepEqual(cp.planPrune(oldBlkRead, calls).edits, []);
+		const oldBlkSkill = [entry("old-blk-skill", "s".repeat(120000), { toolName: "bash", toolCallId: "c-blk-skill" }), entry("recent-big3", "x".repeat(180000))];
+		const skillCalls = cp.buildCallIndex([bashCall("c-blk-skill", "blk-read /repo/skills/foo/SKILL.md")], new Map());
+		assert.deepEqual(cp.planPrune(oldBlkSkill, skillCalls).edits, []);
+		const oldBlkBash = [entry("old-blk-bash", "b".repeat(120000), { toolName: "bash", toolCallId: "c-blk-bash" }), entry("recent-big4", "x".repeat(180000))];
+		const bashCalls = cp.buildCallIndex([bashCall("c-blk-bash", "blk-edit /repo/src/app.ts --old a --new b")], new Map());
+		assert.deepEqual(cp.planPrune(oldBlkBash, bashCalls).edits.map(e => e.targetId), ["old-blk-bash"]);
+	}
 
 	// Nested skill protection and omitted arguments (pre-resolved into calls map).
 	const nestedSkill = entry("old-nested", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n/1", name: "read", status: "ok", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }] } });
@@ -708,8 +776,9 @@ async function testRoi() {
   try {
     const statuses = [];
     let sysPrompt = "x".repeat(400);
+    let branch = [];
     const ctx = {
-      sessionManager: { getSessionId: () => "sess-1" },
+      sessionManager: { getSessionId: () => "sess-1", getBranch: () => branch },
       getSystemPrompt: () => sysPrompt,
       setStatus: (key, text) => statuses.push([key, text]),
     };
@@ -722,7 +791,11 @@ async function testRoi() {
     await h.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: "c2", toolName: "read", args: { path: "/a.ts" } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: "c2", toolName: "read", isError: false, durationMs: 5, result: { content: [{ type: "text", text: "file body" }] } }, {});
     await h.emit("tool_execution_end", { type: "tool_execution_end", toolName: "bash", isError: true, durationMs: 3 }, {});
-    await h.emit("turn_end", { type: "turn_end" }, {});
+    branch = [{ id: "ctx-1", type: "message", message: { role: "toolResult", content: [{ type: "text", text: "x".repeat(4000) }] } }];
+    await h.emit("turn_end", {
+      type: "turn_end",
+      entries: [{ type: "context_edit", targetId: "ctx-1", replacement: { content: [{ type: "text", text: "short" }] } }],
+    }, {});
     await h.emit("session_compact", { type: "session_compact" }, {});
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
 
@@ -738,6 +811,7 @@ async function testRoi() {
     assert.equal(last.toolErrors, 1);
     assert.equal(last.wastedReads, 1);
     assert.equal(last.turns, 1);
+    assert.ok(last.savedTokens > 900, "context_edit savings tracked in turn_end");
     assert.equal(last.compactions, 1);
     assert.equal(last.toolMs, 20);
     assert.equal(last.promptTokens, 30, "message_end updates promptTokens after extension hooks");
@@ -748,10 +822,12 @@ async function testRoi() {
     assert.equal(openSummary.session, "fallback");
     assert.equal(openSummary.input, 1000);
     assert.equal(openSummary.promptTokens, 30);
+    assert.equal(openSummary.savedTokens, last.savedTokens);
     const closedSummary = roi.summarizeRoiLog(readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8"));
     assert.equal(closedSummary.open, false);
     assert.equal(closedSummary.session, "sess-1");
     assert.equal(closedSummary.input, 1000);
+    assert.equal(closedSummary.savedTokens, last.savedTokens);
     assert.equal(closedSummary.cacheHitRate, 75);
     assert.equal(closedSummary.toolCounts.read, 2);
     assert.equal(closedSummary.toolCounts.bash, 1);
