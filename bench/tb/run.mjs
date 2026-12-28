@@ -7,7 +7,7 @@
  * and ~/.pi/agent/models.json with the provider used by the benchmark.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +35,9 @@ const args = {};
 const out = args.out ?? "bench/tb/last.json";
 const resume = args.resume === true || (typeof args.resume === "string" && args.resume !== "false");
 const variant = args.variant ?? "baseline";
+const promptFile = typeof args["prompt-file"] === "string" ? args["prompt-file"] : null;
+const logDir = typeof args["log-dir"] === "string" ? args["log-dir"] : null;
+const bashOnly = args["bash-only"] === true || variant === "blk";
 const model = args.model ?? process.env.BENCH_MODEL ?? "farm-16k/deepseek-v4.1-flash-free";
 const piBin = args["pi-bin"] ?? process.env.BENCH_PI_BIN ?? "/nix/store/lnb025c9cw3w19b185gga4yk4n0cix4y-pi-1.12.0/bin/pi";
 const nixStore = join(piBin, "..", "..", "..");
@@ -73,11 +76,25 @@ function sh(cmd, cmdArgs, opts = {}) {
 }
 function instructionOf(taskDir) {
 	const raw = readFileSync(join(taskDir, "task.yaml"), "utf8");
-	const m = raw.match(/^instruction:\s*\|-?\s*\n((?:[ \t]+.*\n?)+)/m);
+	const m = raw.match(/^instruction:\s*\|[-+]?\d*[ \t]*\r?\n/m);
 	if (!m) throw new Error(`no instruction in ${taskDir}`);
-	return m[1].split("\n").map((l) => l.replace(/^[ \t]+/, "")).join("\n").trim();
+	const start = raw.indexOf("\n", m.index) + 1;
+	const lines = [];
+	let indent = null;
+	for (const line of raw.slice(start).split(/\r?\n/)) {
+		if (line.trim() === "") {
+			lines.push("");
+			continue;
+		}
+		const lead = line.match(/^[ \t]*/)[0].length;
+		if (lead === 0) break;
+		if (indent === null) indent = lead;
+		lines.push(line.slice(Math.min(indent, lead)));
+	}
+	return lines.join("\n").trimEnd();
 }
 function systemPromptFor() {
+	if (promptFile) return readFileSync(promptFile, "utf8").trim();
 	if (variant === "baseline") return BASE_PROMPT;
 	if (variant === "blk") return readFileSync(join(repoRoot, "bench", "blk-prompt.txt"), "utf8").trim();
 	if (variant.startsWith("file:")) return readFileSync(variant.slice(5), "utf8");
@@ -170,8 +187,8 @@ for (const task of tasks) {
 		let piLog = "";
 		try {
 			const sys = systemPromptFor();
-			const tools = variant === "blk" ? ["--tools", "bash"] : [];
-			const env = variant === "blk"
+			const tools = bashOnly ? ["--tools", "bash"] : [];
+			const env = bashOnly
 				? ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent", "-e", "PATH=/opt/blk-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
 				: ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent"];
 			piLog = sh("docker", ["exec", "-w", "/app", ...env, container,
@@ -183,6 +200,10 @@ for (const task of tasks) {
 			piLog = `${err.stdout ?? ""}${err.stderr ?? ""}`;
 			pi = parsePiJsonl(piLog);
 			fail = `pi exited nonzero: ${String(err.stderr ?? "").slice(0, 200)}`;
+		}
+		if (logDir) {
+			mkdirSync(logDir, { recursive: true });
+			writeFileSync(join(logDir, `${task}-${rep}.jsonl`), piLog);
 		}
 		// Run upstream test script via its pytest parser.
 		try {

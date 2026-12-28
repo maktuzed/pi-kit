@@ -151,9 +151,11 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
 - Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, 10 translations, `package.json`.
 
-## 8. Repeated A/B (2x10 Terminal-Bench tasks, resume-extended)
+## 8. Repeated A/B (superseded by instruction-parser fix)
 
-Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
+> **Correction (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` stopped at the first unindented blank line, truncating 7/10 task instructions (`regex-log` lost `Save your regex in /app/regex.txt`; `classifier-debug` received 68 of 7531 chars). All numbers below and in sections 6–7 were measured with truncated instructions and are invalid. After fixing the parser, a 1×10 run on `farm-16k/deepseek-v4.1-flash-free` gave: baseline **9/10** (584,405 tokens), blk **9/10** (905,344), lean bash-only prompt experiment **9/10** (951,179); `dna-insert` failed in all three on primer Tm, all other tasks passed. Single-run token totals are noisy; use `--repeats` for decisions.
+
+Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free` (invalid — truncated instructions):
 
 | metric | baseline | blk (v2) | delta |
 |---|---:|---:|---:|
