@@ -550,6 +550,27 @@ async function testPrompt() {
     assert.equal(custom.sections.tools, "old");
     assert.equal(custom.sections.docs, "old");
     assert.ok(custom.toolGuidelines.edit);
+
+    const lean = {
+      ...baseOptions(),
+      selectedTools: ["bash"],
+      hiddenTools: [],
+      skills: [{ name: "x" }],
+    };
+    await h.emit("before_agent_start", { systemPromptOptions: lean }, mockCtx());
+    assert.ok(lean.sections.tools.includes("blk-read") && lean.sections.tools.includes("blk-grep"));
+    assert.ok(lean.sections.tools.includes("Exit: 0 ok"));
+    assert.ok(!lean.sections.tools.includes("Tools are declared in the request."));
+    assert.ok(lean.sections.rules.includes("blk-* replace"));
+    assert.ok(lean.sections.tools.includes("never call read/edit/write/grep/find tools"));
+    assert.ok(lean.sections.docs.includes("docs"));
+    assert.deepEqual(lean.skills, [], "bash-only profile drops skill list");
+    assert.equal(lean.promptGuidelines.length, 1, "bash-only rules replace normal rules");
+
+    const multi = { ...baseOptions(), selectedTools: ["bash", "read"], hiddenTools: [] };
+    await h.emit("before_agent_start", { systemPromptOptions: multi }, mockCtx());
+    assert.equal(multi.sections.tools, "Tools are declared in the request.");
+    assert.equal(multi.promptGuidelines.length, 6);
   }
 
   // resources_discover: cache outside repo, idempotent write.

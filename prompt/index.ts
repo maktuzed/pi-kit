@@ -28,6 +28,30 @@ const RULES = [
   "Stay in scope and match conventions; propose extras, don't start them.",
 ];
 
+const BLK_CONTRACT = [
+  "Only one tool: bash. Run the blk-* utilities in PATH from it; never call read/edit/write/grep/find tools.",
+  "blk-read <path> [--offset N --limit N --max-bytes N --json]",
+  "blk-edit <path> --old <text> --new <text> [--dry-run]",
+  "blk-write <path> (stdin; --backup)",
+  "blk-find <glob> [root] [--type f|d] [--hidden] [--sort]",
+  "blk-grep <pattern> [root] [-i -l -n --json --max-count N --hidden]",
+  "`blk-toolkit.sh help` lists all flags. Exit: 0 ok, 1 no match/IO, 2 bad args/ambiguous edit, 3 not found, 4 not unique.",
+  "Work efficiently; report the result and its path.",
+].join("\n");
+
+const BASH_RULES = [
+  "- Use bash for everything; blk-* replace cat/sed/rg/edit/write.",
+  "- Verify with observed output; blk-read before blk-edit; batch independent calls.",
+  "- Follow the task literally: write every requested file to its stated path and verify it.",
+  "- After two failures, diagnose the root cause; stay in scope, propose extras.",
+].join("\n");
+
+function isBashOnly(o: { selectedTools?: string[]; hiddenTools?: string[] }): boolean {
+  const hidden = new Set(o.hiddenTools ?? []);
+  const declared = (o.selectedTools ?? []).filter((name) => !hidden.has(name));
+  return declared.length === 1 && declared[0] === "bash";
+}
+
 function renderSkill(): string {
   return `---
 name: pi
@@ -49,6 +73,13 @@ export default function prompt(pi: ExtensionAPI): void {
   pi.on("before_agent_start", (event) => {
     const o = event.systemPromptOptions;
     if (o.customPrompt) return;
+    if (isBashOnly(o)) {
+      o.sections.tools = BLK_CONTRACT;
+      o.sections.rules = BASH_RULES;
+      o.sections.docs = `Pi docs: ${getDocsPath()} (read only for harness questions).`;
+      o.skills = [];
+      return;
+    }
     o.sections.tools = "Tools are declared in the request.";
     o.sections.docs = 'Pi docs: use the "pi" skill before working on Pi itself.';
     delete o.toolGuidelines.edit;
