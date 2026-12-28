@@ -756,6 +756,15 @@ async function testRoi() {
     assert.equal(closedSummary.toolCounts.read, 2);
     assert.equal(closedSummary.toolCounts.bash, 1);
 
+    // Pi can restart and reopen the same session file: a stale mid-file shutdown must not close or override it.
+    const reopened = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8") + [
+      { ts: 1, event: "session_start", promptTokens: 973 },
+      { ts: 2, event: "message_end", input: 10, cacheRead: 0, promptTokens: 333 },
+    ].map((l) => JSON.stringify(l)).join("\n") + "\n";
+    const reopenedSummary = roi.summarizeRoiLog(reopened);
+    assert.equal(reopenedSummary.open, true, "session reopened after shutdown is open");
+    assert.equal(reopenedSummary.promptTokens, 333, "latest segment prompt wins after restart");
+
     const ctx2 = {
       sessionManager: { getSessionId: () => "sess-2" },
       getSystemPrompt: () => "y".repeat(80),

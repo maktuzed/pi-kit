@@ -247,6 +247,7 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): Stats |
 	const lines = text.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
 	if (lines.length === 0) return undefined;
 	const final = lines.findLast((l: any) => l.event === "session_shutdown");
+	const lastLifecycle = lines.findLast((l: any) => l.event === "session_start" || l.event === "session_shutdown");
 	const sessionLine = lines.findLast((l: any) => typeof l.session === "string" && l.session.length > 0);
 	const stats = emptyStats(final?.session ?? sessionLine?.session ?? fallbackSession ?? "unknown");
 	for (const line of lines) {
@@ -263,10 +264,10 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): Stats |
 			stats.blkCounts[line.blkTool] = (stats.blkCounts[line.blkTool] ?? 0) + 1;
 		}
 	}
-	if (final && typeof final.promptTokens === "number") stats.promptTokens = final.promptTokens;
+	if (stats.promptTokens === null && typeof final?.promptTokens === "number") stats.promptTokens = final.promptTokens;
 	if (final && final.toolCounts && Object.keys(stats.toolCounts).length === 0) stats.toolCounts = { ...final.toolCounts };
 	if (final && final.blkCounts && Object.keys(stats.blkCounts).length === 0) stats.blkCounts = { ...final.blkCounts };
-	stats.open = !final;
+	stats.open = lastLifecycle?.event !== "session_shutdown";
 	(stats as any).cacheHitRate = cacheHitRate(stats);
 	return stats;
 }
