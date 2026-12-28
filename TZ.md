@@ -167,4 +167,4 @@ Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-
 | cacheHitRate | 59% | **70%** | +11 pp |
 | ms | 1,231,831 | 1,488,388 | +20.8% |
 
-Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; all others 2/2 for both. `blk` wins on quality with 11.5% fewer tokens; trade-off is +20.8% wall time. Production tool set still unchanged pending explicit owner approval.
+Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; all others 2/2 for both. `blk` wins on quality with 11.5% fewer tokens; trade-off is +20.8% wall time. Applied to main Pi after explicit owner approval: `~/.pi/agent/settings.json` now has `defaultTools: ["bash"]` (backup at `settings.json.bak`); verified in an isolated session with the same config: active tools `["bash"]`, 5 extensions / 0 errors, 4 skills / 0 diagnostics, `blk-toolkit` visible.
