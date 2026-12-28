@@ -5,7 +5,7 @@
 <a href="docs/i18n/en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="en"/></a> <a href="docs/i18n/zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="zh-CN"/></a> <a href="docs/i18n/es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="es"/></a> <a href="docs/i18n/ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="ja"/></a> <a href="docs/i18n/pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="pt-BR"/></a> <a href="docs/i18n/de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="de"/></a> <a href="docs/i18n/fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="fr"/></a> <a href="docs/i18n/ko/README.md"><img src="https://flagcdn.com/w80/ko.png" width="42" alt="ko" title="ko"/></a> <a href="docs/i18n/ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="ru"/></a> <a href="docs/i18n/tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="tr"/></a>
 </p>
 
-Личный пакет для [Pi](https://github.com/earendil-works/pi) 1.12+: 5 расширений и 3 скилла.
+Личный пакет для [Pi](https://github.com/earendil-works/pi) 1.12+: 5 расширений и 4 скилла.
 
 ## Направление
 
@@ -25,7 +25,7 @@
 | [`rdd`](rdd/SKILL.md) | скилл | Result-Driven Development: карта результата, задачи, сценарии, трекер `todo.py`. |
 | [`ponytail`](ponytail/SKILL.md) | скилл | Минимальный полный diff без лишних абстракций. |
 | [`write-a-skill`](write-a-skill/SKILL.md) | скилл, ручной | Как писать скиллы Pi: ≥90% скриптов для инструментов, 0% для рецептов. |
-| [`blk-toolkit`](blk-toolkit/SKILL.md) | скилл, инструмент | Диспетчер `blk-*` с проверкой аргументов и exit-кодами; 17 тестов. |
+| [`blk-toolkit`](blk-toolkit/SKILL.md) | скилл, инструмент | Диспетчер `blk-*` с проверкой аргументов и exit-кодами; 26 тестов. |
 
 ## Установка
 

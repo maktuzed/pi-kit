@@ -8,23 +8,24 @@ import { summarizeRoiLog } from "./index.ts";
 const dir = process.argv[2] ?? join(getAgentDir(), "roi");
 const files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort();
 const rows = files
-	.map((f) => summarizeRoiLog(readFileSync(join(dir, f), "utf8")))
+	.map((f) => summarizeRoiLog(readFileSync(join(dir, f), "utf8"), f.replace(/\.jsonl$/, "")))
 	.filter(Boolean);
 
 if (rows.length === 0) {
-	console.log("no finished roi sessions");
+	console.log("no roi sessions");
 	process.exit(0);
 }
 console.log("session".padEnd(18), "turns", "calls", "tools", "err", "waste", "in", "out", "cacheR", "hit%", "prompt");
 for (const r of rows) {
 	console.log(
-		r.session.slice(0, 18).padEnd(18),
+		(r.session.slice(0, 17) + (r.open ? "*" : "")).padEnd(18),
 		String(r.turns).padStart(5), String(r.llmCalls).padStart(5), String(r.toolCalls).padStart(5),
 		String(r.toolErrors).padStart(3), String(r.wastedReads).padStart(5),
 		String(r.input).padStart(5), String(r.output).padStart(4), String(r.cacheRead).padStart(6),
 		String(r.cacheHitRate).padStart(4), String(r.promptTokens ?? "-").padStart(6),
 	);
 }
+if (rows.some((r) => r.open)) console.log("(* = open session, no session_shutdown yet)");
 const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
 console.log(
 	"TOTAL".padEnd(18),

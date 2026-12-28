@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* SPDX-License-Identifier: GPL-3.0-only
  * Docker-backed Terminal-Bench runner for Pi.
- * Usage: node bench/tb/run.mjs --variant baseline --out /tmp/tb-a.json [--tasks hello-world,...]
+ * Usage: node bench/tb/run.mjs --variant baseline --out /tmp/tb-a.json [--tasks hello-world,...] [--repeats N] [--resume]
  *
  * Requires: docker, node bench/tb/sync.mjs <terminal-bench.tar.gz> once,
  * and ~/.pi/agent/models.json with the provider used by the benchmark.
@@ -19,17 +19,30 @@ if (!existsSync(dataDir)) {
 	console.error("Missing bench/tb/data — run: node bench/tb/sync.mjs <terminal-bench.tar.gz>");
 	process.exit(2);
 }
-const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) =>
-	a.startsWith("--") ? [a.slice(2), arr[i + 1]?.startsWith("--") ? true : arr[i + 1]] : [null, null],
-).filter(([k]) => k));
+const args = {};
+{
+	const raw = process.argv.slice(2);
+	for (let i = 0; i < raw.length; i++) {
+		const a = raw[i];
+		if (!a.startsWith("--")) continue;
+		const key = a.slice(2);
+		const next = raw[i + 1];
+		if (next === undefined || next.startsWith("--")) args[key] = true;
+		else { args[key] = next; i++; }
+	}
+}
 
 const out = args.out ?? "bench/tb/last.json";
+const resume = args.resume === true || (typeof args.resume === "string" && args.resume !== "false");
 const variant = args.variant ?? "baseline";
 const model = args.model ?? process.env.BENCH_MODEL ?? "farm-16k/deepseek-v4.1-flash-free";
 const piBin = args["pi-bin"] ?? process.env.BENCH_PI_BIN ?? "/nix/store/lnb025c9cw3w19b185gga4yk4n0cix4y-pi-1.12.0/bin/pi";
 const nixStore = join(piBin, "..", "..", "..");
 const tasks = (args.tasks ?? readFileSync(join(root, "tasks.txt"), "utf8").trim())
 	.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+const repeats = Math.max(1, Number.parseInt(args.repeats ?? "1", 10) || 1);
+const modelProvider = model.split("/")[0];
+const modelName = model.split("/").slice(1).join("/");
 const settingsJson = JSON.stringify({ packages: ["git:github.com/maktuzed/pi-kit"] });
 const BASE_PROMPT = `You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.
 <tools>
@@ -96,8 +109,47 @@ function parsePiJsonl(text) {
 	return stats;
 }
 
-const rows = [];
+let rows = [];
+if (resume && existsSync(out)) {
+	const prev = JSON.parse(readFileSync(out, "utf8"));
+	if (prev.variant !== variant || prev.provider !== modelProvider || prev.model !== modelName) {
+		console.error(`Cannot resume ${out}: variant/provider/model differ`);
+		process.exit(1);
+	}
+	rows = Array.isArray(prev.rows) ? prev.rows : [];
+	console.log(`Resuming ${out} (${rows.length} completed runs)`);
+}
+const done = new Set(rows.map((r) => `${r.task}#${r.repeat ?? 1}`));
+
+function buildReport() {
+	const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
+	return {
+		variant, mode: "terminal-bench-docker", provider: modelProvider, model: modelName,
+		repeats, generatedAt: new Date().toISOString(),
+		summary: {
+			passed: rows.filter((r) => r.pass).length, total: rows.length, tasks: tasks.length,
+			promptTokens: rows.find((r) => r.promptTokens)?.promptTokens ?? 0,
+			calls: sum("calls"), tools: sum("tools"), errors: sum("errors"),
+			input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"),
+			totalTokens: sum("total"), ms: sum("ms"),
+			cacheHitRate: sum("cacheRead") + sum("input") > 0
+				? Math.round(sum("cacheRead") / (sum("cacheRead") + sum("input")) * 100) : 0,
+		},
+		rows,
+	};
+}
+
+function saveReport() {
+	writeFileSync(out, JSON.stringify(buildReport(), null, 2) + "\n");
+}
+
+for (let rep = 1; rep <= repeats; rep++) {
 for (const task of tasks) {
+	const key = `${task}#${rep}`;
+	if (done.has(key)) {
+		console.log(`${task} #${rep} already done, skipping`);
+		continue;
+	}
 	const taskDir = join(dataDir, task);
 	if (!existsSync(taskDir)) throw new Error(`task not synced: ${task}`);
 	const image = `pi-bench-tb-${task}`.toLowerCase();
@@ -153,24 +205,15 @@ for (const task of tasks) {
 		sh("docker", ["rm", "-f", container], { stdio: "pipe" });
 	}
 	const total = pi.input + pi.output + pi.cacheRead;
-	rows.push({ task, pass, fail, ...pi, total, ms: Date.now() - t0 });
-	console.log(`${task.padEnd(22)} ${pass ? "PASS" : "FAIL"}  calls=${pi.calls} tools=${pi.tools} tok=${total} ${Date.now() - t0}ms${fail ? ` (${fail.slice(0, 100)})` : ""}`);
+	rows.push({ task, repeat: rep, pass, fail, ...pi, total, ms: Date.now() - t0 });
+	done.add(key);
+	const label = repeats > 1 ? `${task}#${rep}` : task;
+	console.log(`${label.padEnd(22)} ${pass ? "PASS" : "FAIL"}  calls=${pi.calls} tools=${pi.tools} tok=${total} ${Date.now() - t0}ms${fail ? ` (${fail.slice(0, 100)})` : ""}`);
+	saveReport();
+}
 }
 
-const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
-const report = {
-	variant, mode: "terminal-bench-docker", provider: model.split("/")[0], model: model.split("/").slice(1).join("/"),
-	repeats: 1, generatedAt: new Date().toISOString(),
-	summary: {
-		passed: rows.filter((r) => r.pass).length, total: rows.length,
-		promptTokens: rows[0]?.promptTokens ?? 0, calls: sum("calls"), tools: sum("tools"), errors: sum("errors"),
-		input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"),
-		totalTokens: sum("total"), ms: sum("ms"),
-		cacheHitRate: sum("cacheRead") + sum("input") > 0
-			? Math.round(sum("cacheRead") / (sum("cacheRead") + sum("input")) * 100) : 0,
-	},
-	rows,
-};
-writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
+const report = buildReport();
+saveReport();
 console.log("\nSUMMARY", report.summary);
 console.log("Saved", out);

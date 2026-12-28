@@ -17,6 +17,12 @@ node bench/tb/sync.mjs /tmp/terminal-bench.tar.gz
 node bench/tb/run.mjs --variant baseline --out /tmp/tb-a.json
 node bench/tb/run.mjs --variant file:/tmp/my-system-prompt.txt --out /tmp/tb-b.json
 node bench/compare.mjs /tmp/tb-a.json /tmp/tb-b.json
+
+# Survive aborts: results are saved after every task, and --resume skips completed runs.
+node bench/tb/run.mjs --variant blk --out /tmp/tb-v.json --resume
+
+# Average out single-run noise across repeats (e.g. 2x10 tasks = 20 rows).
+node bench/tb/run.mjs --variant blk --repeats 2 --out /tmp/tb-v2.json
 ```
 
 Variants: `baseline`, `blk` (bash-only + `blk-*` from `bin/`), `file:<path>`. Uses `pi -p --mode json` with the provider from `~/.pi/agent/models.json` (`BENCH_MODEL` overrides). Metrics are parsed from Pi's JSON event stream; pass/fail comes from the upstream pytest script.

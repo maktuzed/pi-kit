@@ -2,7 +2,7 @@
   "name": "pi-kit",
   "version": "0.3.1",
   "type": "module",
-  "description": "Personal Pi package: 5 extensions and 3 skills, docs in 10 languages.",
+  "description": "Personal Pi package: 5 extensions and 4 skills, docs in 10 languages.",
   "license": "GPL-3.0-only",
   "keywords": [
     "pi-package"

@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-一个包内含四个扩展和三个技能，适用于 [Pi](https://github.com/earendil-works/pi) 1.12+。
+一个包内含五个扩展和四个技能，适用于 [Pi](https://github.com/earendil-works/pi) 1.12+。
 
 | 资源 | 类型 | 用途 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | 技能 | 结果驱动开发：结果卡片、任务、场景、`todo.py` 跟踪器。 |
 | [`ponytail`](../../../ponytail/SKILL.md) | 技能 | 最小但完整的代码改动，不引入多余抽象。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 技能，手动 | 如何编写 Pi 技能：工具类 ≥90% 脚本，配方类 0% 脚本。 |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能，工具 | `blk-*` 调度器，带参数校验与退出码；17 个测试。 |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能，工具 | `blk-*` 调度器，带参数校验与退出码；26 个测试。 |
 
 ## 安装
 

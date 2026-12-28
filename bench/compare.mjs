@@ -16,7 +16,7 @@ if (a.model !== b.model || a.provider !== b.provider || a.repeats !== b.repeats)
 	process.exit(1);
 }
 const keys = ["promptTokens", "calls", "tools", "errors", "input", "output", "cacheRead", "totalTokens", "ms", "cacheHitRate"];
-console.log(`${a.variant} vs ${b.variant}  (${a.provider}/${a.model}, ${a.repeats}x${a.summary.total} tasks)`);
+console.log(`${a.variant} vs ${b.variant}  (${a.provider}/${a.model}, ${a.repeats}x${a.summary.tasks ?? a.summary.total} tasks)`);
 console.log("metric".padEnd(15), a.variant.padStart(12), b.variant.padStart(12), "delta".padStart(12), "%".padStart(8));
 for (const k of keys) {
 	const x = a.summary[k], y = b.summary[k], d = y - x;

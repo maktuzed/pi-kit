@@ -24,6 +24,7 @@ type Stats = {
 	cacheWrite: number;
 	toolMs: number;
 	promptTokens: number | null;
+	open: boolean;
 };
 
 function emptyStats(session: string): Stats {
@@ -88,7 +89,7 @@ export default function roi(pi: ExtensionAPI): void {
 		} catch {
 			dir = undefined;
 		}
-		publish("session_start", {}, ctx);
+		publish("session_start", stats.promptTokens !== null ? { promptTokens: stats.promptTokens } : {}, ctx);
 	});
 
 	pi.on("message_end", (event, ctx) => {
@@ -143,19 +144,23 @@ export default function roi(pi: ExtensionAPI): void {
 
 export { cacheHitRate, emptyStats, statusLine };
 
-/** Aggregate a session JSONL log into comparable per-session metrics. */
-export function summarizeRoiLog(text: string): Stats | undefined {
+/** Aggregate a session JSONL log into comparable per-session metrics. Open sessions (no session_shutdown) are included and marked open. */
+export function summarizeRoiLog(text: string, fallbackSession?: string): Stats | undefined {
 	const lines = text.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+	if (lines.length === 0) return undefined;
 	const final = lines.findLast((l: any) => l.event === "session_shutdown");
-	if (!final) return undefined;
-	const stats = emptyStats(final.session);
-	for (const line of lines.slice(0, -1)) {
+	const sessionLine = lines.findLast((l: any) => typeof l.session === "string" && l.session.length > 0);
+	const stats = emptyStats(final?.session ?? sessionLine?.session ?? fallbackSession ?? "unknown");
+	for (const line of lines) {
+		if (line.event === "session_shutdown") continue;
 		for (const key of Object.keys(stats) as Array<keyof Stats>) {
-			if (key === "session" || typeof line[key] !== "number") continue;
+			if (key === "session" || key === "open" || key === "promptTokens" || typeof line[key] !== "number") continue;
 			(stats as any)[key] += line[key];
 		}
+		if (typeof line.promptTokens === "number" && stats.promptTokens === null) stats.promptTokens = line.promptTokens;
 	}
-	if (final.promptTokens) stats.promptTokens = final.promptTokens;
+	if (final && typeof final.promptTokens === "number") stats.promptTokens = final.promptTokens;
+	stats.open = !final;
 	(stats as any).cacheHitRate = cacheHitRate(stats);
 	return stats;
 }

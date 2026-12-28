@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Vier Erweiterungen und drei Skills für [Pi](https://github.com/earendil-works/pi) 1.12+ in einem Paket.
+Fünf Erweiterungen und vier Skills für [Pi](https://github.com/earendil-works/pi) 1.12+ in einem Paket.
 
 | Ressource | Typ | Zweck |
 |---|---|---|
@@ -17,7 +17,7 @@ Vier Erweiterungen und drei Skills für [Pi](https://github.com/earendil-works/p
 | [`rdd`](../../../rdd/SKILL.md) | Skill | Result-Driven Development: Ergebniskarte, Aufgaben, Szenarien, `todo.py`-Tracker. |
 | [`ponytail`](../../../ponytail/SKILL.md) | Skill | Minimaler, vollständiger Diff ohne unnötige Abstraktionen. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | Skill, manuell | Pi-Skills schreiben: ≥90 % Skripte für Werkzeuge, 0 % für Rezepte. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | Skill, Werkzeug | Dispatcher für `blk-*` mit Argumentprüfung und Exit-Codes; 17 Tests. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | Skill, Werkzeug | Dispatcher für `blk-*` mit Argumentprüfung und Exit-Codes; 26 Tests. |
 
 ## Installation
 
