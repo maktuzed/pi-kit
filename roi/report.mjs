@@ -26,6 +26,18 @@ for (const r of rows) {
 	);
 }
 if (rows.some((r) => r.open)) console.log("(* = open session, no session_shutdown yet)");
+const mix = (map) => Object.entries(map ?? {})
+	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+	.map(([k, v]) => `${k}:${v}`).join(" ");
+const totalMix = (key) => rows.reduce((acc, r) => {
+	for (const [k, v] of Object.entries(r[key] ?? {})) acc[k] = (acc[k] ?? 0) + v;
+	return acc;
+}, {});
+for (const r of rows) {
+	const tools = mix(r.toolCounts);
+	const blk = mix(r.blkCounts);
+	if (tools || blk) console.log(`${r.session.slice(0, 18).padEnd(18)} tools: ${tools || "-"}${blk ? ` | blk: ${blk}` : ""}`);
+}
 const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
 console.log(
 	"TOTAL".padEnd(18),
@@ -33,3 +45,6 @@ console.log(
 	String(sum("toolErrors")).padStart(3), String(sum("wastedReads")).padStart(5),
 	String(sum("input")).padStart(5), String(sum("output")).padStart(4), String(sum("cacheRead")).padStart(6),
 );
+const totalTools = mix(totalMix("toolCounts"));
+const totalBlk = mix(totalMix("blkCounts"));
+if (totalTools || totalBlk) console.log(`${"TOTAL".padEnd(18)} tools: ${totalTools || "-"}${totalBlk ? ` | blk: ${totalBlk}` : ""}`);

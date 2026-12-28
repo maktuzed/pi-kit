@@ -168,3 +168,8 @@ Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-
 | ms | 1,231,831 | 1,488,388 | +20.8% |
 
 Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; all others 2/2 for both. `blk` wins on quality with 11.5% fewer tokens; trade-off is +20.8% wall time. Applied to main Pi after explicit owner approval: `~/.pi/agent/settings.json` now has `defaultTools: ["bash"]` (backup at `settings.json.bak`); verified in an isolated session with the same config: active tools `["bash"]`, 5 extensions / 0 errors, 4 skills / 0 diagnostics, `blk-toolkit` visible.
+
+### ROI tool attribution
+- `roi/index.ts` records `toolName` per tool call, counts `blk-*`/`blk-toolkit.sh` usage from bash commands (`blkCounts`), and counts repeated `blk-read <path>` as `wastedReads` alongside native `read`.
+- `roi/report.mjs` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
+- Tests cover native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, open sessions, and flag-value parsing.

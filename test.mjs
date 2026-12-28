@@ -730,6 +730,29 @@ async function testRoi() {
     assert.equal(closedSummary.session, "sess-1");
     assert.equal(closedSummary.input, 1000);
     assert.equal(closedSummary.cacheHitRate, 75);
+    assert.equal(closedSummary.toolCounts.read, 2);
+    assert.equal(closedSummary.toolCounts.bash, 1);
+
+    const ctx2 = {
+      sessionManager: { getSessionId: () => "sess-2" },
+      getSystemPrompt: () => "y".repeat(80),
+      setStatus: () => {},
+    };
+    const h2 = harness(roi.default, () => ({}), ctx2);
+    await h2.emit("session_start", { type: "session_start", reason: "startup" }, {});
+    for (const [id, command] of [["b1", "blk-read /a.ts --json"], ["b2", "blk-toolkit.sh read /a.ts"], ["b3", "blk-grep foo /tmp --json"]]) {
+      await h2.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: id, toolName: "bash", args: { command } }, {});
+      await h2.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: id, toolName: "bash", isError: false, durationMs: 4 }, {});
+    }
+    await h2.emit("turn_end", { type: "turn_end" }, {});
+    const open2 = roi.summarizeRoiLog(readFileSync(join(agentDir, "roi", "sess-2.jsonl"), "utf8"), "sess-2");
+    assert.equal(open2.open, true);
+    assert.equal(open2.session, "sess-2");
+    assert.equal(open2.toolCounts.bash, 3);
+    assert.equal(open2.blkCounts.read, 2);
+    assert.equal(open2.blkCounts.grep, 1);
+    assert.equal(open2.wastedReads, 1);
+    assert.equal(open2.promptTokens, 20);
   } finally {
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;

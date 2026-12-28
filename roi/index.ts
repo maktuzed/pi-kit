@@ -3,6 +3,66 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { estimateTokens, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
+
+const BLK_TOOLS = new Set(["blk-read", "blk-edit", "blk-write", "blk-find", "blk-grep"]);
+
+function shellTokens(command: string): string[] {
+	const out: string[] = [];
+	const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+	let m: RegExpExecArray | null;
+	while ((m = re.exec(command))) out.push(m[1] ?? m[2] ?? m[3]);
+	return out;
+}
+
+function baseName(token: string): string {
+	const i = token.lastIndexOf("/");
+	return i >= 0 ? token.slice(i + 1) : token;
+}
+
+/** Inspect a bash command line for blk-* calls and blk-read paths. */
+function parseBlkCommand(command: string): { tool?: string; readPaths: string[] } {
+	const tokens = shellTokens(command);
+	const readPaths: string[] = [];
+	let tool: string | undefined;
+	const skip = new Set(["&&", "||", ";", "|", ">", ">>", "<"]);
+	const valueFlags = new Set(["--offset", "--limit", "--max-bytes", "--max-count", "--type", "--max-depth"]);
+	for (let i = 0; i < tokens.length; i++) {
+		const b = baseName(tokens[i]);
+		if (BLK_TOOLS.has(b)) {
+			const short = b.slice(4);
+			if (!tool) tool = short;
+			if (short === "read") {
+				for (let j = i + 1; j < tokens.length; j++) {
+					const t = tokens[j].replace(/[;&|]+$/, "");
+					if (!t || skip.has(t)) continue;
+					if (valueFlags.has(t)) { j++; continue; }
+					if (t.startsWith("-")) continue;
+					readPaths.push(t);
+					break;
+				}
+			}
+		} else if (b === "blk-toolkit.sh") {
+			const sub = tokens[i + 1];
+			if (sub && BLK_TOOLS.has(`blk-${sub}`)) {
+				if (!tool) tool = sub;
+				if (sub === "read") {
+					for (let j = i + 2; j < tokens.length; j++) {
+						const t = tokens[j].replace(/[;&|]+$/, "");
+						if (!t || skip.has(t)) continue;
+						if (valueFlags.has(t)) { j++; continue; }
+						if (t.startsWith("-")) continue;
+						readPaths.push(t);
+						break;
+					}
+				}
+			} else if (sub && !tool) {
+				tool = sub;
+			}
+		}
+	}
+	return { tool, readPaths };
+}
+
 /**
  * roi — measure what the model actually sees and pays for.
  * Native Pi events only; no prompt changes, no forceSystemPrompt, no abort.
@@ -25,13 +85,15 @@ type Stats = {
 	toolMs: number;
 	promptTokens: number | null;
 	open: boolean;
+	toolCounts: Record<string, number>;
+	blkCounts: Record<string, number>;
 };
 
 function emptyStats(session: string): Stats {
 	return {
 		session, turns: 0, llmCalls: 0, toolCalls: 0, toolErrors: 0, wastedReads: 0,
 		compactions: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, toolMs: 0,
-		promptTokens: null,
+		promptTokens: null, open: false, toolCounts: {}, blkCounts: {},
 	};
 }
 
@@ -49,9 +111,10 @@ export default function roi(pi: ExtensionAPI): void {
 	let dir: string | undefined;
 	let seenReads = new Set<string>();
 	const activeReadPaths = new Map<string, string>();
+	const activeBashBlk = new Map<string, { tool?: string; readPaths: string[] }>();
 	let started = false;
 
-	const log = (event: string, delta: Record<string, number>, final = false): void => {
+	const log = (event: string, delta: Record<string, number | string>, final = false): void => {
 		if (!dir) return;
 		try {
 			appendFileSync(
@@ -65,7 +128,7 @@ export default function roi(pi: ExtensionAPI): void {
 
 	const publish = (
 		event: string,
-		delta: Record<string, number>,
+		delta: Record<string, number | string>,
 		ctx?: { setStatus?: (key: string, text: string | undefined) => void },
 		final = false,
 	): void => {
@@ -82,6 +145,7 @@ export default function roi(pi: ExtensionAPI): void {
 			stats = emptyStats(id || "unknown");
 			seenReads = new Set();
 			activeReadPaths.clear();
+			activeBashBlk.clear();
 			dir = join(getAgentDir(), "roi");
 			mkdirSync(dir, { recursive: true });
 			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
@@ -107,22 +171,46 @@ export default function roi(pi: ExtensionAPI): void {
 	});
 
 	pi.on("tool_execution_start", (event) => {
-		if (event.toolName === "read" && typeof event.toolCallId === "string") {
+		if (typeof event.toolCallId !== "string") return;
+		if (event.toolName === "read") {
 			const p = (event.args as any)?.path;
 			if (typeof p === "string" && p) activeReadPaths.set(event.toolCallId, p);
+		} else if (event.toolName === "bash") {
+			const cmd = (event.args as any)?.command;
+			if (typeof cmd === "string" && cmd) activeBashBlk.set(event.toolCallId, parseBlkCommand(cmd));
 		}
 	});
 
 	pi.on("tool_execution_end", (event, ctx) => {
-		const delta: Record<string, number> = { toolCalls: 1, toolErrors: event.isError ? 1 : 0 };
+		const delta: Record<string, number | string> = { toolCalls: 1, toolErrors: event.isError ? 1 : 0 };
 		if (typeof event.durationMs === "number") delta.toolMs = event.durationMs;
+		if (typeof event.toolName === "string" && event.toolName) {
+			delta.toolName = event.toolName;
+			stats.toolCounts[event.toolName] = (stats.toolCounts[event.toolName] ?? 0) + 1;
+		}
 		if (event.toolName === "read" && !event.isError) {
 			const key = activeReadPaths.get(event.toolCallId) ?? "";
 			activeReadPaths.delete(event.toolCallId);
 			if (key && seenReads.has(key)) delta.wastedReads = 1;
 			if (key) seenReads.add(key);
 		}
-		for (const [k, v] of Object.entries(delta)) (stats as any)[k] += v;
+		if (event.toolName === "bash") {
+			const parsed = activeBashBlk.get(event.toolCallId);
+			activeBashBlk.delete(event.toolCallId);
+			if (parsed?.tool) {
+				delta.blkTool = parsed.tool;
+				stats.blkCounts[parsed.tool] = (stats.blkCounts[parsed.tool] ?? 0) + 1;
+			}
+			if (parsed && !event.isError) {
+				for (const p of parsed.readPaths) {
+					if (seenReads.has(p)) delta.wastedReads = ((delta.wastedReads as number) ?? 0) + 1;
+					seenReads.add(p);
+				}
+			}
+		}
+		for (const [k, v] of Object.entries(delta)) {
+			if (typeof v === "number") (stats as any)[k] += v;
+		}
 		publish("tool_execution_end", delta, ctx);
 	});
 
@@ -158,8 +246,16 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): Stats |
 			(stats as any)[key] += line[key];
 		}
 		if (typeof line.promptTokens === "number" && stats.promptTokens === null) stats.promptTokens = line.promptTokens;
+		if (typeof line.toolName === "string" && line.toolName) {
+			stats.toolCounts[line.toolName] = (stats.toolCounts[line.toolName] ?? 0) + 1;
+		}
+		if (typeof line.blkTool === "string" && line.blkTool) {
+			stats.blkCounts[line.blkTool] = (stats.blkCounts[line.blkTool] ?? 0) + 1;
+		}
 	}
 	if (final && typeof final.promptTokens === "number") stats.promptTokens = final.promptTokens;
+	if (final && final.toolCounts && Object.keys(stats.toolCounts).length === 0) stats.toolCounts = { ...final.toolCounts };
+	if (final && final.blkCounts && Object.keys(stats.blkCounts).length === 0) stats.blkCounts = { ...final.blkCounts };
 	stats.open = !final;
 	(stats as any).cacheHitRate = cacheHitRate(stats);
 	return stats;
