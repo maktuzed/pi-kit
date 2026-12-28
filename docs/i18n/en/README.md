@@ -1,25 +1,33 @@
 # pi-kit
 
-<p align="center">🌐 <b>In 10 languages</b></p>
+<p align="center">🌐 <b>In 50 languages</b></p>
 <p align="center">
-<a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
+<a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a> <a href="../hi/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="hi" title="हिन्दी"/></a> <a href="../bn/README.md"><img src="https://flagcdn.com/w80/bd.png" width="42" alt="bn" title="বাংলা"/></a> <a href="../ar/README.md"><img src="https://flagcdn.com/w80/sa.png" width="42" alt="ar" title="العربية"/></a> <a href="../id/README.md"><img src="https://flagcdn.com/w80/id.png" width="42" alt="id" title="Bahasa Indonesia"/></a> <a href="../ur/README.md"><img src="https://flagcdn.com/w80/pk.png" width="42" alt="ur" title="اردو"/></a> <a href="../vi/README.md"><img src="https://flagcdn.com/w80/vn.png" width="42" alt="vi" title="Tiếng Việt"/></a> <a href="../fa/README.md"><img src="https://flagcdn.com/w80/ir.png" width="42" alt="fa" title="فارسی"/></a> <a href="../sw/README.md"><img src="https://flagcdn.com/w80/ke.png" width="42" alt="sw" title="Kiswahili"/></a> <a href="../mr/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="mr" title="मराठी"/></a> <a href="../te/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="te" title="తెలుగు"/></a> <a href="../ta/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="ta" title="தமிழ்"/></a> <a href="../pa/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="pa" title="ਪੰਜਾਬੀ"/></a> <a href="../gu/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="gu" title="ગુજરાતી"/></a> <a href="../th/README.md"><img src="https://flagcdn.com/w80/th.png" width="42" alt="th" title="ไทย"/></a> <a href="../fil/README.md"><img src="https://flagcdn.com/w80/ph.png" width="42" alt="fil" title="Filipino"/></a> <a href="../ms/README.md"><img src="https://flagcdn.com/w80/my.png" width="42" alt="ms" title="Bahasa Melayu"/></a> <a href="../pl/README.md"><img src="https://flagcdn.com/w80/pl.png" width="42" alt="pl" title="Polski"/></a> <a href="../nl/README.md"><img src="https://flagcdn.com/w80/nl.png" width="42" alt="nl" title="Nederlands"/></a> <a href="../it/README.md"><img src="https://flagcdn.com/w80/it.png" width="42" alt="it" title="Italiano"/></a> <a href="../sv/README.md"><img src="https://flagcdn.com/w80/se.png" width="42" alt="sv" title="Svenska"/></a> <a href="../no/README.md"><img src="https://flagcdn.com/w80/no.png" width="42" alt="no" title="Norsk"/></a> <a href="../da/README.md"><img src="https://flagcdn.com/w80/dk.png" width="42" alt="da" title="Dansk"/></a> <a href="../fi/README.md"><img src="https://flagcdn.com/w80/fi.png" width="42" alt="fi" title="Suomi"/></a> <a href="../cs/README.md"><img src="https://flagcdn.com/w80/cz.png" width="42" alt="cs" title="Čeština"/></a> <a href="../sk/README.md"><img src="https://flagcdn.com/w80/sk.png" width="42" alt="sk" title="Slovenčina"/></a> <a href="../hu/README.md"><img src="https://flagcdn.com/w80/hu.png" width="42" alt="hu" title="Magyar"/></a> <a href="../ro/README.md"><img src="https://flagcdn.com/w80/ro.png" width="42" alt="ro" title="Română"/></a> <a href="../bg/README.md"><img src="https://flagcdn.com/w80/bg.png" width="42" alt="bg" title="Български"/></a> <a href="../el/README.md"><img src="https://flagcdn.com/w80/gr.png" width="42" alt="el" title="Ελληνικά"/></a> <a href="../he/README.md"><img src="https://flagcdn.com/w80/il.png" width="42" alt="he" title="עברית"/></a> <a href="../am/README.md"><img src="https://flagcdn.com/w80/et.png" width="42" alt="am" title="አማርኛ"/></a> <a href="../ha/README.md"><img src="https://flagcdn.com/w80/ng.png" width="42" alt="ha" title="Hausa"/></a> <a href="../yo/README.md"><img src="https://flagcdn.com/w80/ng.png" width="42" alt="yo" title="Yorùbá"/></a> <a href="../zu/README.md"><img src="https://flagcdn.com/w80/za.png" width="42" alt="zu" title="isiZulu"/></a> <a href="../af/README.md"><img src="https://flagcdn.com/w80/za.png" width="42" alt="af" title="Afrikaans"/></a> <a href="../ca/README.md"><img src="https://flagcdn.com/w80/ad.png" width="42" alt="ca" title="Català"/></a> <a href="../sr/README.md"><img src="https://flagcdn.com/w80/rs.png" width="42" alt="sr" title="Српски"/></a> <a href="../hr/README.md"><img src="https://flagcdn.com/w80/hr.png" width="42" alt="hr" title="Hrvatski"/></a> <a href="../kn/README.md"><img src="https://flagcdn.com/w80/in.png" width="42" alt="kn" title="ಕನ್ನಡ"/></a> <a href="../my/README.md"><img src="https://flagcdn.com/w80/mm.png" width="42" alt="my" title="မြန်မာဘာသာ"/></a>
 </p>
 
-Six extensions and five skills for [Pi](https://github.com/earendil-works/pi) 1.12+ in one package.
+Personal package for [Pi](https://github.com/earendil-works/pi) 1.12+: 6 extensions and 5 skills.
+
+## Direction
+
+We are moving toward a minimal harness: **one tool `bash` + our own compact CLI/MCP utilities and script-driven skills written in [Blood](https://github.com/anomalyco/blood)**. Instead of teaching the model to use a dozen built-in tools and a long prompt, we give it tested utilities with a simple text contract (stdin/stdout, exit codes) and a short prompt.
+
+More details: [`TZ.md`](TZ.md) (goals and requirements), [`AGENTS.md`](AGENTS.md) (repository rules), [`DIRECTION.md`](DIRECTION.md) (ROI measurements).
+
+## Resources
 
 | Resource | Type | Purpose |
 |---|---|---|
-| [`compaction-plus`](../../../compaction-plus/README.md) | extension | Handoff compaction on Pi's engine + eviction of stale `read` results and pruning of old command outputs. |
-| [`handoff`](../../../handoff/index.ts) | extension | Command `/handoff`: creates a new session seeded with a compaction-plus-style handoff summary. |
-| [`prompt`](../../../prompt/index.ts) | extension | Compact system prompt and `pi` skill pointing to live Pi docs. |
-| [`connect-timeout`](../../../connect-timeout/index.ts) | extension | TCP connect timeout of 60s instead of 10s. |
-| [`thinking-levels`](../../../thinking-levels/index.ts) | extension | Shows only the reasoning levels the selected model actually supports. |
-| [`roi`](../../../roi/index.ts) | extension | Telemetry from Pi's native events: tokens, cache, turns, tool calls; JSONL + `npm run roi`. |
-| [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: result card, tasks, scenarios, `todo.py` tracker. |
+| [`compaction-plus`](compaction-plus/README.md) | extension | Handoff compaction on Pi's engine + eviction of stale `read` results and pruning of old command outputs. |
+| [`handoff`](../../../handoff/index.ts) | extension | Command `/handoff`: creates a new session with a handoff summary in compaction-plus format. |
+| [`prompt`](../../../prompt/index.ts) | extension | Compact system prompt and `pi` skill with paths to live Pi documentation. |
+| [`connect-timeout`](../../../connect-timeout/index.ts) | extension | TCP connection timeout of 60s instead of 10s. |
+| [`thinking-levels`](../../../thinking-levels/index.ts) | extension | Shows in the menu only the reasoning levels the model actually supports. |
+| [`roi`](../../../roi/index.ts) | extension | Session telemetry from Pi's native events: tokens, cache, turns, tool calls, range-aware repeated reads and saved `context_edit` tokens; JSONL + `npm run roi`. |
+| [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: result map, tasks, scenarios, `todo.py` tracker. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal complete diff without unnecessary abstractions. |
-| [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | How to write Pi skills: >=90% scripts for tool skills, 0% for recipes. |
+| [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | How to write Pi skills: ≥90% scripts for tools, 0% for recipes. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher for `blk-*` with argument validation and exit codes; 26 tests. |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 language, packages, errors and traps, with references and examples. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 language, packages, errors and traps; `references/` and `examples/`. |
 
 ## Installation
 
@@ -30,13 +38,17 @@ pi update --extensions        # update
 pi config                     # enable only the resources you need
 ```
 
-Do not keep local copies of these modules in `~/.pi/agent/extensions/` or `~/.pi/agent/skills/` alongside the package — Pi will load both.
+Do not keep local copies of these modules in `~/.pi/agent/extensions/` or `~/.pi/agent/skills/` alongside the package — Pi will load them twice.
 
 ## Development
 
 ```bash
 npm test                      # extension tests
+npm run roi                   # session telemetry summary
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
+python3 scripts/check-i18n.py # check translation links
 ```
 
-License — **GPL-3.0-only**. Attributions — in [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+For new utilities and MCP servers: **Blood language**, `blood test` in the inner loop, `blood check` + `blood lint` before finishing.
+
+License — **GPL-3.0-only**. Borrowings and attribution — in [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).

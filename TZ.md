@@ -149,7 +149,7 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 ### Measurement reliability
 - `bench/tb/run.mjs`: saves JSON after every task, supports `--resume` and `--repeats N`; `compare.mjs` prints task count from `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
-- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, 10 translations, `package.json`.
+- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, all translations, `package.json`.
 
 ## 8. Repeated A/B (valid instruction parser)
 

@@ -5,10 +5,21 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = ["en", "zh-CN", "es", "ja", "pt-BR", "de", "fr", "ko", "ru", "tr"]
+LANGS = [
+    "en", "zh-CN", "es", "ja", "pt-BR", "de", "fr", "ko", "ru", "tr",
+    "hi", "bn", "ar", "id", "ur", "vi", "fa", "sw", "mr", "te",
+    "ta", "pa", "gu", "th", "fil", "ms", "pl", "nl", "it", "sv",
+    "no", "da", "fi", "cs", "sk", "hu", "ro", "bg", "el", "he",
+    "am", "ha", "yo", "zu", "af", "ca", "sr", "hr", "kn", "my",
+]
+TRANSLATED_DOCS = ["README.md", "TZ.md", "DIRECTION.md", "AGENTS.md", "compaction-plus/README.md"]
 FILES = ["README.md", "AGENTS.md", "TZ.md", "DIRECTION.md", "docs/i18n/README.md"]
-FILES += [f"docs/i18n/{l}/README.md" for l in LANGS]
-FILES += [f"docs/i18n/{l}/compaction-plus/README.md" for l in LANGS]
+for lang in LANGS:
+    for doc in TRANSLATED_DOCS:
+        FILES.append(f"docs/i18n/{lang}/{doc}")
+
+assert "uk" not in LANGS, "Ukrainian must not be included"
+assert len(LANGS) == len(set(LANGS)) == 50, f"expected 50 languages, got {len(LANGS)}"
 
 bad = []
 for rel in FILES:
@@ -32,4 +43,4 @@ if bad:
     for rel, target in bad:
         print(f"broken link in {rel}: {target}", file=sys.stderr)
     sys.exit(1)
-print(f"i18n links OK ({len(FILES)} files)")
+print(f"i18n links OK ({len(FILES)} files, {len(LANGS)} languages)")
