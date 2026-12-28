@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Cinco extensões e quatro skills para [Pi](https://github.com/earendil-works/pi) 1.12+ em um único pacote.
+Cinco extensões e cinco skills para [Pi](https://github.com/earendil-works/pi) 1.12+ em um único pacote.
 
 | Recurso | Tipo | Finalidade |
 |---|---|---|
@@ -18,6 +18,7 @@ Cinco extensões e quatro skills para [Pi](https://github.com/earendil-works/pi)
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff mínimo e completo sem abstrações desnecessárias. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Como escrever skills para Pi: ≥90% scripts para ferramentas, 0% para receitas. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, ferramenta | Despachante de `blk-*` com validação e códigos de saída; 26 testes. |
+| [`blood`](../../../blood/SKILL.md) | skill, referência | Referência de linguagem, pacotes, erros e armadilhas do Blood 0.0.25 com referências e exemplos. |
 
 ## Instalação
 

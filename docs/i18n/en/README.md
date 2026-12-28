@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Five extensions and four skills for [Pi](https://github.com/earendil-works/pi) 1.12+ in one package.
+Five extensions and five skills for [Pi](https://github.com/earendil-works/pi) 1.12+ in one package.
 
 | Resource | Type | Purpose |
 |---|---|---|
@@ -18,6 +18,7 @@ Five extensions and four skills for [Pi](https://github.com/earendil-works/pi) 1
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal complete diff without unnecessary abstractions. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | How to write Pi skills: >=90% scripts for tool skills, 0% for recipes. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher for `blk-*` with argument validation and exit codes; 26 tests. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 language, packages, errors and traps, with references and examples. |
 
 ## Installation
 

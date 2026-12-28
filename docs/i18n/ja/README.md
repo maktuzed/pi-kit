@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-[Pi](https://github.com/earendil-works/pi) 1.12+ 向けの 5 つの拡張と 4 つのスキルを 1 パッケージに収録。
+[Pi](https://github.com/earendil-works/pi) 1.12+ 向けの 5 つの拡張と 5 つのスキルを 1 パッケージに収録。
 
 | リソース | 種別 | 用途 |
 |---|---|---|
@@ -18,6 +18,7 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | スキル | 不要な抽象化なしの、最小かつ完全な差分。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | スキル・手動 | Pi スキルの書き方：ツール系はスクリプト ≥90%、レシピ系は 0%。 |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | スキル・ツール | 引数検証と exit コード付き `blk-*` ディスパッチャ；26 テスト。 |
+| [`blood`](../../../blood/SKILL.md) | スキル・リファレンス | Blood 0.0.25 の言語・パッケージ・エラー・罠のリファレンス（参考文献と例付き）。 |
 
 ## インストール
 

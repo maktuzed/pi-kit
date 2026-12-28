@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Cinq extensions et quatre skills pour [Pi](https://github.com/earendil-works/pi) 1.12+ dans un seul paquet.
+Cinq extensions et cinq skills pour [Pi](https://github.com/earendil-works/pi) 1.12+ dans un seul paquet.
 
 | Ressource | Type | Rôle |
 |---|---|---|
@@ -18,6 +18,7 @@ Cinq extensions et quatre skills pour [Pi](https://github.com/earendil-works/pi)
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff minimal et complet sans abstractions superflues. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manuel | Écrire des skills Pi : ≥90 % de scripts pour les outils, 0 % pour les recettes. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, outil | Dispatcher `blk-*` avec validation et codes de sortie ; 26 tests. |
+| [`blood`](../../../blood/SKILL.md) | skill, référence | Référence Blood 0.0.25 : langage, paquets, erreurs et pièges, avec références et exemples. |
 
 ## Installation
 

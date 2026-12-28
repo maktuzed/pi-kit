@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-Пять расширений и четыре скилла для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном пакете.
+Пять расширений и пять скиллов для [Pi](https://github.com/earendil-works/pi) 1.12+ в одном пакете.
 
 | Ресурс | Тип | Зачем |
 |---|---|---|
@@ -18,6 +18,7 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | скилл | Минимальный полный diff без лишних абстракций. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | скилл, ручной | Как писать скиллы Pi: ≥90% скриптов для инструментов, 0% для рецептов. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | скилл, инструмент | Диспетчер `blk-*` с проверкой аргументов и exit-кодами; 26 тестов. |
+| [`blood`](../../../blood/SKILL.md) | скилл, справочник | Справочник по языку, пакетам, ошибкам и ловушкам Blood 0.0.25 с `references/` и `examples/`. |
 
 ## Установка
 

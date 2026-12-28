@@ -5,7 +5,7 @@
 <a href="../en/README.md"><img src="https://flagcdn.com/w80/gb.png" width="42" alt="en" title="English"/></a> <a href="../zh-CN/README.md"><img src="https://flagcdn.com/w80/cn.png" width="42" alt="zh-CN" title="简体中文"/></a> <a href="../es/README.md"><img src="https://flagcdn.com/w80/es.png" width="42" alt="es" title="Español"/></a> <a href="../ja/README.md"><img src="https://flagcdn.com/w80/jp.png" width="42" alt="ja" title="日本語"/></a> <a href="../pt-BR/README.md"><img src="https://flagcdn.com/w80/br.png" width="42" alt="pt-BR" title="Português (BR)"/></a> <a href="../de/README.md"><img src="https://flagcdn.com/w80/de.png" width="42" alt="de" title="Deutsch"/></a> <a href="../fr/README.md"><img src="https://flagcdn.com/w80/fr.png" width="42" alt="fr" title="Français"/></a> <a href="../ko/README.md"><img src="https://flagcdn.com/w80/kr.png" width="42" alt="ko" title="한국어"/></a> <a href="../ru/README.md"><img src="https://flagcdn.com/w80/ru.png" width="42" alt="ru" title="Русский"/></a> <a href="../tr/README.md"><img src="https://flagcdn.com/w80/tr.png" width="42" alt="tr" title="Türkçe"/></a>
 </p>
 
-[Pi](https://github.com/earendil-works/pi) 1.12+용 확장 5개와 스킬 4개를 하나의 패키지로 제공합니다.
+[Pi](https://github.com/earendil-works/pi) 1.12+용 확장 5개와 스킬 5개를 하나의 패키지로 제공합니다.
 
 | 리소스 | 유형 | 용도 |
 |---|---|---|
@@ -18,6 +18,7 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | 스킬 | 불필요한 추상화 없는 최소 완전 diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 스킬, 수동 | Pi 스킬 작성법: 도구형 ≥90% 스크립트, 레시피형 0%. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 스킬, 도구 | 인자 검증 및 exit 코드가 있는 `blk-*` 디스패처; 26개 테스트. |
+| [`blood`](../../../blood/SKILL.md) | 스킬, 레퍼런스 | Blood 0.0.25 언어·패키지·오류·함정 레퍼런스(참고 문서와 예제 포함). |
 
 ## 설치
 
