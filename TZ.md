@@ -150,3 +150,21 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 - `bench/tb/run.mjs`: saves JSON after every task, supports `--resume` and `--repeats N`; `compare.mjs` prints task count from `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
 - Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, 10 translations, `package.json`.
+
+## 8. Repeated A/B (2x10 Terminal-Bench tasks, resume-extended)
+
+Same 10 medium-hard tasks, two repeats each (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
+
+| metric | baseline | blk (v2) | delta |
+|---|---:|---:|---:|
+| pass | 13/20 | **19/20** | +6 runs |
+| promptTokens | 299 | 186 | -37.8% |
+| calls | 145 | 153 | +5.5% |
+| tools | 145 | 141 | -2.8% |
+| errors | 14 | 19 | +5 |
+| input | 594,168 | 383,405 | -35.5% |
+| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
+| cacheHitRate | 59% | **70%** | +11 pp |
+| ms | 1,231,831 | 1,488,388 | +20.8% |
+
+Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; all others 2/2 for both. `blk` wins on quality with 11.5% fewer tokens; trade-off is +20.8% wall time. Production tool set still unchanged pending explicit owner approval.
