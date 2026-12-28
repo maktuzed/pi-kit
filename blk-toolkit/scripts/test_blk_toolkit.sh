@@ -3,7 +3,7 @@
 # Planted bad-artifact tests for blk-toolkit dispatcher.
 set -uo pipefail
 
-SCRIPT=/home/anonymous/Projects/pi-plugins/blk-toolkit/scripts/blk-toolkit.sh
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/blk-toolkit.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 pass=0

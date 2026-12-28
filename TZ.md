@@ -88,7 +88,7 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root.
   - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
-- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `scripts/blk-toolkit.sh` + `scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
 
 ## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
 
@@ -201,3 +201,8 @@ Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-rang
 - `roi/report.mjs` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` handles process restarts that reopen the same session file: only the last lifecycle event determines `open`, and an old mid-file `session_shutdown` no longer overrides the newer effective `promptTokens`.
 - Tests cover native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, multiple `blk-*` ops per bash command, canonical aliases, range-aware repeats, open sessions, restarted sessions, and flag-value parsing.
+
+### Read+bash lean profile and portable script paths (2026-12-28)
+- `~/.pi/agent/settings.json` keeps `defaultTools: ["read", "bash"]` so pasted images stay visible to the model. The lean contract now also applies to a declared `["read", "bash"]` set: two-tool contract, `read` only for image files, all text work through bash + `blk-*`; a hidden `read` falls back to the bash-only contract. Multi-tool sets and `customPrompt` keep the normal prompt.
+- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` and `blk-toolkit/scripts/test_blk_toolkit.sh` resolve the repository root from `BASH_SOURCE` instead of hardcoding `/home/anonymous/Projects/pi-plugins`; `blk-toolkit` tests pass from any working directory.
+- Tests cover lean `["bash"]`, lean `["read", "bash"]`, hidden `read`, non-lean `["bash", "edit"]` and non-lean `["read"]`.

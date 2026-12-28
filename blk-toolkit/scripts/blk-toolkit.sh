@@ -5,7 +5,7 @@
 # preserve the Blood binaries' exit codes (0 ok, 1 no matches / IO, 2 bad args).
 set -uo pipefail
 
-ROOT=/home/anonymous/Projects/pi-plugins
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 BIN="$ROOT/bin"
 cmd="${1:-}"
 shift || true

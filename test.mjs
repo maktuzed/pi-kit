@@ -830,10 +830,37 @@ async function testPrompt() {
     assert.deepEqual(lean.skills, [], "bash-only profile drops skill list");
     assert.equal(lean.promptGuidelines.length, 1, "bash-only rules replace normal rules");
 
-    const multi = { ...baseOptions(), selectedTools: ["bash", "read"], hiddenTools: [] };
+    const leanRead = {
+      ...baseOptions(),
+      selectedTools: ["read", "bash"],
+      hiddenTools: [],
+      skills: [{ name: "x" }],
+    };
+    await h.emit("before_agent_start", { systemPromptOptions: leanRead }, mockCtx());
+    assert.ok(leanRead.sections.tools.includes("Two tools: bash and read"));
+    assert.ok(leanRead.sections.tools.includes("Use read only for image files"));
+    assert.ok(leanRead.sections.tools.includes("never use read for text files"));
+    assert.ok(leanRead.sections.tools.includes("blk-read") && leanRead.sections.tools.includes("blk-grep"));
+    assert.ok(!leanRead.sections.tools.includes("Only one tool: bash"));
+    assert.ok(leanRead.sections.rules.includes("read only shows image files, never text"));
+    assert.ok(!leanRead.sections.rules.includes("Use bash for everything;"));
+    assert.ok(leanRead.sections.docs.includes("docs"));
+    assert.deepEqual(leanRead.skills, [], "read+bash profile drops skill list");
+    assert.equal(leanRead.promptGuidelines.length, 1, "read+bash rules replace normal rules");
+
+    const hiddenRead = { ...baseOptions(), selectedTools: ["read", "bash"], hiddenTools: ["read"] };
+    await h.emit("before_agent_start", { systemPromptOptions: hiddenRead }, mockCtx());
+    assert.ok(hiddenRead.sections.tools.includes("Only one tool: bash"), "hidden read falls back to bash-only contract");
+
+    const multi = { ...baseOptions(), selectedTools: ["bash", "edit"], hiddenTools: [] };
     await h.emit("before_agent_start", { systemPromptOptions: multi }, mockCtx());
     assert.equal(multi.sections.tools, "Tools are declared in the request.");
     assert.equal(multi.promptGuidelines.length, 6);
+
+    const readOnly = { ...baseOptions(), selectedTools: ["read"], hiddenTools: [] };
+    await h.emit("before_agent_start", { systemPromptOptions: readOnly }, mockCtx());
+    assert.equal(readOnly.sections.tools, "Tools are declared in the request.");
+    assert.equal(readOnly.promptGuidelines.length, 6);
   }
 
   // resources_discover: cache outside repo, idempotent write.

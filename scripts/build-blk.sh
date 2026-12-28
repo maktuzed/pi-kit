@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Build all Blood utilities with blood-0.0.25 into bin/.
 set -euo pipefail
-ROOT=/home/anonymous/Projects/pi-plugins
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BLOOD=$(command -v blood-0.0.25)
 mkdir -p "$ROOT/bin"
 for dir in "$ROOT"/blk-*; do
