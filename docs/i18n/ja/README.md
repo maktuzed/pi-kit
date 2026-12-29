@@ -27,7 +27,7 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | 不要な抽象化を避けた最小限の完全な差分。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Pi スキルの書き方: ツールでは >=90% をスクリプト、レシピでは 0%。 |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | 引数検証と終了コードを備えた `blk-*` 用ディスパッチャー; 26 のテスト。 |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 の言語、パッケージ、エラー、トラップ; `references/` と `examples/`。 |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 の言語、パッケージ、エラー、トラップ; `references/` と `examples/`。 |
 
 ## インストール
 

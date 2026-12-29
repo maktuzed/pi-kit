@@ -27,7 +27,7 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | ያላስፈላጊ ረቂቅ አወቃቀሮች የሌሉበት አነስተኛ ሙሉ diff። |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | የ Pi ክህሎቶችን እንዴት መጻፍ እንደሚቻል፡ ለመሣሪያዎች ≥90% ስክሪፕቶች፣ ለመመሪያዎች 0%። |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | ለ `blk-*` ከክርክር ማረጋገጫ እና የመውጫ ኮዶች ጋር አሰላላፊ፤ 26 ሙከራዎች። |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 ቋንቋ፣ ጥቅሎች፣ ስህተቶች እና ወጥመዶች፤ `references/` እና `examples/`። |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 ቋንቋ፣ ጥቅሎች፣ ስህተቶች እና ወጥመዶች፤ `references/` እና `examples/`። |
 
 ## ጭነት
 

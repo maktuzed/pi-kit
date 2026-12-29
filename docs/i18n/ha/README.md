@@ -27,7 +27,7 @@ Muna matsawa zuwa ga ƙaramin tsarin aiki (harness): **kayan aiki guda ɗaya `ba
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Ƙaramin cikakken diff ba tare da ƙarin abstractions marasa buƙata ba. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Yadda ake rubuta ƙwarewar Pi: ≥90% rubutun don kayan aiki, 0% don girke-girke. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Mai rarrabawa don `blk-*` tare da tabbatar da hujjoji da lambobin fita; gwaje-gwaje 26. |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Harshen Blood 0.0.25, fakiti, kurakurai da tarkuna; `references/` da `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Harshen Blood 0.0.26, fakiti, kurakurai da tarkuna; `references/` da `examples/`. |
 
 ## Shigarwa
 

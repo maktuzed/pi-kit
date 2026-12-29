@@ -27,7 +27,7 @@ Mer detaljer: [`TZ.md`](TZ.md) (mål och krav), [`AGENTS.md`](AGENTS.md) (regler
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal komplett diff utan onödiga abstraktioner. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Hur man skriver Pi-skills: ≥90% skript för verktyg, 0% för recept. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, verktyg | Dispatcher för `blk-*` med argumentvalidering och slutkoder; 26 tester. |
-| [`blood`](../../../blood/SKILL.md) | skill, referens | Blood 0.0.25 språk, paket, fel och fallgropar; `references/` och `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referens | Blood 0.0.26 språk, paket, fel och fallgropar; `references/` och `examples/`. |
 
 ## Installation
 

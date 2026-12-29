@@ -27,7 +27,7 @@ Meer besonderhede: [`TZ.md`](TZ.md) (doelwitte en vereistes), [`AGENTS.md`](AGEN
 | [`ponytail`](../../../ponytail/SKILL.md) | vaardigheid | Minimale volledige diff sonder onnodige abstraksies. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | vaardigheid, handleiding | Hoe om Pi-vaardighede te skryf: ≥90% skripte vir hulpmiddels, 0% vir resepte. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | vaardigheid, hulpmiddel | Versender vir `blk-*` met argumentvalidering en afritkodes; 26 toetse. |
-| [`blood`](../../../blood/SKILL.md) | vaardigheid, verwysing | Blood 0.0.25-taal, pakkette, foute en struike; `references/` en `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | vaardigheid, verwysing | Blood 0.0.26-taal, pakkette, foute en struike; `references/` en `examples/`. |
 
 ## Installasie
 

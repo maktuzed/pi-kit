@@ -27,7 +27,7 @@ Higit pang detalye: [`TZ.md`](TZ.md) (mga layunin at kinakailangan), [`AGENTS.md
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal na kumpletong diff nang walang mga hindi kinakailangang abstraction. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Paano magsulat ng mga skill ng Pi: ≥90% na mga script para sa mga tool, 0% para sa mga recipe. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher para sa `blk-*` na may argument validation at exit codes; 26 na test. |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Wika ng Blood 0.0.25, mga package, mga error at trap; `references/` at `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Wika ng Blood 0.0.26, mga package, mga error at trap; `references/` at `examples/`. |
 
 ## Pag-install
 

@@ -27,7 +27,7 @@ Mai multe detalii: [`TZ.md`](TZ.md) (obiective și cerințe), [`AGENTS.md`](AGEN
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff complet minimal fără abstracții inutile. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Cum să scrii skill-uri Pi: ≥90% scripturi pentru instrumente, 0% pentru rețete. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, instrument | Dispatcher pentru `blk-*` cu validarea argumentelor și coduri de ieșire; 26 de teste. |
-| [`blood`](../../../blood/SKILL.md) | skill, referință | Limbajul Blood 0.0.25, pachete, erori și capcane; `references/` și `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referință | Limbajul Blood 0.0.26, pachete, erori și capcane; `references/` și `examples/`. |
 
 ## Instalare
 

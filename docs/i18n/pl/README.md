@@ -27,7 +27,7 @@ Więcej szczegółów: [`TZ.md`](TZ.md) (cele i wymagania), [`AGENTS.md`](AGENTS
 | [`ponytail`](../../../ponytail/SKILL.md) | umiejętność | Minimalny kompletny diff bez zbędnych abstrakcji. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | umiejętność, instrukcja | Jak pisać umiejętności Pi: ≥90% skryptów dla narzędzi, 0% dla receptur. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | umiejętność, narzędzie | Dyspozytor dla `blk-*` z walidacją argumentów i kodami wyjścia; 26 testów. |
-| [`blood`](../../../blood/SKILL.md) | umiejętność, referencja | Język Blood 0.0.25, pakiety, błędy i pułapki; `references/` i `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | umiejętność, referencja | Język Blood 0.0.26, pakiety, błędy i pułapki; `references/` i `examples/`. |
 
 ## Instalacja
 
