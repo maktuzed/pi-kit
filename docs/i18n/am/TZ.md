@@ -201,7 +201,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 - `roi/index.ts` ከextension hooks በኋላ በ`message_end` ላይ `promptTokens`ን ከ`ctx.getSystemPrompt()` ያድሳል፣ ስለዚህ ቀላል ክፍለ-ጊዜዎች ከhook በፊት ከነበረው መሰረታዊ መመሪያ (~1114) ይልቅ ተግባራዊውን መመሪያ ያሳውቃሉ። በ`summarizeRoiLog` ውስጥ የቅርብ ጊዜው `promptTokens` ያሸንፋል።
 
 ### የROI መሳሪያ ባህሪ መመደብ
-- `roi/index.ts` በእያንዳንዱ የመሳሪያ ጥሪ `toolName`ን ይመዘግባል፣ ከbash ትዕዛዞች የ`blk-*`/`blk-toolkit.sh` አጠቃቀምን ይቆጥራል (`blkCounts`)፣ እና የተደጋጋሚ ንባቦችን ከቤተኛ `read` ጎን እንደ `wastedReads` ይቆጥራል። የ`blk-*` ተንታኝ ከ`compaction-plus` (`blk-command.ts`) ጋር ይጋራል፤ መንገዶች ከ`cwd` ጋር ተመሳሳይ ይደረጋሉ እና የተደጋጋሚ ንባቦች ክልል-አውቀው ናቸው (ከቀድሞ ከተነበበው ክልል ውጭ ያለ `blk-read --offset` እንደ ባክኗል አይቆጠርም)።
+- `roi/index.ts` በእያንዳንዱ የመሳሪያ ጥሪ `toolName`ን ይመዘግባል፣ ከbash ትዕዛዞች የ`blk-*`/`blk-toolkit.sh` አጠቃቀምን ይቆጥራል (`blkCounts`)፣ እና የተደጋጋሚ ንባቦችን ከቤተኛ `read` ጎን እንደ `wastedReads` ይቆጥራል። የ`blk-*` ተንታኝ ከ`compaction-plus` (`lib/blk-command.ts`) ጋር ይጋራል፤ መንገዶች ከ`cwd` ጋር ተመሳሳይ ይደረጋሉ እና የተደጋጋሚ ንባቦች ክልል-አውቀው ናቸው (ከቀድሞ ከተነበበው ክልል ውጭ ያለ `blk-read --offset` እንደ ባክኗል አይቆጠርም)።
 - `roi/report.mjs` በእያንዳንዱ ክፍለ-ጊዜ እና ጠቅላላ የመሳሪያ ድብልቅን ያትማል (`tools: bash:3 | blk: read:2 grep:1`)።
 - `summarizeRoiLog` ተመሳሳዩን የክፍለ-ጊዜ ፋይል እንደገና የሚከፍቱ የሂደት ዳግም ማስጀመሮችን ያስተናግዳል፡ የመጨረሻው የህይወት ዑደት ክስተት ብቻ `open`ን ይወስናል፣ እና አሮጌ በፋይል መሃል ያለ `session_shutdown` አዲሱን ተግባራዊ `promptTokens` ከእንግዲህ አይሽርም።
 - ሙከራዎች ቤተኛ read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`፣ በእያንዳንዱ bash ትዕዛዝ ብዙ `blk-*` ክወናዎች፣ ቀኖናዊ ተለዋጭ ስሞች፣ ክልል-አውቀው ድግግሞሾች፣ ክፍት ክፍለ-ጊዜዎች፣ እንደገና የተጀመሩ ክፍለ-ጊዜዎች፣ እና የflag-ዋጋ ትንተናን ይሸፍናሉ።

@@ -28,7 +28,8 @@
     ]
   },
   "scripts": {
-    "test": "node --experimental-strip-types test.mjs",
+    "test": "node --experimental-strip-types test.mjs && node scripts/check-boundaries.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
     "bench": "node bench/run.mjs",
     "roi": "node roi/report.mjs"
   }

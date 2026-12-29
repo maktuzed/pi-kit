@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import {
   getAgentDir,
   getDocsPath,
@@ -8,6 +8,8 @@ import {
   getReadmePath,
   type ExtensionAPI,
 } from "@earendil-works/pi-coding-agent";
+import { promptSkillFile } from "../lib/config.ts";
+import { errorMessage, trace } from "../lib/trace.ts";
 
 /**
  * prompt — lean system prompt and on-demand Pi docs in one plugin.
@@ -109,15 +111,17 @@ export default function prompt(pi: ExtensionAPI): void {
   });
 
   pi.on("resources_discover", () => {
-    const skillFile = join(getAgentDir(), "cache", "prompt", "SKILL.md");
+    const skillFile = promptSkillFile(getAgentDir());
     const content = renderSkill();
     try {
       if (readFileSync(skillFile, "utf8") === content) return { skillPaths: [skillFile] };
-    } catch {
-      // Not cached yet.
+    } catch (error) {
+      const missing = typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+      if (!missing) trace("prompt", `pi skill cache read: ${errorMessage(error)}`);
     }
     mkdirSync(dirname(skillFile), { recursive: true });
     writeFileSync(skillFile, content, "utf8");
+    trace("prompt", `wrote pi skill cache ${skillFile}`);
     return { skillPaths: [skillFile] };
   });
 }

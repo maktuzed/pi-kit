@@ -1,20 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { estimateTokens, type ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
-import { isProtectedPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, textOf, type CallSite } from "./shared.ts";
-
-const PROTECT_TOKENS = 40_000;
-const MIN_SAVING_TOKENS = 20_000;
-const MIN_RESULT_TOKENS = 50;
-const MAX_EDITS = 120;
-const MAX_CAPTURED_INPUTS = 2048;
-
-const READ_TRUNCATED_NOTICE =
-	/\n\n\[Showing lines (\d+)-(\d+) of \d+(?: \([^)]*\))?\. Use offset=\d+ to continue\.\]\s*$/;
-const READ_FIRST_LINE_NOTICE =
-	/^\[Line \d+ is [^\n]*exceeds [^\n]*\]\s*$/;
-const READ_MORE_LINES_NOTICE =
-	/\n\n\[(\d+) more lines in file\. Use offset=(\d+) to continue\.\]\s*$/;
-
+import { pruneLimits } from "../lib/config.ts";
+import { isProtectedPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, textOf, type CallSite } from "../lib/session.ts";
 
 function hasProtectedBlk(site: CallSite | undefined): boolean {
 	return Array.isArray(site?.blkOps) && site.blkOps.some((op) => isProtectedPath(op.path));
@@ -32,8 +19,6 @@ function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite
 	return text.includes("<skill ") && text.includes("</skill>");
 }
 
-const PRUNE_TAIL_CHARS = 800;
-
 export function planPrune(
 	entries: readonly any[],
 	calls: ReadonlyMap<string, CallSite> = new Map(),
@@ -42,6 +27,7 @@ export function planPrune(
 	let protectedTokens = 0;
 	const candidates: Array<{ targetId: string; saved: number; text: string }> = [];
 	const blocked = new Set(skip);
+	const limits = pruneLimits();
 
 	for (let i = entries.length - 1; i >= 0; i--) {
 		const entry = entries[i];
@@ -57,17 +43,17 @@ export function planPrune(
 			if (msg.isError !== true && Array.isArray(site?.blkOps) && site.blkOps.some((op) => op.kind === "read")) continue;
 			const tokens = estimateTokens(msg);
 			if (tokens <= 0) continue;
-			if (protectedTokens < PROTECT_TOKENS) {
+			if (protectedTokens < limits.protectTokens) {
 				protectedTokens += tokens;
 				continue;
 			}
-			if (tokens < MIN_RESULT_TOKENS) continue;
+			if (tokens < limits.minResultTokens) continue;
 			const text = textOf(msg.content);
 			if (!text || REPLACED_OUTPUT_NOTICE.test(text.trim())) continue;
 			if (isProtected(msg, text, calls)) continue;
 			// Pi appends exit-code status and "Full output: <path>" at the very end of
 			// bash text, so keeping the tail preserves both and test-failure summaries.
-			const tail = text.length > PRUNE_TAIL_CHARS ? text.slice(-PRUNE_TAIL_CHARS).trim() : text.trim();
+			const tail = text.length > limits.tailChars ? text.slice(-limits.tailChars).trim() : text.trim();
 			const cmd = site?.command;
 			const header = `[Output truncated - ${tokens} tokens${cmd ? `; command: "${cmd}"` : ""}]`;
 			const replacement = `${header}\n\n${tail}`;
@@ -81,11 +67,11 @@ export function planPrune(
 	const edits: ContextEditEntryDraft[] = [];
 	let savedTokens = 0;
 	for (const c of candidates) {
-		if (edits.length >= MAX_EDITS) break;
+		if (edits.length >= limits.maxEdits) break;
 		if (blocked.has(c.targetId)) continue;
 		blocked.add(c.targetId);
 		savedTokens += c.saved;
 		edits.push(note(c.targetId, c.text));
 	}
-	return savedTokens < MIN_SAVING_TOKENS ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
+	return savedTokens < limits.minSavingTokens ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
 }

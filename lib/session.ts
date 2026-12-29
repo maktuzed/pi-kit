@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
-import { parseBlkOps, type BlkOp } from "../blk-command.ts";
+import { parseBlkOps, type BlkOp } from "./blk-command.ts";
 
 export { parseBlkOps, type BlkOp };
 export type CallSite = { name?: string; path?: string; offset?: number; command?: string; blkOps?: BlkOp[] };
@@ -86,11 +86,11 @@ export function buildCallIndex(
 	return calls;
 }
 
-export function canonicalPath(rawPath: string, cwd: string): string {
+export function canonicalPath(rawPath: string, cwd?: string): string {
+	const path = rawPath.trim();
 	const home = homedir();
-	const expanded =
-		rawPath === "~" ? home : rawPath.startsWith("~/") ? home + rawPath.slice(1) : rawPath;
-	const abs = isAbsolute(expanded) ? expanded : resolve(cwd, expanded);
+	const expanded = path === "~" ? home : path.startsWith("~/") ? home + path.slice(1) : path;
+	const abs = isAbsolute(expanded) ? expanded : resolve(cwd || process.cwd(), expanded);
 	try {
 		return realpathSync(abs);
 	} catch {
@@ -110,4 +110,3 @@ export function staleNotice(reason: StaleReason, displayPath: string): string {
 	}
 	return `[Stale read of ${displayPath} omitted: file changed on disk later; re-read before editing]`;
 }
-

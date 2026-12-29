@@ -202,7 +202,7 @@ Superació per tasca (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-da
 
 ### Atribució d'eines del ROI
 
-- `roi/index.ts` registra `toolName` per a cada crida d'eina, compta l'ús de `blk-*`/`blk-toolkit.sh` a partir de les comandes de bash (`blkCounts`) i compta les lectures repetides com a `wastedReads` juntament amb el `read` natiu. L'analitzador de `blk-*` es comparteix amb `compaction-plus` (`blk-command.ts`); les rutes es canonicalitzen respecte a `cwd` i les lectures repetides tenen en compte el rang (un `blk-read --offset` fora d'un rang llegit anteriorment no es considera malgastat).
+- `roi/index.ts` registra `toolName` per a cada crida d'eina, compta l'ús de `blk-*`/`blk-toolkit.sh` a partir de les comandes de bash (`blkCounts`) i compta les lectures repetides com a `wastedReads` juntament amb el `read` natiu. L'analitzador de `blk-*` es comparteix amb `compaction-plus` (`lib/blk-command.ts`); les rutes es canonicalitzen respecte a `cwd` i les lectures repetides tenen en compte el rang (un `blk-read --offset` fora d'un rang llegit anteriorment no es considera malgastat).
 - `roi/report.mjs` mostra la combinació d'eines per sessió i TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` gestiona els reinicis de procés que tornen a obrir el mateix fitxer de sessió: només l'últim esdeveniment del cicle de vida determina `open`, i un `session_shutdown` antic al mig del fitxer ja no sobreescriu el `promptTokens` efectiu més recent.
 - Les proves cobreixen read natiu + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, diverses operacions `blk-*` per comanda de bash, àlies canònics, repeticions que tenen en compte el rang, sessions obertes, sessions reiniciades i l'anàlisi de valors d'indicadors.

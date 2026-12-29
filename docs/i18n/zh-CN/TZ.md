@@ -202,7 +202,7 @@ v2 实用工具在 token 成本基本持平的情况下于质量上胜出；生�
 - `roi/index.ts` 在扩展钩子之后，通过 `message_end` 上的 `ctx.getSystemPrompt()` 刷新 `promptTokens`，因此精简会话报告的是有效提示词，而不是钩子前的基础提示词（约 1114）。在 `summarizeRoiLog` 中，以最新的 `promptTokens` 为准。
 
 ### ROI 工具归因
-- `roi/index.ts` 按每次工具调用记录 `toolName`，从 bash 命令中统计 `blk-*`/`blk-toolkit.sh` 的使用（`blkCounts`），并将与原生 `read` 并列的重复读取计为 `wastedReads`。`blk-*` 解析器与 `compaction-plus` 共享（`blk-command.ts`）；路径会基于 `cwd` 规范化，重复读取会考虑范围（位于之前已读取范围之外的 `blk-read --offset` 不算浪费）。
+- `roi/index.ts` 按每次工具调用记录 `toolName`，从 bash 命令中统计 `blk-*`/`blk-toolkit.sh` 的使用（`blkCounts`），并将与原生 `read` 并列的重复读取计为 `wastedReads`。`blk-*` 解析器与 `compaction-plus` 共享（`lib/blk-command.ts`）；路径会基于 `cwd` 规范化，重复读取会考虑范围（位于之前已读取范围之外的 `blk-read --offset` 不算浪费）。
 - `roi/report.mjs` 打印每个会话以及 TOTAL 的工具组合（`tools: bash:3 | blk: read:2 grep:1`）。
 - `summarizeRoiLog` 处理会重新打开同一会话文件的进程重启：只有最后一个生命周期事件决定 `open`，位于文件中间的旧 `session_shutdown` 不再覆盖较新的有效 `promptTokens`。
 - 测试覆盖原生 read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`、每条 bash 命令多个 `blk-*` 操作、规范化别名、范围感知重复读取、打开的会话、重启的会话，以及标志值解析。

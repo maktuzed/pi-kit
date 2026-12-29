@@ -225,8 +225,14 @@ async function testHandoff() {
 		assert.ok(!sawArgs.includes('bash(undefined)'), "undefined args normalized to {}");
 	}
 
-	// Handlers registered: only three lightweight hooks, no session_compact* interference.
-	assert.deepEqual(Object.keys(harness(compactionPlus).handlers).sort(), ["session_before_compact", "tool_result", "turn_end"]);
+	// Handlers registered: three content hooks plus per-session state lifecycle, no session_compact* interference.
+	assert.deepEqual(Object.keys(harness(compactionPlus).handlers).sort(), [
+		"session_before_compact",
+		"session_shutdown",
+		"session_start",
+		"tool_result",
+		"turn_end",
+	]);
 }
 
 // ============================================================================
@@ -942,6 +948,8 @@ async function testConnectTimeout() {
     await h.emit("turn_start", { type: "turn_start" }, {});
     assert.equal(undici.getGlobalDispatcher().constructor, undici.EnvHttpProxyAgent);
     await undici.getGlobalDispatcher().close();
+    await h.emit("session_shutdown", { type: "session_shutdown" }, {});
+    assert.equal(undici.getGlobalDispatcher(), prevDispatcher, "session_shutdown restores previous dispatcher");
   } finally {
     undici.setGlobalDispatcher(prevDispatcher);
   }

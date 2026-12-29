@@ -1,20 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import { appendFileSync, mkdirSync, realpathSync } from "node:fs";
-import { homedir } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { estimateTokens, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { blkReadRange, coversRange, parseBlkOps, type BlkOp, type TextRange } from "../blk-command.ts";
-
-function canonicalPath(rawPath: string, cwd: string | undefined): string {
-	let p = rawPath.trim();
-	if (p === "~" || p.startsWith("~/")) p = join(homedir(), p.slice(1));
-	const abs = isAbsolute(p) ? p : resolve(cwd || process.cwd(), p);
-	try {
-		return realpathSync(abs);
-	} catch {
-		return abs;
-	}
-}
+import { blkReadRange, coversRange, parseBlkOps, type BlkOp, type TextRange } from "../lib/blk-command.ts";
+import { roiDir } from "../lib/config.ts";
+import { canonicalPath } from "../lib/session.ts";
+import { errorMessage, trace } from "../lib/trace.ts";
 
 /**
  * roi — measure what the model actually sees and pays for.
@@ -107,8 +98,8 @@ export default function roi(pi: ExtensionAPI): void {
 				join(dir, `${stats.session}.jsonl`),
 				JSON.stringify({ ts: Date.now(), event, ...delta, ...(final ? { ...stats, cacheHitRate: cacheHitRate(stats) } : { session: undefined }) }) + "\n",
 			);
-		} catch {
-			// Telemetry must never break a turn.
+		} catch (error) {
+			trace("roi", `log append failed: ${errorMessage(error)}`);
 		}
 	};
 
@@ -132,11 +123,13 @@ export default function roi(pi: ExtensionAPI): void {
 			seenReads = new Map();
 			activeReadPaths.clear();
 			activeBashBlk.clear();
-			dir = join(getAgentDir(), "roi");
+			dir = roiDir(getAgentDir());
 			mkdirSync(dir, { recursive: true });
+			trace("roi", `session ${stats.session}: logging to ${dir}`);
 			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
 			stats.promptTokens = prompt ? estimateTokens({ role: "system", content: prompt }) : null;
-		} catch {
+		} catch (error) {
+			trace("roi", `session_start failed: ${errorMessage(error)}`);
 			dir = undefined;
 		}
 		publish("session_start", stats.promptTokens !== null ? { promptTokens: stats.promptTokens } : {}, ctx);
@@ -242,6 +235,13 @@ export default function roi(pi: ExtensionAPI): void {
 	pi.on("session_shutdown", (_event, ctx) => {
 		publish("session_shutdown", {}, ctx, true);
 		try { ctx?.setStatus?.("roi", undefined); } catch { /* ignore */ }
+		started = false;
+		dir = undefined;
+		stats = emptyStats("unknown");
+		seenReads = new Map();
+		activeReadPaths.clear();
+		activeBashBlk.clear();
+		trace("roi", "session_shutdown: cleared session state");
 	});
 }
 
