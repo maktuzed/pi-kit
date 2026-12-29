@@ -63,6 +63,10 @@ try {
 	assert.equal(canonicalPath("./sub/../missing.txt", tmp), join(tmp, "missing.txt"));
 	const homeMissing = `__pi_kit_missing_${process.pid}__`;
 	assert.equal(canonicalPath(`~/${homeMissing}`), join(homedir(), homeMissing), "expands ~ for missing path");
+	assert.equal(canonicalPath("~"), canonicalPath(homedir()), "expands bare ~");
+	const relMissing = `__pi_kit_rel_missing_${process.pid}__`;
+	assert.equal(canonicalPath(relMissing), join(process.cwd(), relMissing), "relative path without cwd uses process.cwd()");
+	assert.equal(canonicalPath(relMissing, ""), join(process.cwd(), relMissing), "empty cwd falls back to process.cwd()");
 } finally {
 	rmSync(tmp, { recursive: true, force: true });
 }

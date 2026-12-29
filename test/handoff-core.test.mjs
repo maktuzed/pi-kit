@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHandoffSignal, readSessionId, runContextHandoff } from "../lib/handoff-core.ts";
+import { createHandoffSignal, readSessionId, runContextHandoff } from "../shared/handoff-core.ts";
 import { model } from "./helpers.mjs";
 
 const plain = createHandoffSignal(60_000);
@@ -26,7 +26,7 @@ const noAuth = await runContextHandoff(
 );
 assert.deepEqual(noAuth, { ok: false, reason: "no-auth" });
 
-import { buildHandoffPreparation, cleanForHandoff, retryPolicy } from "../lib/handoff-core.ts";
+import { buildHandoffPreparation, cleanForHandoff, retryPolicy } from "../shared/handoff-core.ts";
 
 // Retry policy: missing/throw settings, defaults, and explicit values.
 assert.equal(retryPolicy({ getSettings: () => ({}) }), undefined);

@@ -23,6 +23,7 @@
     "connect-timeout/**/*.ts",
     "thinking-levels/**/*.ts",
     "roi/**/*.ts",
+    "shared/**/*.ts",
     "lib/**/*.ts"
   ]
 }

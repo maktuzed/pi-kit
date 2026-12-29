@@ -4,7 +4,7 @@ import {
 	type ContextEditEntryDraft,
 	type ProjectedSessionEntry,
 } from "@earendil-works/pi-coding-agent";
-import { REPLACED_OUTPUT_NOTICE, textOfContent } from "../lib/blk-command.ts";
+import { REPLACED_OUTPUT_NOTICE, textOfContent } from "../shared/blk-command.ts";
 import { pruneLimits } from "../lib/config.ts";
 import {
 	isProtectedPath,

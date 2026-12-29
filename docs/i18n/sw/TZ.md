@@ -153,7 +153,7 @@ Zana za v2 zilishinda kwa ubora kwa gharama ya token karibu sawa kivitendo; seti
 
 ### Uaminifu wa vipimo
 - `bench/tb/run.mjs`: huhifadhi JSON baada ya kila kazi, inasaidia `--resume` na `--repeats N`; `compare.mjs` huchapisha idadi ya kazi kutoka `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` hujumuisha vipindi vilivyo wazi (bila `session_shutdown`) vyenye `open: true`; `session_start` huandika `promptTokens` ili ripoti za vipindi vilivyo wazi ziionyeshe; `roi/report.mjs` huweka alama ya `*` kwenye vipindi vilivyo wazi.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` hujumuisha vipindi vilivyo wazi (bila `session_shutdown`) vyenye `open: true`; `session_start` huandika `promptTokens` ili ripoti za vipindi vilivyo wazi ziionyeshe; `roi/report.ts` huweka alama ya `*` kwenye vipindi vilivyo wazi.
 - Nyaraka: hesabu za viendelezi/ujuzi zimesasishwa hadi 5/4 na majaribio ya `blk-toolkit` hadi 26 katika README, tafsiri zote, na `package.json`.
 
 ## 8. A/B iliyorudiwa (kichanganuzi cha maagizo halali)
@@ -201,8 +201,8 @@ Kufaulu kwa kila kazi (baseline dhidi ya blk): `dna-insert` 0/2 dhidi ya 2/2, `l
 - `roi/index.ts` huonyesha upya `promptTokens` kwenye `message_end` kutoka `ctx.getSystemPrompt()` baada ya ndoano za kiendelezi, kwa hivyo vipindi mwembamba huripoti kidokezo kinachofaa badala ya kidokezo msingi cha kabla ya ndoano (~1114). `promptTokens` ya hivi karibuni hushinda katika `summarizeRoiLog`.
 
 ### Uainishaji wa zana za ROI
-- `roi/index.ts` hurekodi `toolName` kwa kila mwito wa zana, huhesabu matumizi ya `blk-*`/`blk-toolkit.sh` kutoka kwenye amri za bash (`blkCounts`), na huhesabu usomaji unaorudiwa kama `wastedReads` pamoja na `read` asilia. Kichanganuzi cha `blk-*` kinashirikiwa na `compaction-plus` (`lib/blk-command.ts`); njia husawazishwa dhidi ya `cwd` na usomaji unaorudiwa huzingatia masafa (`blk-read --offset` nje ya masafa yaliyosomwa awali hayapotei).
-- `roi/report.mjs` huchapisha mchanganyiko wa zana kwa kila kipindi na JUMLA (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` hurekodi `toolName` kwa kila mwito wa zana, huhesabu matumizi ya `blk-*`/`blk-toolkit.sh` kutoka kwenye amri za bash (`blkCounts`), na huhesabu usomaji unaorudiwa kama `wastedReads` pamoja na `read` asilia. Kichanganuzi cha `blk-*` kinashirikiwa na `compaction-plus` (`shared/blk-command.ts`); njia husawazishwa dhidi ya `cwd` na usomaji unaorudiwa huzingatia masafa (`blk-read --offset` nje ya masafa yaliyosomwa awali hayapotei).
+- `roi/report.ts` huchapisha mchanganyiko wa zana kwa kila kipindi na JUMLA (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` hushughulikia kuanzishwa upya kwa mchakato kunakofungua tena faili ile ile ya kipindi: ni tukio la mwisho la mzunguko wa maisha pekee linaloamua `open`, na `session_shutdown` ya zamani katikati ya faili haibatilishi tena `promptTokens` mpya inayofaa.
 - Majaribio hujumuisha `read` asilia + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, ops nyingi za `blk-*` kwa amri ya bash, majina bandia ya kisheria, marudio yanayozingatia masafa, vipindi vilivyo wazi, vipindi vilivyokanzishwa upya, na uchanganuzi wa thamani ya bendera.
 

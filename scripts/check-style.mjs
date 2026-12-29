@@ -67,7 +67,7 @@ export function runSelfTest() {
 
 function main() {
 	const checkedCases = runSelfTest();
-	const roots = [...new Set([...pluginDirs, "lib", "scripts", "test"])];
+	const roots = [...new Set([...pluginDirs, "shared", "lib", "scripts", "test"])];
 	const files = [];
 	for (const dir of roots) {
 		const full = join(root, dir);

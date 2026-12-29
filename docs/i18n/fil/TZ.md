@@ -153,7 +153,7 @@ Nasubok ang `blk-read` v3 (`--grep`, `--tail`) at `blk-grep` v3 (`-C/-A/-B`, `--
 
 ### Pagiging maaasahan ng pagsukat
 - `bench/tb/run.mjs`: nagse-save ng JSON pagkatapos ng bawat task, sumusuporta sa `--resume` at `--repeats N`; ipinapakita ng `compare.mjs` ang bilang ng task mula sa `summary.tasks`.
-- `roi`: kasama sa `summarizeRoiLog(text, fallbackSession?)` ang mga open session (walang `session_shutdown`) na may `open: true`; naglo-log ang `session_start` ng `promptTokens` kaya ipinapakita ito ng mga open report; minamarkahan ng `roi/report.mjs` ang mga open session gamit ang `*`.
+- `roi`: kasama sa `summarizeRoiLog(text, fallbackSession?)` ang mga open session (walang `session_shutdown`) na may `open: true`; naglo-log ang `session_start` ng `promptTokens` kaya ipinapakita ito ng mga open report; minamarkahan ng `roi/report.ts` ang mga open session gamit ang `*`.
 - Docs: na-update ang bilang ng extensions/skills sa 5/4 at ang `blk-toolkit` tests sa 26 sa buong README, lahat ng translation, at `package.json`.
 
 ## 8. Paulit-ulit na A/B (valid na instruction parser)
@@ -201,8 +201,8 @@ Pass sa bawat gawain (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-da
 - Nire-refresh ng `roi/index.ts` ang `promptTokens` sa `message_end` mula sa `ctx.getSystemPrompt()` pagkatapos ng mga extension hook, kaya ang mga lean session ay nag-uulat ng epektibong prompt kaysa sa pre-hook na base prompt (~1114). Ang pinakabagong `promptTokens` ang nangingibabaw sa `summarizeRoiLog`.
 
 ### Atribusyon ng tool sa ROI
-- Itinatala ng `roi/index.ts` ang `toolName` sa bawat tool call, binibilang ang paggamit ng `blk-*`/`blk-toolkit.sh` mula sa mga bash command (`blkCounts`), at binibilang ang mga paulit-ulit na pagbabasa bilang `wastedReads` kasabay ng native na `read`. Ang parser ng `blk-*` ay ibinabahagi sa `compaction-plus` (`lib/blk-command.ts`); ang mga path ay kino-canonicalize laban sa `cwd` at ang mga paulit-ulit na pagbabasa ay range-aware (ang isang `blk-read --offset` sa labas ng naunang nabasang range ay hindi nasasayang).
-- Nagpi-print ang `roi/report.mjs` ng per-session at TOTAL na tool mix (`tools: bash:3 | blk: read:2 grep:1`).
+- Itinatala ng `roi/index.ts` ang `toolName` sa bawat tool call, binibilang ang paggamit ng `blk-*`/`blk-toolkit.sh` mula sa mga bash command (`blkCounts`), at binibilang ang mga paulit-ulit na pagbabasa bilang `wastedReads` kasabay ng native na `read`. Ang parser ng `blk-*` ay ibinabahagi sa `compaction-plus` (`shared/blk-command.ts`); ang mga path ay kino-canonicalize laban sa `cwd` at ang mga paulit-ulit na pagbabasa ay range-aware (ang isang `blk-read --offset` sa labas ng naunang nabasang range ay hindi nasasayang).
+- Nagpi-print ang `roi/report.ts` ng per-session at TOTAL na tool mix (`tools: bash:3 | blk: read:2 grep:1`).
 - Hinahawakan ng `summarizeRoiLog` ang mga pag-restart ng proseso na muling nagbubukas ng parehong session file: tanging ang huling lifecycle event ang tumutukoy sa `open`, at ang lumang `session_shutdown` sa gitna ng file ay hindi na nangingibabaw sa mas bagong epektibong `promptTokens`.
 - Sinasaklaw ng mga test ang native read + bash na `blk-read`/`blk-toolkit.sh read`/`blk-grep`, maraming operasyon ng `blk-*` sa bawat bash command, mga canonical alias, mga range-aware na paulit-ulit na pagbabasa, mga bukas na session, mga na-restart na session, at pag-parse ng flag-value.
 

@@ -149,7 +149,7 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 
 ### Measurement reliability
 - `bench/tb/run.mjs`: saves JSON after every task, supports `--resume` and `--repeats N`; `compare.mjs` prints task count from `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.ts` marks open sessions with `*`.
 - Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, all translations, `package.json`.
 
 ## 8. Repeated A/B (valid instruction parser)
@@ -198,8 +198,8 @@ Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-rang
 - `roi/index.ts` refreshes `promptTokens` on `message_end` from `ctx.getSystemPrompt()` after extension hooks, so lean sessions report the effective prompt rather than the pre-hook base prompt (~1114). Latest `promptTokens` wins in `summarizeRoiLog`.
 
 ### ROI tool attribution
-- `roi/index.ts` records `toolName` per tool call, counts `blk-*`/`blk-toolkit.sh` usage from bash commands (`blkCounts`), and counts repeated reads as `wastedReads` alongside native `read`. The `blk-*` parser is shared with `compaction-plus` (`lib/blk-command.ts`); paths are canonicalized against `cwd` and repeated reads are range-aware (a `blk-read --offset` outside a previously read range is not wasted).
-- `roi/report.mjs` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` records `toolName` per tool call, counts `blk-*`/`blk-toolkit.sh` usage from bash commands (`blkCounts`), and counts repeated reads as `wastedReads` alongside native `read`. The `blk-*` parser is shared with `compaction-plus` (`shared/blk-command.ts`); paths are canonicalized against `cwd` and repeated reads are range-aware (a `blk-read --offset` outside a previously read range is not wasted).
+- `roi/report.ts` prints per-session and TOTAL tool mix (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` handles process restarts that reopen the same session file: only the last lifecycle event determines `open`, and an old mid-file `session_shutdown` no longer overrides the newer effective `promptTokens`.
 - Tests cover native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, multiple `blk-*` ops per bash command, canonical aliases, range-aware repeats, open sessions, restarted sessions, and flag-value parsing.
 

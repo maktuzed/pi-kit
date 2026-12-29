@@ -6,13 +6,8 @@ import type {
 	SessionBeforeCompactResult,
 } from "@earendil-works/pi-coding-agent";
 import { handoffTimeoutMs } from "../lib/config.ts";
-import {
-	HANDOFF_FORMAT,
-	HANDOFF_FRAMING,
-	cleanForHandoff,
-	createHandoffSignal,
-	runContextHandoff,
-} from "../lib/handoff-core.ts";
+import { cleanForHandoff, createHandoffSignal, runContextHandoff } from "../shared/handoff-core.ts";
+import { HANDOFF_FORMAT, HANDOFF_FRAMING } from "../shared/handoff-format.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 import { isRecord } from "../lib/types.ts";
 

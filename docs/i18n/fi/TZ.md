@@ -154,7 +154,7 @@ v2-apuvälineet voittivat laadussa käytännössä samalla token-kustannuksella;
 
 ### Mittauksen luotettavuus
 - `bench/tb/run.mjs`: tallentaa JSON:n jokaisen tehtävän jälkeen, tukee `--resume` ja `--repeats N`; `compare.mjs` tulostaa tehtävien määrän `summary.tasks`-kentästä.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` sisältää avoimet istunnot (ei `session_shutdown`) merkinnällä `open: true`; `session_start` kirjaa `promptTokens`, jotta avoimet raportit näyttävät sen; `roi/report.mjs` merkitsee avoimet istunnot tähdellä `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` sisältää avoimet istunnot (ei `session_shutdown`) merkinnällä `open: true`; `session_start` kirjaa `promptTokens`, jotta avoimet raportit näyttävät sen; `roi/report.ts` merkitsee avoimet istunnot tähdellä `*`.
 - Dokumentaatio: laajennusten/taitojen määrät päivitetty 5/4:ään ja `blk-toolkit`-testit 26:een README:ssä, kaikissa käännöksissä ja `package.json`-tiedostossa.
 
 ## 8. Toistettu A/B (kelvollinen komentotulkin jäsentäjä)
@@ -202,8 +202,8 @@ Tehtäväkohtainen läpäisy (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-su
 - `roi/index.ts` päivittää `promptTokens`-arvon `message_end`-tapahtumassa `ctx.getSystemPrompt()`-kutsusta laajennuskoukkujen jälkeen, joten kevyet istunnot raportoivat tehokkaan kehotteen eivätkä koukkuja edeltävää peruskehoteitta (~1114). Viimeisin `promptTokens` voittaa `summarizeRoiLog`-toiminnossa.
 
 ### ROI-työkalujen kohdistus
-- `roi/index.ts` tallentaa `toolName`-arvon jokaiselle työkalukutsulle, laskee `blk-*`/`blk-toolkit.sh`-käytön bash-komennoista (`blkCounts`) ja laskee toistuvat luvut `wastedReads`-arvoina natiivin `read`-työkalun rinnalla. `blk-*`-jäsennin on yhteinen `compaction-plus`-laajennuksen kanssa (`lib/blk-command.ts`); polut kanonisoidaan `cwd`-arvoa vasten ja toistuvat luvut huomioivat alueen (luku `blk-read --offset` aiemmin luetun alueen ulkopuolella ei ole hukattua työtä).
-- `roi/report.mjs` tulostaa istuntokohtaisen ja TOTAL-työkalukirjon (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` tallentaa `toolName`-arvon jokaiselle työkalukutsulle, laskee `blk-*`/`blk-toolkit.sh`-käytön bash-komennoista (`blkCounts`) ja laskee toistuvat luvut `wastedReads`-arvoina natiivin `read`-työkalun rinnalla. `blk-*`-jäsennin on yhteinen `compaction-plus`-laajennuksen kanssa (`shared/blk-command.ts`); polut kanonisoidaan `cwd`-arvoa vasten ja toistuvat luvut huomioivat alueen (luku `blk-read --offset` aiemmin luetun alueen ulkopuolella ei ole hukattua työtä).
+- `roi/report.ts` tulostaa istuntokohtaisen ja TOTAL-työkalukirjon (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` käsittelee uudelleenkäynnistykset, jotka avaavat saman istuntotiedoston uudelleen: vain viimeisin elinkaaritapahtuma määrittää `open`-tilan, eikä vanha tiedoston keskellä oleva `session_shutdown` enää ohita uudempaa tehokasta `promptTokens`-arvoa.
 - Testit kattavat natiivin read-työkalun ja bashin `blk-read`/`blk-toolkit.sh read`/`blk-grep`-kutsut, useat `blk-*`-operaatiot yhdessä bash-komennossa, kanoniset aliakset, alueen huomioivat toistot, avoimet istunnot, uudelleenkäynnistetyt istunnot ja valitsimien arvojen jäsentämisen.
 

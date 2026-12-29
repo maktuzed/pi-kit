@@ -8,7 +8,7 @@ import {
 	type ExtensionContext,
 	type SessionProjection,
 } from "@earendil-works/pi-coding-agent";
-import { isRecord } from "./types.ts";
+import { isRecord } from "../lib/types.ts";
 
 type Preparation = Parameters<typeof compact>[0];
 type CompactModel = Parameters<typeof compact>[1];
@@ -21,40 +21,6 @@ type FileOperations = Preparation["fileOps"];
 
 const DEFAULT_RETRY_MAX = 3;
 const DEFAULT_RETRY_BASE_DELAY_MS = 2000;
-
-export const HANDOFF_FRAMING =
-	"Context replaced. Below is your own working memory from a prior instance; first-person pronouns refer to it. Re-check Next Steps against the latest user message. Do not write another handoff unless asked; rely on previous work.";
-
-export const HANDOFF_FORMAT = `Format override — ignore any section layout above and output ONLY a handoff document for another instance of yourself. No preamble, no first person ("I", "me", "my"); address the successor imperatively. It must allow seamless continuation without this conversation: exact file paths, symbol names, commands, test results, observed errors and decisions. No full file listings or line-numbered dumps, but preserve exact signatures, interfaces, constants and short critical snippets (up to 10 lines) needed to edit without re-reading. Never mention writing a handoff or summary as progress or next steps. Keep it concise (aim under 2500 words) so it finishes well within the token budget. Use this EXACT structure:
-
-## Goal
-[User's goal; multiple items if several]
-
-## Constraints & Preferences
-- [Constraints, conventions, or "None."]
-
-## Progress
-### Done
-- [x] [Completed work with paths/results]
-### In Progress
-- [ ] [Current state]
-### Pending
-- [ ] [Remaining work]
-
-## Failed Attempts
-- [Only approaches, commands or edits that did NOT work and their exact error or failure reason; or "None so far."]
-
-## Verified State
-- [Commands/tests actually run with observed pass/fail results; what is currently broken or unverified]
-
-## Key Decisions
-- **[Decision]**: [Reason]
-
-## Critical Context
-[Exact paths, symbols, signatures, short critical snippets, commands, errors, data shapes needed to continue]
-
-## Next Steps
-1. [Concrete next action]`;
 
 function isBadToolCall(block: unknown): boolean {
 	return isRecord(block) && block.type === "toolCall" && (!block.arguments || typeof block.arguments !== "object");
@@ -179,18 +145,24 @@ export async function compactWithHandoff(input: {
 	streamFn: CompactStreamFn;
 	sessionId?: string;
 }): Promise<CompactionResult> {
+	// Route ProviderHeaders through StreamFn options: compact()'s public headers parameter only
+	// allows strings, while stream options accept null to suppress a provider default header.
+	const authHeaders = input.auth.headers;
+	const streamFn: CompactStreamFn = (model, context, options) =>
+		authHeaders
+			? input.streamFn(model, context, { ...(options ?? {}), headers: authHeaders })
+			: input.streamFn(model, context, options);
 	for (let attempt = 0; ; attempt++) {
 		try {
 			return await compact(
 				input.preparation,
 				input.model,
 				input.auth.apiKey,
-				// ProviderHeaders permits null to suppress a header; compact's public type only says string.
-				input.auth.headers as Record<string, string> | undefined,
+				undefined,
 				input.customInstructions,
 				input.signal,
 				"low",
-				input.streamFn,
+				streamFn,
 				undefined,
 				retryPolicy(input.pi),
 				undefined,

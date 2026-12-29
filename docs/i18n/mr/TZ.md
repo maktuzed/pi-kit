@@ -153,7 +153,7 @@ v2 साधने जवळपास समान टोकन खर्चा�
 
 ### मोजमापाची विश्वसनीयता
 - `bench/tb/run.mjs`: प्रत्येक कार्यानंतर JSON जतन करते, `--resume` आणि `--repeats N` ला समर्थन देते; `compare.mjs` `summary.tasks` मधून कार्य संख्या छापते.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` खुल्या सत्रांचा (`session_shutdown` नाही) `open: true` सह समावेश करते; `session_start` `promptTokens` लॉग करते जेणेकरून खुल्या अहवालांत ते दिसते; `roi/report.mjs` खुल्या सत्रांना `*` ने चिन्हांकित करते.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` खुल्या सत्रांचा (`session_shutdown` नाही) `open: true` सह समावेश करते; `session_start` `promptTokens` लॉग करते जेणेकरून खुल्या अहवालांत ते दिसते; `roi/report.ts` खुल्या सत्रांना `*` ने चिन्हांकित करते.
 - दस्तऐवज: एक्स्टेंशन/स्किल्स संख्या 5/4 आणि `blk-toolkit` चाचण्या 26 अशा README, सर्व भाषांतरे, `package.json` मध्ये अद्ययावत केल्या.
 
 ## 8. पुनरावृत्त A/B (वैध सूचना पार्सर)
@@ -201,8 +201,8 @@ v2 साधने जवळपास समान टोकन खर्चा�
 - `roi/index.ts` extension hooks नंतर `message_end` वर `ctx.getSystemPrompt()` मधून `promptTokens` refresh करते, त्यामुळे lean sessions pre-hook base prompt (~1114) ऐवजी प्रभावी prompt नोंदवतात. `summarizeRoiLog` मध्ये नवीनतम `promptTokens` जिंकते.
 
 ### ROI साधन श्रेय
-- `roi/index.ts` प्रत्येक tool call साठी `toolName` नोंदवते, bash commands मधून `blk-*`/`blk-toolkit.sh` वापर मोजते (`blkCounts`), आणि native `read` सोबतच वारंवार केलेल्या reads `wastedReads` म्हणून मोजते. `blk-*` parser `compaction-plus` सोबत सामायिक आहे (`lib/blk-command.ts`); paths `cwd` विरुद्ध canonicalize केले जातात आणि वारंवार केलेले reads range-aware असतात (आधी वाचलेल्या range बाहेरील `blk-read --offset` wasted मानला जात नाही).
-- `roi/report.mjs` प्रत्येक session आणि TOTAL tool mix छापते (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` प्रत्येक tool call साठी `toolName` नोंदवते, bash commands मधून `blk-*`/`blk-toolkit.sh` वापर मोजते (`blkCounts`), आणि native `read` सोबतच वारंवार केलेल्या reads `wastedReads` म्हणून मोजते. `blk-*` parser `compaction-plus` सोबत सामायिक आहे (`shared/blk-command.ts`); paths `cwd` विरुद्ध canonicalize केले जातात आणि वारंवार केलेले reads range-aware असतात (आधी वाचलेल्या range बाहेरील `blk-read --offset` wasted मानला जात नाही).
+- `roi/report.ts` प्रत्येक session आणि TOTAL tool mix छापते (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` process restarts हाताळते जी तीच session file पुन्हा उघडतात: फक्त शेवटची lifecycle event `open` ठरवते, आणि file च्या मधल्या जुन्या `session_shutdown` आता नवीन प्रभावी `promptTokens` वर मात करत नाही.
 - Tests native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, प्रत्येक bash command मध्ये अनेक `blk-*` ops, canonical aliases, range-aware repeats, open sessions, restarted sessions, आणि flag-value parsing कव्हर करतात.
 

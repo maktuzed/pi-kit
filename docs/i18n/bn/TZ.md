@@ -153,7 +153,7 @@ v2 ইউটিলিটিগুলো কার্যত সমান টো�
 
 ### পরিমাপের নির্ভরযোগ্যতা
 - `bench/tb/run.mjs`: প্রতিটি টাস্কের পরে JSON সংরক্ষণ করে, `--resume` এবং `--repeats N` সমর্থন করে; `compare.mjs` `summary.tasks` থেকে টাস্কের সংখ্যা প্রিন্ট করে।
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` খোলা সেশনগুলো (যেখানে `session_shutdown` নেই) `open: true` সহ অন্তর্ভুক্ত করে; `session_start` `promptTokens` লগ করে যাতে ওপেন রিপোর্টে এটি দেখানো যায়; `roi/report.mjs` খোলা সেশনগুলোকে `*` দিয়ে চিহ্নিত করে।
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` খোলা সেশনগুলো (যেখানে `session_shutdown` নেই) `open: true` সহ অন্তর্ভুক্ত করে; `session_start` `promptTokens` লগ করে যাতে ওপেন রিপোর্টে এটি দেখানো যায়; `roi/report.ts` খোলা সেশনগুলোকে `*` দিয়ে চিহ্নিত করে।
 - ডকুমেন্টেশন: README, সব অনুবাদ ও `package.json` জুড়ে extensions/skills গণনা 5/4-এ এবং `blk-toolkit` টেস্ট 26-এ হালনাগাদ করা হয়েছে।
 
 ## 8. পুনরাবৃত্ত A/B (বৈধ নির্দেশনা পার্সার)
@@ -201,8 +201,8 @@ v2 ইউটিলিটিগুলো কার্যত সমান টো�
 - `roi/index.ts` এক্সটেনশন হুকের পরে `message_end`-এ `ctx.getSystemPrompt()` থেকে `promptTokens` রিফ্রেশ করে, তাই লিন সেশনগুলো হুকের আগের বেস প্রম্পট (~1114) নয়, কার্যকর প্রম্পট রিপোর্ট করে। `summarizeRoiLog`-এ সর্বশেষ `promptTokens`-ই অগ্রাধিকার পায়।
 
 ### ROI টুল অ্যাট্রিবিউশন
-- `roi/index.ts` প্রতি টুল কলে `toolName` রেকর্ড করে, bash কমান্ড থেকে `blk-*`/`blk-toolkit.sh` ব্যবহার গণনা করে (`blkCounts`), এবং নেটিভ `read`-এর পাশাপাশি পুনরাবৃত্ত পাঠকে `wastedReads` হিসেবে গণনা করে। `blk-*` পার্সারটি `compaction-plus`-এর সাথে শেয়ার করা (`lib/blk-command.ts`); পাথগুলো `cwd`-এর সাপেক্ষে ক্যানোনিকালাইজ করা হয় এবং পুনরাবৃত্ত পাঠ রেঞ্জ-সচেতন (আগে পড়া রেঞ্জের বাইরে থাকা একটি `blk-read --offset` অপচয় নয়)।
-- `roi/report.mjs` প্রতি-সেশন এবং TOTAL টুল মিশ্রণ প্রিন্ট করে (`tools: bash:3 | blk: read:2 grep:1`)।
+- `roi/index.ts` প্রতি টুল কলে `toolName` রেকর্ড করে, bash কমান্ড থেকে `blk-*`/`blk-toolkit.sh` ব্যবহার গণনা করে (`blkCounts`), এবং নেটিভ `read`-এর পাশাপাশি পুনরাবৃত্ত পাঠকে `wastedReads` হিসেবে গণনা করে। `blk-*` পার্সারটি `compaction-plus`-এর সাথে শেয়ার করা (`shared/blk-command.ts`); পাথগুলো `cwd`-এর সাপেক্ষে ক্যানোনিকালাইজ করা হয় এবং পুনরাবৃত্ত পাঠ রেঞ্জ-সচেতন (আগে পড়া রেঞ্জের বাইরে থাকা একটি `blk-read --offset` অপচয় নয়)।
+- `roi/report.ts` প্রতি-সেশন এবং TOTAL টুল মিশ্রণ প্রিন্ট করে (`tools: bash:3 | blk: read:2 grep:1`)।
 - `summarizeRoiLog` এমন প্রসেস রিস্টার্ট সামলায় যেগুলো একই সেশন ফাইল পুনরায় খোলে: শুধু শেষ লাইফসাইকেল ইভেন্টই `open` নির্ধারণ করে, এবং ফাইলের মাঝামাঝি পুরোনো একটি `session_shutdown` আর নতুন কার্যকর `promptTokens`-কে ওভাররাইড করে না।
 - পরীক্ষাগুলো নেটিভ read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, প্রতি bash কমান্ডে একাধিক `blk-*` অপারেশন, ক্যানোনিকাল অ্যালিয়াস, রেঞ্জ-সচেতন পুনরাবৃত্তি, খোলা সেশন, রিস্টার্ট করা সেশন এবং ফ্ল্যাগ-মান পার্সিং কভার করে।
 

@@ -8,11 +8,11 @@ Handoff-компакция и гигиена живого контекста в 
 ## Модули
 
 - `index.ts` — регистрация обработчиков и per-session `capturedInputs` (очищается на `session_start`/`session_shutdown`).
-- `handoff.ts` — `session_before_compact`: вызов `compact()` через `lib/handoff-core.ts`, фолбэк на штатную компакцию Pi.
+- `handoff.ts` — `session_before_compact`: вызов `compact()` через `shared/handoff-core.ts`, фолбэк на штатную компакцию Pi.
 - `hygiene.ts` — захват `tool_result.input`, план `turn_end`; исключает уже заменённые цели.
 - `context.ts` — локальные типы из публичных типов Pi, `msgsOf`, `callSite`, `buildCallIndex`, `note`, защита путей `SKILL.md`/`skills/`.
 - `prune.ts` — обрезка старых выводов команд; `stale-read.ts` — вытеснение устаревших чтений (включая bash `blk-read`).
-- `lib/blk-command.ts` — общий с `roi` парсер `blk-*`, диапазоны строк, `textOfContent` и `REPLACED_OUTPUT_NOTICE`.
+- `shared/blk-command.ts` — общий с `roi` парсер `blk-*`, диапазоны строк, `textOfContent` и `REPLACED_OUTPUT_NOTICE`.
 
 ## 1. Handoff — `session_before_compact`
 

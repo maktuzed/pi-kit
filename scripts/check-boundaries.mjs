@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Enforces the plugin boundary rule: each extension may import only its own
-// files, shared lib/, node:* builtins, and the public Pi API. lib/ may import
-// only lib/, node:* builtins, and the public Pi API. External packages are
-// deny-by-default; private dist/* paths and @earendil-works/pi-ai are rejected.
-// Source files are parsed with the TypeScript compiler API, so comments and
-// strings cannot fool the checker and computed dynamic imports are rejected.
+// files, shared/ domain modules, lib/ infrastructure, node:* builtins, and the
+// public Pi API. shared/ may import only shared/ and lib/; lib/ may import only
+// lib/. External packages are deny-by-default; private dist/* paths and
+// @earendil-works/pi-ai are rejected. Source files are parsed with the
+// TypeScript compiler API, so comments and strings cannot fool the checker and
+// computed dynamic imports are rejected.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -109,7 +110,8 @@ export function extractSpecifiers(source) {
 
 export function checkSource(relFile, source) {
 	const zone = relFile.split("/")[0];
-	if (zone !== "lib" && !pluginSet.has(zone)) return [];
+	const isSharedZone = zone === "shared";
+	if (zone !== "lib" && !isSharedZone && !pluginSet.has(zone)) return [];
 	const violations = [];
 	const { specs, computedLines } = analyzeSource(relFile, source);
 	for (const { spec, line } of specs) {
@@ -127,13 +129,19 @@ export function checkSource(relFile, source) {
 		const outsideRepo = target.startsWith("..");
 		const allowed =
 			!outsideRepo &&
-			(zone === "lib" ? targetZone === "lib" : targetZone === zone || targetZone === "lib");
+			(zone === "lib"
+				? targetZone === "lib"
+				: isSharedZone
+					? targetZone === "shared" || targetZone === "lib"
+					: targetZone === zone || targetZone === "shared" || targetZone === "lib");
 		if (allowed) continue;
+		const allowedLabel =
+			zone === "lib" ? "lib" : isSharedZone ? "shared or lib" : `${zone}, shared, or lib`;
 		const reason = outsideRepo
 			? "escapes repository"
 			: pluginSet.has(targetZone) && targetZone !== zone
 				? `crosses extension boundary ${zone} -> ${targetZone}`
-				: `targets ${targetZone || "repository root"} instead of ${zone === "lib" ? "lib" : `${zone} or lib`}`;
+				: `targets ${targetZone || "repository root"} instead of ${allowedLabel}`;
 		violations.push(`${relFile}:${line}: ${spec} — ${reason}`);
 	}
 	for (const line of computedLines) {
@@ -150,6 +158,12 @@ export function runSelfTest() {
 		["roi/example.ts", 'import { x } from "@earendil-works/pi-coding-agent/dist/core/x.js";', 1],
 		["roi/example.ts", 'import { x } from "undici";', 1],
 		["roi/example.ts", 'import "../lib/config.ts";', 0],
+		["roi/example.ts", 'import "../shared/blk-command.ts";', 0],
+		["handoff/example.ts", 'import "../shared/handoff-format.ts";', 0],
+		["shared/example.ts", 'import "./blk-command.ts";', 0],
+		["shared/example.ts", 'import "../lib/config.ts";', 0],
+		["shared/example.ts", 'import "../roi/stats.ts";', 1],
+		["lib/example.ts", 'import "../shared/blk-command.ts";', 1],
 		["roi/example.ts", 'import "../handoff/index.ts";', 1],
 		["compaction-plus/example.ts", 'import "../roi/index.ts";', 1],
 		["lib/example.ts", 'import "../roi/stats.ts";', 1],
@@ -183,6 +197,7 @@ function main() {
 	const checked = runSelfTest();
 	const files = [];
 	for (const plugin of plugins) files.push(...walk(join(root, plugin)));
+	files.push(...walk(join(root, "shared")));
 	files.push(...walk(join(root, "lib")));
 
 	const violations = [];
@@ -198,7 +213,7 @@ function main() {
 	}
 
 	console.log(`Boundary self-test OK (${checked} cases)`);
-	console.log(`Plugin boundaries OK: ${files.length} files checked (${plugins.join(", ")}, lib)`);
+	console.log(`Plugin boundaries OK: ${files.length} files checked (${plugins.join(", ")}, shared, lib)`);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);

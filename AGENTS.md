@@ -14,7 +14,7 @@ Build a minimal Pi harness: **one tool (`bash`) + our own small CLI/MCP utilitie
 - **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks) or `bench/tb/` (Terminal-Bench Docker). Apply prompt/model-facing changes only on explicit approval.
 - **Respect `customPrompt`, no `forceSystemPrompt`, no `cancel: true`, no `ctx.abort()`.**
 - Keep existing extensions stateless and derived from the session log.
-- **Import boundaries:** a plugin imports only its own files, `lib/`, `node:*`, and the public `@earendil-works/pi-coding-agent` API; external packages are deny-by-default. `npm test` runs `scripts/check-boundaries.mjs` (TypeScript AST, 25 self-test cases) and `scripts/check-style.mjs` (tabs/LF/final newline/trailing whitespace). See `docs/ARCHITECTURE.md`.
+- **Import boundaries:** a plugin imports only its own files, `shared/`, `lib/`, `node:*`, and the public `@earendil-works/pi-coding-agent` API; `shared/` imports only `shared/`, `lib/`, `node:*`, and public Pi; `lib/` imports only `lib/`, `node:*`, and public Pi. External packages are deny-by-default. `npm test` runs `scripts/check-boundaries.mjs` (TypeScript AST, 31 self-test cases) and `scripts/check-style.mjs` (tabs/LF/final newline/trailing whitespace). See `docs/ARCHITECTURE.md`.
 
 ## Verification
 

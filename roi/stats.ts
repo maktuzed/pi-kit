@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import { isRecord } from "../lib/types.ts";
 
-/** Pure ROI aggregates, shared by the extension hooks and roi/report.mjs. */
+/** Pure ROI aggregates, shared by the extension hooks and roi/report.ts. */
 export type Stats = {
 	session: string;
 	turns: number;

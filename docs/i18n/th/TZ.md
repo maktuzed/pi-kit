@@ -153,7 +153,7 @@ Blood อยู่ในระยะ pre-alpha และไม่มีควา
 
 ### ความน่าเชื่อถือของการวัด
 - `bench/tb/run.mjs`: บันทึก JSON หลังทุกงาน, รองรับ `--resume` และ `--repeats N`; `compare.mjs` แสดงจำนวนงานจาก `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` รวมเซสชันที่เปิดอยู่ (ไม่มี `session_shutdown`) โดยมี `open: true`; `session_start` บันทึก `promptTokens` ดังนั้นรายงานแบบเปิดจึงแสดงค่านี้; `roi/report.mjs` ทำเครื่องหมายเซสชันที่เปิดอยู่ด้วย `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` รวมเซสชันที่เปิดอยู่ (ไม่มี `session_shutdown`) โดยมี `open: true`; `session_start` บันทึก `promptTokens` ดังนั้นรายงานแบบเปิดจึงแสดงค่านี้; `roi/report.ts` ทำเครื่องหมายเซสชันที่เปิดอยู่ด้วย `*`.
 - เอกสาร: จำนวน extensions/skills อัปเดตเป็น 5/4 และการทดสอบ `blk-toolkit` เป็น 26 ใน README, ไฟล์แปลทั้งหมด, `package.json`.
 
 ## 8. การทดสอบ A/B ซ้ำ (ตัวแยกวิเคราะห์คำสั่งที่ถูกต้อง)
@@ -201,8 +201,8 @@ Blood อยู่ในระยะ pre-alpha และไม่มีควา
 - `roi/index.ts` รีเฟรช `promptTokens` เมื่อ `message_end` จาก `ctx.getSystemPrompt()` หลังฮุกส่วนขยาย ดังนั้นเซสชันแบบกระชับจึงรายงานพรอมป์ต์ที่มีผลจริงแทนพรอมป์ต์ฐานก่อนฮุก (~1114) `promptTokens` ล่าสุดมีผลเหนือกว่าใน `summarizeRoiLog`
 
 ### การระบุที่มาของเครื่องมือใน ROI
-- `roi/index.ts` บันทึก `toolName` ต่อการเรียกเครื่องมือ, นับการใช้งาน `blk-*`/`blk-toolkit.sh` จากคำสั่ง bash (`blkCounts`), และนับการอ่านซ้ำเป็น `wastedReads` ควบคู่กับ `read` แบบเนทีฟ ตัวแยกวิเคราะห์ `blk-*` ใช้ร่วมกับ `compaction-plus` (`lib/blk-command.ts`); พาธถูกทำให้เป็นมาตรฐานเทียบกับ `cwd` และการอ่านซ้ำคำนึงถึงช่วง (การ `blk-read --offset` นอกช่วงที่เคยอ่านมาก่อนไม่ถือว่าเสียเปล่า)
-- `roi/report.mjs` พิมพ์สัดส่วนเครื่องมือต่อเซสชันและรวมทั้งหมด (`tools: bash:3 | blk: read:2 grep:1`)
+- `roi/index.ts` บันทึก `toolName` ต่อการเรียกเครื่องมือ, นับการใช้งาน `blk-*`/`blk-toolkit.sh` จากคำสั่ง bash (`blkCounts`), และนับการอ่านซ้ำเป็น `wastedReads` ควบคู่กับ `read` แบบเนทีฟ ตัวแยกวิเคราะห์ `blk-*` ใช้ร่วมกับ `compaction-plus` (`shared/blk-command.ts`); พาธถูกทำให้เป็นมาตรฐานเทียบกับ `cwd` และการอ่านซ้ำคำนึงถึงช่วง (การ `blk-read --offset` นอกช่วงที่เคยอ่านมาก่อนไม่ถือว่าเสียเปล่า)
+- `roi/report.ts` พิมพ์สัดส่วนเครื่องมือต่อเซสชันและรวมทั้งหมด (`tools: bash:3 | blk: read:2 grep:1`)
 - `summarizeRoiLog` จัดการการรีสตาร์ตโปรเซสที่เปิดไฟล์เซสชันเดียวกันซ้ำ: เฉพาะเหตุการณ์วงจรชีวิตสุดท้ายเท่านั้นที่กำหนด `open` และ `session_shutdown` เก่ากลางไฟล์จะไม่แทนที่ `promptTokens` ที่มีผลใหม่กว่าอีกต่อไป
 - การทดสอบครอบคลุมการอ่านแบบเนทีฟ + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, การดำเนินการ `blk-*` หลายรายการต่อคำสั่ง bash, นามแฝงแบบมาตรฐาน, การอ่านซ้ำแบบคำนึงถึงช่วง, เซสชันที่เปิดอยู่, เซสชันที่รีสตาร์ต และการแยกวิเคราะห์ค่าแฟลก
 

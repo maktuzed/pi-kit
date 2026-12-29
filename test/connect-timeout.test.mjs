@@ -3,7 +3,8 @@ import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { getPackageDir } from "@earendil-works/pi-coding-agent";
-import connectTimeout, { installConnectTimeout, isUndiciModule, loadUndici } from "../connect-timeout/index.ts";
+import connectTimeout from "../connect-timeout/index.ts";
+import { installConnectTimeout, isUndiciModule, loadUndici } from "../connect-timeout/dispatcher.ts";
 import {
 	CONNECT_TIMEOUT_MS,
 	buildHttpAgentOptions,
@@ -135,6 +136,9 @@ assert.equal(noopRegistrations, 0, "missing undici skips hook registration");
 	assert.ok(client instanceof fake.undici.Client);
 	const pool = opts.factory("http://origin", { connections: 2 });
 	assert.ok(pool instanceof fake.undici.Pool);
+	agent.emit("error", new Error("ignored agent error"));
+	client.emit("error", new Error("ignored client error"));
+	pool.emit("error", new Error("ignored pool error"));
 
 	handlers.turn_start();
 	assert.equal(fake.counts.agents, 1, "same idle keeps cached agent");

@@ -153,7 +153,7 @@ v2 유틸리티는 사실상 동일한 토큰 비용으로 품질에서 우위�
 
 ### 측정 신뢰성
 - `bench/tb/run.mjs`: 각 태스크 후 JSON을 저장하고, `--resume` 및 `--repeats N`을 지원합니다; `compare.mjs`는 `summary.tasks`에서 태스크 수를 출력합니다.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)`는 열린 세션(`session_shutdown` 없음)을 `open: true`로 포함합니다; `session_start`는 `promptTokens`를 기록하므로 열린 보고서에 표시됩니다; `roi/report.mjs`는 열린 세션에 `*`를 표시합니다.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)`는 열린 세션(`session_shutdown` 없음)을 `open: true`로 포함합니다; `session_start`는 `promptTokens`를 기록하므로 열린 보고서에 표시됩니다; `roi/report.ts`는 열린 세션에 `*`를 표시합니다.
 - 문서: 확장/스킬 수가 5/4로, `blk-toolkit` 테스트가 26개로 README, 모든 번역, `package.json` 전반에서 업데이트되었습니다.
 
 ## 8. 반복 A/B (유효한 지시문 파서)
@@ -201,8 +201,8 @@ v2 유틸리티는 사실상 동일한 토큰 비용으로 품질에서 우위�
 - `roi/index.ts`는 확장 훅 이후 `ctx.getSystemPrompt()`에서 가져온 값으로 `message_end`에서 `promptTokens`를 갱신하므로, 간소화 세션은 훅 이전 기본 프롬프트(~1114)가 아니라 실제 적용된 프롬프트를 보고합니다. `summarizeRoiLog`에서는 최신 `promptTokens`가 우선합니다.
 
 ### ROI 도구별 기여도
-- `roi/index.ts`는 도구 호출마다 `toolName`을 기록하고, bash 명령에서 `blk-*`/`blk-toolkit.sh` 사용을 집계하며(`blkCounts`), 반복 읽기를 네이티브 `read`와 함께 `wastedReads`로 집계합니다. `blk-*` 파서는 `compaction-plus`(`lib/blk-command.ts`)와 공유됩니다; 경로는 `cwd` 기준으로 정규화되고 반복 읽기는 범위를 인식합니다(이전에 읽은 범위 밖의 `blk-read --offset`은 낭비가 아닙니다).
-- `roi/report.mjs`는 세션별 및 TOTAL 도구 구성을 출력합니다(`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts`는 도구 호출마다 `toolName`을 기록하고, bash 명령에서 `blk-*`/`blk-toolkit.sh` 사용을 집계하며(`blkCounts`), 반복 읽기를 네이티브 `read`와 함께 `wastedReads`로 집계합니다. `blk-*` 파서는 `compaction-plus`(`shared/blk-command.ts`)와 공유됩니다; 경로는 `cwd` 기준으로 정규화되고 반복 읽기는 범위를 인식합니다(이전에 읽은 범위 밖의 `blk-read --offset`은 낭비가 아닙니다).
+- `roi/report.ts`는 세션별 및 TOTAL 도구 구성을 출력합니다(`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog`는 동일한 세션 파일을 다시 여는 프로세스 재시작을 처리합니다: 마지막 라이프사이클 이벤트만 `open`을 결정하며, 파일 중간의 오래된 `session_shutdown`은 더 이상 최신의 유효 `promptTokens`를 덮어쓰지 않습니다.
 - 테스트는 네이티브 read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, bash 명령당 여러 `blk-*` 작업, 정규 별칭, 범위 인식 반복, 열린 세션, 재시작된 세션, 플래그 값 파싱을 다룹니다.
 

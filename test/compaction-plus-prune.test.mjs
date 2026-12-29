@@ -220,6 +220,96 @@ try {
 			undefined,
 		);
 	}
+
+	// Coverage for protected call sites, empty token messages, short tails, sorting limits and duplicate target ids.
+	{
+		const recentFor = (id) => entry(id, "x".repeat(180000));
+		const skillCall = new Map([["tc-skill-call", { name: "skill" }]]);
+		assert.deepEqual(
+			planPrune(
+				[
+					entry("skill-call", "s".repeat(120000), { toolName: "bash", toolCallId: "tc-skill-call" }),
+					recentFor("recent-skill"),
+				],
+				skillCall,
+			).edits,
+			[],
+		);
+		const makeBashCall = (id, command) => ({
+			message: { role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] },
+		});
+		const protectedBlkCalls = buildCallIndex(
+			[makeBashCall("c-blk-prot", "blk-edit /repo/skills/foo/SKILL.md --old a --new b")],
+			new Map(),
+		);
+		assert.deepEqual(
+			planPrune(
+				[
+					entry("blk-protected", "z".repeat(120000), { toolName: "bash", toolCallId: "c-blk-prot" }),
+					recentFor("recent-blk-prot"),
+				],
+				protectedBlkCalls,
+			).edits,
+			[],
+		);
+		const emptyTokens = {
+			sourceEntry: { id: "empty-tokens", type: "message" },
+			messages: [{ role: "toolResult", toolName: "bash", toolCallId: "c-empty-tokens", content: [], timestamp: 1 }],
+		};
+		assert.deepEqual(planPrune([emptyTokens, recentFor("recent-empty")]).edits, []);
+
+		const prevTail = process.env.PI_PRUNE_TAIL_CHARS;
+		const prevMaxEdits = process.env.PI_PRUNE_MAX_EDITS;
+		try {
+			process.env.PI_PRUNE_TAIL_CHARS = "1000000";
+			assert.deepEqual(planPrune([entry("short-tail", "y".repeat(60000)), recentFor("recent-tail")]).edits, []);
+			process.env.PI_PRUNE_TAIL_CHARS = "800";
+			process.env.PI_PRUNE_MAX_EDITS = "2";
+			const many = [
+				entry("old-a", "a".repeat(60000)),
+				entry("old-b", "b".repeat(70000)),
+				entry("old-c", "c".repeat(80000)),
+				recentFor("recent-many"),
+			];
+			const sorted = planPrune(many);
+			assert.deepEqual(sorted.edits.map((e) => e.targetId), ["old-c", "old-b"]);
+		} finally {
+			if (prevTail === undefined) delete process.env.PI_PRUNE_TAIL_CHARS;
+			else process.env.PI_PRUNE_TAIL_CHARS = prevTail;
+			if (prevMaxEdits === undefined) delete process.env.PI_PRUNE_MAX_EDITS;
+			else process.env.PI_PRUNE_MAX_EDITS = prevMaxEdits;
+		}
+
+		const duplicateTarget = [
+			{
+				sourceEntry: { id: "same-target", type: "message" },
+				messages: [
+					{
+						role: "toolResult",
+						toolName: "bash",
+						toolCallId: "c-dup1",
+						content: [{ type: "text", text: "a".repeat(200000) }],
+						timestamp: 1,
+					},
+				],
+			},
+			{
+				sourceEntry: { id: "same-target", type: "message" },
+				messages: [
+					{
+						role: "toolResult",
+						toolName: "bash",
+						toolCallId: "c-dup2",
+						content: [{ type: "text", text: "b".repeat(210000) }],
+						timestamp: 2,
+					},
+				],
+			},
+			recentFor("recent-dup"),
+		];
+		const deduped = planPrune(duplicateTarget);
+		assert.deepEqual(deduped.edits.map((e) => e.targetId), ["same-target"]);
+	}
 } finally {
 	rmSync(tmp, { recursive: true, force: true });
 }

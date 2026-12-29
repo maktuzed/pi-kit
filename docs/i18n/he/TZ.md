@@ -154,7 +154,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 ### אמינות המדידה
 
 - `bench/tb/run.mjs`: שומר JSON אחרי כל משימה, תומך ב-`--resume` וב-`--repeats N`; `compare.mjs` מדפיס את מספר המשימות מ-`summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` כולל סשנים פתוחים (ללא `session_shutdown`) עם `open: true`; `session_start` רושם `promptTokens` ביומן כך שדוחות פתוחים מציגים אותו; `roi/report.mjs` מסמן סשנים פתוחים ב-`*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` כולל סשנים פתוחים (ללא `session_shutdown`) עם `open: true`; `session_start` רושם `promptTokens` ביומן כך שדוחות פתוחים מציגים אותו; `roi/report.ts` מסמן סשנים פתוחים ב-`*`.
 - תיעוד: ספירות extensions/skills עודכנו ל-5/4 ובדיקות `blk-toolkit` ל-26 בכל README, בכל התרגומים וב-`package.json`.
 
 ## 8. A/B חוזר (מנתח הוראות תקין)
@@ -202,8 +202,8 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 - `roi/index.ts` מרענן את `promptTokens` ב-`message_end` מתוך `ctx.getSystemPrompt()` לאחר hooks של ההרחבה, כך שהפעלות רזות מדווחות על הפרומפט האפקטיבי ולא על פרומפט הבסיס שלפני ה-hook (~1114). ה-`promptTokens` העדכני ביותר מנצח ב-`summarizeRoiLog`.
 
 ### ייחוס כלים ב-ROI
-- `roi/index.ts` מתעד `toolName` לכל קריאת כלי, סופר שימוש ב-`blk-*`/`blk-toolkit.sh` מתוך פקודות bash (`blkCounts`), וסופר קריאות חוזרות כ-`wastedReads` לצד `read` המובנה. מנתח ה-`blk-*` משותף עם `compaction-plus` (`lib/blk-command.ts`); הנתיבים מנורמלים מול `cwd` וקריאות חוזרות מודעות לטווח (קריאת `blk-read --offset` מחוץ לטווח שנקרא קודם אינה נחשבת לבזבוז).
-- `roi/report.mjs` מדפיס תמהיל כלים לכל הפעלה ובסך הכול (TOTAL) (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` מתעד `toolName` לכל קריאת כלי, סופר שימוש ב-`blk-*`/`blk-toolkit.sh` מתוך פקודות bash (`blkCounts`), וסופר קריאות חוזרות כ-`wastedReads` לצד `read` המובנה. מנתח ה-`blk-*` משותף עם `compaction-plus` (`shared/blk-command.ts`); הנתיבים מנורמלים מול `cwd` וקריאות חוזרות מודעות לטווח (קריאת `blk-read --offset` מחוץ לטווח שנקרא קודם אינה נחשבת לבזבוז).
+- `roi/report.ts` מדפיס תמהיל כלים לכל הפעלה ובסך הכול (TOTAL) (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` מטפל בהפעלות מחדש של התהליך שפותחות מחדש את אותו קובץ הפעלה: רק אירוע מחזור החיים האחרון קובע את `open`, ו-`session_shutdown` ישן באמצע הקובץ אינו דורס עוד את ה-`promptTokens` האפקטיבי החדש יותר.
 - הבדיקות מכסות read מקורי + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, מספר פעולות `blk-*` לפקודת bash, כינויים קנוניים, חזרות מודעות לטווח, הפעלות פתוחות, הפעלות שהופעלו מחדש, ופענוח ערכי דגלים.
 

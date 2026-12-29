@@ -153,7 +153,7 @@ v2 યુટિલિટીઝે લગભગ સમાન ટોકન ખર�
 
 ### માપન વિશ્વસનીયતા
 - `bench/tb/run.mjs`: દરેક કાર્ય પછી JSON સાચવે છે, `--resume` અને `--repeats N` ને સપોર્ટ કરે છે; `compare.mjs` `summary.tasks` માંથી કાર્ય ગણતરી છાપે છે.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` ખુલ્લા સેશનો (કોઈ `session_shutdown` નહીં) ને `open: true` સાથે શામેલ કરે છે; `session_start` `promptTokens` લોગ કરે છે જેથી ખુલ્લા રિપોર્ટમાં તે દેખાય; `roi/report.mjs` ખુલ્લા સેશનોને `*` સાથે ચિહ્નિત કરે છે.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` ખુલ્લા સેશનો (કોઈ `session_shutdown` નહીં) ને `open: true` સાથે શામેલ કરે છે; `session_start` `promptTokens` લોગ કરે છે જેથી ખુલ્લા રિપોર્ટમાં તે દેખાય; `roi/report.ts` ખુલ્લા સેશનોને `*` સાથે ચિહ્નિત કરે છે.
 - દસ્તાવેજો: README, બધા અનુવાદો, `package.json` માં extensions/skills ગણતરીઓ 5/4 અને `blk-toolkit` ટેસ્ટ 26 સુધી અપડેટ કરેલ.
 
 ## 8. પુનરાવર્તિત A/B (માન્ય સૂચના પાર્સર)
@@ -201,8 +201,8 @@ Parser સુધારા પછીનો માન્ય પુનરાવર�
 - `roi/index.ts` એક્સટેન્શન હૂક્સ પછી `ctx.getSystemPrompt()` માંથી `message_end` પર `promptTokens` તાજું કરે છે, જેથી લીન સેશન્સ પ્રી-હૂક બેઝ પ્રોમ્પ્ટ (~1114) ને બદલે અસરકારક પ્રોમ્પ્ટનો રિપોર્ટ કરે છે. `summarizeRoiLog` માં નવીનતમ `promptTokens` જીતે છે.
 
 ### ROI ટૂલ એટ્રિબ્યુશન
-- `roi/index.ts` દરેક ટૂલ કૉલ માટે `toolName` નોંધે છે, bash કમાન્ડ્સમાંથી `blk-*`/`blk-toolkit.sh` વપરાશની ગણતરી કરે છે (`blkCounts`), અને નેટિવ `read` સાથે વારંવારના વાંચનને `wastedReads` તરીકે ગણે છે. `blk-*` પાર્સર `compaction-plus` (`lib/blk-command.ts`) સાથે શેર થાય છે; પાથ `cwd` સામે કેનોનિકલાઇઝ થાય છે અને વારંવારના વાંચન રેન્જ-અવેર છે (અગાઉ વાંચેલી રેન્જની બહારનું `blk-read --offset` વ્યર્થ નથી).
-- `roi/report.mjs` પ્રતિ-સેશન અને TOTAL ટૂલ મિક્સ છાપે છે (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` દરેક ટૂલ કૉલ માટે `toolName` નોંધે છે, bash કમાન્ડ્સમાંથી `blk-*`/`blk-toolkit.sh` વપરાશની ગણતરી કરે છે (`blkCounts`), અને નેટિવ `read` સાથે વારંવારના વાંચનને `wastedReads` તરીકે ગણે છે. `blk-*` પાર્સર `compaction-plus` (`shared/blk-command.ts`) સાથે શેર થાય છે; પાથ `cwd` સામે કેનોનિકલાઇઝ થાય છે અને વારંવારના વાંચન રેન્જ-અવેર છે (અગાઉ વાંચેલી રેન્જની બહારનું `blk-read --offset` વ્યર્થ નથી).
+- `roi/report.ts` પ્રતિ-સેશન અને TOTAL ટૂલ મિક્સ છાપે છે (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` એ જ સેશન ફાઇલ ફરીથી ખોલતા પ્રોસેસ રિસ્ટાર્ટ્સને હેન્ડલ કરે છે: ફક્ત છેલ્લી લાઇફસાઇકલ ઘટના `open` નક્કી કરે છે, અને ફાઇલની મધ્યમાં રહેલી જૂની `session_shutdown` હવે નવીનતર અસરકારક `promptTokens` ને ઓવરરાઇડ કરતી નથી.
 - ટેસ્ટ્સ નેટિવ read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, પ્રતિ bash કમાન્ડમાં અનેક `blk-*` ઓપ્સ, કેનોનિકલ એલિયાસ, રેન્જ-અવેર પુનરાવર્તન, ખુલ્લા સેશન્સ, રિસ્ટાર્ટ થયેલા સેશન્સ, અને ફ્લેગ-વેલ્યુ પાર્સિંગ ને આવરી લે છે.
 

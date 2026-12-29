@@ -162,7 +162,7 @@ v2 utilities များသည် token ကုန်ကျစရိတ် အ�
 
 ### တိုင်းတာမှု ယုံကြည်စိတ်ချရမှု
 - `bench/tb/run.mjs`: task တစ်ခုစီပြီးတိုင်း JSON ကို သိမ်းဆည်းသည်၊ `--resume` နှင့် `--repeats N` ကို ပံ့ပိုးသည်။ `compare.mjs` သည် `summary.tasks` မှ task အရေအတွက်ကို ထုတ်ပြသည်။
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` သည် ဖွင့်ထားဆဲ session များ (`session_shutdown` မရှိ) ကို `open: true` ဖြင့် ထည့်သွင်းသည်။ `session_start` သည် `promptTokens` ကို log လုပ်သဖြင့် ဖွင့်ထားဆဲ report များတွင် ၎င်းကို ပြသသည်။ `roi/report.mjs` သည် ဖွင့်ထားဆဲ session များကို `*` ဖြင့် အမှတ်အသားပြုသည်။
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` သည် ဖွင့်ထားဆဲ session များ (`session_shutdown` မရှိ) ကို `open: true` ဖြင့် ထည့်သွင်းသည်။ `session_start` သည် `promptTokens` ကို log လုပ်သဖြင့် ဖွင့်ထားဆဲ report များတွင် ၎င်းကို ပြသသည်။ `roi/report.ts` သည် ဖွင့်ထားဆဲ session များကို `*` ဖြင့် အမှတ်အသားပြုသည်။
 - Docs: README၊ ဘာသာပြန်အားလုံး၊ `package.json` တို့တွင် extensions/skills အရေအတွက်ကို 5/4 သို့နှင့် `blk-toolkit` စမ်းသပ်မှုအရေအတွက်ကို 26 သို့ အပ်ဒိတ်လုပ်ခဲ့သည်။
 
 ## 8. ထပ်ခါတလဲလဲ A/B (မှန်ကန်သော instruction parser)
@@ -211,8 +211,8 @@ Task အလိုက် pass (baseline နှင့် blk ယှဉ်ခြင
 
 ### ROI ကိရိယာ သတ်မှတ်ဖော်ပြချက်
 
-- `roi/index.ts` သည် tool ခေါ်ယူမှုတိုင်း၏ `toolName` ကို မှတ်တမ်း တင်ပြီး၊ bash command များမှ `blk-*`/`blk-toolkit.sh` အသုံးပြုမှုကို `blkCounts` ဖြင့် ရေတွက်ကာ၊ native `read` နှင့်အတူ ထပ်ခါထပ်ခါ ဖတ်ခြင်းကို `wastedReads` အဖြစ် ရေတွက်သည်။ `blk-*` parser ကို `compaction-plus` (`lib/blk-command.ts`) နှင့် မျှဝေအသုံးပြုထားပြီး၊ path များကို `cwd` အပေါ် အခြေခံကာ canonicalize လုပ်ထားပြီး ထပ်ခါထပ်ခါ ဖတ်မှုသည် range ကို အသိပေးသည် (`blk-read --offset` သည် ယခင်ဖတ်ထားသောအပိုင်း အပြင်ဘက်ရှိပါက ဖုန်းမမက်သီးကို မည်သို့မဟုတ် ဆုံးရှုံးမှု မရှိ)။
-- `roi/report.mjs` သည် session အလိုက်နှင့် စုစုပေါင်း TOTAL tool mix ကို (`tools: bash:3 | blk: read:2 grep:1`) ပုံနှိပ်ထုတ်သည်။
+- `roi/index.ts` သည် tool ခေါ်ယူမှုတိုင်း၏ `toolName` ကို မှတ်တမ်း တင်ပြီး၊ bash command များမှ `blk-*`/`blk-toolkit.sh` အသုံးပြုမှုကို `blkCounts` ဖြင့် ရေတွက်ကာ၊ native `read` နှင့်အတူ ထပ်ခါထပ်ခါ ဖတ်ခြင်းကို `wastedReads` အဖြစ် ရေတွက်သည်။ `blk-*` parser ကို `compaction-plus` (`shared/blk-command.ts`) နှင့် မျှဝေအသုံးပြုထားပြီး၊ path များကို `cwd` အပေါ် အခြေခံကာ canonicalize လုပ်ထားပြီး ထပ်ခါထပ်ခါ ဖတ်မှုသည် range ကို အသိပေးသည် (`blk-read --offset` သည် ယခင်ဖတ်ထားသောအပိုင်း အပြင်ဘက်ရှိပါက ဖုန်းမမက်သီးကို မည်သို့မဟုတ် ဆုံးရှုံးမှု မရှိ)။
+- `roi/report.ts` သည် session အလိုက်နှင့် စုစုပေါင်း TOTAL tool mix ကို (`tools: bash:3 | blk: read:2 grep:1`) ပုံနှိပ်ထုတ်သည်။
 - `summarizeRoiLog` သည် အတူတူ session file ကို ပြန်ဖွင့်သော process ပြန်စမှုများကို ကိုင်တွယ်နိုင်သည်- နောက်ဆုံး lifecycle event သာလျင် `open` ကို ဆုံးဖြတ်ပြီး၊ file အလယ်မှ အဟောင်း `session_shutdown` သည် နောက်ပြောင်း အသက်ဝင် `promptTokens` ကို ထပ်မံ ဖျက်ဆီးတော့မည် မဟုတ်ပါ။
 - Test များတွင် native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`၊ bash command တစ်ခုမှာ `blk-*` အင်္ဂါ အများအပြား၊ canonical alias များ၊ range အသိပေး ထပ်ခါထပ်ခါများ၊ open session များ၊ ပြန်စထားသော session များနှင့် flag-တန်ဖိုး parsing တို့ကို အပါအဝင် ဖုံးအုပ်ထားသည်။
 

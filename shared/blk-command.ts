@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import { isRecord } from "./types.ts";
+import { isRecord } from "../lib/types.ts";
 
 export type BlkOp = { kind: "read" | "edit" | "write" | "find" | "grep"; path: string; offset?: number };
 export type TextRange = { start: number; end: number | null };

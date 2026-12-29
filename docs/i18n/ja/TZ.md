@@ -153,7 +153,7 @@ v2 ユーティリティは実質的に同等のトークンコストで品質�
 
 ### 測定の信頼性
 - `bench/tb/run.mjs`: タスクごとに JSON を保存し、`--resume` と `--repeats N` をサポート。`compare.mjs` は `summary.tasks` からタスク数を出力。
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` は `session_shutdown` がないオープンセッションを `open: true` 付きで含めます。`session_start` は `promptTokens` を記録するため、オープン時のレポートにも表示されます。`roi/report.mjs` はオープンセッションを `*` で示します。
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` は `session_shutdown` がないオープンセッションを `open: true` 付きで含めます。`session_start` は `promptTokens` を記録するため、オープン時のレポートにも表示されます。`roi/report.ts` はオープンセッションを `*` で示します。
 - ドキュメント: 拡張機能/スキルの数を 5/4 に、`blk-toolkit` のテスト数を 26 に更新（README、すべての翻訳、`package.json`）。
 
 ## 8. 反復 A/B（有効な命令パーサー）
@@ -201,8 +201,8 @@ v2 ユーティリティは実質的に同等のトークンコストで品質�
 - `roi/index.ts` は、拡張フック後に `message_end` で `ctx.getSystemPrompt()` から `promptTokens` を更新するため、リーンなセッションはフック前のベースプロンプト（約 1114）ではなく、有効なプロンプトを報告します。`summarizeRoiLog` では最新の `promptTokens` が優先されます。
 
 ### ROI ツールの帰属
-- `roi/index.ts` はツール呼び出しごとに `toolName` を記録し、bash コマンドから `blk-*`/`blk-toolkit.sh` の使用回数を数え（`blkCounts`）、ネイティブの `read` と並んで重複読み取りを `wastedReads` として数えます。`blk-*` パーサーは `compaction-plus`（`lib/blk-command.ts`）と共有されています。パスは `cwd` に対して正規化され、重複読み取りは範囲を認識します（以前に読み取った範囲外の `blk-read --offset` は無駄になりません）。
-- `roi/report.mjs` はセッションごとおよび TOTAL のツール構成を出力します（`tools: bash:3 | blk: read:2 grep:1`）。
+- `roi/index.ts` はツール呼び出しごとに `toolName` を記録し、bash コマンドから `blk-*`/`blk-toolkit.sh` の使用回数を数え（`blkCounts`）、ネイティブの `read` と並んで重複読み取りを `wastedReads` として数えます。`blk-*` パーサーは `compaction-plus`（`shared/blk-command.ts`）と共有されています。パスは `cwd` に対して正規化され、重複読み取りは範囲を認識します（以前に読み取った範囲外の `blk-read --offset` は無駄になりません）。
+- `roi/report.ts` はセッションごとおよび TOTAL のツール構成を出力します（`tools: bash:3 | blk: read:2 grep:1`）。
 - `summarizeRoiLog` は同じセッションファイルを再度開くプロセス再起動を処理します。`open` を決定するのは最後のライフサイクルイベントのみであり、ファイル途中にある古い `session_shutdown` は、より新しい有効な `promptTokens` を上書きしなくなりました。
 - テストは、ネイティブの read + bash の `blk-read`/`blk-toolkit.sh read`/`blk-grep`、bash コマンドごとの複数の `blk-*` 操作、正規のエイリアス、範囲を認識した重複、開いているセッション、再起動されたセッション、フラグ値の解析をカバーします。
 

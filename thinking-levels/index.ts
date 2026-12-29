@@ -3,8 +3,6 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { errorMessage, trace } from "../lib/trace.ts";
 import { loadThinkingLevelMap, type ProviderThinkingMaps } from "./client.ts";
 
-export { buildThinkingLevelMap } from "./client.ts";
-
 const PROVIDERS = ["openai-compatible"];
 
 export default function thinkingLevels(pi: ExtensionAPI): void {

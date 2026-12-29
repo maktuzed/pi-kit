@@ -153,7 +153,7 @@ Utiliti v2 menang dari segi kualiti pada kos token yang hampir sama; set alat pe
 
 ### Kebolehpercayaan pengukuran
 - `bench/tb/run.mjs`: menyimpan JSON selepas setiap tugasan, menyokong `--resume` dan `--repeats N`; `compare.mjs` mencetak bilangan tugasan daripada `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` merangkumi sesi terbuka (tiada `session_shutdown`) dengan `open: true`; `session_start` merekodkan `promptTokens` supaya laporan terbuka memaparkannya; `roi/report.mjs` menandakan sesi terbuka dengan `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` merangkumi sesi terbuka (tiada `session_shutdown`) dengan `open: true`; `session_start` merekodkan `promptTokens` supaya laporan terbuka memaparkannya; `roi/report.ts` menandakan sesi terbuka dengan `*`.
 - Dokumen: bilangan sambungan/kemahiran dikemas kini kepada 5/4 dan ujian `blk-toolkit` kepada 26 dalam README, semua terjemahan, `package.json`.
 
 ## 8. A/B berulang (penghurai arahan sah)
@@ -201,8 +201,8 @@ Lulus setiap tugas (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date
 - `roi/index.ts` menyegarkan `promptTokens` pada `message_end` daripada `ctx.getSystemPrompt()` selepas cangkuk sambungan, jadi sesi ringkas melaporkan prompt berkesan dan bukannya prompt asas pra-cangkuk (~1114). `promptTokens` terkini menang dalam `summarizeRoiLog`.
 
 ### Atribusi alat ROI
-- `roi/index.ts` merekodkan `toolName` bagi setiap panggilan alat, mengira penggunaan `blk-*`/`blk-toolkit.sh` daripada arahan bash (`blkCounts`), dan mengira bacaan berulang sebagai `wastedReads` bersama `read` asli. Penghurai `blk-*` dikongsi dengan `compaction-plus` (`lib/blk-command.ts`); laluan dikanonikkan berbanding `cwd` dan bacaan berulang mengambil kira julat (`blk-read --offset` di luar julat yang dibaca sebelum ini tidak dikira membazir).
-- `roi/report.mjs` mencetak campuran alat bagi setiap sesi dan JUMLAH (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` merekodkan `toolName` bagi setiap panggilan alat, mengira penggunaan `blk-*`/`blk-toolkit.sh` daripada arahan bash (`blkCounts`), dan mengira bacaan berulang sebagai `wastedReads` bersama `read` asli. Penghurai `blk-*` dikongsi dengan `compaction-plus` (`shared/blk-command.ts`); laluan dikanonikkan berbanding `cwd` dan bacaan berulang mengambil kira julat (`blk-read --offset` di luar julat yang dibaca sebelum ini tidak dikira membazir).
+- `roi/report.ts` mencetak campuran alat bagi setiap sesi dan JUMLAH (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` mengendalikan permulaan semula proses yang membuka semula fail sesi yang sama: hanya peristiwa kitaran hayat terakhir menentukan `open`, dan `session_shutdown` pertengahan fail yang lama tidak lagi mengatasi `promptTokens` berkesan yang lebih baharu.
 - Ujian merangkumi read asli + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, berbilang operasi `blk-*` bagi setiap arahan bash, alias kanonik, pengulangan peka julat, sesi terbuka, sesi dimulakan semula, dan penghuraian nilai flag.
 

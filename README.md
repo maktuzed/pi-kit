@@ -43,7 +43,7 @@ pi config                     # включить только нужные ре�
 ## Разработка
 
 ```bash
-npm test                      # check-style + test/*.test.mjs (13 модулей) + AST boundary-checker (25 кейсов)
+npm test                      # check-style + test/*.test.mjs (13 модулей) + AST boundary-checker (31 кейс)
 npm run test:coverage         # кросс-платформенный Node runner: line 95 / functions 95 / branches 90
 npm run check:style           # tabs, LF, финальный newline, trailing whitespace
 npm run check:types           # строгая проверка типов TypeScript

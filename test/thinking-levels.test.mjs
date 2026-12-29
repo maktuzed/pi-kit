@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import * as tl from "../thinking-levels/index.ts";
-import { loadThinkingLevelMap, parseThinkingMaps } from "../thinking-levels/client.ts";
+import thinkingLevels from "../thinking-levels/index.ts";
+import { buildThinkingLevelMap, loadThinkingLevelMap, parseThinkingMaps } from "../thinking-levels/client.ts";
 import { harness } from "./helpers.mjs";
 
-assert.deepEqual(tl.buildThinkingLevelMap(["none", "high"]), {
+assert.deepEqual(buildThinkingLevelMap(["none", "high"]), {
 	off: "none", minimal: null, low: null, medium: null, high: "high", xhigh: null, max: null,
 });
-assert.deepEqual(tl.buildThinkingLevelMap(["low", "medium", "high", "xhigh", "max"]), {
+assert.deepEqual(buildThinkingLevelMap(["low", "medium", "high", "xhigh", "max"]), {
 	off: null, minimal: null, low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "max",
 });
-assert.deepEqual(tl.buildThinkingLevelMap(["minimal", "low", "medium", "high"]), {
+assert.deepEqual(buildThinkingLevelMap(["minimal", "low", "medium", "high"]), {
 	off: null, minimal: "minimal", low: "low", medium: "medium", high: "high", xhigh: null, max: null,
 });
 
@@ -83,9 +83,9 @@ const baseUrl = `http://127.0.0.1:${server.address().port}`;
 const registry = { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "secret" }) };
 try {
 	const model = { provider: "openai-compatible", id: "test-model", baseUrl, reasoning: true };
-	const h = harness(tl.default, () => ({}), { modelRegistry: registry });
+	const h = harness(thinkingLevels, () => ({}), { modelRegistry: registry });
 	await h.emit("session_start", { type: "session_start", reason: "startup" }, { model });
-	assert.deepEqual(model.thinkingLevelMap, tl.buildThinkingLevelMap(["none", "high"]));
+	assert.deepEqual(model.thinkingLevelMap, buildThinkingLevelMap(["none", "high"]));
 	assert.deepEqual(
 		Object.entries(model.thinkingLevelMap).filter(([, effort]) => effort !== null).map(([level]) => level),
 		["off", "high"],
@@ -110,7 +110,7 @@ try {
 	const countingRegistry = {
 		getApiKeyAndHeaders: async () => { authCalls++; return { ok: true, apiKey: "secret" }; },
 	};
-	const early = harness(tl.default, () => ({}), { modelRegistry: countingRegistry });
+	const early = harness(thinkingLevels, () => ({}), { modelRegistry: countingRegistry });
 	await early.emit("session_start", {}, { model: undefined });
 	await early.emit("session_start", {}, { model: { provider: "openai", id: "x", baseUrl } });
 	const alreadyMapped = { provider: "openai-compatible", id: "test-model", baseUrl, thinkingLevelMap: { high: "high" } };
@@ -119,30 +119,30 @@ try {
 	assert.deepEqual(alreadyMapped.thinkingLevelMap, { high: "high" });
 
 	// Auth / baseUrl / missing model-id failures keep the model defaults.
-	const failAuth = harness(tl.default, () => ({}), {
+	const failAuth = harness(thinkingLevels, () => ({}), {
 		modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: false }) },
 	});
 	const noAuthModel = { provider: "openai-compatible", id: "test-model", baseUrl };
 	await failAuth.emit("session_start", {}, { model: noAuthModel });
 	assert.equal(noAuthModel.thinkingLevelMap, undefined);
 
-	const emptyKey = harness(tl.default, () => ({}), {
+	const emptyKey = harness(thinkingLevels, () => ({}), {
 		modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "" }) },
 	});
 	await emptyKey.emit("session_start", {}, { model: noAuthModel });
 	assert.equal(noAuthModel.thinkingLevelMap, undefined);
 
-	const noBaseUrl = harness(tl.default, () => ({}), { modelRegistry: registry });
+	const noBaseUrl = harness(thinkingLevels, () => ({}), { modelRegistry: registry });
 	const noBaseUrlModel = { provider: "openai-compatible", id: "test-model" };
 	await noBaseUrl.emit("session_start", {}, { model: noBaseUrlModel });
 	assert.equal(noBaseUrlModel.thinkingLevelMap, undefined);
 
-	const missingId = harness(tl.default, () => ({}), { modelRegistry: registry });
+	const missingId = harness(thinkingLevels, () => ({}), { modelRegistry: registry });
 	const missingModel = { provider: "openai-compatible", id: "not-listed", baseUrl };
 	await missingId.emit("session_start", {}, { model: missingModel });
 	assert.equal(missingModel.thinkingLevelMap, undefined);
 
-	const throws = harness(tl.default, () => ({}), {
+	const throws = harness(thinkingLevels, () => ({}), {
 		modelRegistry: { getApiKeyAndHeaders: async () => { throw new Error("registry broke"); } },
 	});
 	const throwModel = { provider: "openai-compatible", id: "test-model", baseUrl };
@@ -164,7 +164,7 @@ try {
 		return { ok: true, status: 200, json: async () => ({ models }) };
 	};
 	try {
-		const h = harness(tl.default, () => ({}), { modelRegistry: registry });
+		const h = harness(thinkingLevels, () => ({}), { modelRegistry: registry });
 		const model = { provider: "openai-compatible", id: "test-model", baseUrl: "http://fake.test" };
 		const first = h.emit("session_start", {}, { model });
 		const second = h.emit("model_select", {}, { model });

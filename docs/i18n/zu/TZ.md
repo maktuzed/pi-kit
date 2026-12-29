@@ -156,7 +156,7 @@ I-`blk-read` v3 (`--grep`, `--tail`) ne-`blk-grep` v3 (`-C/-A/-B`, `--count`) zi
 
 ### Ukwethembeka kokulinganisa
 - `bench/tb/run.mjs`: igcina i-JSON emva kwesindla ngasinye, inikela i-`--resume` ne-`--repeats N`; i-`compare.mjs` ishicilela isibalo sendaba ku-`summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` ifaka izikhandla eziwuliweyo (azikho `session_shutdown`) nge-`open: true`; i-`session_start` iloga i-`promptTokens` ukuze imibiko ewuliweyo iyibonise; i-`roi/report.mjs` imakha izikhandla eziwuliweyo nge-`*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` ifaka izikhandla eziwuliweyo (azikho `session_shutdown`) nge-`open: true`; i-`session_start` iloga i-`promptTokens` ukuze imibiko ewuliweyo iyibonise; i-`roi/report.ts` imakha izikhandla eziwuliweyo nge-`*`.
 - I-Docs: izibalo ze-extensions/skills zibuyekezwa ku-5/4 nezivivinyo ze-`blk-toolkit` ku-26 kulo README, zonke izihumushi, i-`package.json`.
 
 ## 8. I-A/B ephindwayo (isiphenyo somyalo esivumilekayo)
@@ -204,8 +204,8 @@ Ukuphasa ngomsebenzi ngamunye (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-s
 - `roi/index.ts` ibuyekeza `promptTokens` ku-`message_end` kusuka ku-`ctx.getSystemPrompt()` ngemva kwama-hook ezandiso, ngakho amaseshini angasindi abika i-prompt esebenzayo esikhundleni se-prompt eyisisekelo yangaphambi kwe-hook (~1114). I-`promptTokens` yakamuva iyawina ku-`summarizeRoiLog`.
 
 ### Ukubalulwa kwamathuluzi e-ROI
-- `roi/index.ts` irekhoda `toolName` kukho konke ukubizwa kwethuluzi, ibala ukusetshenziswa kwe-`blk-*`/`blk-toolkit.sh` okusuka emiyalweni ye-bash (`blkCounts`), futhi ibala ukufundwa okuphindaphindiwe njenge-`wastedReads` kanye ne-`read` yomdabu. Ipharsa ye-`blk-*` iyabelana ne-`compaction-plus` (`lib/blk-command.ts`); izindlela ziqondaniswa ngokwe-`cwd` futhi ukufundwa okuphindaphindiwe kucabangela ububanzi (i-`blk-read --offset` engaphandle kobubanzi obufundwe ngaphambili akubalwa njengokumoshayo).
-- `roi/report.mjs` iphrinta ingxube yamathuluzi yeseshini ngayinye kanye ne-TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` irekhoda `toolName` kukho konke ukubizwa kwethuluzi, ibala ukusetshenziswa kwe-`blk-*`/`blk-toolkit.sh` okusuka emiyalweni ye-bash (`blkCounts`), futhi ibala ukufundwa okuphindaphindiwe njenge-`wastedReads` kanye ne-`read` yomdabu. Ipharsa ye-`blk-*` iyabelana ne-`compaction-plus` (`shared/blk-command.ts`); izindlela ziqondaniswa ngokwe-`cwd` futhi ukufundwa okuphindaphindiwe kucabangela ububanzi (i-`blk-read --offset` engaphandle kobubanzi obufundwe ngaphambili akubalwa njengokumoshayo).
+- `roi/report.ts` iphrinta ingxube yamathuluzi yeseshini ngayinye kanye ne-TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` iphatha ukuqala kabusha kwenqubo okuphinda kuvule ifayela leseshini elifanayo: umcimbi wokugcina womjikelezo wempilo kuphela onquma `open`, futhi i-`session_shutdown` endala phakathi nefayela ayisabusi i-`promptTokens` esebenzayo entsha.
 - Izivivinyo zihlanganisa ukufundwa komdabu + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, imisebenzi eminingi ye-`blk-*` ngomyalo owodwa we-bash, izidlaliso ezijwayelekile, ukuphindaphinda okucabangela ububanzi, amaseshini avuliwe, amaseshini aqalwe kabusha, nokuhumusha amaflegi anamanani.
 

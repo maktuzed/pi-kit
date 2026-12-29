@@ -153,7 +153,7 @@ v2 алатке су победиле по квалитету при практ�
 
 ### Поузданост мерења
 - `bench/tb/run.mjs`: чува JSON после сваког задатка, подржава `--resume` и `--repeats N`; `compare.mjs` исписује број задатака из `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` укључује отворене сесије (без `session_shutdown`) са `open: true`; `session_start` бележи `promptTokens` тако да отворени извештаји то приказују; `roi/report.mjs` означава отворене сесије са `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` укључује отворене сесије (без `session_shutdown`) са `open: true`; `session_start` бележи `promptTokens` тако да отворени извештаји то приказују; `roi/report.ts` означава отворене сесије са `*`.
 - Документација: бројеви extensions/skills ажурирани на 5/4 и тестови за `blk-toolkit` на 26 у README, свим преводима, `package.json`.
 
 ## 8. Поновљени A/B (исправан парсер инструкција)
@@ -201,8 +201,8 @@ v2 алатке су победиле по квалитету при практ�
 - `roi/index.ts` освежава `promptTokens` при `message_end` из `ctx.getSystemPrompt()` након hook-ова екстензије, тако да огољене сесије пријављују ефективни промпт уместо основног промпта пре hook-ова (~1114). Последњи `promptTokens` побеђује у `summarizeRoiLog`.
 
 ### ROI атрибуција алата
-- `roi/index.ts` бележи `toolName` по позиву алата, броји употребу `blk-*`/`blk-toolkit.sh` из bash команди (`blkCounts`) и броји поновљена читања као `wastedReads` поред нативног `read`. `blk-*` парсер се дели са `compaction-plus` (`lib/blk-command.ts`); путање се канонизирају у односу на `cwd`, а поновљена читања су свесна опсега (`blk-read --offset` ван претходно прочитаног опсега се не сматра узалудним).
-- `roi/report.mjs` исписује мешавину алата по сесији и TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` бележи `toolName` по позиву алата, броји употребу `blk-*`/`blk-toolkit.sh` из bash команди (`blkCounts`) и броји поновљена читања као `wastedReads` поред нативног `read`. `blk-*` парсер се дели са `compaction-plus` (`shared/blk-command.ts`); путање се канонизирају у односу на `cwd`, а поновљена читања су свесна опсега (`blk-read --offset` ван претходно прочитаног опсега се не сматра узалудним).
+- `roi/report.ts` исписује мешавину алата по сесији и TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` обрађује поновна покретања процеса која поново отварају исти фајл сесије: само последњи догађај животног циклуса одређује `open`, а стари `session_shutdown` у средини фајла више не преглашава новији ефективни `promptTokens`.
 - Тестови покривају нативни read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, више `blk-*` операција по bash команди, канонске алијасе, понављања свесна опсега, отворене сесије, поново покренуте сесије и парсирање вредности заставица.
 

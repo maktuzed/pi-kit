@@ -3,13 +3,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
-import { summarizeRoiLog } from "./stats.ts";
+import { summarizeRoiLog, type NumericStatKey, type RoiSummary } from "./stats.ts";
 
 const dir = process.argv[2] ?? join(getAgentDir(), "roi");
 const files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort();
 const rows = files
 	.map((f) => summarizeRoiLog(readFileSync(join(dir, f), "utf8"), f.replace(/\.jsonl$/, "")))
-	.filter((row) => row !== undefined);
+	.filter((row): row is RoiSummary => row !== undefined);
 
 if (rows.length === 0) {
 	console.log("no roi sessions");
@@ -26,10 +26,10 @@ for (const r of rows) {
 	);
 }
 if (rows.some((r) => r.open)) console.log("(* = open session, no session_shutdown yet)");
-const mix = (map) => Object.entries(map)
+const mix = (map: Record<string, number>): string => Object.entries(map)
 	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 	.map(([k, v]) => `${k}:${v}`).join(" ");
-const totalMix = (key) => rows.reduce((acc, r) => {
+const totalMix = (key: "toolCounts" | "blkCounts"): Record<string, number> => rows.reduce<Record<string, number>>((acc, r) => {
 	for (const [k, v] of Object.entries(r[key])) acc[k] = (acc[k] ?? 0) + v;
 	return acc;
 }, {});
@@ -38,7 +38,7 @@ for (const r of rows) {
 	const blk = mix(r.blkCounts);
 	if (tools || blk) console.log(`${r.session.slice(0, 18).padEnd(18)} tools: ${tools || "-"}${blk ? ` | blk: ${blk}` : ""}`);
 }
-const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+const sum = (key: NumericStatKey): number => rows.reduce((a, r) => a + r[key], 0);
 console.log(
 	"TOTAL".padEnd(18),
 	String(sum("turns")).padStart(5), String(sum("llmCalls")).padStart(5), String(sum("toolCalls")).padStart(5),

@@ -153,7 +153,7 @@ v2-hjælpeværktøjerne vandt på kvalitet ved stort set samme tokenomkostning; 
 
 ### Målingspålidelighed
 - `bench/tb/run.mjs`: gemmer JSON efter hver opgave, understøtter `--resume` og `--repeats N`; `compare.mjs` udskriver antallet af opgaver fra `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` inkluderer åbne sessioner (uden `session_shutdown`) med `open: true`; `session_start` logger `promptTokens`, så åbne rapporter viser det; `roi/report.mjs` markerer åbne sessioner med `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` inkluderer åbne sessioner (uden `session_shutdown`) med `open: true`; `session_start` logger `promptTokens`, så åbne rapporter viser det; `roi/report.ts` markerer åbne sessioner med `*`.
 - Dokumentation: antallet af extensions/skills opdateret til 5/4 og `blk-toolkit`-tests til 26 i README, alle oversættelser, `package.json`.
 
 ## 8. Gentaget A/B (gyldig instruktionsparser)
@@ -201,8 +201,8 @@ Pass pr. opgave (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ra
 - `roi/index.ts` opdaterer `promptTokens` ved `message_end` ud fra `ctx.getSystemPrompt()` efter extension-hooks, så slanke sessioner rapporterer den effektive prompt i stedet for basisprompten før hooks (~1114). Den seneste `promptTokens` vinder i `summarizeRoiLog`.
 
 ### ROI-værktøjstilskrivning
-- `roi/index.ts` registrerer `toolName` pr. værktøjskald, tæller `blk-*`/`blk-toolkit.sh`-brug fra bash-kommandoer (`blkCounts`) og tæller gentagne læsninger som `wastedReads` sammen med native `read`. Parseren til `blk-*` deles med `compaction-plus` (`lib/blk-command.ts`); stier kanoniseres i forhold til `cwd`, og gentagne læsninger tager højde for områder (en `blk-read --offset` uden for et tidligere læst område er ikke spildt).
-- `roi/report.mjs` udskriver værktøjsmikset pr. session og samlet (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` registrerer `toolName` pr. værktøjskald, tæller `blk-*`/`blk-toolkit.sh`-brug fra bash-kommandoer (`blkCounts`) og tæller gentagne læsninger som `wastedReads` sammen med native `read`. Parseren til `blk-*` deles med `compaction-plus` (`shared/blk-command.ts`); stier kanoniseres i forhold til `cwd`, og gentagne læsninger tager højde for områder (en `blk-read --offset` uden for et tidligere læst område er ikke spildt).
+- `roi/report.ts` udskriver værktøjsmikset pr. session og samlet (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` håndterer procesgenstarter, der genåbner den samme sessionsfil: kun den sidste livscyklushændelse afgør `open`, og en gammel `session_shutdown` midt i filen overskriver ikke længere den nyere effektive `promptTokens`.
 - Testene dækker native read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, flere `blk-*`-operationer pr. bash-kommando, kanoniske aliaser, områdebevidste gentagelser, åbne sessioner, genstartede sessioner og parsing af flagværdier.
 

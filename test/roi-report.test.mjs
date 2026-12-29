@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { here } from "./helpers.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "roi-report-test-"));
-const run = () => execFileSync(process.execPath, [here("roi/report.mjs"), dir], { encoding: "utf8" });
+const report = ["--experimental-strip-types", here("roi/report.ts")];
+const run = (target = dir) => execFileSync(process.execPath, [...report, target], { encoding: "utf8" });
 
 try {
 	assert.equal(run().trim(), "no roi sessions");
@@ -18,7 +19,7 @@ try {
 	// No-argument invocation resolves <agentDir>/roi.
 	const emptyAgent = join(dir, "empty-agent");
 	mkdirSync(join(emptyAgent, "roi"), { recursive: true });
-	const noArg = execFileSync(process.execPath, [here("roi/report.mjs")], {
+	const noArg = execFileSync(process.execPath, report, {
 		encoding: "utf8",
 		env: { ...process.env, PI_CODING_AGENT_DIR: emptyAgent },
 	});
@@ -88,6 +89,15 @@ try {
 	assert.match(output, /^\(\* = open session, no session_shutdown yet\)$/m);
 	assert.match(output, /^TOTAL/m);
 	assert.match(output, /^TOTAL\s+tools: /m);
+	const soloDir = join(dir, "solo");
+	mkdirSync(soloDir);
+	writeFileSync(
+		join(soloDir, "toolonly.jsonl"),
+		JSON.stringify({ ts: 1, event: "session_shutdown", session: "toolonly", toolCounts: { read: 1 } }) + "\n",
+	);
+	const solo = run(soloDir);
+	assert.match(solo, /^toolonly\s+tools: read:1$/m);
+	assert.match(solo, /^TOTAL\s+tools: read:1$/m);
 } finally {
 	rmSync(dir, { recursive: true, force: true });
 }

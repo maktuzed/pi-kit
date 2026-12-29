@@ -5,7 +5,7 @@ import type {
 	SessionEntry,
 	SessionProjection,
 } from "@earendil-works/pi-coding-agent";
-import { parseBlkOps, type BlkOp } from "../lib/blk-command.ts";
+import { parseBlkOps, type BlkOp } from "../shared/blk-command.ts";
 import { isRecord } from "../lib/types.ts";
 
 export type AgentMessage = SessionProjection["messages"][number];

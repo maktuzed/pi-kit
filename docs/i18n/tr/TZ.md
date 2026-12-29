@@ -153,7 +153,7 @@ v2 yardımcı programları, fiilen eşit token maliyetinde kalite açısından k
 
 ### Ölçüm güvenilirliği
 - `bench/tb/run.mjs`: her görevden sonra JSON kaydeder, `--resume` ve `--repeats N` seçeneklerini destekler; `compare.mjs`, görev sayısını `summary.tasks` üzerinden yazdırır.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)`, açık oturumları (`session_shutdown` yok) `open: true` ile içerir; `session_start`, `promptTokens` bilgisini günlüğe kaydeder, böylece açık raporlar bunu gösterir; `roi/report.mjs`, açık oturumları `*` ile işaretler.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)`, açık oturumları (`session_shutdown` yok) `open: true` ile içerir; `session_start`, `promptTokens` bilgisini günlüğe kaydeder, böylece açık raporlar bunu gösterir; `roi/report.ts`, açık oturumları `*` ile işaretler.
 - Belgeler: README, tüm çeviriler ve `package.json` genelinde uzantı/beceri sayıları 5/4'e ve `blk-toolkit` testleri 26'ya güncellendi.
 
 ## 8. Tekrarlanan A/B (geçerli talimat ayrıştırıcı)
@@ -201,8 +201,8 @@ Görev başına başarı (temel vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-d
 - `roi/index.ts`, `promptTokens` değerini `message_end` sırasında uzantı kancalarından sonra `ctx.getSystemPrompt()` üzerinden yeniler; böylece yalın oturumlar, kanca öncesi temel istem (~1114) yerine etkin istemi bildirir. `summarizeRoiLog` içinde en son `promptTokens` kazanır.
 
 ### ROI araç atfı
-- `roi/index.ts`, her araç çağrısı için `toolName` kaydeder, bash komutlarından `blk-*`/`blk-toolkit.sh` kullanımını (`blkCounts`) sayar ve yinelenen okumaları yerleşik `read` ile birlikte `wastedReads` olarak sayar. `blk-*` ayrıştırıcısı `compaction-plus` (`lib/blk-command.ts`) ile paylaşılır; yollar `cwd` değerine göre kanonikleştirilir ve yinelenen okumalar aralık duyarlıdır (daha önce okunmuş bir aralığın dışındaki bir `blk-read --offset` israf sayılmaz).
-- `roi/report.mjs`, oturum başına ve TOPLAM araç karışımını (`tools: bash:3 | blk: read:2 grep:1`) yazdırır.
+- `roi/index.ts`, her araç çağrısı için `toolName` kaydeder, bash komutlarından `blk-*`/`blk-toolkit.sh` kullanımını (`blkCounts`) sayar ve yinelenen okumaları yerleşik `read` ile birlikte `wastedReads` olarak sayar. `blk-*` ayrıştırıcısı `compaction-plus` (`shared/blk-command.ts`) ile paylaşılır; yollar `cwd` değerine göre kanonikleştirilir ve yinelenen okumalar aralık duyarlıdır (daha önce okunmuş bir aralığın dışındaki bir `blk-read --offset` israf sayılmaz).
+- `roi/report.ts`, oturum başına ve TOPLAM araç karışımını (`tools: bash:3 | blk: read:2 grep:1`) yazdırır.
 - `summarizeRoiLog`, aynı oturum dosyasını yeniden açan süreç yeniden başlatmalarını işler: `open` durumunu yalnızca son yaşam döngüsü olayı belirler ve dosyanın ortasındaki eski bir `session_shutdown`, artık daha yeni etkin `promptTokens` değerinin üzerine yazmaz.
 - Testler yerleşik read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, bash komutu başına birden fazla `blk-*` işlemi, kanonik diğer adlar, aralık duyarlı tekrarlar, açık oturumlar, yeniden başlatılmış oturumlar ve bayrak değeri ayrıştırmayı kapsar.
 

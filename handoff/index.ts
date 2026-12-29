@@ -2,13 +2,12 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { handoffTimeoutMs } from "../lib/config.ts";
 import {
-	HANDOFF_FORMAT,
-	HANDOFF_FRAMING,
 	buildHandoffPreparation,
 	createHandoffSignal,
 	readSessionId,
 	runContextHandoff,
-} from "../lib/handoff-core.ts";
+} from "../shared/handoff-core.ts";
+import { HANDOFF_FORMAT, HANDOFF_FRAMING } from "../shared/handoff-format.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
 export default function handoff(pi: ExtensionAPI): void {

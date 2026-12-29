@@ -4,7 +4,6 @@ import { dirname } from "node:path";
 import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { promptSkillFile } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
-import { isEnoent } from "../lib/types.ts";
 import { applyPromptOptions, renderSkill } from "./profiles.ts";
 
 /**
@@ -23,7 +22,7 @@ export default function prompt(pi: ExtensionAPI): void {
 		try {
 			if (readFileSync(skillFile, "utf8") === content) return { skillPaths: [skillFile] };
 		} catch (error) {
-			if (!isEnoent(error)) trace("prompt", `pi skill cache read: ${errorMessage(error)}`);
+			trace("prompt", `pi skill cache read: ${errorMessage(error)}`);
 		}
 		mkdirSync(dirname(skillFile), { recursive: true });
 		writeFileSync(skillFile, content, "utf8");

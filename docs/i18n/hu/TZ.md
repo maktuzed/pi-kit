@@ -153,7 +153,7 @@ A `blk-read` v3 (`--grep`, `--tail`) és a `blk-grep` v3 (`-C/-A/-B`, `--count`)
 
 ### A mérés megbízhatósága
 - `bench/tb/run.mjs`: minden feladat után menti a JSON-t, támogatja a `--resume` és `--repeats N` opciókat; a `compare.mjs` a `summary.tasks` alapján írja ki a feladatok számát.
-- `roi`: a `summarizeRoiLog(text, fallbackSession?)` tartalmazza a nyitott munkameneteket (nincs `session_shutdown`), `open: true` értékkel; a `session_start` naplózza a `promptTokens` értékét, így a nyitott jelentések megjelenítik azt; a `roi/report.mjs` a nyitott munkameneteket `*`-gal jelöli.
+- `roi`: a `summarizeRoiLog(text, fallbackSession?)` tartalmazza a nyitott munkameneteket (nincs `session_shutdown`), `open: true` értékkel; a `session_start` naplózza a `promptTokens` értékét, így a nyitott jelentések megjelenítik azt; a `roi/report.ts` a nyitott munkameneteket `*`-gal jelöli.
 - Dokumentáció: a bővítmények/készségek száma 5/4-re, a `blk-toolkit` tesztek száma 26-ra frissítve a README-ben, az összes fordításban és a `package.json` fájlban.
 
 ## 8. Megismételt A/B (érvényes utasításértelmező)
@@ -201,8 +201,8 @@ Feladatonkénti teljesítés (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-su
 - A `roi/index.ts` a `message_end` eseménykor frissíti a `promptTokens` értékét a `ctx.getSystemPrompt()` alapján, a bővítményhorgok után, így a karcsú munkamenetek a tényleges promptot jelentik, nem pedig a horgok előtti alappromptot (~1114). A `summarizeRoiLog`-ban a legutolsó `promptTokens` érvényesül.
 
 ### ROI eszköz-hozzárendelés
-- A `roi/index.ts` eszközhívásonként rögzíti a `toolName` értékét, a bash-parancsokból számolja a `blk-*`/`blk-toolkit.sh` használatot (`blkCounts`), és az ismételt olvasásokat `wastedReads`-ként számolja a natív `read` mellett. A `blk-*` elemző közös a `compaction-plus` bővítménnyel (`lib/blk-command.ts`); az útvonalak a `cwd`-hez képest kanonizálódnak, és az ismételt olvasások tartománytudatosak (egy `blk-read --offset`, amely egy korábban olvasott tartományon kívül esik, nem számít pazarlásnak).
-- A `roi/report.mjs` munkamenetenként és ÖSSZESEN is kiírja az eszközök arányát (`tools: bash:3 | blk: read:2 grep:1`).
+- A `roi/index.ts` eszközhívásonként rögzíti a `toolName` értékét, a bash-parancsokból számolja a `blk-*`/`blk-toolkit.sh` használatot (`blkCounts`), és az ismételt olvasásokat `wastedReads`-ként számolja a natív `read` mellett. A `blk-*` elemző közös a `compaction-plus` bővítménnyel (`shared/blk-command.ts`); az útvonalak a `cwd`-hez képest kanonizálódnak, és az ismételt olvasások tartománytudatosak (egy `blk-read --offset`, amely egy korábban olvasott tartományon kívül esik, nem számít pazarlásnak).
+- A `roi/report.ts` munkamenetenként és ÖSSZESEN is kiírja az eszközök arányát (`tools: bash:3 | blk: read:2 grep:1`).
 - A `summarizeRoiLog` kezeli azokat a folyamat-újraindításokat, amelyek ugyanazt a munkamenetfájlt nyitják meg újra: csak az utolsó életciklus-esemény határozza meg az `open` állapotot, és egy régi, a fájl közepén szereplő `session_shutdown` már nem írja felül az újabb, tényleges `promptTokens` értéket.
 - A tesztek lefedik a natív read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep` kombinációt, a több `blk-*` műveletet egy bash-parancsban, a kanonikus aliasokat, a tartománytudatos ismétléseket, a nyitott munkameneteket, az újraindított munkameneteket és a zászlóértékek elemzését.
 

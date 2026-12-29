@@ -153,7 +153,7 @@ Các tiện ích v2 thắng về chất lượng với chi phí token gần như
 
 ### Độ tin cậy của phép đo
 - `bench/tb/run.mjs`: lưu JSON sau mỗi tác vụ, hỗ trợ `--resume` và `--repeats N`; `compare.mjs` in số lượng tác vụ từ `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` bao gồm các phiên đang mở (không có `session_shutdown`) với `open: true`; `session_start` ghi lại `promptTokens` để báo cáo phiên đang mở hiển thị giá trị này; `roi/report.mjs` đánh dấu các phiên đang mở bằng `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` bao gồm các phiên đang mở (không có `session_shutdown`) với `open: true`; `session_start` ghi lại `promptTokens` để báo cáo phiên đang mở hiển thị giá trị này; `roi/report.ts` đánh dấu các phiên đang mở bằng `*`.
 - Tài liệu: số lượng extension/skill được cập nhật thành 5/4 và số bài kiểm thử của `blk-toolkit` thành 26 trong README, tất cả các bản dịch, `package.json`.
 
 ## 8. A/B lặp lại (bộ phân tích cú pháp chỉ thị hợp lệ)
@@ -201,8 +201,8 @@ Kết quả vượt qua theo từng tác vụ (baseline so với blk): `dna-inse
 - `roi/index.ts` làm mới `promptTokens` tại `message_end` từ `ctx.getSystemPrompt()` sau các hook mở rộng, nên các phiên tinh gọn báo cáo prompt thực tế thay vì prompt cơ sở trước hook (~1114). `promptTokens` mới nhất thắng trong `summarizeRoiLog`.
 
 ### Phân bổ công cụ ROI
-- `roi/index.ts` ghi lại `toolName` cho mỗi lần gọi công cụ, đếm việc dùng `blk-*`/`blk-toolkit.sh` từ các lệnh bash (`blkCounts`), và đếm các lần đọc lặp lại là `wastedReads` cùng với `read` gốc. Bộ phân tích cú pháp `blk-*` được dùng chung với `compaction-plus` (`lib/blk-command.ts`); các đường dẫn được chuẩn hóa theo `cwd` và các lần đọc lặp lại có nhận biết phạm vi (một `blk-read --offset` nằm ngoài phạm vi đã đọc trước đó không bị tính là lãng phí).
-- `roi/report.mjs` in ra hỗn hợp công cụ theo từng phiên và TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` ghi lại `toolName` cho mỗi lần gọi công cụ, đếm việc dùng `blk-*`/`blk-toolkit.sh` từ các lệnh bash (`blkCounts`), và đếm các lần đọc lặp lại là `wastedReads` cùng với `read` gốc. Bộ phân tích cú pháp `blk-*` được dùng chung với `compaction-plus` (`shared/blk-command.ts`); các đường dẫn được chuẩn hóa theo `cwd` và các lần đọc lặp lại có nhận biết phạm vi (một `blk-read --offset` nằm ngoài phạm vi đã đọc trước đó không bị tính là lãng phí).
+- `roi/report.ts` in ra hỗn hợp công cụ theo từng phiên và TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` xử lý các lần khởi động lại tiến trình mở lại cùng một tệp phiên: chỉ sự kiện vòng đời cuối cùng quyết định `open`, và một `session_shutdown` cũ ở giữa tệp không còn ghi đè `promptTokens` thực tế mới hơn.
 - Các bài kiểm thử bao gồm read gốc + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, nhiều thao tác `blk-*` mỗi lệnh bash, bí danh chuẩn hóa, lặp lại có nhận biết phạm vi, phiên đang mở, phiên khởi động lại, và phân tích cú pháp giá trị cờ.
 

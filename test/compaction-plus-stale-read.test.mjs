@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseBlkOps, blkReadRange } from "../lib/blk-command.ts";
+import { parseBlkOps, blkReadRange } from "../shared/blk-command.ts";
 import { buildCallIndex } from "../compaction-plus/context.ts";
-import { planStaleReads } from "../compaction-plus/stale-read.ts";
+import { planStaleReads, readRange } from "../compaction-plus/stale-read.ts";
 import { toolPair } from "./helpers.mjs";
 
 const tmp = mkdtempSync(join(tmpdir(), "cp-stale-test-"));
@@ -166,6 +166,94 @@ try {
 		const evSpill = run([...spillRead, ...spillOut]);
 		assert.deepEqual(evSpill.map(e => e.targetId), ["bsr"]);
 		assert.match(evSpill[0].replacement.content[0].text, /bash spill log.*re-read that path/);
+	}
+
+	// 9. readRange covers empty/replaced output, truncation metadata and all Pi notices.
+	{
+		const msg = (text, extra = {}) => ({ content: [{ type: "text", text }], ...extra });
+		assert.deepEqual(readRange(msg("")), { start: 1, end: 0 });
+		assert.deepEqual(
+			readRange(msg("[Output too large (123 tokens); full result text saved to /tmp/x. Read that file if needed.]")),
+			{ start: 1, end: 0 },
+		);
+		assert.deepEqual(readRange(msg("one", { details: null })), { start: 1, end: null });
+		assert.deepEqual(readRange(msg("one", { details: { truncation: "bad" } })), { start: 1, end: null });
+		assert.deepEqual(
+			readRange(msg("one", { details: { truncation: { firstLineExceedsLimit: true } } })),
+			{ start: 1, end: 0 },
+		);
+		assert.deepEqual(
+			readRange(msg("one", { details: { truncation: { truncated: true, outputLines: 5 } } }), 10),
+			{ start: 10, end: 14 },
+		);
+		assert.deepEqual(
+			readRange(msg("one", { details: { truncation: { truncated: true, outputLines: 0 } } })),
+			{ start: 1, end: 0 },
+		);
+		assert.deepEqual(
+			readRange(msg("one", { details: { truncation: { truncated: false } } })),
+			{ start: 1, end: null },
+		);
+		assert.deepEqual(readRange(msg("[Line 1 is too long and exceeds limit]")), { start: 1, end: 0 });
+		assert.deepEqual(readRange(msg("body\n\n[5 more lines in file. Use offset=10 to continue.]")), { start: 1, end: 9 });
+		assert.deepEqual(readRange(msg("line\n\n[Showing lines 3-7 of 99. Use offset=8 to continue.]")), { start: 3, end: 7 });
+	}
+
+	// 10. planStaleReads edge paths: ignored ranges, missing active paths, absent timestamps, non-ENOENT stat errors, duplicate targets.
+	{
+		assert.deepEqual(run([...toolPair("empty-range", "c-empty-range", "read", { path: f }, "", t)]), []);
+		assert.deepEqual(
+			run([
+				...toolPair(
+					"replaced-range",
+					"c-replaced-range",
+					"read",
+					{ path: f },
+					"[Output too large (1 tokens); full result text saved to /tmp/x. Read that file if needed.]",
+					t,
+				),
+			]),
+			[],
+		);
+		assert.deepEqual(
+			run([...toolPair("never-read-edit", "c-never-read-edit", "edit", { path: join(tmp, "never.txt"), edits: [] }, "ok", t)]),
+			[],
+		);
+		const noTimestamp = [
+			{
+				sourceEntry: { id: "nt-a", type: "message" },
+				messages: [{ role: "assistant", content: [{ type: "toolCall", id: "nt-c", name: "read", arguments: { path: f } }] }],
+			},
+			{
+				sourceEntry: { id: "nt-r", type: "message" },
+				messages: [{ role: "toolResult", toolCallId: "nt-c", toolName: "read", content: [{ type: "text", text: "body" }] }],
+			},
+		];
+		assert.deepEqual(run(noTimestamp), []);
+		const badPath = join(tmp, `bad\0${process.pid}`);
+		assert.deepEqual(
+			run([...toolPair("bad-path", "c-bad-path", "read", { path: badPath }, "body", t)]),
+			[],
+		);
+		const duplicateTarget = [
+			{
+				sourceEntry: { id: "dup-target", type: "message" },
+				messages: [
+					{
+						role: "assistant",
+						content: [
+							{ type: "toolCall", id: "dup-c1", name: "read", arguments: { path: f } },
+							{ type: "toolCall", id: "dup-c2", name: "read", arguments: { path: f } },
+						],
+					},
+					{ role: "toolResult", toolCallId: "dup-c1", toolName: "read", content: [{ type: "text", text: "body" }], timestamp: t },
+					{ role: "toolResult", toolCallId: "dup-c2", toolName: "read", content: [{ type: "text", text: "body" }], timestamp: t + 1 },
+				],
+			},
+			...toolPair("dup-edit", "dup-e", "edit", { path: f, edits: [{ oldText: "one", newText: "1" }] }, "ok", t + 10),
+		];
+		const duplicateEdits = run(duplicateTarget);
+		assert.deepEqual(duplicateEdits.map((e) => e.targetId), ["dup-target"]);
 	}
 } finally {
 	rmSync(tmp, { recursive: true, force: true });

@@ -153,7 +153,7 @@ Utility v2 zvítězily v kvalitě při prakticky stejných nákladech na tokeny;
 
 ### Spolehlivost měření
 - `bench/tb/run.mjs`: ukládá JSON po každé úloze, podporuje `--resume` a `--repeats N`; `compare.mjs` vypisuje počet úloh z `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` zahrnuje otevřené relace (bez `session_shutdown`) s `open: true`; `session_start` loguje `promptTokens`, takže otevřené reporty jej ukazují; `roi/report.mjs` označuje otevřené relace znakem `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` zahrnuje otevřené relace (bez `session_shutdown`) s `open: true`; `session_start` loguje `promptTokens`, takže otevřené reporty jej ukazují; `roi/report.ts` označuje otevřené relace znakem `*`.
 - Dokumentace: počty rozšíření/dovedností aktualizovány na 5/4 a testy `blk-toolkit` na 26 v README, všech překladech, `package.json`.
 
 ## 8. Opakované A/B (platný parser instrukcí)
@@ -201,8 +201,8 @@ Stejných 10 středně obtížných úloh, každou dvakrát (`--repeats 2`), `fa
 - `roi/index.ts` obnovuje `promptTokens` při `message_end` z `ctx.getSystemPrompt()` po krocích rozšíření, takže odlehčené relace hlásí efektivní prompt namísto základního promptu před zpracováním hookem (~1114). V `summarizeRoiLog` vyhrává nejnovější `promptTokens`.
 
 ### Přiřazení nástrojů v ROI
-- `roi/index.ts` zaznamenává `toolName` u každého volání nástroje, počítá použití `blk-*`/`blk-toolkit.sh` z příkazů bash (`blkCounts`) a počítá opakovaná čtení jako `wastedReads` vedle nativního `read`. Parser `blk-*` je sdílený s `compaction-plus` (`lib/blk-command.ts`); cesty jsou kanonizovány vůči `cwd` a opakovaná čtení zohledňují rozsahy (a `blk-read --offset` mimo dříve přečtený rozsah se nepočítá jako zbytečné).
-- `roi/report.mjs` tiskne podle relace a celkově mix nástrojů (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` zaznamenává `toolName` u každého volání nástroje, počítá použití `blk-*`/`blk-toolkit.sh` z příkazů bash (`blkCounts`) a počítá opakovaná čtení jako `wastedReads` vedle nativního `read`. Parser `blk-*` je sdílený s `compaction-plus` (`shared/blk-command.ts`); cesty jsou kanonizovány vůči `cwd` a opakovaná čtení zohledňují rozsahy (a `blk-read --offset` mimo dříve přečtený rozsah se nepočítá jako zbytečné).
+- `roi/report.ts` tiskne podle relace a celkově mix nástrojů (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` zvládá restartování procesů, které znovu otevřou stejný soubor relace: stav `open` určuje pouze poslední událost životního cyklu a starý `session_shutdown` uprostřed souboru již nepřebíjí novější efektivní `promptTokens`.
 - Testy pokrývají nativní read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, více operací `blk-*` v jednom příkazu bash, kanonické aliasy, opakování s ohledem na rozsahy, otevřené relace, restartované relace a parsování hodnot příznaků.
 

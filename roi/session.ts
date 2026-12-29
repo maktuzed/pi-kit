@@ -13,7 +13,7 @@ import {
 	type ToolExecutionStartEvent,
 	type TurnEndEvent,
 } from "@earendil-works/pi-coding-agent";
-import { type BlkOp, type TextRange, blkReadRange, coversRange, parseBlkOps } from "../lib/blk-command.ts";
+import { type BlkOp, type TextRange, blkReadRange, coversRange, parseBlkOps } from "../shared/blk-command.ts";
 import { roiDir } from "../lib/config.ts";
 import { canonicalPath } from "../lib/path.ts";
 import { errorMessage, trace } from "../lib/trace.ts";

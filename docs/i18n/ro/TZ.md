@@ -153,7 +153,7 @@ Utilitarele v2 au câștigat la calitate, la un cost în tokeni practic egal; se
 
 ### Fiabilitatea măsurătorilor
 - `bench/tb/run.mjs`: salvează JSON după fiecare sarcină, acceptă `--resume` și `--repeats N`; `compare.mjs` afișează numărul de sarcini din `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` include sesiunile deschise (fără `session_shutdown`) cu `open: true`; `session_start` înregistrează `promptTokens`, astfel încât rapoartele sesiunilor deschise să îl afișeze; `roi/report.mjs` marchează sesiunile deschise cu `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` include sesiunile deschise (fără `session_shutdown`) cu `open: true`; `session_start` înregistrează `promptTokens`, astfel încât rapoartele sesiunilor deschise să îl afișeze; `roi/report.ts` marchează sesiunile deschise cu `*`.
 - Documentație: numerele pentru extensii/skill-uri au fost actualizate la 5/4, iar testele pentru `blk-toolkit` la 26 în README, în toate traducerile și în `package.json`.
 
 ## 8. A/B repetat (parser de instrucțiuni valid)
@@ -201,8 +201,8 @@ Reușite pe sarcină (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-da
 - `roi/index.ts` reîmprospătează `promptTokens` la `message_end` din `ctx.getSystemPrompt()` după hook-urile extensiilor, astfel încât sesiunile reduse raportează promptul efectiv în loc de promptul de bază anterior hook-ului (~1114). Cel mai recent `promptTokens` are prioritate în `summarizeRoiLog`.
 
 ### Atribuirea instrumentelor ROI
-- `roi/index.ts` înregistrează `toolName` pentru fiecare apel de instrument, numără utilizarea `blk-*`/`blk-toolkit.sh` din comenzile bash (`blkCounts`) și numără citirile repetate ca `wastedReads` alături de `read` nativ. Parserul `blk-*` este partajat cu `compaction-plus` (`lib/blk-command.ts`); căile sunt canonizate față de `cwd`, iar citirile repetate țin cont de intervale (un `blk-read --offset` în afara unui interval citit anterior nu este considerat irosit).
-- `roi/report.mjs` afișează combinația de instrumente pe sesiune și TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` înregistrează `toolName` pentru fiecare apel de instrument, numără utilizarea `blk-*`/`blk-toolkit.sh` din comenzile bash (`blkCounts`) și numără citirile repetate ca `wastedReads` alături de `read` nativ. Parserul `blk-*` este partajat cu `compaction-plus` (`shared/blk-command.ts`); căile sunt canonizate față de `cwd`, iar citirile repetate țin cont de intervale (un `blk-read --offset` în afara unui interval citit anterior nu este considerat irosit).
+- `roi/report.ts` afișează combinația de instrumente pe sesiune și TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` gestionează repornirile procesului care redeschid același fișier de sesiune: doar ultimul eveniment din ciclul de viață determină `open`, iar un `session_shutdown` vechi din mijlocul fișierului nu mai suprascrie `promptTokens` efectiv mai recent.
 - Testele acoperă `read` nativ + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, mai multe operații `blk-*` pe comandă bash, aliasuri canonice, repetări care țin cont de intervale, sesiuni deschise, sesiuni repornite și parsarea valorilor flag-urilor.
 

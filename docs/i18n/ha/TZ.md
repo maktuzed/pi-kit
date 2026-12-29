@@ -153,7 +153,7 @@ Kayan aikin v2 sun yi nasara a inganci a kusan farashin token ɗaya; saitin kaya
 
 ### Amincin aunawa
 - `bench/tb/run.mjs`: yana adana JSON bayan kowane aiki, yana goyan bayan `--resume` da `--repeats N`; `compare.mjs` yana buga adadin ayyuka daga `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` ya haɗa da zaman da suke a buɗe (babu `session_shutdown`) tare da `open: true`; `session_start` yana rubuta `promptTokens` don rahotannin da suke a buɗe su nuna shi; `roi/report.mjs` yana yi wa zaman da suke a buɗe alama da `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` ya haɗa da zaman da suke a buɗe (babu `session_shutdown`) tare da `open: true`; `session_start` yana rubuta `promptTokens` don rahotannin da suke a buɗe su nuna shi; `roi/report.ts` yana yi wa zaman da suke a buɗe alama da `*`.
 - Takardu: an sabunta adadin extensions/skills zuwa 5/4 da gwaje-gwajen `blk-toolkit` zuwa 26 a cikin README, duk fassarori, `package.json`.
 
 ## 8. A/B da aka maimaita (mai fassara umarni mai inganci)
@@ -201,8 +201,8 @@ Nasara kowane aiki (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date
 - `roi/index.ts` yana sabunta `promptTokens` a kan `message_end` daga `ctx.getSystemPrompt()` bayan extension hooks, don haka zama masu sauƙi suna bayar da rahoton prompt mai tasiri maimakon prompt na tushe kafin hook (~1114). `promptTokens` na ƙarshe ne ke cin nasara a cikin `summarizeRoiLog`.
 
 ### Bayanin tushen kayan aikin ROI
-- `roi/index.ts` yana rikodin `toolName` ga kowane kiran kayan aiki, yana ƙidaya amfani da `blk-*`/`blk-toolkit.sh` daga umarnin bash (`blkCounts`), kuma yana ƙidaya karatu da aka maimaita a matsayin `wastedReads` tare da `read` na asali. Mai fassara `blk-*` ana raba shi da `compaction-plus` (`lib/blk-command.ts`); ana daidaita hanyoyi bisa `cwd` kuma karatu da aka maimaita suna la'akari da range ( `blk-read --offset` a wajen range da aka riga aka karanta ba a ɗauke shi a matsayin ɓata lokaci ba).
-- `roi/report.mjs` yana buga cakuda kayan aiki na kowane zama da na TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` yana rikodin `toolName` ga kowane kiran kayan aiki, yana ƙidaya amfani da `blk-*`/`blk-toolkit.sh` daga umarnin bash (`blkCounts`), kuma yana ƙidaya karatu da aka maimaita a matsayin `wastedReads` tare da `read` na asali. Mai fassara `blk-*` ana raba shi da `compaction-plus` (`shared/blk-command.ts`); ana daidaita hanyoyi bisa `cwd` kuma karatu da aka maimaita suna la'akari da range ( `blk-read --offset` a wajen range da aka riga aka karanta ba a ɗauke shi a matsayin ɓata lokaci ba).
+- `roi/report.ts` yana buga cakuda kayan aiki na kowane zama da na TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` yana ɗaukar sake farawa na tsari waɗanda suka sake buɗe fayil ɗin zama ɗaya: taron lifecycle na ƙarshe kawai ne ke ƙayyade `open`, kuma tsohon `session_shutdown` a tsakiyar fayil ba ya ƙetare sabon `promptTokens` mai tasiri.
 - Gwaje-gwaje sun haɗa da `read` na asali + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, ayyukan `blk-*` da yawa a cikin umarnin bash ɗaya, laƙabai na canonical, maimaitawa masu la'akari da range, zama masu buɗewa, zama da aka sake farawa, da fassarar ƙimar flag.
 

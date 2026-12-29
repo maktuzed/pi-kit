@@ -153,7 +153,7 @@ A dán `blk-read` v3 (`--grep`, `--tail`) àti `blk-grep` v3 (`-C/-A/-B`, `--cou
 
 ### Ìdáàbòbò ìwòye
 - `bench/tb/run.mjs`: fipamọ́ JSON lẹ́yìn iṣé kọ̀ọ̀kan, ó ṣe ìrànwọ́ fún `--resume` àti `--repeats N`; `compare.mjs` múka iye àwọn iṣé láti `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` ní àwọn ìpàdé tó ṣí sílẹ̀ (kò sí `session_shutdown`) pẹ̀lú `open: true`; `session_start` ń ṣe àkọsílẹ̀ `promptTokens` kí àwọn ìròyìn ṣíṣí lè ṣàfihàn rẹ̀; `roi/report.mjs` ń ṣe àmì àwọn ìpàdé ṣíṣí pẹ̀lú `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` ní àwọn ìpàdé tó ṣí sílẹ̀ (kò sí `session_shutdown`) pẹ̀lú `open: true`; `session_start` ń ṣe àkọsílẹ̀ `promptTokens` kí àwọn ìròyìn ṣíṣí lè ṣàfihàn rẹ̀; `roi/report.ts` ń ṣe àmì àwọn ìpàdé ṣíṣí pẹ̀lú `*`.
 - Àwọn iwe: a ṣe àgbéyẹ̀wò iye extensions/skills sí 5/4 àti àwọn ìdánwò `blk-toolkit` sí 26 káákùrù README, gbogbo ìtumọ̀, `package.json`.
 
 ## 8. A/B tí a tún ṣe (olùkóṣílẹ́ ìlànà tó wúlò)
@@ -201,8 +201,8 @@ A dán `blk-read` v3 (`--grep`, `--tail`) àti `blk-grep` v3 (`-C/-A/-B`, `--cou
 - `roi/index.ts` ń tún `promptTokens` ṣe tuntun ní `message_end` láti ọ̀dọ̀ `ctx.getSystemPrompt()` lẹ́yìn àwọn hook ìfàṣẹ́sí, kí àwọn ìjíròrò fẹ́ẹ́rẹ́ lè ròyìn ìbéèrè tó wà ní ìṣiṣẹ́ gangan dípò ìbéèrè ìpìlẹ̀ kí àwọn hook ìfàṣẹ́sí tó ṣiṣẹ́ (~1114). `promptTokens` tó ṣẹ̀ṣẹ̀ jù lọ ń borí nínú `summarizeRoiLog`.
 
 ### Ìdánimọ̀ irinṣẹ́ fún ROI
-- `roi/index.ts` ń kọ `toolName` sílẹ̀ fún ìpè irinṣẹ́ kọ̀ọ̀kan, ń ka ìlò `blk-*`/`blk-toolkit.sh` láti inú àwọn àṣẹ bash (`blkCounts`), àti ń ka àwọn ìkà tó tún ṣe gẹ́gẹ́ bí `wastedReads` pẹ̀lú `read` abìlẹ̀. Olùtúmọ̀ `blk-*` jẹ́ èyí tí a pín pẹ̀lú `compaction-plus` (`lib/blk-command.ts`); a ń mú àwọn ọ̀nà wá sí fọ́ọ̀mù ìpìlẹ̀ ní ìbámu pẹ̀lú `cwd`, àwọn ìkà tó tún ṣe sì ń ṣe àyẹ̀wò ìwọ̀n (ìpè `blk-read --offset` tí kò wà nínú ìwọ̀n tí a ti ka tẹ́lẹ̀ kì í ṣe ìkà ìsọfúnni).
-- `roi/report.mjs` ń tẹ àkójọ irinṣẹ́ fún ìjíròrò kọ̀ọ̀kan àti TOTAL jáde (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` ń kọ `toolName` sílẹ̀ fún ìpè irinṣẹ́ kọ̀ọ̀kan, ń ka ìlò `blk-*`/`blk-toolkit.sh` láti inú àwọn àṣẹ bash (`blkCounts`), àti ń ka àwọn ìkà tó tún ṣe gẹ́gẹ́ bí `wastedReads` pẹ̀lú `read` abìlẹ̀. Olùtúmọ̀ `blk-*` jẹ́ èyí tí a pín pẹ̀lú `compaction-plus` (`shared/blk-command.ts`); a ń mú àwọn ọ̀nà wá sí fọ́ọ̀mù ìpìlẹ̀ ní ìbámu pẹ̀lú `cwd`, àwọn ìkà tó tún ṣe sì ń ṣe àyẹ̀wò ìwọ̀n (ìpè `blk-read --offset` tí kò wà nínú ìwọ̀n tí a ti ka tẹ́lẹ̀ kì í ṣe ìkà ìsọfúnni).
+- `roi/report.ts` ń tẹ àkójọ irinṣẹ́ fún ìjíròrò kọ̀ọ̀kan àti TOTAL jáde (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` ń tọ́jú àtún-bẹ̀rẹ̀ ilana tí ń tún fáìlì ìjíròrò kan náà ṣí: ìṣẹ̀lẹ̀ ìgbésí-ayé tó ṣẹ̀ṣẹ̀ jù lọ nìkan ni ó ń pinnu `open`, àti `session_shutdown` atijọ tó wà lárin fáìlì kò tún borí `promptTokens` tuntun tó wà ní ìṣiṣẹ́ gangan.
 - Àwọn ìdánwò ń bo kíkà abìlẹ̀ + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, ọ̀pọ̀ iṣẹ́ `blk-*` fún àṣẹ bash kan, àwọn orúkọ ìrọ̀rùn ìpìlẹ̀, àwọn ìkà tó tún ṣe tó ń ṣe àyẹ̀wò ìwọ̀n, àwọn ìjíròrò tí ṣì ṣí, àwọn ìjíròrò tí a tún bẹ̀rẹ̀, àti ìtúmọ̀ iye àwọn àṣàyàn.
 

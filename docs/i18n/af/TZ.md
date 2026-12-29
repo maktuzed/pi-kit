@@ -153,7 +153,7 @@ v2-hulpmiddels het op kwaliteit gewen teen effektief gelyke tokengeld; produksie
 
 ### Metingsbetroubaarheid
 - `bench/tb/run.mjs`: stoor JSON na elke taak, ondersteun `--resume` en `--repeats N`; `compare.mjs` druk takgetal uit `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` sluit oop sessies in (geen `session_shutdown` nie) met `open: true`; `session_start` meld `promptTokens` sodat oop verslae dit wys; `roi/report.mjs` merk oop sessies met `*`.
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` sluit oop sessies in (geen `session_shutdown` nie) met `open: true`; `session_start` meld `promptTokens` sodat oop verslae dit wys; `roi/report.ts` merk oop sessies met `*`.
 - Dokumentasie: uitbreidings-/vaardigheidtellings opgedateer na 5/4 en `blk-toolkit`-toetse na 26 in README, al die vertalings, `package.json`.
 
 ## 8. Herhaalde A/B (geldige instruksie-ontleder)
@@ -201,8 +201,8 @@ Slaag per taak (basislyn teenoor blk): `dna-insert` 0/2 teenoor 2/2, `log-summar
 - `roi/index.ts` verfris `promptTokens` op `message_end` vanaf `ctx.getSystemPrompt()` na uitbreidingshake, sodat doelmatige sessies die effektiewe prompt rapporteer eerder as die voor-haak-basisprompt (~1114). Die nuutste `promptTokens` wen in `summarizeRoiLog`.
 
 ### ROI-gereedskapstoekenning
-- `roi/index.ts` teken `toolName` per gereedskapoproep aan, tel `blk-*`/`blk-toolkit.sh`-gebruik vanaf bash-opdragte (`blkCounts`), en tel herhaalde lesings as `wastedReads` saam met inheemse `read`. Die `blk-*`-ontleder word gedeel met `compaction-plus` (`lib/blk-command.ts`); paaie word gekanoniseer teenoor `cwd` en herhaalde lesings is reeks-bewus ('n `blk-read --offset` buite 'n voorheen gelese reeks word nie as vermorsd beskou nie).
-- `roi/report.mjs` druk per-sessie en TOTAAL-gereedskapmengsel (`tools: bash:3 | blk: read:2 grep:1`).
+- `roi/index.ts` teken `toolName` per gereedskapoproep aan, tel `blk-*`/`blk-toolkit.sh`-gebruik vanaf bash-opdragte (`blkCounts`), en tel herhaalde lesings as `wastedReads` saam met inheemse `read`. Die `blk-*`-ontleder word gedeel met `compaction-plus` (`shared/blk-command.ts`); paaie word gekanoniseer teenoor `cwd` en herhaalde lesings is reeks-bewus ('n `blk-read --offset` buite 'n voorheen gelese reeks word nie as vermorsd beskou nie).
+- `roi/report.ts` druk per-sessie en TOTAAL-gereedskapmengsel (`tools: bash:3 | blk: read:2 grep:1`).
 - `summarizeRoiLog` hanteer prosesherbeginne wat dieselfde sessielêer heropen: net die laaste lewensiklusgebeurtenis bepaal `open`, en 'n ou middel-in-die-lêer `session_shutdown` oorskryf nie meer die nuwer effektiewe `promptTokens` nie.
 - Toetse dek inheemse read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, veelvuldige `blk-*`-bewerkings per bash-opdrag, kanoniese aliasse, reeks-bewuste herhalingen, oop sessies, herbegin sessies, en vlagwaarde-ontleding.
 

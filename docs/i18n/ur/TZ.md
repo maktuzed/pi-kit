@@ -153,7 +153,7 @@ v2 یوٹیلیٹیز نے عملی طور پر برابر ٹوکن لاگت پ�
 
 ### پیمائش کی قابلِ اعتمادی
 - `bench/tb/run.mjs`: ہر ٹاسک کے بعد JSON محفوظ کرتا ہے، `--resume` اور `--repeats N` کی حمایت کرتا ہے؛ `compare.mjs` `summary.tasks` سے ٹاسک کی تعداد ظاہر کرتا ہے۔
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` کھلے سیشنز (بغیر `session_shutdown`) کو `open: true` کے ساتھ شامل کرتا ہے؛ `session_start` `promptTokens` لاگ کرتا ہے تاکہ کھلی رپورٹس میں یہ نظر آئے؛ `roi/report.mjs` کھلے سیشنز کو `*` سے نشان زد کرتا ہے۔
+- `roi`: `summarizeRoiLog(text, fallbackSession?)` کھلے سیشنز (بغیر `session_shutdown`) کو `open: true` کے ساتھ شامل کرتا ہے؛ `session_start` `promptTokens` لاگ کرتا ہے تاکہ کھلی رپورٹس میں یہ نظر آئے؛ `roi/report.ts` کھلے سیشنز کو `*` سے نشان زد کرتا ہے۔
 - دستاویزات: README، تمام تراجم، اور `package.json` میں extensions/skills کی گنتی 5/4 اور `blk-toolkit` ٹیسٹوں کی گنتی 26 تک اپ ڈیٹ کی گئی۔
 
 ## 8. بار بار A/B (درست انسٹرکشن پارسر)
@@ -201,8 +201,8 @@ v2 یوٹیلیٹیز نے عملی طور پر برابر ٹوکن لاگت پ�
 - `roi/index.ts` ایکسٹینشن ہکس کے بعد `message_end` پر `ctx.getSystemPrompt()` سے `promptTokens` تازہ کرتا ہے، لہٰذا ہلکے سیشنز ہک سے پہلے کے بنیادی پرامپٹ (~1114) کے بجائے مؤثر پرامپٹ رپورٹ کرتے ہیں۔ `summarizeRoiLog` میں تازہ ترین `promptTokens` غالب ہوتا ہے۔
 
 ### ROI ٹول انتساب
-- `roi/index.ts` ہر ٹول کال کے لیے `toolName` ریکارڈ کرتا ہے، bash کمانڈز سے `blk-*`/`blk-toolkit.sh` کا استعمال گنتا ہے (`blkCounts`)، اور مقامی `read` کے ساتھ ساتھ بار بار کی ریڈز کو `wastedReads` کے طور پر بھی گنتا ہے۔ `blk-*` پارسر `compaction-plus` (`lib/blk-command.ts`) کے ساتھ مشترک ہے؛ راستوں کو `cwd` کے مقابل کینونیکل کیا جاتا ہے اور بار بار کی ریڈز رینج سے آگاہ ہوتی ہیں (پہلے پڑھی گئی رینج سے باہر `blk-read --offset` ضائع نہیں ہوتا)۔
-- `roi/report.mjs` فی سیشن اور TOTAL ٹول مکس پرنٹ کرتا ہے (`tools: bash:3 | blk: read:2 grep:1`)۔
+- `roi/index.ts` ہر ٹول کال کے لیے `toolName` ریکارڈ کرتا ہے، bash کمانڈز سے `blk-*`/`blk-toolkit.sh` کا استعمال گنتا ہے (`blkCounts`)، اور مقامی `read` کے ساتھ ساتھ بار بار کی ریڈز کو `wastedReads` کے طور پر بھی گنتا ہے۔ `blk-*` پارسر `compaction-plus` (`shared/blk-command.ts`) کے ساتھ مشترک ہے؛ راستوں کو `cwd` کے مقابل کینونیکل کیا جاتا ہے اور بار بار کی ریڈز رینج سے آگاہ ہوتی ہیں (پہلے پڑھی گئی رینج سے باہر `blk-read --offset` ضائع نہیں ہوتا)۔
+- `roi/report.ts` فی سیشن اور TOTAL ٹول مکس پرنٹ کرتا ہے (`tools: bash:3 | blk: read:2 grep:1`)۔
 - `summarizeRoiLog` ان پروسیس ری اسٹارٹس کو سنبھالتا ہے جو اسی سیشن فائل کو دوبارہ کھولتے ہیں: `open` کا تعین صرف آخری لائف سائیکل ایونٹ کرتا ہے، اور فائل کے درمیان میں موجود پرانا `session_shutdown` اب نئے مؤثر `promptTokens` کو اوور رائیڈ نہیں کرتا۔
 - ٹیسٹ مقامی read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`، فی bash کمانڈ متعدد `blk-*` آپریشنز، کینونیکل عرفی نام، رینج سے آگاہ تکرار، کھلے سیشنز، دوبارہ شروع ہونے والے سیشنز، اور فلیگ ویلیو پارسنگ کا احاطہ کرتے ہیں۔
 

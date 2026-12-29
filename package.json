@@ -33,7 +33,7 @@
     "check:types": "tsc --noEmit",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "bench": "node bench/run.mjs",
-    "roi": "node roi/report.mjs",
+    "roi": "node --experimental-strip-types roi/report.ts",
     "check:style": "node scripts/check-style.mjs"
   },
   "devDependencies": {

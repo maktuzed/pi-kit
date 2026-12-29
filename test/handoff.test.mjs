@@ -85,6 +85,24 @@ function baseCtx(overrides = {}) {
 	assert.equal(ctx.state.aborts, 0);
 }
 
+// ProviderHeaders null suppressions flow through StreamFn options without casting.
+{
+	let seenHeaders;
+	const h = harness(handoffExtension);
+	const ctx = baseCtx({
+		modelRegistry: {
+			getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "k", headers: { "x-test": "1", "x-suppress": null } }),
+			streamSimple(_m, _c, o) {
+				seenHeaders = o.headers;
+				return { async result() { return goodResponse; } };
+			},
+		},
+	});
+	await h.commands.handoff.handler("", ctx);
+	assert.deepEqual(seenHeaders, { "x-test": "1", "x-suppress": null });
+	assert.equal(ctx.state.newSessions.length, 1);
+}
+
 // Bad path: no model -> warning, no new session.
 {
 	const h = harness(handoffExtension);

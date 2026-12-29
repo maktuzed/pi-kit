@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { statSync } from "node:fs";
 import type { ContextEditEntryDraft, ProjectedSessionEntry } from "@earendil-works/pi-coding-agent";
-import { REPLACED_OUTPUT_NOTICE, blkReadRange, coversRange, textOfContent } from "../lib/blk-command.ts";
+import { REPLACED_OUTPUT_NOTICE, blkReadRange, coversRange, textOfContent } from "../shared/blk-command.ts";
 import { canonicalPath } from "../lib/path.ts";
 import { isEnoent, isRecord } from "../lib/types.ts";
 import {

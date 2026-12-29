@@ -162,7 +162,7 @@ Blood في مرحلة ما قبل ألفا ولا يوفر توافقاً رجع
 
 ### موثوقية القياس
 - `bench/tb/run.mjs`: يحفظ JSON بعد كل مهمة، ويدعم `--resume` و`--repeats N`؛ ويطبع `compare.mjs` عدد المهام من `summary.tasks`.
-- `roi`: تتضمن الدالة `summarizeRoiLog(text, fallbackSession?)` الجلسات المفتوحة (بلا `session_shutdown`) بالقيمة `open: true`؛ وتسجّل `session_start` قيمة `promptTokens` كي تُظهرها التقارير المفتوحة؛ ويضع `roi/report.mjs` علامة `*` على الجلسات المفتوحة.
+- `roi`: تتضمن الدالة `summarizeRoiLog(text, fallbackSession?)` الجلسات المفتوحة (بلا `session_shutdown`) بالقيمة `open: true`؛ وتسجّل `session_start` قيمة `promptTokens` كي تُظهرها التقارير المفتوحة؛ ويضع `roi/report.ts` علامة `*` على الجلسات المفتوحة.
 - الوثائق: تم تحديث عدد الإضافات/المهارات إلى 5/4 واختبارات `blk-toolkit` إلى 26 في README وجميع الترجمات و`package.json`.
 
 ## 8. تكرار اختبار A/B (محلّل تعليمات صالح)
@@ -210,8 +210,8 @@ Blood في مرحلة ما قبل ألفا ولا يوفر توافقاً رجع
 - يحدّث `roi/index.ts` قيمة `promptTokens` عند `message_end` من `ctx.getSystemPrompt()` بعد خطافات الامتداد، لذا تُبلغ الجلسات المبسّطة عن الموجّه الفعّال بدلًا من الموجّه الأساسي قبل الخطاف (~1114). أحدث `promptTokens` يسود في `summarizeRoiLog`.
 
 ### إسناد أدوات ROI
-- يسجّل `roi/index.ts` قيمة `toolName` لكل استدعاء أداة، ويحصي استخدام `blk-*`/`blk-toolkit.sh` من أوامر bash (`blkCounts`)، ويحصي القراءات المتكررة بوصفها `wastedReads` إلى جانب `read` الأصلية. محلّل `blk-*` مشترك مع `compaction-plus` (`lib/blk-command.ts`)؛ وتُوحَّد المسارات مقابل `cwd`، والقراءات المتكررة تراعي النطاق (فـ `blk-read --offset` خارج نطاق قُرئ سابقًا ليس هدرًا).
-- يطبع `roi/report.mjs` مزيج الأدوات لكل جلسة وإجمالي TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
+- يسجّل `roi/index.ts` قيمة `toolName` لكل استدعاء أداة، ويحصي استخدام `blk-*`/`blk-toolkit.sh` من أوامر bash (`blkCounts`)، ويحصي القراءات المتكررة بوصفها `wastedReads` إلى جانب `read` الأصلية. محلّل `blk-*` مشترك مع `compaction-plus` (`shared/blk-command.ts`)؛ وتُوحَّد المسارات مقابل `cwd`، والقراءات المتكررة تراعي النطاق (فـ `blk-read --offset` خارج نطاق قُرئ سابقًا ليس هدرًا).
+- يطبع `roi/report.ts` مزيج الأدوات لكل جلسة وإجمالي TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
 - يتعامل `summarizeRoiLog` مع عمليات إعادة تشغيل العملية التي تعيد فتح ملف الجلسة نفسه: لا يحدد سوى آخر حدث دورة حياة قيمة `open`، ولم يعد `session_shutdown` قديم في منتصف الملف يتجاوز أحدث `promptTokens` فعّال.
 - تغطي الاختبارات `read` الأصلية + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`، وعمليات `blk-*` متعددة لكل أمر bash، والأسماء المستعارة الموحّدة، والتكرارات المراعية للنطاق، والجلسات المفتوحة، والجلسات المُعاد تشغيلها، وتحليل قيم الأعلام.
 
