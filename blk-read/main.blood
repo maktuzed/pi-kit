@@ -29,29 +29,28 @@ pub struct ReadResult {
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (i: u64 = 0, p: Option<str> = .None, offset: u64 = 1, limit: Option<u64> = .None, max_bytes: u64 = DEFAULT_MAX_BYTES, json: bool = false, literal: bool = false) {
-        if i >= n { break (p, offset, limit, max_bytes, json, literal, true) }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, offset: u64 = 1, limit: Option<u64> = .None, max_bytes: u64 = DEFAULT_MAX_BYTES, json: bool = false) {
+        if i >= n { break (p, offset, limit, max_bytes, json, true) }
         let a = args[i]
-        if !literal && a == "--" { continue(i + 1, p, offset, limit, max_bytes, json, true) }
-        if !literal && a == "--json" {
-            continue(i + 1, p, offset, limit, max_bytes, true, literal)
+        if a == "--json" {
+            continue(i + 1, p, offset, limit, max_bytes, true)
         }
-        if !literal && (a == "--offset" || a == "--limit" || a == "--max-bytes") {
-            if i + 1 >= n { break (p, offset, limit, max_bytes, json, literal, false) }
+        if a == "--offset" || a == "--limit" || a == "--max-bytes" {
+            if i + 1 >= n { break (p, offset, limit, max_bytes, json, false) }
             let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (p, offset, limit, max_bytes, json, literal, false)
+                std.Malformed | std.Overflow => break (p, offset, limit, max_bytes, json, false)
             }
-            if v == 0 { break (p, offset, limit, max_bytes, json, literal, false) }
-            if a == "--offset" { continue(i + 2, p, v, limit, max_bytes, json, literal) }
-            if a == "--limit" { continue(i + 2, p, offset, .Some(v), max_bytes, json, literal) }
-            continue(i + 2, p, offset, limit, v, json, literal)
+            if v == 0 { break (p, offset, limit, max_bytes, json, false) }
+            if a == "--offset" { continue(i + 2, p, v, limit, max_bytes, json) }
+            if a == "--limit" { continue(i + 2, p, offset, .Some(v), max_bytes, json) }
+            continue(i + 2, p, offset, limit, v, json)
         }
-        if !literal && a.starts_with("--") { break (p, offset, limit, max_bytes, json, literal, false) }
-        if p is .Some(_) { break (p, offset, limit, max_bytes, json, literal, false) }
-        continue(i + 1, .Some(a.clone()), offset, limit, max_bytes, json, literal)
+        if a.starts_with("--") { break (p, offset, limit, max_bytes, json, false) }
+        if p is .Some(_) { break (p, offset, limit, max_bytes, json, false) }
+        continue(i + 1, .Some(a.clone()), offset, limit, max_bytes, json)
     }
     match parsed {
-        (.Some(fp), off, lim, mb, js, _, true) => .Some(Args { path: fp, offset: off, limit: lim, max_bytes: mb, json: js }),
+        (.Some(fp), off, lim, mb, js, true) => .Some(Args { path: fp, offset: off, limit: lim, max_bytes: mb, json: js }),
         _ => .None,
     }
 }
@@ -250,13 +249,6 @@ test "rejects bad flags" {
     assert parse_args(["/tmp/x.txt", "--offset", "0"]) is .None
     assert parse_args(["/tmp/x.txt", "--bogus"]) is .None
     assert parse_args([]) is .None
-}
-
-test "accepts end-of-options marker" {
-    let a = parse_args(["--", "-x.txt"])
-    assert a is .Some(v) && v.path == "-x.txt"
-    let b = parse_args(["--", "--json"])
-    assert b is .Some(v) && v.path == "--json" && !v.json
 }
 
 test "expands home" {

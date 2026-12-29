@@ -94,7 +94,7 @@ Blood este în stadiul pre-alpha, fără compatibilitate inversă înainte de 1.
   - Contract: `blk-grep <pattern> [root]`, căutare recursivă de subșir literal, `path:line:text`, omite fișierele ascunse și cele care nu sunt UTF-8; ieșire 0 = potriviri, 1 = nicio potrivire, 2 = argumente greșite / rădăcină lipsă.
   - `blood-0.0.25 test` (1 test cu MemFs + Stdio.Capture), `check`, `lint` (0 constatări), `build` trec; verificat într-un Pi separat, doar cu bash (calea greșită a fost găsită și s-a remediat blocajul fișierului binar).
 
-- `blk-toolkit` — skill de unelte care distribuie toate cele cinci binare `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 teste cu artefacte defecte introduse, 94% din liniile scriptului), `getSkills()` 0 diagnostice, verificat într-un Pi separat, doar cu bash.
+- `blk-toolkit` — skill de unelte care distribuie toate cele cinci binare `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 teste cu artefacte defecte introduse, 94% din liniile scriptului), `getSkills()` 0 diagnostice, verificat într-un Pi separat, doar cu bash.
 
 ## 6. A/B pentru profilul `blk` doar cu bash (3 sarcini Docker Terminal-Bench)
 
@@ -116,7 +116,7 @@ Pe `farm-16k/deepseek-v4.1-flash-free`, profilul bazat exclusiv pe bash este pu�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (implicit 16 KiB) + notificare de trunchiere compatibilă cu Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Expandarea `~`, protecții pentru director / binar / argumente incorecte, gestionarea exactă a noii linii finale.
-- 44 teste unitare Blood + 50 teste `blk-toolkit` cu artefacte defecte; `check`, `lint` (0 constatări), `build` trec; verificat într-un Pi separat bazat exclusiv pe bash.
+- 11 teste unitare Blood + 17 teste `blk-toolkit` cu artefacte defecte; `check`, `lint` (0 constatări), `build` trec; verificat într-un Pi separat bazat exclusiv pe bash.
 
 ### Actualizarea de producție a tuturor celor cinci utilitare (v2)
 
@@ -128,7 +128,7 @@ Pe `farm-16k/deepseek-v4.1-flash-free`, profilul bazat exclusiv pe bash este pu�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 de teste cu artefacte defecte introduse intenționat (actualizate la contractul de ieșire v2), 94% din liniile de script, 0 diagnostice. Toate `blood-0.0.25 check`/`lint`/`test`/`build` trec cu 0 constatări de lint; verificat într-un Pi separat bazat exclusiv pe bash.
+`blk-toolkit`: 25 de teste cu artefacte defecte introduse intenționat (actualizate la contractul de ieșire v2), 94% din liniile de script, 0 diagnostice. Toate `blood-0.0.25 check`/`lint`/`test`/`build` trec cu 0 constatări de lint; verificat într-un Pi separat bazat exclusiv pe bash.
 
 ## 7. A/B pentru profilul `blk` v2 pe 10 sarcini Terminal-Bench de dificultate medie-mare
 
@@ -149,12 +149,12 @@ Utilitarele v2 au câștigat la calitate, la un cost în tokeni practic egal; se
 
 ### Experimentul v3 (revenit)
 
-`blk-read` v3 (`--grep`, `--tail`) și `blk-grep` v3 (`-C/-A/-B`, `--count`) au fost testate pe aceleași 10 sarcini de dificultate medie-mare: 6/10 trecute, 597,150 tokeni (-25% față de v2), 672,552 ms (-11.8%). Costul mai mic nu a compensat regresia de calitate de la 10/10 -> 6/10; ambele utilitare au fost readuse la v2, iar `blk-toolkit` a revenit la 50 de teste.
+`blk-read` v3 (`--grep`, `--tail`) și `blk-grep` v3 (`-C/-A/-B`, `--count`) au fost testate pe aceleași 10 sarcini de dificultate medie-mare: 6/10 trecute, 597,150 tokeni (-25% față de v2), 672,552 ms (-11.8%). Costul mai mic nu a compensat regresia de calitate de la 10/10 -> 6/10; ambele utilitare au fost readuse la v2, iar `blk-toolkit` a revenit la 25 de teste.
 
 ### Fiabilitatea măsurătorilor
 - `bench/tb/run.mjs`: salvează JSON după fiecare sarcină, acceptă `--resume` și `--repeats N`; `compare.mjs` afișează numărul de sarcini din `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` include sesiunile deschise (fără `session_shutdown`) cu `open: true`; `session_start` înregistrează `promptTokens`, astfel încât rapoartele sesiunilor deschise să îl afișeze; `roi/report.mjs` marchează sesiunile deschise cu `*`.
-- Documentație: numerele pentru extensii/skill-uri au fost actualizate la 5/4, iar testele pentru `blk-toolkit` la 50 în README, în toate traducerile și în `package.json`.
+- Documentație: numerele pentru extensii/skill-uri au fost actualizate la 5/4, iar testele pentru `blk-toolkit` la 26 în README, în toate traducerile și în `package.json`.
 
 ## 8. A/B repetat (parser de instrucțiuni valid)
 > **Bug de parser de instrucțiuni rezolvat (2026-12-28):** `instructionOf` din `bench/tb/run.mjs` se oprea anterior la primul rând gol nedecalat, trunchiind 7/10 instrucțiuni ale sarcinilor (`regex-log` pierdea `Save your regex in /app/regex.txt`; `classifier-debug` primea 68 din 7531 caractere). Toate cifrele marcate „invalid” au fost măsurate înainte de această remediere. O singură rulare 1×10 după remediere a dat baseline **9/10**, blk **9/10**, lean **9/10**, toate eșuând doar la `dna-insert`. Secțiunile 6–7 au fost măsurate cu același parser trunchiat și sunt și ele invalide.

@@ -26,7 +26,7 @@ Imininingwane eyengeziwe: [`TZ.md`](TZ.md) (izinhloso nezimfuneko), [`AGENTS.md`
 | [`rdd`](../../../rdd/SKILL.md) | isakhono | Ukuthuthukisa okuqhutshwa umphumela: imephu yomphumela, imisebenzi, izimo, isilawuli se-`todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | isakhono | I-diff ephelele encane ngaphandle kwezokwenza izinto ezinyewze (izabstralizani ezingadingekile). |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | isakhono, incwadi yokuqondisa | Indlela yokubhala amakhono e-Pi: ≥90% imibhalo yamathuluzi, 0% yezindlela zokwenza. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | isakhono, ithuluzi | Isihlukanisi se-`blk-*` nokuqinisekiswa kwemiphangela kanye namakhowudi ophumayo; ama-50 ukuhlolwa. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | isakhono, ithuluzi | Isihlukanisi se-`blk-*` nokuqinisekiswa kwemiphangela kanye namakhowudi ophumayo; ama-26 ukuhlolwa. |
 | [`blood`](../../../blood/SKILL.md) | isakhono, itokhoelwa (isokumpondo) | Ulimi lwe-Blood 0.0.26, amaphakheji, amaphutha namangaliso; `references/` ne-`examples/`. |
 
 ## Ukufakwa

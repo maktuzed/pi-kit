@@ -26,7 +26,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development— ရလဒ်မြေပုံ, လုပ်ငန်းများ, ဖြစ်နိုင်ချေအခြေအနေများ, `todo.py` နာယက်ဇယား tracker။ |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | မလိုအပ်သော abstraction များမပါဘဲ အနည်းဆုံး ပြီးပြည့်စုံသော diff။ |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, လက်စွဲစာအုပ် | Pi skills များ ဘယ်လိုရေးရမည်နည်း— ကိရိယာများအတွက် script ≥90%, ချက်ပြုတ်နည်းအတွက် 0%။ |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, ကိရိယာ | argument အတည်ပြုချက်နှင့် exit codes များဖြင့် `blk-*` အတွက် dispatcher; စမ်းသပ်မှု 50 ခု။ |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, ကိရိယာ | argument အတည်ပြုချက်နှင့် exit codes များဖြင့် `blk-*` အတွက် dispatcher; စမ်းသပ်မှု 26 ခု။ |
 | [`blood`](../../../blood/SKILL.md) | skill, ကိုးကားချက် | Blood 0.0.26 ဘာသာစကား, packages, အမှားများနှင့် က Trap များ; `references/` နှင့် `examples/`။ |
 
 ## တပ်ဆင်ခြင်း

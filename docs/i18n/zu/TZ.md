@@ -97,7 +97,7 @@ I-Blood isepre-alpha futhi ayinalo ukuhambisana nobuchwepheshe obudala ngaphambi
   - Isivumelwano: `blk-grep <pattern> [root]`, ukusesha okuphindayo kwe-substring enjalo, `path:line:text`, igqoka amafayela afihliwe nawungewona e-UTF-8; exit 0 = okufanayo, 1 = ayikho okufanayo, 2 = ama-args amabi / i-root alikho.
   - `blood-0.0.25 test` (isivivinyo esingu-1 nge-MemFs + Stdio.Capture), `check`, `lint` (0 okufunyenwe), `build` ziyapasa; iqinisekisiwe kwi-Pi ye-bash kuphela eyahlukile (bad-path itholwe futhi kugcinwe ukonakala kwe-binary-file).
 
-- `blk-toolkit` — i-skill yethuluzi ethumela zonke izi-binary ezi-hlanu ze-`blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (izivivinyo ezi-50 ze-artifact ezimbi ezifakwe, imigqa yama-script engu-94%), `getSkills()` 0 izinkinga, iqinisekisiwe kwi-Pi ye-bash kuphela eyahlukile.
+- `blk-toolkit` — i-skill yethuluzi ethumela zonke izi-binary ezi-hlanu ze-`blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (izivivinyo ezi-17 ze-artifact ezimbi ezifakwe, imigqa yama-script engu-94%), `getSkills()` 0 izinkinga, iqinisekisiwe kwi-Pi ye-bash kuphela eyahlukile.
 
 ## 6. I-A/B ye-profile ye-bash kuphela ye-`blk` (imisebenzi emi-3 ye-Terminal-Bench Docker)
 
@@ -119,7 +119,7 @@ Ku-`farm-16k/deepseek-v4.1-flash-free` iphrofayela esebenzisa i-bash kuphela ine
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (okuzenzakalelayo 16 KiB) + isaziso sokunqamula esivumelana ne-Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Ukwandisa i-`~`, amavikela edayisekithri / ye-binary / yezimpahla ezingalungile, nokuphathwa okunembile kokuqhamuka komugqa okukhonkosiwe.
-- 44 izivivinyo ze-Blood unit + 50 izivivinyo ze-`blk-toolkit` bad-artifact; `check`, `lint` (0 izithokoziso), `build` ziphumelela; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.
+- 11 izivivinyo ze-Blood unit + 17 izivivinyo ze-`blk-toolkit` bad-artifact; `check`, `lint` (0 izithokoziso), `build` ziphumelela; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.
 
 ### Ukwenyuka kwamathuluzi amahlanu e-production (v2)
 
@@ -131,7 +131,7 @@ Ku-`farm-16k/deepseek-v4.1-flash-free` iphrofayela esebenzisa i-bash kuphela ine
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, izivivinyo ezi-4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, izivivinyo ezi-5 |
 
-`blk-toolkit`: izivivinyo ezingama-50 zezigigaba zika-bad-artifact ezifakwe (zibuyekezwe kuqobo lwesivumelwano sokuphuma se-v2), imigqa yama-script engama-94%, 0 izinzwa. Konke `blood-0.0.25 check`/`lint`/`test`/`build` kuphumelela nge-0 izithokoziso ze-lint; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.
+`blk-toolkit`: izivivinyo ezingama-25 zezigigaba zika-bad-artifact ezifakwe (zibuyekezwe kuqobo lwesivumelwano sokuphuma se-v2), imigqa yama-script engama-94%, 0 izinzwa. Konke `blood-0.0.25 check`/`lint`/`test`/`build` kuphumelela nge-0 izithokoziso ze-lint; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.
 
 ## 7. A/B yephrofayela ye-v2 `blk` ezindleleni eziyi-10 zika-Terminal-Bench ezilukhuni okancane
 
@@ -152,12 +152,12 @@ Izithombe ze-v2 zawina ngozunjani ezindleleni eziphathelene nezindleko zamatokhe
 
 ### Isivivinyo se-v3 (sibuyiselwe emuva)
 
-I-`blk-read` v3 (`--grep`, `--tail`) ne-`blk-grep` v3 (`-C/-A/-B`, `--count`) zivivinywe ezindleleni ezingama-10 ezilukhuni okancane: ukuphumelela oku-6/10, amatokheni angu-597,150 (-25% vs v2), 672,552 ms (-11.8%). Izindleko eziphansi azizange zifihle ukuhlupheka kwezunjani koku-10/10 -> 6/10; zombili izithombe zibuyiselwa ku-v2, `blk-toolkit` ibuyela kuzivivinyo ezingama-50.
+I-`blk-read` v3 (`--grep`, `--tail`) ne-`blk-grep` v3 (`-C/-A/-B`, `--count`) zivivinywe ezindleleni ezingama-10 ezilukhuni okancane: ukuphumelela oku-6/10, amatokheni angu-597,150 (-25% vs v2), 672,552 ms (-11.8%). Izindleko eziphansi azizange zifihle ukuhlupheka kwezunjani koku-10/10 -> 6/10; zombili izithombe zibuyiselwa ku-v2, `blk-toolkit` ibuyela kuzivivinyo ezingama-25.
 
 ### Ukwethembeka kokulinganisa
 - `bench/tb/run.mjs`: igcina i-JSON emva kwesindla ngasinye, inikela i-`--resume` ne-`--repeats N`; i-`compare.mjs` ishicilela isibalo sendaba ku-`summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` ifaka izikhandla eziwuliweyo (azikho `session_shutdown`) nge-`open: true`; i-`session_start` iloga i-`promptTokens` ukuze imibiko ewuliweyo iyibonise; i-`roi/report.mjs` imakha izikhandla eziwuliweyo nge-`*`.
-- I-Docs: izibalo ze-extensions/skills zibuyekezwa ku-5/4 nezivivinyo ze-`blk-toolkit` ku-50 kulo README, zonke izihumushi, i-`package.json`.
+- I-Docs: izibalo ze-extensions/skills zibuyekezwa ku-5/4 nezivivinyo ze-`blk-toolkit` ku-26 kulo README, zonke izihumushi, i-`package.json`.
 
 ## 8. I-A/B ephindwayo (isiphenyo somyalo esivumilekayo)
 > **Iphutha le-instruction-parser lilungisiwe (2026-12-28):** `instructionOf` ku-`bench/tb/run.mjs` ngaphambilini yayima emgqeni wokuqala ongenalutho ongenakho ukuhlehliswa, inqamula imiyalelo yemisebenzi engu-7/10 (`regex-log` yalahlekelwa u-`Save your regex in /app/regex.txt`; `classifier-debug` yathola izinhlamvu ezingu-68 kwezingu-7531). Zonke izinombolo ezibhalwe ukuthi "invalid" zalinganiswa ngaphambi kwalokhu kulungiswa. Ukuqaliswa okukodwa okungu-1×10 ngemva kokulungiswa kwanikeza i-baseline **9/10**, blk **9/10**, lean **9/10**, konke kwehluleka kuphela ku-`dna-insert`. Izigaba 6–7 nazo zalinganiswa nge-parser efanayo enqanyuliwe futhi azivumelekile nazo.

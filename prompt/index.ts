@@ -20,8 +20,8 @@ import {
  *   lean `blk-*` contract replaces tools/rules/docs and skips the skill list;
  *   `read` is reserved for image files so pasted images keep working.
  * - resources_discover registers a one-line `pi` skill whose SKILL.md lives in
- *   `<agentDir>/cache/prompt/SKILL.md` by default (outside git checkouts; override
- *   with `PI_PROMPT_CACHE_DIR`), and is written only when content changes.
+ *   <agentDir>/cache/prompt/SKILL.md (outside git checkouts) and is written only
+ *   when content changes.
  */
 const RULES = [
   "Verify done with observed output; never pass off stubs or hidden errors as done.",
@@ -109,8 +109,7 @@ export default function prompt(pi: ExtensionAPI): void {
   });
 
   pi.on("resources_discover", () => {
-    const cacheDir = (process.env.PI_PROMPT_CACHE_DIR ?? "").trim() || join(getAgentDir(), "cache", "prompt");
-    const skillFile = join(cacheDir, "SKILL.md");
+    const skillFile = join(getAgentDir(), "cache", "prompt", "SKILL.md");
     const content = renderSkill();
     try {
       if (readFileSync(skillFile, "utf8") === content) return { skillPaths: [skillFile] };

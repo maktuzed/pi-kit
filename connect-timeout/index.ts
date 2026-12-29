@@ -37,7 +37,6 @@ function loadUndici(): any {
 export default function connectTimeout(pi: ExtensionAPI): void {
 	const undici = loadUndici();
 	if (!undici) return;
-	const originalDispatcher = undici.getGlobalDispatcher();
 	const piHttp = import(pathToFileURL(
 		join(getPackageDir(), "dist", "core", "http-dispatcher.js"),
 	).href);
@@ -72,7 +71,4 @@ export default function connectTimeout(pi: ExtensionAPI): void {
 
 	pi.on("session_start", apply);
 	pi.on("turn_start", apply);
-	pi.on("session_shutdown", () => {
-		if (agent && undici.getGlobalDispatcher() === agent) undici.setGlobalDispatcher(originalDispatcher);
-	});
 }

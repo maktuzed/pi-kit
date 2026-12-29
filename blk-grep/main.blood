@@ -27,34 +27,33 @@ pub struct GrepResult {
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, ic: bool = false, lo: bool = false, ln: bool = false, js: bool = false, mc: Option<u64> = .None, hid: bool = false, literal: bool = false) {
-        if i >= n { break (pattern, root, ic, lo, ln, js, mc, hid, literal, true) }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, ic: bool = false, lo: bool = false, ln: bool = false, js: bool = false, mc: Option<u64> = .None, hid: bool = false) {
+        if i >= n { break (pattern, root, ic, lo, ln, js, mc, hid, true) }
         let a = args[i]
-        if !literal && a == "--" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, hid, true) }
-        if !literal && a == "-i" { continue(i + 1, pattern, root, true, lo, ln, js, mc, hid, literal) }
-        if !literal && a == "-l" { continue(i + 1, pattern, root, ic, true, ln, js, mc, hid, literal) }
-        if !literal && a == "-n" { continue(i + 1, pattern, root, ic, lo, true, js, mc, hid, literal) }
-        if !literal && a == "--json" { continue(i + 1, pattern, root, ic, lo, ln, true, mc, hid, literal) }
-        if !literal && a == "--hidden" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, true, literal) }
-        if !literal && a == "--max-count" {
-            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, literal, false) }
+        if a == "-i" { continue(i + 1, pattern, root, true, lo, ln, js, mc, hid) }
+        if a == "-l" { continue(i + 1, pattern, root, ic, true, ln, js, mc, hid) }
+        if a == "-n" { continue(i + 1, pattern, root, ic, lo, true, js, mc, hid) }
+        if a == "--json" { continue(i + 1, pattern, root, ic, lo, ln, true, mc, hid) }
+        if a == "--hidden" { continue(i + 1, pattern, root, ic, lo, ln, js, mc, true) }
+        if a == "--max-count" {
+            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
             let v = std.num.parse_u64(args[i + 1]) catch {
-                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, literal, false)
+                std.Malformed | std.Overflow => break (pattern, root, ic, lo, ln, js, mc, hid, false)
             }
-            if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, literal, false) }
-            continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid, literal)
+            if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
+            continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid)
         }
-        if !literal && a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, literal, false) }
+        if a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
         match pattern {
-            .None => continue(i + 1, .Some(a.clone()), root, ic, lo, ln, js, mc, hid, literal),
+            .None => continue(i + 1, .Some(a.clone()), root, ic, lo, ln, js, mc, hid),
             .Some(_) => match root {
-                .None => continue(i + 1, pattern, .Some(a.clone()), ic, lo, ln, js, mc, hid, literal),
-                .Some(_) => break (pattern, root, ic, lo, ln, js, mc, hid, literal, false),
+                .None => continue(i + 1, pattern, .Some(a.clone()), ic, lo, ln, js, mc, hid),
+                .Some(_) => break (pattern, root, ic, lo, ln, js, mc, hid, false),
             },
         }
     }
     match parsed {
-        (.Some(p), r, ic, lo, ln, js, mc, hid, _, true) => .Some(Args {
+        (.Some(p), r, ic, lo, ln, js, mc, hid, true) => .Some(Args {
             pattern: p, root: match r { .Some(x) => x, .None => "." },
             ignore_case: ic, files_only: lo, line_numbers: ln, json: js,
             max_count: mc, hidden: hid,
@@ -204,9 +203,4 @@ test "json result shape" {
 
 test "expands home" {
     assert expand_home("~/x", .Some("/home/u")) == "/home/u/x"
-}
-
-test "accepts end-of-options marker" {
-    let a = parse_args(["--", "-pat", "/tmp"])
-    assert a is .Some(v) && v.pattern == "-pat" && v.root == "/tmp"
 }

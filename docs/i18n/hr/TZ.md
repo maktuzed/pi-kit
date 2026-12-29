@@ -94,7 +94,7 @@ Blood je u pre-alpha fazi bez povratne kompatibilnosti prije verzije 1.0. Fiksir
   - Ugovor: `blk-grep <pattern> [root]`, rekurzivno pretraživanje doslovnog podniza, `path:line:text`, preskače skrivene i datoteke koje nisu UTF-8; izlazni kod 0 = podudaranja, 1 = bez podudaranja, 2 = neispravni argumenti / korijen ne postoji.
   - `blood-0.0.25 test` (1 test s MemFs + Stdio.Capture), `check`, `lint` (0 nalaza), `build` prolaze; provjereno u zasebnom Pi s isključivo bashom (pronađena i ispravljena neispravna putanja te ispravljen pad na binarnoj datoteci).
 
-- `blk-toolkit` — vještina alata koja usmjerava svih pet `blk-*` binarnih programa; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 namjerno ubačenih testova loših artefakata, 94% redaka skripte), `getSkills()` 0 dijagnostika, provjereno u zasebnom Pi s isključivo bashom.
+- `blk-toolkit` — vještina alata koja usmjerava svih pet `blk-*` binarnih programa; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 namjerno ubačenih testova loših artefakata, 94% redaka skripte), `getSkills()` 0 dijagnostika, provjereno u zasebnom Pi s isključivo bashom.
 
 ## 6. A/B usporedba profila `blk` s isključivo bashom (3 Terminal-Bench Docker zadatka)
 
@@ -116,7 +116,7 @@ Na `farm-16k/deepseek-v4.1-flash-free` profil samo s bashom nešto je točniji, 
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (zadano 16 KiB) + Pi-kompatibilna obavijest o skraćivanju `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - proširenje `~`, zaštite za direktorije / binarne datoteke / pogrešne argumente, točno rukovanje završnim znakom novog retka.
-- 44 Blood jediničnih testova + 50 `blk-toolkit` testova loših artefakata; `check`, `lint` (0 nalaza), `build` prolaze; provjereno u odvojenom Pi koji koristi samo bash.
+- 11 Blood jediničnih testova + 17 `blk-toolkit` testova loših artefakata; `check`, `lint` (0 nalaza), `build` prolaze; provjereno u odvojenom Pi koji koristi samo bash.
 
 ### Produkcijska nadogradnja svih pet uslužnih programa (v2)
 
@@ -128,7 +128,7 @@ Na `farm-16k/deepseek-v4.1-flash-free` profil samo s bashom nešto je točniji, 
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testa |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testova |
 
-`blk-toolkit`: 50 namjerno umetnutih testova loših artefakata (ažurirano na ugovor izlaznih kodova v2), 94% redaka skripte, 0 dijagnostika. Svi `blood-0.0.25 check`/`lint`/`test`/`build` prolaze s 0 lint nalaza; provjereno u odvojenom Pi koji koristi samo bash.
+`blk-toolkit`: 25 namjerno umetnutih testova loših artefakata (ažurirano na ugovor izlaznih kodova v2), 94% redaka skripte, 0 dijagnostika. Svi `blood-0.0.25 check`/`lint`/`test`/`build` prolaze s 0 lint nalaza; provjereno u odvojenom Pi koji koristi samo bash.
 
 ## 7. A/B test profila v2 `blk` na 10 srednje teških zadataka Terminal-Bench
 
@@ -149,12 +149,12 @@ Uslužni programi v2 pobijedili su kvalitetom uz praktički jednake troškove to
 
 ### Eksperiment v3 (vraćen)
 
-`blk-read` v3 (`--grep`, `--tail`) i `blk-grep` v3 (`-C/-A/-B`, `--count`) testirani su na istih 10 srednje teških zadataka: 6/10 prolaznosti, 597,150 tokena (-25% u odnosu na v2), 672,552 ms (-11.8%). Niži trošak nije nadoknadio pogoršanje kvalitete s 10/10 na 6/10; oba uslužna programa vraćena su na v2, a `blk-toolkit` natrag na 50 testova.
+`blk-read` v3 (`--grep`, `--tail`) i `blk-grep` v3 (`-C/-A/-B`, `--count`) testirani su na istih 10 srednje teških zadataka: 6/10 prolaznosti, 597,150 tokena (-25% u odnosu na v2), 672,552 ms (-11.8%). Niži trošak nije nadoknadio pogoršanje kvalitete s 10/10 na 6/10; oba uslužna programa vraćena su na v2, a `blk-toolkit` natrag na 25 testova.
 
 ### Pouzdanost mjerenja
 - `bench/tb/run.mjs`: sprema JSON nakon svakog zadatka, podržava `--resume` i `--repeats N`; `compare.mjs` ispisuje broj zadataka iz `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` uključuje otvorene sesije (bez `session_shutdown`) s `open: true`; `session_start` bilježi `promptTokens` kako bi ga otvoreni izvještaji prikazivali; `roi/report.mjs` označava otvorene sesije s `*`.
-- Dokumentacija: brojevi proširenja/vještina ažurirani na 5/4, a testovi `blk-toolkit` na 50 u README-u, svim prijevodima i `package.json`.
+- Dokumentacija: brojevi proširenja/vještina ažurirani na 5/4, a testovi `blk-toolkit` na 26 u README-u, svim prijevodima i `package.json`.
 
 ## 8. Ponovljeni A/B (ispravan parser uputa)
 > **Ispravljen bug u parseru instrukcija (2026-12-28):** `instructionOf` u `bench/tb/run.mjs` ranije se zaustavljao na prvom praznom retku bez uvlačenja, odrezujući 7/10 instrukcija zadataka (`regex-log` je izgubio `Save your regex in /app/regex.txt`; `classifier-debug` je primio 68 od 7531 znakova). Svi brojevi označeni kao "invalid" izmjereni su prije ovog ispravka. Jedno pojedinačno izvođenje 1×10 nakon ispravka dalo je baseline **9/10**, blk **9/10**, lean **9/10**, pri čemu su svi neuspjeli samo na `dna-insert`. Odjeljci 6–7 izmjereni su istim parserom koji je odrezivao instrukcije i također su nevažeći.

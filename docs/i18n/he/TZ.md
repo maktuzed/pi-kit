@@ -94,7 +94,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
   - חוזה: `blk-grep <pattern> [root]`, חיפוש רקורסיבי של תת-מחרוזת מילולית, `path:line:text`, מדלג על קבצים מוסתרים ושאינם UTF-8; יציאה 0 = נמצאו התאמות, 1 = אין התאמות, 2 = ארגומנטים שגויים / שורש חסר.
   - `blood-0.0.25 test` (בדיקה אחת עם MemFs + Stdio.Capture), `check`, `lint` (0 ממצאים), `build` עוברים; אומת ב-Pi נפרד עם bash בלבד (אותר נתיב שגוי ותוקן קראש בקובץ בינארי).
 
-- `blk-toolkit` — סקיל כלי שמפעיל את כל חמשת הבינאריים `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 בדיקות ארטיפקטים פגומים שנשתלו, 94% משורות הסקריפט), `getSkills()` 0 אבחונים, אומת ב-Pi נפרד עם bash בלבד.
+- `blk-toolkit` — סקיל כלי שמפעיל את כל חמשת הבינאריים `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 בדיקות ארטיפקטים פגומים שנשתלו, 94% משורות הסקריפט), `getSkills()` 0 אבחונים, אומת ב-Pi נפרד עם bash בלבד.
 
 ## 6. השוואת A/B של פרופיל `blk` עם bash בלבד (3 משימות Docker של Terminal-Bench)
 
@@ -116,7 +116,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ברירת מחדל 16 KiB) + הודעת קיצור תואמת Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - הרחבת `~`, הגנות מפני תיקייה / קובץ בינארי / ארגומנט שגוי, טיפול מדויק בשורה חדשה בסוף.
-- 44 בדיקות יחידה של Blood + 50 בדיקות ארטיפקטים פגומים של `blk-toolkit`; `check`, `lint` (0 ממצאים), `build` עוברים; אומת ב-Pi נפרד במצב bash-only.
+- 11 בדיקות יחידה של Blood + 17 בדיקות ארטיפקטים פגומים של `blk-toolkit`; `check`, `lint` (0 ממצאים), `build` עוברים; אומת ב-Pi נפרד במצב bash-only.
 
 ### שדרוג פרודקשן של כל חמשת הכלים (v2)
 
@@ -128,7 +128,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 בדיקות ארטיפקטים פגומים שהושתלו (עודכנו לחוזה היציאה של v2), 94% שורות סקריפט, 0 דיאגנוסטיקות. כל `blood-0.0.25 check`/`lint`/`test`/`build` עוברים עם 0 ממצאי lint; אומת ב-Pi נפרד במצב bash-only.
+`blk-toolkit`: 25 בדיקות ארטיפקטים פגומים שהושתלו (עודכנו לחוזה היציאה של v2), 94% שורות סקריפט, 0 דיאגנוסטיקות. כל `blood-0.0.25 check`/`lint`/`test`/`build` עוברים עם 0 ממצאי lint; אומת ב-Pi נפרד במצב bash-only.
 
 ## 7. A/B של פרופיל `blk` v2 על 10 משימות Terminal-Bench בינוניות-קשות
 
@@ -149,13 +149,13 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 
 ### ניסוי v3 (בוטל)
 
-`blk-read` v3 (`--grep`, `--tail`) ו-`blk-grep` v3 (`-C/-A/-B`, `--count`) נבדקו על אותן 10 משימות בינוניות-קשות: 6/10 עוברות, 597,150 טוקנים (-25% לעומת v2), 672,552 ms (-11.8%). עלות נמוכה יותר לא פיצתה על רגרסיה באיכות מ-10/10 -> 6/10; שני הכלים הוחזרו ל-v2, ו-`blk-toolkit` חזר ל-50 בדיקות.
+`blk-read` v3 (`--grep`, `--tail`) ו-`blk-grep` v3 (`-C/-A/-B`, `--count`) נבדקו על אותן 10 משימות בינוניות-קשות: 6/10 עוברות, 597,150 טוקנים (-25% לעומת v2), 672,552 ms (-11.8%). עלות נמוכה יותר לא פיצתה על רגרסיה באיכות מ-10/10 -> 6/10; שני הכלים הוחזרו ל-v2, ו-`blk-toolkit` חזר ל-25 בדיקות.
 
 ### אמינות המדידה
 
 - `bench/tb/run.mjs`: שומר JSON אחרי כל משימה, תומך ב-`--resume` וב-`--repeats N`; `compare.mjs` מדפיס את מספר המשימות מ-`summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` כולל סשנים פתוחים (ללא `session_shutdown`) עם `open: true`; `session_start` רושם `promptTokens` ביומן כך שדוחות פתוחים מציגים אותו; `roi/report.mjs` מסמן סשנים פתוחים ב-`*`.
-- תיעוד: ספירות extensions/skills עודכנו ל-5/4 ובדיקות `blk-toolkit` ל-50 בכל README, בכל התרגומים וב-`package.json`.
+- תיעוד: ספירות extensions/skills עודכנו ל-5/4 ובדיקות `blk-toolkit` ל-26 בכל README, בכל התרגומים וב-`package.json`.
 
 ## 8. A/B חוזר (מנתח הוראות תקין)
 > **תיקון באג בפרסר ההוראות (2026-12-28):** `instructionOf` ב-`bench/tb/run.mjs` עצר בעבר בשורה הריקה הראשונה ללא הזחה, וקיצץ 7/10 מהוראות המשימות (`regex-log` איבד את `Save your regex in /app/regex.txt`; `classifier-debug` קיבל 68 מתוך 7531 תווים). כל המספרים שתויגו "לא תקפים" נמדדו לפני התיקון הזה. ריצה בודדת של 1×10 לאחר התיקון הניבה baseline **9/10**, blk **9/10**, lean **9/10**, כשכולם נכשלים רק ב-`dna-insert`. סעיפים 6–7 נמדדו עם אותו פרסר מקוצץ והם גם לא תקפים.

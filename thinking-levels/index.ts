@@ -20,7 +20,6 @@ export default function thinkingLevels(pi: ExtensionAPI): void {
 	let pending: Promise<void> | undefined;
 
 	const apply = async (_event: unknown, ctx: ExtensionContext): Promise<void> => {
-		if (/^(1|true|yes)$/i.test((process.env.PI_THINKING_LEVELS_DISABLE ?? "").trim())) return;
 		const model = ctx.model;
 		if (!model || !PROVIDERS.includes(model.provider) || model.thinkingLevelMap) return;
 		if (!cache.has(model.provider)) {

@@ -125,10 +125,9 @@ def main() -> int:
     elif args.id or args.note:
         parser.error("unexpected ID or note")
     root = args.root.resolve()
-    read_only = args.command in {"validate", "status", "next", "selfcheck"}
     fd = os.open(root, os.O_DIRECTORY)
     try:
-        fcntl.flock(fd, fcntl.LOCK_SH if read_only else fcntl.LOCK_EX)
+        fcntl.flock(fd, fcntl.LOCK_EX)
         return run(root, args)
     finally:
         os.close(fd)

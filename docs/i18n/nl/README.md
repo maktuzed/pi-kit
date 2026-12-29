@@ -26,7 +26,7 @@ Meer details: [`TZ.md`](TZ.md) (doelen en vereisten), [`AGENTS.md`](AGENTS.md) (
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: resultaatkaart, taken, scenario's, `todo.py`-tracker. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimale volledige diff zonder onnodige abstracties. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Hoe je Pi-skills schrijft: ≥90% scripts voor tools, 0% voor recepten. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher voor `blk-*` met argumentvalidatie en exitcodes; 50 tests. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher voor `blk-*` met argumentvalidatie en exitcodes; 26 tests. |
 | [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26-taal, pakketten, fouten en valkuilen; `references/` en `examples/`. |
 
 ## Installatie

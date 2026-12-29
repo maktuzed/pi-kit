@@ -94,7 +94,7 @@ Ang Blood ay pre-alpha na walang back-compat bago ang 1.0. I-pin ang bersyon ng 
   - Kontrata: `blk-grep <pattern> [root]`, recursive na literal na paghahanap ng substring, `path:line:text`, nilalaktawan ang mga hidden at non-UTF-8 na file; exit 0 = may tugma, 1 = walang tugma, 2 = maling args / nawawalang root.
   - `blood-0.0.25 test` (1 test na may MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` ay pumasa; na-verify sa hiwalay na bash-only na Pi (nahanap ang bad-path at naayos ang binary-file crash).
 
-- `blk-toolkit` — tool skill na nagdi-dispatch sa lahat ng limang `blk-*` binary; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 planted bad-artifact test, 94% script lines), `getSkills()` 0 diagnostics, na-verify sa hiwalay na bash-only na Pi.
+- `blk-toolkit` — tool skill na nagdi-dispatch sa lahat ng limang `blk-*` binary; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 planted bad-artifact test, 94% script lines), `getSkills()` 0 diagnostics, na-verify sa hiwalay na bash-only na Pi.
 
 ## 6. A/B ng bash-only na `blk` profile (3 Terminal-Bench Docker task)
 
@@ -116,7 +116,7 @@ Sa `farm-16k/deepseek-v4.1-flash-free`, ang bash-only na profile ay bahagyang ma
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default na 16 KiB) + Pi-compatible na paunawa sa truncation `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Pagpapalawak ng `~`, mga guard para sa directory / binary / bad-arg, eksaktong paghawak sa trailing-newline.
-- 44 Blood unit tests + 50 `blk-toolkit` bad-artifact tests; pumasa ang `check`, `lint` (0 findings), `build`; na-verify sa hiwalay na bash-only Pi.
+- 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; pumasa ang `check`, `lint` (0 findings), `build`; na-verify sa hiwalay na bash-only Pi.
 
 ### Upgrade sa produksiyon ng lahat ng limang utility (v2)
 
@@ -128,7 +128,7 @@ Sa `farm-16k/deepseek-v4.1-flash-free`, ang bash-only na profile ay bahagyang ma
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 na-plant na bad-artifact tests (na-update sa v2 exit contract), 94% ng mga linya ng script, 0 diagnostics. Lahat ng `blood-0.0.25 check`/`lint`/`test`/`build` ay pumasa na may 0 lint findings; na-verify sa hiwalay na bash-only Pi.
+`blk-toolkit`: 25 na-plant na bad-artifact tests (na-update sa v2 exit contract), 94% ng mga linya ng script, 0 diagnostics. Lahat ng `blood-0.0.25 check`/`lint`/`test`/`build` ay pumasa na may 0 lint findings; na-verify sa hiwalay na bash-only Pi.
 
 ## 7. A/B ng v2 `blk` profile sa 10 medium-hard na Terminal-Bench task
 
@@ -149,12 +149,12 @@ Nanalo ang mga v2 utility sa quality sa halos pantay na token cost; hindi binago
 
 ### Eksperimento sa v3 (ibinalik)
 
-Nasubok ang `blk-read` v3 (`--grep`, `--tail`) at `blk-grep` v3 (`-C/-A/-B`, `--count`) sa parehong 10 medium-hard task: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Hindi naging sapat ang mas mababang cost upang mabayaran ang 10/10 -> 6/10 na regression sa quality; ibinalik ang parehong utility sa v2, at ang `blk-toolkit` ay bumalik sa 50 tests.
+Nasubok ang `blk-read` v3 (`--grep`, `--tail`) at `blk-grep` v3 (`-C/-A/-B`, `--count`) sa parehong 10 medium-hard task: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Hindi naging sapat ang mas mababang cost upang mabayaran ang 10/10 -> 6/10 na regression sa quality; ibinalik ang parehong utility sa v2, at ang `blk-toolkit` ay bumalik sa 25 tests.
 
 ### Pagiging maaasahan ng pagsukat
 - `bench/tb/run.mjs`: nagse-save ng JSON pagkatapos ng bawat task, sumusuporta sa `--resume` at `--repeats N`; ipinapakita ng `compare.mjs` ang bilang ng task mula sa `summary.tasks`.
 - `roi`: kasama sa `summarizeRoiLog(text, fallbackSession?)` ang mga open session (walang `session_shutdown`) na may `open: true`; naglo-log ang `session_start` ng `promptTokens` kaya ipinapakita ito ng mga open report; minamarkahan ng `roi/report.mjs` ang mga open session gamit ang `*`.
-- Docs: na-update ang bilang ng extensions/skills sa 5/4 at ang `blk-toolkit` tests sa 50 sa buong README, lahat ng translation, at `package.json`.
+- Docs: na-update ang bilang ng extensions/skills sa 5/4 at ang `blk-toolkit` tests sa 26 sa buong README, lahat ng translation, at `package.json`.
 
 ## 8. Paulit-ulit na A/B (valid na instruction parser)
 > **Naayos na ang bug sa instruction-parser (2026-12-28):** Dati ay tumitigil ang `instructionOf` sa `bench/tb/run.mjs` sa unang unindentadong blangkong linya, kaya pinutol ang 7/10 na instruksyon sa gawain (nawala sa `regex-log` ang `Save your regex in /app/regex.txt`; nakatanggap ang `classifier-debug` ng 68 sa 7531 char). Lahat ng numerong may label na "invalid" ay sinukat bago ang pag-aayos na ito. Isang 1×10 run pagkatapos ng pag-aayos ang nagbigay ng baseline **9/10**, blk **9/10**, lean **9/10**, at lahat ay nabigo lamang sa `dna-insert`. Ang mga Seksyon 6–7 ay sinukat gamit ang parehong pinutol na parser at hindi rin valid.

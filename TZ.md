@@ -68,28 +68,28 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 
 - `blk-read` — Blood package `blk-read/`, compiled binary `bin/blk-read`.
   - Contract: `blk-read <path|-> [--offset N] [--limit N]`, stdout = exact selected text, stderr = diagnostics/truncation notice, exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / malformed UTF-8.
-  - `blk-read -` reads stdin; every `blk-*` accepts `--help`/`-h` on stdout with exit 0 and POSIX `--` to end option parsing (paths/patterns may start with `-`).
-  - `blood test` (14 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
+  - `blk-read -` reads stdin; every `blk-*` accepts `--help`/`-h` on stdout with exit 0.
+  - `blood test` (13 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
   - Verified in a **separate `pi -p --tools bash --no-extensions` session** (without touching the working session's tools).
 
 - `blk-edit` — Blood 0.0.25 package `blk-edit/`, compiled binary `bin/blk-edit`.
   - Contract: `blk-edit <path> --old <text> --new <text>`, exact unique replacement; exit 0 = ok, 2 = bad args / missing file / old text not found or not unique, 1 = IO / not writable / malformed UTF-8.
-  - `blood-0.0.25 test` (12 tests), `check`, `lint` (0 findings), `build` all pass.
+  - `blood-0.0.25 test` (11 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
 
 - `blk-write` — Blood 0.0.25 package `blk-write/`, compiled binary `bin/blk-write`.
   - Contract: `blk-write <path>` reads stdin verbatim and creates/overwrites the file; exit 0 = ok, 2 = bad args / missing parent / directory, 1 = IO / not writable / malformed UTF-8 error.
-  - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` all pass.
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
 
 - `blk-find` — Blood 0.0.25 package `blk-find/`, binary `bin/blk-find`.
   - Contract: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), recursive, sorted deterministic output, skips hidden; exit 0 = ok (including no matches), 2 = bad args / missing root, 1 = IO error.
-  - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
 - `blk-grep` — Blood 0.0.25 package `blk-grep/`, binary `bin/blk-grep`.
   - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, sorted paths, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root / IO error.
-  - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
-- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries through a transparent `exec` wrapper (`scripts/blk-toolkit.sh`, no duplicate validation) + `scripts/test_blk_toolkit.sh` (50 contract tests for streams, `~`, `--` end-of-options, read-only guards and exit codes); `getSkills()` 0 diagnostics, verified in separate bash-only Pi. `scripts/build-blk.sh` supports `--help` and a `BLOOD=` compiler override; CI builds and tests the Blood binaries, and release attaches a Linux x86_64 tarball; `bin/` is gitignored.
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries through a transparent `exec` wrapper (`scripts/blk-toolkit.sh`, no duplicate validation) + `scripts/test_blk_toolkit.sh` contract tests for streams, `~`, read-only guards and exit codes; `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
 
 ## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
 
@@ -112,19 +112,19 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default 16 KiB); truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]` goes to stderr, keeping stdout pure data.
 - `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling (including missing final newline and empty final line).
-- 14 Blood unit tests + 50 `blk-toolkit` contract tests; `check`, `lint` (0 findings), `build` pass; exact stream verification in `test_blk_toolkit.sh`.
+- 13 Blood unit tests + `blk-toolkit` contract tests; `check`, `lint` (0 findings), `build` pass; exact stream verification in `test_blk_toolkit.sh`.
 
 ### Production upgrade of all five utilities (v2)
 
 | Utility | Added |
 |---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), truncation notice on stderr, `~`, `--`, 14 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, writable check, `~`, `--`, 12 tests |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, `--`, 6 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, always sorted, `~`, `--`, 6 tests |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, sorted paths, `--`, 6 tests |
+| `blk-read` | `--json`, `--max-bytes` (16 KiB), truncation notice on stderr, `~`, 13 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, writable check, `~`, 11 tests |
+| `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, always sorted, `~`, 5 tests |
+| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, sorted paths, 5 tests |
 
-`blk-toolkit`: transparent `exec` dispatcher with 50 contract tests covering `--` end-of-options, stdout/stderr separation, exact bytes, `~`, dead flags and exit codes; 0 skills diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings (44 Blood unit tests total).
+`blk-toolkit`: transparent `exec` dispatcher with contract tests covering stdout/stderr separation, exact bytes, `~`, dead flags and exit codes; 0 skills diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings.
 
 ## 7. A/B of v2 `blk` profile on 10 medium-hard Terminal-Bench tasks
 
@@ -145,12 +145,12 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 
 ### v3 experiment (reverted)
 
-`blk-read` v3 (`--grep`, `--tail`) and `blk-grep` v3 (`-C/-A/-B`, `--count`) were tested on the same 10 medium-hard tasks: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lower cost did not compensate for 10/10 -> 6/10 quality regression; both utilities were reverted to v2, `blk-toolkit` back to 25 tests (now 50 contract tests).
+`blk-read` v3 (`--grep`, `--tail`) and `blk-grep` v3 (`-C/-A/-B`, `--count`) were tested on the same 10 medium-hard tasks: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lower cost did not compensate for 10/10 -> 6/10 quality regression; both utilities were reverted to v2, `blk-toolkit` back to 25 tests.
 
 ### Measurement reliability
 - `bench/tb/run.mjs`: saves JSON after every task, supports `--resume` and `--repeats N`; `compare.mjs` prints task count from `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
-- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 50 across README, translations and `package.json`.
+- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, all translations, `package.json`.
 
 ## 8. Repeated A/B (valid instruction parser)
 
@@ -206,10 +206,4 @@ Per-task pass (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-rang
 ### Read+bash lean profile and portable script paths (2026-12-28)
 - `~/.pi/agent/settings.json` keeps `defaultTools: ["read", "bash"]` so pasted images stay visible to the model. The lean contract now also applies to a declared `["read", "bash"]` set: two-tool contract, `read` only for image files, all text work through bash + `blk-*`; a hidden `read` falls back to the bash-only contract. Multi-tool sets and `customPrompt` keep the normal prompt.
 - `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` and `blk-toolkit/scripts/test_blk_toolkit.sh` resolve the repository root from `BASH_SOURCE` instead of hardcoding `/home/anonymous/Projects/pi-plugins`; `blk-toolkit` tests pass from any working directory.
- - Tests cover lean `["bash"]`, lean `["read", "bash"]`, hidden `read`, non-lean `["bash", "edit"]` and non-lean `["read"]`.
-
-### Unix audit hardening (2026-12-29)
-- CLI contracts: `blk-*` accept `--` end-of-options; `blk-toolkit/scripts/blk-toolkit.sh` stays a transparent `exec` boundary; `scripts/build-blk.sh`, `scripts/check-i18n.py`, `roi/report.mjs` and `scripts/setup-blood-025.sh` document `--help`, validate unexpected args (exit 2) and print diagnostics to stderr; `roi/report.mjs` exits 1 on an unreadable directory and `setup-blood-025.sh --dry-run` prints the plan without root or writes.
-- Hidden state made explicit: `prompt` honors `PI_PROMPT_CACHE_DIR`; `roi` honors `PI_ROI_DIR` and `PI_ROI_DISABLED=1`; `thinking-levels` honors `PI_THINKING_LEVELS_DISABLE=1`; `connect-timeout` restores the original `undici` dispatcher on `session_shutdown`; `handoff`/`compaction-plus` UI messages are English.
-- Concurrency: RDD `validate/status/next/selfcheck` take a shared `flock`; mutating commands keep an exclusive lock.
-- Toolchain hygiene: `bin/` is gitignored; CI installs pinned Blood 0.0.25 (SHA-256 verified), builds, runs 44 Blood unit tests and 50 toolkit contract tests; the release workflow publishes `blk-toolkit-linux-x86_64.tar.gz`.
+- Tests cover lean `["bash"]`, lean `["read", "bash"]`, hidden `read`, non-lean `["bash", "edit"]` and non-lean `["read"]`.

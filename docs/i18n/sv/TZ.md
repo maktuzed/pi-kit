@@ -94,7 +94,7 @@ Blood är pre-alpha utan bakåtkompatibilitet före 1.0. Lås kompilatorversione
   - Kontrakt: `blk-grep <pattern> [root]`, rekursiv sökning efter litteral delsträng, `path:line:text`, hoppar över dolda filer och icke-UTF-8-filer; utgångskod 0 = träffar, 1 = inga träffar, 2 = felaktiga argument / saknad rot.
   - `blood-0.0.25 test` (1 test med MemFs + Stdio.Capture), `check`, `lint` (0 anmärkningar), `build` godkänns; verifierat i ett separat Pi med endast bash (bad-path hittade och åtgärdade en krasch vid binärfil).
 
-- `blk-toolkit` — verktygs-skill som dirigerar alla fem `blk-*`-binärer; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 planterade tester för felaktiga artefakter, 94% av skriptraderna), `getSkills()` 0 diagnostik, verifierat i ett separat Pi med endast bash.
+- `blk-toolkit` — verktygs-skill som dirigerar alla fem `blk-*`-binärer; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 planterade tester för felaktiga artefakter, 94% av skriptraderna), `getSkills()` 0 diagnostik, verifierat i ett separat Pi med endast bash.
 
 ## 6. A/B-test av `blk`-profil med endast bash (3 Terminal-Bench Docker-uppgifter)
 
@@ -116,7 +116,7 @@ På `farm-16k/deepseek-v4.1-flash-free` är bash-only-profilen något mer korrek
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standard 16 KiB) + Pi-kompatibelt trunkeringsmeddelande `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - expansion av `~`, skydd mot kataloger / binärfiler / ogiltiga argument, exakt hantering av avslutande radbrytning.
-- 44 Blood-enhetstester + 50 `blk-toolkit`-tester för felaktiga artefakter; `check`, `lint` (0 anmärkningar), `build` passerar; verifierat i separat bash-only-Pi.
+- 11 Blood-enhetstester + 17 `blk-toolkit`-tester för felaktiga artefakter; `check`, `lint` (0 anmärkningar), `build` passerar; verifierat i separat bash-only-Pi.
 
 ### Produktionsuppgradering av alla fem verktyg (v2)
 
@@ -128,7 +128,7 @@ På `farm-16k/deepseek-v4.1-flash-free` är bash-only-profilen något mer korrek
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tester |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tester |
 
-`blk-toolkit`: 50 planterade tester för felaktiga artefakter (uppdaterade till avslutningskontraktet i v2), 94% skriptrader, 0 diagnostikmeddelanden. Alla `blood-0.0.25 check`/`lint`/`test`/`build` passerar med 0 anmärkningar från lint; verifierat i separat bash-only-Pi.
+`blk-toolkit`: 25 planterade tester för felaktiga artefakter (uppdaterade till avslutningskontraktet i v2), 94% skriptrader, 0 diagnostikmeddelanden. Alla `blood-0.0.25 check`/`lint`/`test`/`build` passerar med 0 anmärkningar från lint; verifierat i separat bash-only-Pi.
 
 ## 7. A/B-test av v2 `blk`-profil på 10 medelsvåra Terminal-Bench-uppgifter
 
@@ -149,12 +149,12 @@ v2-verktygen gav bättre kvalitet till i praktiken samma tokenkostnad; produktio
 
 ### v3-experiment (återställt)
 
-`blk-read` v3 (`--grep`, `--tail`) och `blk-grep` v3 (`-C/-A/-B`, `--count`) testades på samma 10 medelsvåra uppgifter: 6/10 godkända, 597,150 tokens (-25% mot v2), 672,552 ms (-11.8%). Lägre kostnad kompenserade inte för kvalitetsregressionen från 10/10 -> 6/10; båda verktygen återställdes till v2, `blk-toolkit` tillbaka till 50 tester.
+`blk-read` v3 (`--grep`, `--tail`) och `blk-grep` v3 (`-C/-A/-B`, `--count`) testades på samma 10 medelsvåra uppgifter: 6/10 godkända, 597,150 tokens (-25% mot v2), 672,552 ms (-11.8%). Lägre kostnad kompenserade inte för kvalitetsregressionen från 10/10 -> 6/10; båda verktygen återställdes till v2, `blk-toolkit` tillbaka till 25 tester.
 
 ### Mätningarnas tillförlitlighet
 - `bench/tb/run.mjs`: sparar JSON efter varje uppgift, stöder `--resume` och `--repeats N`; `compare.mjs` skriver ut antalet uppgifter från `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` inkluderar öppna sessioner (utan `session_shutdown`) med `open: true`; `session_start` loggar `promptTokens` så att öppna rapporter visar det; `roi/report.mjs` markerar öppna sessioner med `*`.
-- Dokumentation: antalen tillägg/färdigheter uppdaterade till 5/4 och `blk-toolkit`-testerna till 50 i README, alla översättningar och `package.json`.
+- Dokumentation: antalen tillägg/färdigheter uppdaterade till 5/4 och `blk-toolkit`-testerna till 26 i README, alla översättningar och `package.json`.
 
 ## 8. Upprepad A/B (giltig instruktionsparser)
 > **Bugg i instruktionsparsern rättad (2026-12-28):** `instructionOf` i `bench/tb/run.mjs` stannade tidigare vid den första tomma raden utan indrag, vilket trunkerade 7/10 uppgiftsinstruktioner (`regex-log` förlorade `Save your regex in /app/regex.txt`; `classifier-debug` fick 68 av 7531 tecken). Alla siffror märkta "invalid" mättes före denna rättning. En enda 1×10-körning efter rättningen gav baseline **9/10**, blk **9/10**, lean **9/10**, där alla endast misslyckades med `dna-insert`. Avsnitt 6–7 mättes med samma trunkerade parser och är också ogiltiga.

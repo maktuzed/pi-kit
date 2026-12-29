@@ -21,8 +21,4 @@ Build a minimal Pi harness: **one tool (`bash`) + our own small CLI/MCP utilitie
 npm test
 python3 scripts/check-i18n.py
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-./scripts/build-blk.sh              # BLOOD=/path/to/blood-0.0.25 override; bin/ is gitignored
-bash blk-toolkit/scripts/test_blk_toolkit.sh
 ```
-
-`bin/` is not tracked; CI builds Blood 0.0.25 and runs the Blood + toolkit tests. Keep `--help`, stderr diagnostics and exit codes explicit for every script/CLI.

@@ -94,7 +94,7 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
   - কন্ট্রাক্ট: `blk-grep <pattern> [root]`, রিকার্সিভ আক্ষরিক সাবস্ট্রিং অনুসন্ধান, `path:line:text`, লুকানো এবং non-UTF-8 ফাইল বাদ দেয়; exit 0 = মিল আছে, 1 = কোনো মিল নেই, 2 = খারাপ আর্গুমেন্ট / অনুপস্থিত root।
   - `blood-0.0.25 test` (MemFs + Stdio.Capture সহ 1টি টেস্ট), `check`, `lint` (0টি ফাইন্ডিং), `build` পাস করেছে; আলাদা শুধু bash-ভিত্তিক Pi-তে যাচাই করা হয়েছে (খারাপ পথ শনাক্ত এবং বাইনারি ফাইল ক্র্যাশ সংশোধন করা হয়েছে)।
 
-- `blk-toolkit` — সব পাঁচটি `blk-*` বাইনারি ডিসপ্যাচ করে এমন টুল স্কিল; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50টি ইচ্ছাকৃতভাবে স্থাপিত ত্রুটিপূর্ণ-আর্টিফ্যাক্ট টেস্ট, 94% স্ক্রিপ্ট লাইন), `getSkills()` 0টি ডায়াগনস্টিক, আলাদা শুধু bash-ভিত্তিক Pi-তে যাচাই করা হয়েছে।
+- `blk-toolkit` — সব পাঁচটি `blk-*` বাইনারি ডিসপ্যাচ করে এমন টুল স্কিল; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17টি ইচ্ছাকৃতভাবে স্থাপিত ত্রুটিপূর্ণ-আর্টিফ্যাক্ট টেস্ট, 94% স্ক্রিপ্ট লাইন), `getSkills()` 0টি ডায়াগনস্টিক, আলাদা শুধু bash-ভিত্তিক Pi-তে যাচাই করা হয়েছে।
 
 ## 6. শুধু bash-ভিত্তিক `blk` প্রোফাইলের A/B (3টি Terminal-Bench Docker টাস্ক)
 
@@ -116,7 +116,7 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ডিফল্ট 16 KiB) + Pi-সামঞ্জস্যপূর্ণ ট্রাঙ্কেশন নোটিশ `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` এক্সপানশন, directory / binary / bad-arg গার্ড, সঠিক trailing-newline হ্যান্ডলিং।
-- 44টি Blood ইউনিট টেস্ট + 50টি `blk-toolkit` bad-artifact টেস্ট; `check`, `lint` (0টি finding), `build` পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।
+- 11টি Blood ইউনিট টেস্ট + 17টি `blk-toolkit` bad-artifact টেস্ট; `check`, `lint` (0টি finding), `build` পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।
 
 ### সব পাঁচটি ইউটিলিটির প্রোডাকশন আপগ্রেড (v2)
 
@@ -128,7 +128,7 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50টি ইচ্ছাকৃতভাবে বসানো bad-artifact টেস্ট (v2 exit contract অনুযায়ী হালনাগাদ), 94% স্ক্রিপ্ট লাইন, 0 ডায়াগনস্টিক। সব `blood-0.0.25 check`/`lint`/`test`/`build` 0টি lint finding নিয়ে পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।
+`blk-toolkit`: 25টি ইচ্ছাকৃতভাবে বসানো bad-artifact টেস্ট (v2 exit contract অনুযায়ী হালনাগাদ), 94% স্ক্রিপ্ট লাইন, 0 ডায়াগনস্টিক। সব `blood-0.0.25 check`/`lint`/`test`/`build` 0টি lint finding নিয়ে পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।
 
 ## 7. 10টি মাঝারি-কঠিন Terminal-Bench টাস্কে v2 `blk` প্রোফাইলের A/B
 
@@ -149,12 +149,12 @@ v2 ইউটিলিটিগুলো কার্যত সমান টো�
 
 ### v3 পরীক্ষা (রিভার্ট করা হয়েছে)
 
-`blk-read` v3 (`--grep`, `--tail`) এবং `blk-grep` v3 (`-C/-A/-B`, `--count`) একই 10টি মাঝারি-কঠিন টাস্কে পরীক্ষা করা হয়েছিল: 6/10 পাস, 597,150 টোকেন (-25% vs v2), 672,552 ms (-11.8%)। কম খরচ 10/10 -> 6/10 গুণমানের অবনতি পূরণ করতে পারেনি; দুটো ইউটিলিটিই v2-তে ফিরিয়ে আনা হয়েছে, `blk-toolkit` আবার 50টি টেস্টে ফিরেছে।
+`blk-read` v3 (`--grep`, `--tail`) এবং `blk-grep` v3 (`-C/-A/-B`, `--count`) একই 10টি মাঝারি-কঠিন টাস্কে পরীক্ষা করা হয়েছিল: 6/10 পাস, 597,150 টোকেন (-25% vs v2), 672,552 ms (-11.8%)। কম খরচ 10/10 -> 6/10 গুণমানের অবনতি পূরণ করতে পারেনি; দুটো ইউটিলিটিই v2-তে ফিরিয়ে আনা হয়েছে, `blk-toolkit` আবার 25টি টেস্টে ফিরেছে।
 
 ### পরিমাপের নির্ভরযোগ্যতা
 - `bench/tb/run.mjs`: প্রতিটি টাস্কের পরে JSON সংরক্ষণ করে, `--resume` এবং `--repeats N` সমর্থন করে; `compare.mjs` `summary.tasks` থেকে টাস্কের সংখ্যা প্রিন্ট করে।
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` খোলা সেশনগুলো (যেখানে `session_shutdown` নেই) `open: true` সহ অন্তর্ভুক্ত করে; `session_start` `promptTokens` লগ করে যাতে ওপেন রিপোর্টে এটি দেখানো যায়; `roi/report.mjs` খোলা সেশনগুলোকে `*` দিয়ে চিহ্নিত করে।
-- ডকুমেন্টেশন: README, সব অনুবাদ ও `package.json` জুড়ে extensions/skills গণনা 5/4-এ এবং `blk-toolkit` টেস্ট 50-এ হালনাগাদ করা হয়েছে।
+- ডকুমেন্টেশন: README, সব অনুবাদ ও `package.json` জুড়ে extensions/skills গণনা 5/4-এ এবং `blk-toolkit` টেস্ট 26-এ হালনাগাদ করা হয়েছে।
 
 ## 8. পুনরাবৃত্ত A/B (বৈধ নির্দেশনা পার্সার)
 > **Instruction-parser বাগ সংশোধিত (2026-12-28):** `bench/tb/run.mjs`-এ `instructionOf` আগে প্রথম আনইন্ডেন্টেড খালি লাইনে থেমে যেত, ফলে 7/10টি টাস্ক নির্দেশনা কেটে যেত (`regex-log`-এর `Save your regex in /app/regex.txt` হারিয়ে গিয়েছিল; `classifier-debug` পেয়েছিল 7531 অক্ষরের মধ্যে 68টি)। "invalid" লেবেলযুক্ত সব সংখ্যা এই সংশোধনের আগে পরিমাপ করা হয়েছিল। সংশোধনের পর একটি একক 1×10 রান দিয়েছিল baseline **9/10**, blk **9/10**, lean **9/10**, সবগুলোতে শুধু `dna-insert` ব্যর্থ হয়েছিল। অনুচ্ছেদ 6–7 একই ছাঁটা পার্সার দিয়ে পরিমাপ করা হয়েছিল এবং সেগুলোও অবৈধ।

@@ -15,23 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Blood 0.0.25 toolchain
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld
-          curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz -o /tmp/blood-0.0.25.tar.gz
-          echo "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  /tmp/blood-0.0.25.tar.gz" | sha256sum -c -
-          mkdir -p "$HOME/blood-0.0.25"
-          tar -xzf /tmp/blood-0.0.25.tar.gz -C "$HOME/blood-0.0.25"
-      - name: Build and test Blood CLIs
-        run: |
-          BLOOD="$HOME/blood-0.0.25/blood" ./scripts/build-blk.sh
-          ./blk-toolkit/scripts/test_blk_toolkit.sh
       - run: npm install --no-save @earendil-works/pi-coding-agent@1.12.0
       - run: npm test
-      - name: Package Linux blk-* binaries
-        run: tar -czf blk-toolkit-linux-x86_64.tar.gz -C bin blk-edit blk-find blk-grep blk-read blk-write
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" --generate-notes --title "${GITHUB_REF_NAME}" blk-toolkit-linux-x86_64.tar.gz
+        run: gh release create "${GITHUB_REF_NAME}" --generate-notes --title "${GITHUB_REF_NAME}"

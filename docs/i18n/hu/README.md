@@ -26,7 +26,7 @@ További részletek: [`TZ.md`](TZ.md) (célok és követelmények), [`AGENTS.md`
 | [`rdd`](../../../rdd/SKILL.md) | készség | Eredményvezérelt fejlesztés: eredménytérkép, feladatok, forgatókönyvek, `todo.py` nyomkövető. |
 | [`ponytail`](../../../ponytail/SKILL.md) | készség | Minimális, teljes diff felesleges absztrakciók nélkül. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | készség, kézikönyv | Hogyan írjunk Pi-készségeket: ≥90% szkript az eszközökhöz, 0% a receptekhez. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | készség, eszköz | A `blk-*` diszpécsere argumentumvalidálással és kilépési kódokkal; 50 teszt. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | készség, eszköz | A `blk-*` diszpécsere argumentumvalidálással és kilépési kódokkal; 26 teszt. |
 | [`blood`](../../../blood/SKILL.md) | készség, referencia | Blood 0.0.26 nyelv, csomagok, hibák és csapdák; `references/` és `examples/`. |
 
 ## Telepítés

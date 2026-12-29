@@ -26,7 +26,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | 技能 | 结果驱动开发：结果图、任务、场景、`todo.py` 跟踪器。 |
 | [`ponytail`](../../../ponytail/SKILL.md) | 技能 | 最小完整 diff，不包含不必要的抽象。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 技能、手册 | 如何编写 Pi 技能：工具的脚本占比 ≥90%，配方的脚本占比 0%。 |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能、工具 | 用于 `blk-*` 的分发器，支持参数校验和退出码；50 项测试。 |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能、工具 | 用于 `blk-*` 的分发器，支持参数校验和退出码；26 项测试。 |
 | [`blood`](../../../blood/SKILL.md) | 技能、参考 | Blood 0.0.26 语言、包、错误与陷阱；`references/` 和 `examples/`。 |
 
 ## 安装

@@ -5,27 +5,11 @@ import { join } from "node:path";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { summarizeRoiLog } from "./index.ts";
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-	console.log("usage: roi-report [--help] [dir]\nReport ROI JSONL sessions from dir (default: PI_ROI_DIR or <agentDir>/roi).");
-	process.exit(0);
-}
-if (args.length > 1 || args.some((arg) => arg.startsWith("-"))) {
-	console.error("roi-report: usage: roi-report [--help] [dir]");
-	process.exit(2);
-}
-const dir = args[0] ?? ((process.env.PI_ROI_DIR ?? "").trim() || join(getAgentDir(), "roi"));
-let files;
-let rows;
-try {
-	files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort();
-	rows = files
-		.map((f) => summarizeRoiLog(readFileSync(join(dir, f), "utf8"), f.replace(/\.jsonl$/, "")))
-		.filter(Boolean);
-} catch (error) {
-	console.error(`roi-report: cannot read ${dir}: ${error?.code ?? error?.message ?? error}`);
-	process.exit(1);
-}
+const dir = process.argv[2] ?? join(getAgentDir(), "roi");
+const files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort();
+const rows = files
+	.map((f) => summarizeRoiLog(readFileSync(join(dir, f), "utf8"), f.replace(/\.jsonl$/, "")))
+	.filter(Boolean);
 
 if (rows.length === 0) {
 	console.log("no roi sessions");

@@ -94,7 +94,7 @@ Blood yana pre-alpha ba tare da dacewa ta baya kafin 1.0 ba. A kulle sigar mai t
   - Yarjejeniya: `blk-grep <pattern> [root]`, binciken ƙaramin rubutu na zahiri mai maimaitawa, `path:line:text`, yana tsallake fayilolin boye da waɗanda ba UTF-8 ba; fita 0 = an samu wasa, 1 = babu wasa, 2 = sigogi marasa kyau / tushe da ba ya nan.
   - `blood-0.0.25 test` (gwaji 1 tare da MemFs + Stdio.Capture), `check`, `lint` (0 abubuwan da aka gano), `build` sun wuce; an tabbatar a cikin wani Pi na bash kaɗai na daban (an samu hanyar da ba daidai ba kuma an gyara rushewar fayil ɗin binary).
 
-- `blk-toolkit` — ƙwarewar kayan aiki da ke tura duk binaries na `blk-*` guda biyar; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (gwaje-gwaje 50 na samfuran da ba daidai ba da aka shuka, 94% na layukan rubutun), `getSkills()` 0 ganewar matsala, an tabbatar a cikin wani Pi na bash kaɗai na daban.
+- `blk-toolkit` — ƙwarewar kayan aiki da ke tura duk binaries na `blk-*` guda biyar; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (gwaje-gwaje 17 na samfuran da ba daidai ba da aka shuka, 94% na layukan rubutun), `getSkills()` 0 ganewar matsala, an tabbatar a cikin wani Pi na bash kaɗai na daban.
 
 ## 6. A/B na bayanin martabar `blk` na bash kaɗai (ayyukan Docker na Terminal-Bench guda 3)
 
@@ -116,7 +116,7 @@ A kan `farm-16k/deepseek-v4.1-flash-free` bayanin martaba na bash-kawai ya ɗan 
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default 16 KiB) + sanarwar yanke mai dacewa da Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` faɗaɗawa, kariyar kundin adireshi / binary / mummunan hujja, sarrafa madaidaicin sabon-layi na ƙarshe.
-- Gwaje-gwajen raka'a 44 na Blood + gwaje-gwajen mummunan artifact 50 na `blk-toolkit`; `check`, `lint` (sakamako 0), `build` sun wuce; an tabbatar a cikin Pi na bash-kawai daban.
+- Gwaje-gwajen raka'a 11 na Blood + gwaje-gwajen mummunan artifact 17 na `blk-toolkit`; `check`, `lint` (sakamako 0), `build` sun wuce; an tabbatar a cikin Pi na bash-kawai daban.
 
 ### Haɓaka samarwa na duk kayan aikin guda biyar (v2)
 
@@ -128,7 +128,7 @@ A kan `farm-16k/deepseek-v4.1-flash-free` bayanin martaba na bash-kawai ya ɗan 
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, gwaje-gwaje 4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, gwaje-gwaje 5 |
 
-`blk-toolkit`: gwaje-gwajen mummunan artifact 50 da aka dasa (an sabunta zuwa kwangilar fita ta v2), layukan rubutu 94%, bincike 0. Duk `blood-0.0.25 check`/`lint`/`test`/`build` sun wuce ba tare da sakamakon lint ba; an tabbatar a cikin Pi na bash-kawai daban.
+`blk-toolkit`: gwaje-gwajen mummunan artifact 25 da aka dasa (an sabunta zuwa kwangilar fita ta v2), layukan rubutu 94%, bincike 0. Duk `blood-0.0.25 check`/`lint`/`test`/`build` sun wuce ba tare da sakamakon lint ba; an tabbatar a cikin Pi na bash-kawai daban.
 
 ## 7. A/B na bayanin martaba `blk` v2 a kan ayyukan Terminal-Bench 10 masu matsakaicin wahala
 
@@ -149,12 +149,12 @@ Kayan aikin v2 sun yi nasara a inganci a kusan farashin token ɗaya; saitin kaya
 
 ### Gwajin v3 (an mayar da shi)
 
-`blk-read` v3 (`--grep`, `--tail`) da `blk-grep` v3 (`-C/-A/-B`, `--count`) an gwada su a kan ayyuka 10 masu matsakaicin wahala iri ɗaya: wucewa 6/10, token 597,150 (-25% vs v2), 672,552 ms (-11.8%). Ƙarancin farashi bai rama raguwar inganci daga 10/10 -> 6/10 ba; an mayar da kayan aikin biyu zuwa v2, `blk-toolkit` ya koma gwaje-gwaje 50.
+`blk-read` v3 (`--grep`, `--tail`) da `blk-grep` v3 (`-C/-A/-B`, `--count`) an gwada su a kan ayyuka 10 masu matsakaicin wahala iri ɗaya: wucewa 6/10, token 597,150 (-25% vs v2), 672,552 ms (-11.8%). Ƙarancin farashi bai rama raguwar inganci daga 10/10 -> 6/10 ba; an mayar da kayan aikin biyu zuwa v2, `blk-toolkit` ya koma gwaje-gwaje 25.
 
 ### Amincin aunawa
 - `bench/tb/run.mjs`: yana adana JSON bayan kowane aiki, yana goyan bayan `--resume` da `--repeats N`; `compare.mjs` yana buga adadin ayyuka daga `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` ya haɗa da zaman da suke a buɗe (babu `session_shutdown`) tare da `open: true`; `session_start` yana rubuta `promptTokens` don rahotannin da suke a buɗe su nuna shi; `roi/report.mjs` yana yi wa zaman da suke a buɗe alama da `*`.
-- Takardu: an sabunta adadin extensions/skills zuwa 5/4 da gwaje-gwajen `blk-toolkit` zuwa 50 a cikin README, duk fassarori, `package.json`.
+- Takardu: an sabunta adadin extensions/skills zuwa 5/4 da gwaje-gwajen `blk-toolkit` zuwa 26 a cikin README, duk fassarori, `package.json`.
 
 ## 8. A/B da aka maimaita (mai fassara umarni mai inganci)
 > **An gyara kuskuren mai fassara umarni (2026-12-28):** `instructionOf` a cikin `bench/tb/run.mjs` a baya ya tsaya a layin da babu komai na farko wanda ba a ja shi ciki ba, yana yanke umarnin ayyuka 7/10 (`regex-log` ya rasa `Save your regex in /app/regex.txt`; `classifier-debug` ya karɓi haruffa 68 cikin 7531). Duk lambobin da aka yi wa lakabi da "invalid" an auna su ne kafin wannan gyaran. Gudanarwa guda 1×10 bayan gyaran ta ba da baseline **9/10**, blk **9/10**, lean **9/10**, duk suna faɗuwa ne kawai a `dna-insert`. An auna sassan 6–7 da irin wannan mai fassara da aka yanke kuma su ma ba su da inganci.

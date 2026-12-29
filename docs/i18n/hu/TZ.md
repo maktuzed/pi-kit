@@ -94,7 +94,7 @@ A Blood pre-alpha állapotban van, és az 1.0 előtt nincs visszafelé kompatibi
   - Szerződés: `blk-grep <pattern> [root]`, rekurzív, szó szerinti részstring-keresés, `path:line:text`, kihagyja a rejtett és nem UTF-8 fájlokat; kilépési kód 0 = találat, 1 = nincs találat, 2 = hibás argumentumok / hiányzó gyökér.
   - `blood-0.0.25 test` (1 teszt MemFs + Stdio.Capture használatával), `check`, `lint` (0 találat), `build` átmegy; külön, csak bash-t használó Pi-ben ellenőrizve (a rossz útvonal megtalálva és a bináris fájl okozta összeomlás javítva).
 
-- `blk-toolkit` — eszköz-skill, amely mind az öt `blk-*` binárist hívja; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 beültetett hibás artefaktumot vizsgáló teszt, a szkript sorainak 94%-a), `getSkills()` 0 diagnosztika, külön, csak bash-t használó Pi-ben ellenőrizve.
+- `blk-toolkit` — eszköz-skill, amely mind az öt `blk-*` binárist hívja; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 beültetett hibás artefaktumot vizsgáló teszt, a szkript sorainak 94%-a), `getSkills()` 0 diagnosztika, külön, csak bash-t használó Pi-ben ellenőrizve.
 
 ## 6. A/B teszt csak bash-t használó `blk` profillal (3 Terminal-Bench Docker feladat)
 
@@ -116,7 +116,7 @@ On `farm-16k/deepseek-v4.1-flash-free` a csak bash-t használó profil valamivel
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (alapértelmezett 16 KiB) + Pi-kompatibilis csonkolási értesítés: `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` kiterjesztés, könyvtár / bináris / hibás argumentum ellenőrzések, pontos záró újsor-kezelés.
-- 44 Blood egységteszt + 50 `blk-toolkit` hibás artefaktum teszt; `check`, `lint` (0 találat), `build` sikeres; külön, csak bash-t használó Pi-ben ellenőrizve.
+- 11 Blood egységteszt + 17 `blk-toolkit` hibás artefaktum teszt; `check`, `lint` (0 találat), `build` sikeres; külön, csak bash-t használó Pi-ben ellenőrizve.
 
 ### Az összes öt segédprogram éles frissítése (v2)
 
@@ -128,7 +128,7 @@ On `farm-16k/deepseek-v4.1-flash-free` a csak bash-t használó profil valamivel
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 teszt |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 teszt |
 
-`blk-toolkit`: 50 beültetett hibás artefaktum teszt (frissítve a v2 kilépési szerződésre), a szkriptsorok 94%-a, 0 diagnosztika. Minden `blood-0.0.25 check`/`lint`/`test`/`build` sikeres, 0 lint találattal; külön, csak bash-t használó Pi-ben ellenőrizve.
+`blk-toolkit`: 25 beültetett hibás artefaktum teszt (frissítve a v2 kilépési szerződésre), a szkriptsorok 94%-a, 0 diagnosztika. Minden `blood-0.0.25 check`/`lint`/`test`/`build` sikeres, 0 lint találattal; külön, csak bash-t használó Pi-ben ellenőrizve.
 
 ## 7. A/B a v2 `blk` profilról 10 közepesen nehéz Terminal-Bench feladaton
 
@@ -149,12 +149,12 @@ A v2 segédprogramok a minőség terén nyertek, gyakorlatilag azonos tokenkölt
 
 ### v3 kísérlet (visszavonva)
 
-A `blk-read` v3 (`--grep`, `--tail`) és a `blk-grep` v3 (`-C/-A/-B`, `--count`) ugyanazon a 10 közepesen nehéz feladaton lettek tesztelve: 6/10 átment, 597,150 token (-25% a v2-höz képest), 672,552 ms (-11.8%). Az alacsonyabb költség nem kompenzálta a 10/10 -> 6/10 minőségromlást; mindkét segédprogram vissza lett állítva v2-re, a `blk-toolkit` 50 tesztre került vissza.
+A `blk-read` v3 (`--grep`, `--tail`) és a `blk-grep` v3 (`-C/-A/-B`, `--count`) ugyanazon a 10 közepesen nehéz feladaton lettek tesztelve: 6/10 átment, 597,150 token (-25% a v2-höz képest), 672,552 ms (-11.8%). Az alacsonyabb költség nem kompenzálta a 10/10 -> 6/10 minőségromlást; mindkét segédprogram vissza lett állítva v2-re, a `blk-toolkit` 25 tesztre került vissza.
 
 ### A mérés megbízhatósága
 - `bench/tb/run.mjs`: minden feladat után menti a JSON-t, támogatja a `--resume` és `--repeats N` opciókat; a `compare.mjs` a `summary.tasks` alapján írja ki a feladatok számát.
 - `roi`: a `summarizeRoiLog(text, fallbackSession?)` tartalmazza a nyitott munkameneteket (nincs `session_shutdown`), `open: true` értékkel; a `session_start` naplózza a `promptTokens` értékét, így a nyitott jelentések megjelenítik azt; a `roi/report.mjs` a nyitott munkameneteket `*`-gal jelöli.
-- Dokumentáció: a bővítmények/készségek száma 5/4-re, a `blk-toolkit` tesztek száma 50-ra frissítve a README-ben, az összes fordításban és a `package.json` fájlban.
+- Dokumentáció: a bővítmények/készségek száma 5/4-re, a `blk-toolkit` tesztek száma 26-ra frissítve a README-ben, az összes fordításban és a `package.json` fájlban.
 
 ## 8. Megismételt A/B (érvényes utasításértelmező)
 > **Instruction-parser hiba javítva (2026-12-28):** A `bench/tb/run.mjs` fájlban az `instructionOf` korábban megállt az első nem behúzott üres sornál, és 7/10 feladatutasítást vágott le (`regex-log` elvesztette a `Save your regex in /app/regex.txt` részt; `classifier-debug` 7531 karakterből 68-at kapott). Minden „invalid” címkével ellátott szám e javítás előtt lett mérve. A javítás utáni egyszeri 1×10 futás baseline **9/10**, blk **9/10**, lean **9/10** eredményt adott, mindegyik csak a `dna-insert` esetén bukott el. A 6–7. szakaszt ugyanezzel a csonkolt parserrel mérték, így azok is érvénytelenek.

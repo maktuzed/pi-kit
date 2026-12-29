@@ -26,7 +26,7 @@ Detail selengkapnya: [`TZ.md`](TZ.md) (tujuan dan persyaratan), [`AGENTS.md`](AG
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: peta hasil, tugas, skenario, pelacak `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff lengkap minimal tanpa abstraksi yang tidak perlu. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, panduan | Cara menulis skill Pi: ≥90% skrip untuk tool, 0% untuk resep. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher untuk `blk-*` dengan validasi argumen dan kode keluar; 50 tes. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher untuk `blk-*` dengan validasi argumen dan kode keluar; 26 tes. |
 | [`blood`](../../../blood/SKILL.md) | skill, referensi | Bahasa Blood 0.0.26, paket, kesalahan, dan trap; `references/` dan `examples/`. |
 
 ## Instalasi

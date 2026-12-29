@@ -95,7 +95,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
   - Sopimus: `blk-grep <pattern> [root]`, rekursiivinen kirjaimellinen alimerkkijonohaku, `path:line:text`, ohittaa piilotetut ja ei-UTF-8-tiedostot; exit 0 = osumia, 1 = ei osumia, 2 = virheelliset argumentit / puuttuva juuri.
   - `blood-0.0.25 test` (1 testi, jossa on MemFs + Stdio.Capture), `check`, `lint` (0 havaintoa), `build` menevät läpi; varmennettu erillisessä Pi:ssä, jossa on vain bash (virheellinen polku löydettiin ja binääritiedoston kaatuminen korjattiin).
 
-- `blk-toolkit` — työkalutaito, joka välittää kaikki viisi `blk-*`-binääriä; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 testiä istutetuilla virheellisillä artefakteilla, 94 % skriptin riveistä), `getSkills()` 0 diagnostiikkailmoitusta, varmennettu erillisessä Pi:ssä, jossa on vain bash.
+- `blk-toolkit` — työkalutaito, joka välittää kaikki viisi `blk-*`-binääriä; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 testiä istutetuilla virheellisillä artefakteilla, 94 % skriptin riveistä), `getSkills()` 0 diagnostiikkailmoitusta, varmennettu erillisessä Pi:ssä, jossa on vain bash.
 
 ## 6. Pelkän bashin `blk`-profiilin A/B-vertailu (3 Terminal-Bench Docker -tehtävää)
 
@@ -117,7 +117,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (oletus 16 KiB) + Pi-yhteensopiva katkaisuilmoitus `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-laajennus, hakemisto- / binääri- / virheellisten argumenttien suojaukset, tarkka lopun rivinvaihdon käsittely.
-- 44 Blood-yksikkötestiä + 50 `blk-toolkit`-virheellisten artefaktien testiä; `check`, `lint` (0 löydöstä), `build` menevät läpi; vahvistettu erillisessä bash-only-Pi:ssä.
+- 11 Blood-yksikkötestiä + 17 `blk-toolkit`-virheellisten artefaktien testiä; `check`, `lint` (0 löydöstä), `build` menevät läpi; vahvistettu erillisessä bash-only-Pi:ssä.
 
 ### Kaikkien viiden apuvälineen tuotantopäivitys (v2)
 
@@ -129,7 +129,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testiä |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testiä |
 
-`blk-toolkit`: 50 istutettua virheellisten artefaktien testiä (päivitetty v2-poistumissopimukseen), 94 % skriptiriveistä, 0 diagnostiikkaa. Kaikki `blood-0.0.25 check`/`lint`/`test`/`build` menevät läpi 0 lint-löydöksellä; vahvistettu erillisessä bash-only-Pi:ssä.
+`blk-toolkit`: 25 istutettua virheellisten artefaktien testiä (päivitetty v2-poistumissopimukseen), 94 % skriptiriveistä, 0 diagnostiikkaa. Kaikki `blood-0.0.25 check`/`lint`/`test`/`build` menevät läpi 0 lint-löydöksellä; vahvistettu erillisessä bash-only-Pi:ssä.
 
 ## 7. v2 `blk`-profiilin A/B 10 keskivaikeassa Terminal-Bench-tehtävässä
 
@@ -150,12 +150,12 @@ v2-apuvälineet voittivat laadussa käytännössä samalla token-kustannuksella;
 
 ### v3-kokeilu (palautettu)
 
-`blk-read` v3 (`--grep`, `--tail`) ja `blk-grep` v3 (`-C/-A/-B`, `--count`) testattiin samoilla 10 keskivaikealla tehtävällä: 6/10 läpimenoa, 597,150 tokenia (-25 % vs v2), 672,552 ms (-11.8 %). Pienempi kustannus ei kompensoinut 10/10 -> 6/10 -laaturegressiota; molemmat apuvälineet palautettiin v2:een, `blk-toolkit` takaisin 50 testiin.
+`blk-read` v3 (`--grep`, `--tail`) ja `blk-grep` v3 (`-C/-A/-B`, `--count`) testattiin samoilla 10 keskivaikealla tehtävällä: 6/10 läpimenoa, 597,150 tokenia (-25 % vs v2), 672,552 ms (-11.8 %). Pienempi kustannus ei kompensoinut 10/10 -> 6/10 -laaturegressiota; molemmat apuvälineet palautettiin v2:een, `blk-toolkit` takaisin 25 testiin.
 
 ### Mittauksen luotettavuus
 - `bench/tb/run.mjs`: tallentaa JSON:n jokaisen tehtävän jälkeen, tukee `--resume` ja `--repeats N`; `compare.mjs` tulostaa tehtävien määrän `summary.tasks`-kentästä.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` sisältää avoimet istunnot (ei `session_shutdown`) merkinnällä `open: true`; `session_start` kirjaa `promptTokens`, jotta avoimet raportit näyttävät sen; `roi/report.mjs` merkitsee avoimet istunnot tähdellä `*`.
-- Dokumentaatio: laajennusten/taitojen määrät päivitetty 5/4:ään ja `blk-toolkit`-testit 50:een README:ssä, kaikissa käännöksissä ja `package.json`-tiedostossa.
+- Dokumentaatio: laajennusten/taitojen määrät päivitetty 5/4:ään ja `blk-toolkit`-testit 26:een README:ssä, kaikissa käännöksissä ja `package.json`-tiedostossa.
 
 ## 8. Toistettu A/B (kelvollinen komentotulkin jäsentäjä)
 > **Ohjeiden jäsentimen virhe korjattu (2026-12-28):** `instructionOf` kohdassa `bench/tb/run.mjs` pysähtyi aiemmin ensimmäiseen sisentämättömään tyhjään riviin ja katkaisi 7/10 tehtäväohjeesta (`regex-log` menetti kohdan `Save your regex in /app/regex.txt`; `classifier-debug` sai vain 68 merkkiä 7531:stä). Kaikki "invalid"-merkityt luvut mitattiin ennen tätä korjausta. Yksi 1×10 ajo korjauksen jälkeen antoi tulokseksi baseline-arvon **9/10**, blk-arvon **9/10** ja lean-arvon **9/10**, ja ainoastaan `dna-insert` epäonnistui kaikissa. Osiot 6–7 mitattiin samalla katkaisevalla jäsentimellä, ja nekin ovat virheellisiä.

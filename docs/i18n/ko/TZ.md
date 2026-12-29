@@ -94,7 +94,7 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
   - 계약: `blk-grep <pattern> [root]`, 재귀적 리터럴 부분 문자열 검색, `path:line:text`, 숨김 파일 및 UTF-8이 아닌 파일 건너뜀; 종료 코드 0 = 일치, 1 = 일치 없음, 2 = 잘못된 인자 / 루트 없음.
   - `blood-0.0.25 test` (MemFs + Stdio.Capture를 사용한 테스트 1개), `check`, `lint` (발견 사항 0개), `build` 통과; 별도의 bash 전용 Pi에서 검증 (잘못된 경로 발견 및 바이너리 파일 크래시 수정).
 
-- `blk-toolkit` — 다섯 `blk-*` 바이너리를 디스패치하는 도구 스킬; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (불량 아티팩트를 심은 테스트 50개, 스크립트 라인 94%), `getSkills()` 진단 0개, 별도의 bash 전용 Pi에서 검증.
+- `blk-toolkit` — 다섯 `blk-*` 바이너리를 디스패치하는 도구 스킬; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (불량 아티팩트를 심은 테스트 17개, 스크립트 라인 94%), `getSkills()` 진단 0개, 별도의 bash 전용 Pi에서 검증.
 
 ## 6. bash 전용 `blk` 프로필의 A/B (Terminal-Bench Docker 작업 3개)
 
@@ -116,7 +116,7 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (기본값 16 KiB) + Pi 호환 잘림 알림 `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` 확장, 디렉터리 / 바이너리 / 잘못된 인자 가드, 정확한 후행 개행 처리.
-- 44개의 Blood 단위 테스트 + 50개의 `blk-toolkit` 잘못된 아티팩트 테스트; `check`, `lint` (발견 사항 0개), `build` 통과; 별도의 bash 전용 Pi에서 검증됨.
+- 11개의 Blood 단위 테스트 + 17개의 `blk-toolkit` 잘못된 아티팩트 테스트; `check`, `lint` (발견 사항 0개), `build` 통과; 별도의 bash 전용 Pi에서 검증됨.
 
 ### 다섯 유틸리티 모두의 프로덕션 업그레이드 (v2)
 
@@ -128,7 +128,7 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50개의 심어진 잘못된 아티팩트 테스트(v2 종료 계약으로 업데이트됨), 스크립트 라인 94%, 진단 0개. 모든 `blood-0.0.25 check`/`lint`/`test`/`build`가 lint 발견 사항 0개로 통과함; 별도의 bash 전용 Pi에서 검증됨.
+`blk-toolkit`: 25개의 심어진 잘못된 아티팩트 테스트(v2 종료 계약으로 업데이트됨), 스크립트 라인 94%, 진단 0개. 모든 `blood-0.0.25 check`/`lint`/`test`/`build`가 lint 발견 사항 0개로 통과함; 별도의 bash 전용 Pi에서 검증됨.
 
 ## 7. 중간~어려운 난이도의 Terminal-Bench 태스크 10개에서 v2 `blk` 프로필의 A/B
 
@@ -149,12 +149,12 @@ v2 유틸리티는 사실상 동일한 토큰 비용으로 품질에서 우위�
 
 ### v3 실험 (되돌림)
 
-`blk-read` v3 (`--grep`, `--tail`)와 `blk-grep` v3 (`-C/-A/-B`, `--count`)가 동일한 중간~어려운 난이도의 태스크 10개에서 테스트되었습니다: 6/10 통과, 597,150 토큰(v2 대비 -25%), 672,552 ms(-11.8%). 더 낮은 비용은 10/10 -> 6/10 품질 회귀를 보상하지 못했습니다; 두 유틸리티 모두 v2로 되돌려졌고, `blk-toolkit`은 50개 테스트로 되돌아갔습니다.
+`blk-read` v3 (`--grep`, `--tail`)와 `blk-grep` v3 (`-C/-A/-B`, `--count`)가 동일한 중간~어려운 난이도의 태스크 10개에서 테스트되었습니다: 6/10 통과, 597,150 토큰(v2 대비 -25%), 672,552 ms(-11.8%). 더 낮은 비용은 10/10 -> 6/10 품질 회귀를 보상하지 못했습니다; 두 유틸리티 모두 v2로 되돌려졌고, `blk-toolkit`은 25개 테스트로 되돌아갔습니다.
 
 ### 측정 신뢰성
 - `bench/tb/run.mjs`: 각 태스크 후 JSON을 저장하고, `--resume` 및 `--repeats N`을 지원합니다; `compare.mjs`는 `summary.tasks`에서 태스크 수를 출력합니다.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)`는 열린 세션(`session_shutdown` 없음)을 `open: true`로 포함합니다; `session_start`는 `promptTokens`를 기록하므로 열린 보고서에 표시됩니다; `roi/report.mjs`는 열린 세션에 `*`를 표시합니다.
-- 문서: 확장/스킬 수가 5/4로, `blk-toolkit` 테스트가 50개로 README, 모든 번역, `package.json` 전반에서 업데이트되었습니다.
+- 문서: 확장/스킬 수가 5/4로, `blk-toolkit` 테스트가 26개로 README, 모든 번역, `package.json` 전반에서 업데이트되었습니다.
 
 ## 8. 반복 A/B (유효한 지시문 파서)
 > **명령어 파서 버그 수정(2026-12-28):** `bench/tb/run.mjs`의 `instructionOf`는 이전에 첫 번째 들여쓰기 없는 빈 줄에서 멈춰 10개 작업 지침 중 7개를 잘라냈다(`regex-log`는 `Save your regex in /app/regex.txt`를 잃었고, `classifier-debug`는 7531자 중 68자만 받았다). "invalid"로 표시된 모든 수치는 이 수정 전에 측정한 값이다. 수정 후 한 번의 1×10 실행에서는 baseline **9/10**, blk **9/10**, lean **9/10**이었으며, 모두 `dna-insert`만 실패했다. 섹션 6–7도 같은 잘린 파서로 측정했으므로 무효이다.

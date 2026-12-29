@@ -25,13 +25,11 @@ function shellTokens(command: string): string[] {
 	for (let i = 0; i < command.length; i++) {
 		const ch = command[i];
 		if (quote) {
-			if (quote === '"' && ch === "\\" && i + 1 < command.length) { cur += command[++i]; continue; }
 			if (ch === quote) quote = null;
 			else cur += ch;
 			continue;
 		}
 		if (ch === '"' || ch === "'") { quote = ch; continue; }
-		if (ch === "\\" && i + 1 < command.length) { cur += command[++i]; continue; }
 		if (ch === " " || ch === "\t" || ch === "\r") { push(); continue; }
 		if (ch === "\n") { push(); out.push(";"); continue; }
 		if (ch === ";") { push(); out.push(";"); continue; }
@@ -95,11 +93,13 @@ export function parseBlkOps(command: string): BlkOp[] {
 		const args = tokens.slice(start, end);
 		let path: string | undefined;
 		let offset: number | undefined;
-		let endOpts = false;
 		for (let j = 0; j < args.length; j++) {
 			const arg = args[j];
-			if (!endOpts && arg === "--") { endOpts = true; continue; }
-			if (!endOpts && arg.startsWith("-")) {
+			if (arg === "--") {
+				if (!path && j + 1 < args.length) path = args[j + 1];
+				continue;
+			}
+			if (arg.startsWith("-")) {
 				let flag = arg;
 				let value: string | undefined;
 				const eq = arg.indexOf("=");

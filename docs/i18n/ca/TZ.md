@@ -94,7 +94,7 @@ Blood és pre-alfa sense compatibilitat enrere abans de l'1.0. Fixa la versió d
   - Contracte: `blk-grep <pattern> [root]`, cerca recursiva literal de subcadenes, `path:line:text`, omet els ocults i els fitxers no UTF-8; exit 0 = coincidències, 1 = sense coincidències, 2 = arguments incorrectes / arrel inexistent.
   - `blood-0.0.25 test` (1 prova amb MemFs + Stdio.Capture), `check`, `lint` (0 troballes), `build` passen; verificat en un Pi separat només amb bash (s'ha trobat un camí incorrecte i s'ha corregit una fallada amb fitxers binaris).
 
-- `blk-toolkit` — skill d'eina que distribueix als cinc binaris `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 proves amb artefactes defectuosos plantats, 94% de línies de l'script), `getSkills()` 0 diagnòstics, verificat en un Pi separat només amb bash.
+- `blk-toolkit` — skill d'eina que distribueix als cinc binaris `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 proves amb artefactes defectuosos plantats, 94% de línies de l'script), `getSkills()` 0 diagnòstics, verificat en un Pi separat només amb bash.
 
 ## 6. A/B del perfil `blk` només amb bash (3 tasques Docker de Terminal-Bench)
 
@@ -116,7 +116,7 @@ A `farm-16k/deepseek-v4.1-flash-free`, el perfil només amb bash és lleugeramen
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (per defecte 16 KiB) + avís de truncament compatible amb Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Expansió de `~`, proteccions per a directoris / binaris / arguments incorrectes, gestió exacta del salt de línia final.
-- 44 proves unitàries de Blood + 50 proves de bad-artifact de `blk-toolkit`; `check`, `lint` (0 troballes), `build` passen; verificat en un Pi separat només amb bash.
+- 11 proves unitàries de Blood + 17 proves de bad-artifact de `blk-toolkit`; `check`, `lint` (0 troballes), `build` passen; verificat en un Pi separat només amb bash.
 
 ### Actualització de producció de les cinc utilitats (v2)
 
@@ -128,7 +128,7 @@ A `farm-16k/deepseek-v4.1-flash-free`, el perfil només amb bash és lleugeramen
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 proves |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 proves |
 
-`blk-toolkit`: 50 proves de bad-artifact plantades (actualitzades al contracte de sortida de v2), 94% de línies de script, 0 diagnòstics. Tots els `blood-0.0.25 check`/`lint`/`test`/`build` passen amb 0 troballes de lint; verificat en un Pi separat només amb bash.
+`blk-toolkit`: 25 proves de bad-artifact plantades (actualitzades al contracte de sortida de v2), 94% de línies de script, 0 diagnòstics. Tots els `blood-0.0.25 check`/`lint`/`test`/`build` passen amb 0 troballes de lint; verificat en un Pi separat només amb bash.
 
 ## 7. A/B del perfil `blk` v2 en 10 tasques de dificultat mitjana-alta de Terminal-Bench
 
@@ -149,12 +149,12 @@ Les utilitats v2 van guanyar en qualitat amb un cost de tokens pràcticament igu
 
 ### Experiment v3 (revertit)
 
-`blk-read` v3 (`--grep`, `--tail`) i `blk-grep` v3 (`-C/-A/-B`, `--count`) es van provar en les mateixes 10 tasques de dificultat mitjana-alta: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). El cost més baix no va compensar la regressió de qualitat de 10/10 -> 6/10; ambdues utilitats es van revertir a v2, `blk-toolkit` va tornar a 50 proves.
+`blk-read` v3 (`--grep`, `--tail`) i `blk-grep` v3 (`-C/-A/-B`, `--count`) es van provar en les mateixes 10 tasques de dificultat mitjana-alta: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). El cost més baix no va compensar la regressió de qualitat de 10/10 -> 6/10; ambdues utilitats es van revertir a v2, `blk-toolkit` va tornar a 25 proves.
 
 ### Fiabilitat de la mesura
 - `bench/tb/run.mjs`: desa JSON després de cada tasca, admet `--resume` i `--repeats N`; `compare.mjs` imprimeix el recompte de tasques des de `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` inclou sessions obertes (sense `session_shutdown`) amb `open: true`; `session_start` registra `promptTokens` perquè els informes oberts el mostrin; `roi/report.mjs` marca les sessions obertes amb `*`.
-- Documentació: els recomptes d'extensions/skills s'han actualitzat a 5/4 i les proves de `blk-toolkit` a 50 a README, totes les traduccions, `package.json`.
+- Documentació: els recomptes d'extensions/skills s'han actualitzat a 5/4 i les proves de `blk-toolkit` a 26 a README, totes les traduccions, `package.json`.
 
 ## 8. A/B repetit (analitzador d'instruccions vàlid)
 > **Error del parser d'instruccions corregit (2026-12-28):** `instructionOf` a `bench/tb/run.mjs` anteriorment s'aturava a la primera línia en blanc sense sangria, truncant les instruccions de 7/10 tasques (`regex-log` perdia `Save your regex in /app/regex.txt`; `classifier-debug` rebia 68 dels 7531 caràcters). Tots els números etiquetats com a «invalid» es van mesurar abans d'aquesta correcció. Una única execució 1×10 després de la correcció va donar baseline **9/10**, blk **9/10**, lean **9/10**, totes fallant únicament `dna-insert`. Les seccions 6–7 es van mesurar amb el mateix parser truncat i també són invalides.

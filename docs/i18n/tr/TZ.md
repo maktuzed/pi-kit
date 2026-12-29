@@ -94,7 +94,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
   - Sözleşme: `blk-grep <pattern> [root]`, özyinelemeli birebir alt dize araması, `path:line:text`, gizli ve UTF-8 olmayan dosyaları atlar; çıkış 0 = eşleşmeler, 1 = eşleşme yok, 2 = hatalı argümanlar / eksik kök dizin.
   - `blood-0.0.25 test` (MemFs + Stdio.Capture ile 1 test), `check`, `lint` (0 bulgu), `build` geçer; ayrı, yalnızca bash kullanan Pi'de doğrulandı (hatalı yol bulundu ve ikili dosya çökmesi düzeltildi).
 
-- `blk-toolkit` — beş `blk-*` ikili dosyasının tümünü yönlendiren araç becerisi; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 yerleştirilmiş hatalı artefakt testi, 94% betik satırı), `getSkills()` 0 tanılama, ayrı, yalnızca bash kullanan Pi'de doğrulandı.
+- `blk-toolkit` — beş `blk-*` ikili dosyasının tümünü yönlendiren araç becerisi; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 yerleştirilmiş hatalı artefakt testi, 94% betik satırı), `getSkills()` 0 tanılama, ayrı, yalnızca bash kullanan Pi'de doğrulandı.
 
 ## 6. Yalnızca bash kullanan `blk` profilinin A/B'si (3 Terminal-Bench Docker görevi)
 
@@ -116,7 +116,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (varsayılan 16 KiB) + Pi uyumlu kesme bildirimi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` genişletme, dizin / ikili dosya / hatalı argüman korumaları, sondaki satır sonunun tam olarak işlenmesi.
-- 44 Blood birim testi + 50 `blk-toolkit` hatalı yapıt testi; `check`, `lint` (0 bulgu), `build` geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
+- 11 Blood birim testi + 17 `blk-toolkit` hatalı yapıt testi; `check`, `lint` (0 bulgu), `build` geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
 
 ### Beş yardımcı programın tamamının üretim yükseltmesi (v2)
 
@@ -128,7 +128,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 test |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 test |
 
-`blk-toolkit`: 50 yerleştirilmiş hatalı yapıt testi (v2 çıkış sözleşmesine güncellendi), %94 betik satırı, 0 tanılama. Tüm `blood-0.0.25 check`/`lint`/`test`/`build` komutları 0 lint bulgusuyla geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
+`blk-toolkit`: 25 yerleştirilmiş hatalı yapıt testi (v2 çıkış sözleşmesine güncellendi), %94 betik satırı, 0 tanılama. Tüm `blood-0.0.25 check`/`lint`/`test`/`build` komutları 0 lint bulgusuyla geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
 
 ## 7. 10 orta zorlukta Terminal-Bench görevi üzerinde v2 `blk` profilinin A/B testi
 
@@ -149,12 +149,12 @@ v2 yardımcı programları, fiilen eşit token maliyetinde kalite açısından k
 
 ### v3 deneyi (geri alındı)
 
-`blk-read` v3 (`--grep`, `--tail`) ve `blk-grep` v3 (`-C/-A/-B`, `--count`), aynı 10 orta zorlukta görev üzerinde test edildi: 6/10 geçti, 597,150 token (v2'ye kıyasla -%25), 672,552 ms (-%11.8). Daha düşük maliyet, 10/10 -> 6/10 kalite gerilemesini telafi etmedi; her iki yardımcı program da v2'ye geri alındı, `blk-toolkit` 50 teste geri döndürüldü.
+`blk-read` v3 (`--grep`, `--tail`) ve `blk-grep` v3 (`-C/-A/-B`, `--count`), aynı 10 orta zorlukta görev üzerinde test edildi: 6/10 geçti, 597,150 token (v2'ye kıyasla -%25), 672,552 ms (-%11.8). Daha düşük maliyet, 10/10 -> 6/10 kalite gerilemesini telafi etmedi; her iki yardımcı program da v2'ye geri alındı, `blk-toolkit` 25 teste geri döndürüldü.
 
 ### Ölçüm güvenilirliği
 - `bench/tb/run.mjs`: her görevden sonra JSON kaydeder, `--resume` ve `--repeats N` seçeneklerini destekler; `compare.mjs`, görev sayısını `summary.tasks` üzerinden yazdırır.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)`, açık oturumları (`session_shutdown` yok) `open: true` ile içerir; `session_start`, `promptTokens` bilgisini günlüğe kaydeder, böylece açık raporlar bunu gösterir; `roi/report.mjs`, açık oturumları `*` ile işaretler.
-- Belgeler: README, tüm çeviriler ve `package.json` genelinde uzantı/beceri sayıları 5/4'e ve `blk-toolkit` testleri 50'ya güncellendi.
+- Belgeler: README, tüm çeviriler ve `package.json` genelinde uzantı/beceri sayıları 5/4'e ve `blk-toolkit` testleri 26'ya güncellendi.
 
 ## 8. Tekrarlanan A/B (geçerli talimat ayrıştırıcı)
 > **Talimat ayrıştırıcısı hatası düzeltildi (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` daha önce ilk girintisiz boş satırda duruyor ve 7/10 görev talimatını kesiyordu (`regex-log`, `Save your regex in /app/regex.txt` kısmını kaybetti; `classifier-debug` 7531 karakterin 68'ini aldı). "geçersiz" olarak etiketlenen tüm sayılar bu düzeltmeden önce ölçüldü. Düzeltmeden sonra tek bir 1×10 çalıştırma temel için **9/10**, blk için **9/10**, lean için **9/10** sonucunu verdi; hepsi yalnızca `dna-insert` görevinde başarısız oldu. Bölüm 6–7 de aynı kesilmiş ayrıştırıcıyla ölçüldü ve onlar da geçersiz.

@@ -94,7 +94,7 @@ Blood ialah pra-alpha tanpa keserasian ke belakang sebelum 1.0. Pin versi kompil
   - Kontrak: `blk-grep <pattern> [root]`, carian subrentetan literal rekursif, `path:line:text`, melangkau fail tersembunyi dan bukan UTF-8; keluar 0 = padanan, 1 = tiada padanan, 2 = argumen salah / root tiada.
   - `blood-0.0.25 test` (1 ujian dengan MemFs + Stdio.Capture), `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan (laluan tidak sah ditemui dan ranap fail binari diperbaiki).
 
-- `blk-toolkit` — kemahiran alat yang menghantar kelima-lima binari `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 ujian artifak buruk yang ditanam, 94% baris skrip), `getSkills()` 0 diagnostik, disahkan dalam Pi khusus bash yang berasingan.
+- `blk-toolkit` — kemahiran alat yang menghantar kelima-lima binari `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 ujian artifak buruk yang ditanam, 94% baris skrip), `getSkills()` 0 diagnostik, disahkan dalam Pi khusus bash yang berasingan.
 
 ## 6. A/B profil `blk` khusus bash (3 tugasan Docker Terminal-Bench)
 
@@ -116,7 +116,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free`, profil bash sahaja sedikit lebih tepat
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (lalai 16 KiB) + notis pemotongan serasi Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - pengembangan `~`, pengawal direktori / binari / arg tidak sah, pengendalian baris baharu di hujung yang tepat.
-- 44 ujian unit Blood + 50 ujian artifak rosak bagi `blk-toolkit`; `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan.
+- 11 ujian unit Blood + 17 ujian artifak rosak bagi `blk-toolkit`; `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan.
 
 ### Naik taraf pengeluaran kesemua lima utiliti (v2)
 
@@ -128,7 +128,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free`, profil bash sahaja sedikit lebih tepat
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ujian |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ujian |
 
-`blk-toolkit`: 50 ujian artifak rosak yang ditanam (dikemas kini kepada kontrak kod keluar v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 penemuan lint; disahkan dalam Pi khusus bash yang berasingan.
+`blk-toolkit`: 25 ujian artifak rosak yang ditanam (dikemas kini kepada kontrak kod keluar v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 penemuan lint; disahkan dalam Pi khusus bash yang berasingan.
 
 ## 7. A/B profil `blk` v2 pada 10 tugasan Terminal-Bench yang sederhana sukar
 
@@ -149,12 +149,12 @@ Utiliti v2 menang dari segi kualiti pada kos token yang hampir sama; set alat pe
 
 ### Eksperimen v3 (dikembalikan)
 
-`blk-read` v3 (`--grep`, `--tail`) dan `blk-grep` v3 (`-C/-A/-B`, `--count`) telah diuji pada 10 tugasan sederhana sukar yang sama: 6/10 lulus, 597,150 token (-25% berbanding v2), 672,552 ms (-11.8%). Kos yang lebih rendah tidak mengimbangi regresi kualiti 10/10 -> 6/10; kedua-dua utiliti dikembalikan kepada v2, `blk-toolkit` kembali kepada 50 ujian.
+`blk-read` v3 (`--grep`, `--tail`) dan `blk-grep` v3 (`-C/-A/-B`, `--count`) telah diuji pada 10 tugasan sederhana sukar yang sama: 6/10 lulus, 597,150 token (-25% berbanding v2), 672,552 ms (-11.8%). Kos yang lebih rendah tidak mengimbangi regresi kualiti 10/10 -> 6/10; kedua-dua utiliti dikembalikan kepada v2, `blk-toolkit` kembali kepada 25 ujian.
 
 ### Kebolehpercayaan pengukuran
 - `bench/tb/run.mjs`: menyimpan JSON selepas setiap tugasan, menyokong `--resume` dan `--repeats N`; `compare.mjs` mencetak bilangan tugasan daripada `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` merangkumi sesi terbuka (tiada `session_shutdown`) dengan `open: true`; `session_start` merekodkan `promptTokens` supaya laporan terbuka memaparkannya; `roi/report.mjs` menandakan sesi terbuka dengan `*`.
-- Dokumen: bilangan sambungan/kemahiran dikemas kini kepada 5/4 dan ujian `blk-toolkit` kepada 50 dalam README, semua terjemahan, `package.json`.
+- Dokumen: bilangan sambungan/kemahiran dikemas kini kepada 5/4 dan ujian `blk-toolkit` kepada 26 dalam README, semua terjemahan, `package.json`.
 
 ## 8. A/B berulang (penghurai arahan sah)
 > **Pepijat penghurai arahan dibaiki (2026-12-28):** `instructionOf` dalam `bench/tb/run.mjs` sebelum ini berhenti pada baris kosong pertama yang tidak diinden, memotong 7/10 arahan tugas (`regex-log` kehilangan `Save your regex in /app/regex.txt`; `classifier-debug` menerima 68 daripada 7531 aksara). Semua nombor berlabel "invalid" telah diukur sebelum pembaikan ini. Satu larian 1×10 selepas pembaikan memberi baseline **9/10**, blk **9/10**, lean **9/10**, semuanya gagal hanya pada `dna-insert`. Seksyen 6–7 diukur dengan penghurai terpotong yang sama dan juga tidak sah.

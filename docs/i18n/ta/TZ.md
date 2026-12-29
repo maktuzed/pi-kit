@@ -94,7 +94,7 @@ Blood 1.0-க்கு முன் பின்னோக்கு இணக்�
   - ஒப்பந்தம்: `blk-grep <pattern> [root]`, மீள்நிலை நேரடி உட்சர தேடல், `path:line:text`, மறைவான மற்றும் UTF-8 அல்லாத கோப்புகளைத் தவிர்க்கிறது; வெளியேறும் குறியீடு 0 = பொருத்தங்கள், 1 = பொருத்தங்கள் இல்லை, 2 = தவறான அர்க்யூமென்ட்கள் / root இல்லை.
   - `blood-0.0.25 test` (MemFs + Stdio.Capture உடன் 1 சோதனை), `check`, `lint` (0 கண்டுபிடிப்புகள்), `build` வெற்றி; தனித்த bash-only Pi-இல் சரிபார்க்கப்பட்டது (தவறான பாதை கண்டுபிடிக்கப்பட்டு பைனரி-கோப்பு சிதைவு சரிசெய்யப்பட்டது).
 
-- `blk-toolkit` — ஐந்து `blk-*` பைனரிகளையும் அனுப்பும் கருவித் திறன்; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 செயற்கையாக உட்செலுத்தப்பட்ட தவறான ஆர்டிஃபாக்ட் சோதனைகள், 94% ஸ்கிரிப்ட் வரிகள்), `getSkills()` 0 கண்டறிதல்கள், தனித்த bash-only Pi-இல் சரிபார்க்கப்பட்டது.
+- `blk-toolkit` — ஐந்து `blk-*` பைனரிகளையும் அனுப்பும் கருவித் திறன்; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 செயற்கையாக உட்செலுத்தப்பட்ட தவறான ஆர்டிஃபாக்ட் சோதனைகள், 94% ஸ்கிரிப்ட் வரிகள்), `getSkills()` 0 கண்டறிதல்கள், தனித்த bash-only Pi-இல் சரிபார்க்கப்பட்டது.
 
 ## 6. bash-only `blk` சுயவிவரத்தின் A/B (3 Terminal-Bench Docker பணிகள்)
 
@@ -116,7 +116,7 @@ Blood 1.0-க்கு முன் பின்னோக்கு இணக்�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (இயல்புநிலை 16 KiB) + Pi-க்கு இணக்கமான truncation அறிவிப்பு `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` விரிவாக்கம், directory / binary / bad-arg பாதுகாப்புகள், துல்லியமான trailing-newline கையாளுதல்.
-- 44 Blood unit சோதனைகள் + 50 `blk-toolkit` bad-artifact சோதனைகள்; `check`, `lint` (0 கண்டுபிடிப்புகள்), `build` வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.
+- 11 Blood unit சோதனைகள் + 17 `blk-toolkit` bad-artifact சோதனைகள்; `check`, `lint` (0 கண்டுபிடிப்புகள்), `build` வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.
 
 ### ஐந்து utility-களின் production மேம்படுத்தல் (v2)
 
@@ -128,7 +128,7 @@ Blood 1.0-க்கு முன் பின்னோக்கு இணக்�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 planted bad-artifact சோதனைகள் (v2 exit contract-க்கு புதுப்பிக்கப்பட்டது), 94% script lines, 0 கண்டறிதல்கள். அனைத்து `blood-0.0.25 check`/`lint`/`test`/`build`-மும் 0 lint findings உடன் வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.
+`blk-toolkit`: 25 planted bad-artifact சோதனைகள் (v2 exit contract-க்கு புதுப்பிக்கப்பட்டது), 94% script lines, 0 கண்டறிதல்கள். அனைத்து `blood-0.0.25 check`/`lint`/`test`/`build`-மும் 0 lint findings உடன் வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.
 
 ## 7. 10 medium-hard Terminal-Bench பணிகளில் v2 `blk` profile-இன் A/B
 
@@ -149,12 +149,12 @@ v2 utility-கள் நடைமுறையில் சமமான token ச
 
 ### v3 சோதனை (மீளமைக்கப்பட்டது)
 
-`blk-read` v3 (`--grep`, `--tail`) மற்றும் `blk-grep` v3 (`-C/-A/-B`, `--count`) அதே 10 medium-hard பணிகளில் சோதிக்கப்பட்டன: 6/10 வெற்றி, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). குறைந்த செலவு 10/10 -> 6/10 தரச் சரிவுக்கு ஈடுசெய்யவில்லை; இரண்டு utility-களும் v2-க்கு மீளமைக்கப்பட்டன, `blk-toolkit` மீண்டும் 50 சோதனைகளுக்குத் திரும்பியது.
+`blk-read` v3 (`--grep`, `--tail`) மற்றும் `blk-grep` v3 (`-C/-A/-B`, `--count`) அதே 10 medium-hard பணிகளில் சோதிக்கப்பட்டன: 6/10 வெற்றி, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). குறைந்த செலவு 10/10 -> 6/10 தரச் சரிவுக்கு ஈடுசெய்யவில்லை; இரண்டு utility-களும் v2-க்கு மீளமைக்கப்பட்டன, `blk-toolkit` மீண்டும் 25 சோதனைகளுக்குத் திரும்பியது.
 
 ### அளவீட்டு நம்பகத்தன்மை
 - `bench/tb/run.mjs`: ஒவ்வொரு பணிக்குப் பிறகும் JSON சேமிக்கிறது, `--resume` மற்றும் `--repeats N`-ஐ ஆதரிக்கிறது; `compare.mjs` `summary.tasks`-இலிருந்து பணிகளின் எண்ணிக்கையை அச்சிடுகிறது.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` திறந்த sessions-ஐ (`session_shutdown` இல்லாதவை) `open: true` உடன் சேர்க்கிறது; `session_start` `promptTokens`-ஐ பதிவு செய்கிறது, எனவே திறந்த report-கள் அதைக் காட்டுகின்றன; `roi/report.mjs` திறந்த sessions-ஐ `*` மூலம் குறிக்கிறது.
-- ஆவணங்கள்: README, அனைத்து மொழிபெயர்ப்புகள், `package.json` முழுவதும் extensions/skills எண்ணிக்கைகள் 5/4-ஆகவும் `blk-toolkit` சோதனைகள் 50-ஆகவும் புதுப்பிக்கப்பட்டன.
+- ஆவணங்கள்: README, அனைத்து மொழிபெயர்ப்புகள், `package.json` முழுவதும் extensions/skills எண்ணிக்கைகள் 5/4-ஆகவும் `blk-toolkit` சோதனைகள் 26-ஆகவும் புதுப்பிக்கப்பட்டன.
 
 ## 8. மீண்டும் செய்யப்பட்ட A/B (செல்லுபடியான instruction parser)
 > **வழிமுறைப் பாகுபடுத்தி பிழை சரிசெய்யப்பட்டது (2026-12-28):** `bench/tb/run.mjs`-இல் உள்ள `instructionOf` முன்பு முதல் உள்தள்ளப்படாத காலி வரியில் நின்றது; இதனால் 7/10 பணி வழிமுறைகள் வெட்டப்பட்டன (`regex-log`-இல் `Save your regex in /app/regex.txt` இழக்கப்பட்டது; `classifier-debug`-க்கு 7531 எழுத்துகளில் 68 மட்டுமே கிடைத்தன). "invalid" எனக் குறிக்கப்பட்ட அனைத்து எண்களும் இந்தச் சரிசெய்தலுக்கு முன்பே அளவிடப்பட்டவை. சரிசெய்தலுக்குப் பிறகு ஒரு 1×10 ஓட்டம் அடிப்படைக்கு **9/10**, blk-க்கு **9/10**, lean-க்கு **9/10** என்ற முடிவைத் தந்தது; அனைத்தும் `dna-insert`-இல் மட்டுமே தோல்வியடைந்தன. பிரிவுகள் 6–7 அதே வெட்டப்பட்ட பாகுபடுத்தியுடன் அளவிடப்பட்டவை; அவையும் செல்லாதவை.

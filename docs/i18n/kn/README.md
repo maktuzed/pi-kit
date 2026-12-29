@@ -26,7 +26,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: ಫಲಿತಾಂಶ ಮ್ಯಾಪ್, ಟಾಸ್ಕ್‌ಗಳು, ಪರಿಸ್ಥಿತಿಗಳು, `todo.py` ಟ್ರ್ಯಾಕರ್. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | ಅನಗತ್ಯ ಅಬ್ಸ್ಟ್ರಾಕ್ಷನ್‌ಗಳಿಲ್ಲದೆ ಕನಿಷ್ಠ ಪೂರ್ಣ ಡಿಫ್. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Pi ಸ್ಕಿಲ್‌ಗಳನ್ನು ಹೇಗೆ ಬರೆಯುವುದು: ಟೂಲ್‌ಗಳಿಗೆ ≥90% ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು, ಪಾಕವಿಧಾನಗಳಿಗೆ 0%. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | `blk-*` ಗಾಗಿ ಆರ್ಗ್ಯುಮೆಂಟ್ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಕ್ಸಿಟ್ ಕೋಡ್‌ಗಳೊಂದಿಗೆ ಡಿಸ್ಪ್ಯಾಚರ್; 50 ಪರೀಕ್ಷೆಗಳು. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | `blk-*` ಗಾಗಿ ಆರ್ಗ್ಯುಮೆಂಟ್ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಕ್ಸಿಟ್ ಕೋಡ್‌ಗಳೊಂದಿಗೆ ಡಿಸ್ಪ್ಯಾಚರ್; 26 ಪರೀಕ್ಷೆಗಳು. |
 | [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 ಭಾಷೆ, ಪ್ಯಾಕೇಜ್‌ಗಳು, ದೋಷಗಳು ಮತ್ತು ಟ್ರ್ಯಾಪ್‌ಗಳು; `references/` ಮತ್ತು `examples/`. |
 
 ## ಇನ್‌ಸ್ಟಾಲೇಶನ್

@@ -94,7 +94,7 @@ Blood is pre-alpha sonder terugwaartse verenigbaarheid voor 1.0. Speld die kompi
   - Kontrak: `blk-grep <pattern> [root]`, rekursiewe letterlike substring-soektog, `path:line:text`, slaan versteekte en nie-UTF-8-lêers oor; exit 0 = passings, 1 = geen passings, 2 = slegte argumente / ontbrekende wortel.
   - `blood-0.0.25 test` (1 toets met MemFs + Stdio.Capture), `check`, `lint` (0 bevindings), `build` slaag; geverifieer in afsonderlike bash-only Pi (slegte pad gevind en binêre-lêer-ineenstorting reggestel).
 
-- `blk-toolkit` — gereedskapvaardigheid wat al vyf `blk-*`-binêre lêers aanstuur; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 ingeplante slegte-artefak-toetse, 94% skripreëls), `getSkills()` 0 diagnostieke, geverifieer in afsonderlike bash-only Pi.
+- `blk-toolkit` — gereedskapvaardigheid wat al vyf `blk-*`-binêre lêers aanstuur; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 ingeplante slegte-artefak-toetse, 94% skripreëls), `getSkills()` 0 diagnostieke, geverifieer in afsonderlike bash-only Pi.
 
 ## 6. A/B van bash-only `blk`-profiel (3 Terminal-Bench Docker-take)
 
@@ -116,7 +116,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is die bash-only-profiel effens meer akku
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (verstek 16 KiB) + Pi-versoenbare afkappingskennisgewing `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-uitbreiding, gids-/binêre-/slegte-argument-bewakings, presiese hantering van laaste nuwe reël.
-- 44 Blood-eenheidstoetse + 50 `blk-toolkit`-slegte-artefaktoetse; `check`, `lint` (0 bevindings), `build` slaag; geverifieer in afsonderlike bash-only Pi.
+- 11 Blood-eenheidstoetse + 17 `blk-toolkit`-slegte-artefaktoetse; `check`, `lint` (0 bevindings), `build` slaag; geverifieer in afsonderlike bash-only Pi.
 
 ### Produksie-opgradering van al vyf hulpmiddels (v2)
 
@@ -128,7 +128,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is die bash-only-profiel effens meer akku
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 toetse |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 toetse |
 
-`blk-toolkit`: 50 geplante slegte-artefaktoetse (opgedateer na v2-afritkontrak), 94% skripagtige reëls, 0 diagnostieke. Al `blood-0.0.25 check`/`lint`/`test`/`build` slaag met 0 lint-bevindings; geverifieer in afsonderlike bash-only Pi.
+`blk-toolkit`: 25 geplante slegte-artefaktoetse (opgedateer na v2-afritkontrak), 94% skripagtige reëls, 0 diagnostieke. Al `blood-0.0.25 check`/`lint`/`test`/`build` slaag met 0 lint-bevindings; geverifieer in afsonderlike bash-only Pi.
 
 ## 7. A/B van v2 `blk`-profiel op 10 medium-moeilike Terminal-Bench-take
 
@@ -149,12 +149,12 @@ v2-hulpmiddels het op kwaliteit gewen teen effektief gelyke tokengeld; produksie
 
 ### v3-eksperiment (teruggerol)
 
-`blk-read` v3 (`--grep`, `--tail`) en `blk-grep` v3 (`-C/-A/-B`, `--count`) is op dieselfde 10 medium-moeilike take getoets: 6/10 slaag, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Laer koste het nie die 10/10 -> 6/10-kwaliteitsterugslag vergoed nie; albei hulpmiddels is na v2 teruggerol, `blk-toolkit` terug na 50 toetse.
+`blk-read` v3 (`--grep`, `--tail`) en `blk-grep` v3 (`-C/-A/-B`, `--count`) is op dieselfde 10 medium-moeilike take getoets: 6/10 slaag, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Laer koste het nie die 10/10 -> 6/10-kwaliteitsterugslag vergoed nie; albei hulpmiddels is na v2 teruggerol, `blk-toolkit` terug na 25 toetse.
 
 ### Metingsbetroubaarheid
 - `bench/tb/run.mjs`: stoor JSON na elke taak, ondersteun `--resume` en `--repeats N`; `compare.mjs` druk takgetal uit `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` sluit oop sessies in (geen `session_shutdown` nie) met `open: true`; `session_start` meld `promptTokens` sodat oop verslae dit wys; `roi/report.mjs` merk oop sessies met `*`.
-- Dokumentasie: uitbreidings-/vaardigheidtellings opgedateer na 5/4 en `blk-toolkit`-toetse na 50 in README, al die vertalings, `package.json`.
+- Dokumentasie: uitbreidings-/vaardigheidtellings opgedateer na 5/4 en `blk-toolkit`-toetse na 26 in README, al die vertalings, `package.json`.
 
 ## 8. Herhaalde A/B (geldige instruksie-ontleder)
 > **Instruksie-ontleder-fout reggemaak (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` het voorheen by die eerste reël sonder inspringing en sonder inhoud gestop, wat 7/10 taakinstruksies afgekap het (`regex-log` het `Save your regex in /app/regex.txt` verloor; `classifier-debug` het 68 van 7531 karakters ontvang). Alle getalle wat as "ongeldig" gemerk is, is voor hierdie regstelling gemeet. ’n Enkele 1×10-lopie na die regstelling het ’n basislyn van **9/10**, blk **9/10** en lean **9/10** gelewer, en almal het net in `dna-insert` misluk. Afdelings 6–7 is met dieselfde afgekapte ontleder gemeet en is ook ongeldig.

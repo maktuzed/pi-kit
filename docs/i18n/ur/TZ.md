@@ -94,7 +94,7 @@ Blood پری-الفا ہے اور 1.0 سے پہلے کوئی بیک کمپیٹ �
   - کنٹریکٹ: `blk-grep <pattern> [root]`، ریکرسیو لٹرل سب اسٹرنگ تلاش، `path:line:text`، مخفی اور غیر UTF-8 فائلوں کو نظرانداز کرتا ہے؛ ایگزٹ 0 = مماثلتیں، 1 = کوئی مماثلت نہیں، 2 = غلط آرگز / روٹ غائب۔
   - `blood-0.0.25 test` (MemFs + Stdio.Capture کے ساتھ 1 ٹیسٹ)، `check`، `lint` (0 نشاندہی)، `build` پاس ہوتے ہیں؛ الگ صرف bash والے Pi میں تصدیق کی گئی (bad-path نے بائنری فائل کریش کی نشاندہی کی اور اسے ٹھیک کیا)۔
 
-- `blk-toolkit` — ٹول اسکل جو تمام پانچ `blk-*` بائنریز کو ڈسپیچ کرتا ہے؛ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 لگائے گئے خراب آرٹیفیکٹ ٹیسٹ، 94% اسکرپٹ لائنیں)، `getSkills()` 0 تشخیصات، الگ صرف bash والے Pi میں تصدیق کی گئی۔
+- `blk-toolkit` — ٹول اسکل جو تمام پانچ `blk-*` بائنریز کو ڈسپیچ کرتا ہے؛ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 لگائے گئے خراب آرٹیفیکٹ ٹیسٹ، 94% اسکرپٹ لائنیں)، `getSkills()` 0 تشخیصات، الگ صرف bash والے Pi میں تصدیق کی گئی۔
 
 ## 6. صرف bash والے `blk` پروفائل کا A/B (3 Terminal-Bench Docker ٹاسکس)
 
@@ -116,7 +116,7 @@ On `farm-16k/deepseek-v4.1-flash-free` صرف-bash پروفائل قدرے زی�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`۔
 - `--max-bytes N` (پیش‌فرض 16 KiB) + Pi کے مطابق truncation نوٹس `[Showing lines X-Y of N. Use --offset M to continue.]`۔
 - `~` کی توسیع، ڈائریکٹری / بائنری / غلط-آرگ گارڈز، اور آخری نئی لائن کی عین مطابق ہینڈلنگ۔
-- 44 Blood یونٹ ٹیسٹ + 50 `blk-toolkit` خراب-آرٹیفیکٹ ٹیسٹ؛ `check`، `lint` (0 findings)، `build` پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔
+- 11 Blood یونٹ ٹیسٹ + 17 `blk-toolkit` خراب-آرٹیفیکٹ ٹیسٹ؛ `check`، `lint` (0 findings)، `build` پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔
 
 ### تمام پانچ یوٹیلیٹیز کی پروڈکشن اپ گریڈ (v2)
 
@@ -128,7 +128,7 @@ On `farm-16k/deepseek-v4.1-flash-free` صرف-bash پروفائل قدرے زی�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 لگائے گئے خراب-آرٹیفیکٹ ٹیسٹ (v2 exit contract کے مطابق اپ ڈیٹ شدہ)، 94% اسکرپٹ لائنیں، 0 تشخیصات۔ تمام `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint findings کے ساتھ پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔
+`blk-toolkit`: 25 لگائے گئے خراب-آرٹیفیکٹ ٹیسٹ (v2 exit contract کے مطابق اپ ڈیٹ شدہ)، 94% اسکرپٹ لائنیں، 0 تشخیصات۔ تمام `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint findings کے ساتھ پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔
 
 ## 7. 10 درمیانی-سخت Terminal-Bench ٹاسکس پر v2 `blk` پروفائل کا A/B
 
@@ -149,12 +149,12 @@ v2 یوٹیلیٹیز نے عملی طور پر برابر ٹوکن لاگت پ�
 
 ### v3 تجربہ (واپس کیا گیا)
 
-`blk-read` v3 (`--grep`، `--tail`) اور `blk-grep` v3 (`-C/-A/-B`، `--count`) کو انہی 10 درمیانی-سخت ٹاسکس پر جانچا گیا: 6/10 پاس، 597,150 ٹوکنز (v2 کے مقابلے -25%)، 672,552 ms (-11.8%)۔ کم لاگت نے 10/10 -> 6/10 کے معیاری زوال کی تلافی نہیں کی؛ دونوں یوٹیلیٹیز v2 پر واپس کر دی گئیں، `blk-toolkit` دوبارہ 50 ٹیسٹوں پر۔
+`blk-read` v3 (`--grep`، `--tail`) اور `blk-grep` v3 (`-C/-A/-B`، `--count`) کو انہی 10 درمیانی-سخت ٹاسکس پر جانچا گیا: 6/10 پاس، 597,150 ٹوکنز (v2 کے مقابلے -25%)، 672,552 ms (-11.8%)۔ کم لاگت نے 10/10 -> 6/10 کے معیاری زوال کی تلافی نہیں کی؛ دونوں یوٹیلیٹیز v2 پر واپس کر دی گئیں، `blk-toolkit` دوبارہ 25 ٹیسٹوں پر۔
 
 ### پیمائش کی قابلِ اعتمادی
 - `bench/tb/run.mjs`: ہر ٹاسک کے بعد JSON محفوظ کرتا ہے، `--resume` اور `--repeats N` کی حمایت کرتا ہے؛ `compare.mjs` `summary.tasks` سے ٹاسک کی تعداد ظاہر کرتا ہے۔
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` کھلے سیشنز (بغیر `session_shutdown`) کو `open: true` کے ساتھ شامل کرتا ہے؛ `session_start` `promptTokens` لاگ کرتا ہے تاکہ کھلی رپورٹس میں یہ نظر آئے؛ `roi/report.mjs` کھلے سیشنز کو `*` سے نشان زد کرتا ہے۔
-- دستاویزات: README، تمام تراجم، اور `package.json` میں extensions/skills کی گنتی 5/4 اور `blk-toolkit` ٹیسٹوں کی گنتی 50 تک اپ ڈیٹ کی گئی۔
+- دستاویزات: README، تمام تراجم، اور `package.json` میں extensions/skills کی گنتی 5/4 اور `blk-toolkit` ٹیسٹوں کی گنتی 26 تک اپ ڈیٹ کی گئی۔
 
 ## 8. بار بار A/B (درست انسٹرکشن پارسر)
 > **انسٹرکشن-پارسر کی خرابی درست (2026-12-28):** `bench/tb/run.mjs` میں `instructionOf` پہلے پہلی غیر انڈینٹڈ خالی لائن پر رک جاتا تھا، جس سے 7/10 ٹاسک ہدایات کٹ جاتی تھیں (`regex-log` سے `Save your regex in /app/regex.txt` غائب ہو گیا؛ `classifier-debug` کو 7531 میں سے 68 حروف ملے)۔ تمام نمبر جو "invalid" کہلائے گئے وہ اس اصلاح سے پہلے ناپے گئے تھے۔ اصلاح کے بعد ایک واحد 1×10 رن میں baseline **9/10**، blk **9/10**، lean **9/10** ملا، اور سب صرف `dna-insert` میں ناکام ہوئے۔ سیکشنز 6–7 بھی اسی کٹے ہوئے پارسر کے ساتھ ناپے گئے تھے اور وہ بھی invalid ہیں۔

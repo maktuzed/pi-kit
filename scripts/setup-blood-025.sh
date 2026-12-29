@@ -2,38 +2,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Add Blood 0.0.25 alongside the existing system Blood 0.0.23 in /etc/nixos/blood.nix.
 # System `blood` stays on 0.0.23 for other software; `blood-0.0.25` is available for pi-kit.
-# Usage: sudo bash scripts/setup-blood-025.sh [--dry-run]
+# Usage: sudo bash scripts/setup-blood-025.sh
 set -euo pipefail
-
-DRY_RUN=0
-case "${1:-}" in
-  "") ;;
-  --dry-run) DRY_RUN=1 ;;
-  --help|-h)
-    printf '%s\n' 'usage: sudo bash scripts/setup-blood-025.sh [--dry-run]' \
-      'Add Blood 0.0.25 alongside system Blood in /etc/nixos/blood.nix (NixOS only).'
-    exit 0
-    ;;
-  *)
-    printf 'setup-blood-025: unknown argument: %s\nusage: sudo bash scripts/setup-blood-025.sh [--dry-run]\n' "$1" >&2
-    exit 2
-    ;;
-esac
-[[ $# -le 1 ]] || { echo "usage: sudo bash scripts/setup-blood-025.sh [--dry-run]" >&2; exit 2; }
 
 BLOOD_NIX=/etc/nixos/blood.nix
 VERSION=0.0.25
 SHA_SRI='sha256-DF6Qh37aKhdFANvgLzezWwxedxp+YJGbPrQstRf9foQ='
 
 [[ -f "$BLOOD_NIX" ]] || { echo "missing $BLOOD_NIX" >&2; exit 1; }
-if [[ "$DRY_RUN" -eq 0 ]]; then
-  [[ "$(id -u)" -eq 0 ]] || { echo "run as root (sudo) or use --dry-run" >&2; exit 1; }
-fi
+[[ "$(id -u)" -eq 0 ]] || { echo "run as root (sudo)" >&2; exit 1; }
 grep -q 'blood-0.0.25' "$BLOOD_NIX" && { echo "already configured"; exit 0; }
-if [[ "$DRY_RUN" -eq 1 ]]; then
-  echo "Would back up $BLOOD_NIX, add blood_025, and run: nixos-rebuild switch"
-  exit 0
-fi
 
 cp -a "$BLOOD_NIX" "${BLOOD_NIX}.bak-$(date +%Y%m%d-%H%M%S)"
 

@@ -26,7 +26,7 @@ Više detalja: [`TZ.md`](TZ.md) (ciljevi i zahtevi), [`AGENTS.md`](AGENTS.md) (p
 | [`rdd`](../../../rdd/SKILL.md) | veština | Result-Driven Development: mapa rezultata, zadaci, scenariji, `todo.py` praćenje. |
 | [`ponytail`](../../../ponytail/SKILL.md) | veština | Minimalan kompletan diff bez nepotrebnih apstrakcija. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | veština, priručnik | Kako pisati Pi veštine: ≥90% skripti za alate, 0% za recepte. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | veština, alat | Dispečer za `blk-*` sa validacijom argumenata i izlaznim kodovima; 50 testova. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | veština, alat | Dispečer za `blk-*` sa validacijom argumenata i izlaznim kodovima; 26 testova. |
 | [`blood`](../../../blood/SKILL.md) | veština, referenca | Blood 0.0.26 jezik, paketi, greške i zamke; `references/` i `examples/`. |
 
 ## Instalacija

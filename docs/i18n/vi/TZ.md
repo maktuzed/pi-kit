@@ -94,7 +94,7 @@ Blood đang ở giai đoạn tiền alpha, không có tương thích ngược tr
   - Hợp đồng: `blk-grep <pattern> [root]`, tìm kiếm chuỗi con nguyên văn có đệ quy, `path:line:text`, bỏ qua tệp ẩn và tệp không phải UTF-8; exit 0 = có kết quả khớp, 1 = không có kết quả khớp, 2 = đối số sai / thiếu thư mục gốc.
   - `blood-0.0.25 test` (1 bài kiểm thử với MemFs + Stdio.Capture), `check`, `lint` (0 phát hiện), `build` đều vượt qua; đã xác minh trong một Pi chỉ có bash riêng biệt (đường dẫn sai được phát hiện và đã sửa lỗi sập tệp nhị phân).
 
-- `blk-toolkit` — kỹ năng công cụ điều phối cả năm tệp nhị phân `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 bài kiểm thử hiện vật lỗi được cài sẵn, 94% dòng tập lệnh), `getSkills()` 0 chẩn đoán, đã xác minh trong một Pi chỉ có bash riêng biệt.
+- `blk-toolkit` — kỹ năng công cụ điều phối cả năm tệp nhị phân `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 bài kiểm thử hiện vật lỗi được cài sẵn, 94% dòng tập lệnh), `getSkills()` 0 chẩn đoán, đã xác minh trong một Pi chỉ có bash riêng biệt.
 
 ## 6. So sánh A/B cho cấu hình `blk` chỉ dùng bash (3 tác vụ Docker Terminal-Bench)
 
@@ -116,7 +116,7 @@ Trên `farm-16k/deepseek-v4.1-flash-free`, cấu hình chỉ dùng bash chính x
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (mặc định 16 KiB) + thông báo cắt bớt tương thích Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Mở rộng `~`, kiểm tra bảo vệ thư mục / nhị phân / đối số sai, xử lý chính xác dòng mới cuối.
-- 44 bài kiểm thử đơn vị Blood + 50 bài kiểm thử artifact lỗi của `blk-toolkit`; `check`, `lint` (0 phát hiện), `build` đều đạt; đã xác minh trong một Pi chỉ dùng bash riêng.
+- 11 bài kiểm thử đơn vị Blood + 17 bài kiểm thử artifact lỗi của `blk-toolkit`; `check`, `lint` (0 phát hiện), `build` đều đạt; đã xác minh trong một Pi chỉ dùng bash riêng.
 
 ### Nâng cấp production cho cả năm tiện ích (v2)
 
@@ -128,7 +128,7 @@ Trên `farm-16k/deepseek-v4.1-flash-free`, cấu hình chỉ dùng bash chính x
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 50 bài kiểm thử artifact lỗi được cố tình cấy vào (đã cập nhật theo hợp đồng mã thoát v2), 94% dòng script, 0 chẩn đoán. Tất cả `blood-0.0.25 check`/`lint`/`test`/`build` đều đạt với 0 phát hiện lint; đã xác minh trong một Pi chỉ dùng bash riêng.
+`blk-toolkit`: 25 bài kiểm thử artifact lỗi được cố tình cấy vào (đã cập nhật theo hợp đồng mã thoát v2), 94% dòng script, 0 chẩn đoán. Tất cả `blood-0.0.25 check`/`lint`/`test`/`build` đều đạt với 0 phát hiện lint; đã xác minh trong một Pi chỉ dùng bash riêng.
 
 ## 7. A/B cấu hình `blk` v2 trên 10 tác vụ Terminal-Bench mức trung bình-khó
 
@@ -149,12 +149,12 @@ Các tiện ích v2 thắng về chất lượng với chi phí token gần như
 
 ### Thử nghiệm v3 (đã hoàn tác)
 
-`blk-read` v3 (`--grep`, `--tail`) và `blk-grep` v3 (`-C/-A/-B`, `--count`) đã được thử nghiệm trên cùng 10 tác vụ mức trung bình-khó: 6/10 đạt, 597,150 token (-25% so với v2), 672,552 ms (-11.8%). Chi phí thấp hơn không bù đắp được cho sự suy giảm chất lượng từ 10/10 -> 6/10; cả hai tiện ích đã được hoàn tác về v2, `blk-toolkit` trở lại 50 bài kiểm thử.
+`blk-read` v3 (`--grep`, `--tail`) và `blk-grep` v3 (`-C/-A/-B`, `--count`) đã được thử nghiệm trên cùng 10 tác vụ mức trung bình-khó: 6/10 đạt, 597,150 token (-25% so với v2), 672,552 ms (-11.8%). Chi phí thấp hơn không bù đắp được cho sự suy giảm chất lượng từ 10/10 -> 6/10; cả hai tiện ích đã được hoàn tác về v2, `blk-toolkit` trở lại 25 bài kiểm thử.
 
 ### Độ tin cậy của phép đo
 - `bench/tb/run.mjs`: lưu JSON sau mỗi tác vụ, hỗ trợ `--resume` và `--repeats N`; `compare.mjs` in số lượng tác vụ từ `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` bao gồm các phiên đang mở (không có `session_shutdown`) với `open: true`; `session_start` ghi lại `promptTokens` để báo cáo phiên đang mở hiển thị giá trị này; `roi/report.mjs` đánh dấu các phiên đang mở bằng `*`.
-- Tài liệu: số lượng extension/skill được cập nhật thành 5/4 và số bài kiểm thử của `blk-toolkit` thành 50 trong README, tất cả các bản dịch, `package.json`.
+- Tài liệu: số lượng extension/skill được cập nhật thành 5/4 và số bài kiểm thử của `blk-toolkit` thành 26 trong README, tất cả các bản dịch, `package.json`.
 
 ## 8. A/B lặp lại (bộ phân tích cú pháp chỉ thị hợp lệ)
 > **Đã sửa lỗi trình phân tích hướng dẫn (2026-12-28):** `instructionOf` trong `bench/tb/run.mjs` trước đây dừng ở dòng trống không thụt lề đầu tiên, làm cắt ngắn 7/10 hướng dẫn tác vụ (`regex-log` bị mất `Save your regex in /app/regex.txt`; `classifier-debug` chỉ nhận 68 trong 7531 ký tự). Tất cả các số được gắn nhãn "không hợp lệ" đều được đo trước bản sửa này. Một lần chạy 1×10 duy nhất sau bản sửa cho kết quả baseline **9/10**, blk **9/10**, lean **9/10**, tất cả chỉ thất bại ở `dna-insert`. Các Mục 6–7 được đo bằng cùng trình phân tích bị cắt ngắn và cũng không hợp lệ.

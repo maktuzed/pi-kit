@@ -26,7 +26,7 @@ Butiran lanjut: [`TZ.md`](TZ.md) (matlamat dan keperluan), [`AGENTS.md`](AGENTS.
 | [`rdd`](../../../rdd/SKILL.md) | kemahiran | Pembangunan Dipacu Hasil: peta hasil, tugasan, senario, penjejak `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | kemahiran | Diff lengkap minimum tanpa abstraksi yang tidak perlu. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | kemahiran, manual | Cara menulis kemahiran Pi: ≥90% skrip untuk alat, 0% untuk resipi. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | kemahiran, alat | Penghantar untuk `blk-*` dengan pengesahan argumen dan kod keluar; 50 ujian. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | kemahiran, alat | Penghantar untuk `blk-*` dengan pengesahan argumen dan kod keluar; 26 ujian. |
 | [`blood`](../../../blood/SKILL.md) | kemahiran, rujukan | Bahasa Blood 0.0.26, pakej, ralat dan perangkap; `references/` dan `examples/`. |
 
 ## Pemasangan

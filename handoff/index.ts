@@ -75,13 +75,13 @@ function buildPreparation(projection: any) {
 
 export default function handoff(pi: ExtensionAPI): void {
 	pi.registerCommand("handoff", {
-		description: "Create a new session from a handoff summary of the current one",
+		description: "Создать новую сессию с handoff-сводкой текущей",
 		handler: async (args, ctx) => {
 			await ctx.waitForIdle();
 
 			const model = ctx.model;
 			if (!model) {
-				ctx.ui.notify("handoff: no model selected", "warning");
+				ctx.ui.notify("handoff: модель не выбрана", "warning");
 				return;
 			}
 
@@ -90,17 +90,17 @@ export default function handoff(pi: ExtensionAPI): void {
 			try {
 				const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
 				if (!auth?.ok) {
-					ctx.ui.notify("handoff: no authorization for model", "warning");
+					ctx.ui.notify("handoff: нет авторизации для модели", "warning");
 					return;
 				}
 				if (signal.aborted) {
-					ctx.ui.notify("handoff: cancelled", "warning");
+					ctx.ui.notify("handoff: отменено", "warning");
 					return;
 				}
 
 				const { messages, preparation } = buildPreparation(ctx.sessionManager.buildSessionProjection());
 				if (messages.length === 0) {
-					ctx.ui.notify("handoff: nothing to transfer — session has no messages", "warning");
+					ctx.ui.notify("handoff: нечего переносить — в сессии нет сообщений", "warning");
 					return;
 				}
 
@@ -137,7 +137,7 @@ export default function handoff(pi: ExtensionAPI): void {
 				}
 				if (!result) throw new Error("пустая сводка");
 				if (signal.aborted) {
-					ctx.ui.notify("handoff: cancelled", "warning");
+					ctx.ui.notify("handoff: отменено", "warning");
 					return;
 				}
 
@@ -155,11 +155,11 @@ export default function handoff(pi: ExtensionAPI): void {
 						});
 					},
 					withSession: async (newCtx: any) => {
-						newCtx.ui.notify("handoff: new session created", "info");
+						newCtx.ui.notify("handoff: создана новая сессия", "info");
 					},
 				});
 				if (newResult?.cancelled) {
-					ctx.ui.notify("handoff: new session creation cancelled", "warning");
+					ctx.ui.notify("handoff: создание новой сессии отменено", "warning");
 				}
 			} catch (err) {
 				const message = timeout.aborted
@@ -167,7 +167,7 @@ export default function handoff(pi: ExtensionAPI): void {
 					: err instanceof Error
 						? err.message
 						: String(err);
-				ctx.ui.notify(`handoff: could not create new session (${message})`, "warning");
+				ctx.ui.notify(`handoff: не удалось создать новую сессию (${message})`, "warning");
 			}
 		},
 	});

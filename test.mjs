@@ -167,7 +167,7 @@ async function testHandoff() {
 		assert.equal(manualRes, undefined);
 		assert.equal(aborts, 0);
 		assert.equal(notices.length, 1);
-		assert.match(notices[0].m, /using default Pi compaction/);
+		assert.match(notices[0].m, /используется штатная компакция Pi/);
 	}
 
 	// 4. Robust when pi.getSettings() throws (uninitialized runtime) or auth missing.
@@ -363,9 +363,6 @@ function testStaleReads() {
 		]);
 		assert.deepEqual(cp.parseBlkOps("blk-read /x --offset=7 --json").map(op => op.kind + ":" + op.path + ":" + (op.offset ?? "")), ["read:/x:7"]);
 		assert.deepEqual(cp.parseBlkOps("echo 'blk-edit nope' && grep blk-read /tmp"), []);
-		assert.deepEqual(cp.parseBlkOps("blk-read foo\\ bar.txt --offset 3").map(op => op.kind + ":" + op.path + ":" + (op.offset ?? "")), ["read:foo bar.txt:3"]);
-		assert.deepEqual(cp.parseBlkOps("blk-edit --old A --new B -- -f.txt").map(op => op.kind + ":" + op.path), ["edit:-f.txt"]);
-		assert.deepEqual(cp.parseBlkOps("blk-read -- --offset").map(op => op.kind + ":" + op.path + ":" + (op.offset ?? "")), ["read:--offset:"]);
 		assert.deepEqual(cp.blkReadRange({ content: [{ type: "text", text: "line\n" + "[Showing lines 1-4 of 100. Use --offset 5 to continue.]" }] }), { start: 1, end: 4 });
 		assert.deepEqual(cp.blkReadRange({ content: [{ type: "text", text: JSON.stringify({ offset: 5, lines: ["a", "b"], total_lines: 20 }) }] }), { start: 5, end: 6 });
 
@@ -673,7 +670,7 @@ async function testNewHandoff() {
 		assert.ok(text.includes(VALID_HANDOFF));
 		assert.match(text, /<modified-files>[\s\S]*src\/a\.ts[\s\S]*<\/modified-files>/);
 		assert.equal(ctx.state.sentUser, 0, "does not auto-send a user prompt");
-		assert.ok(ctx.state.notices.some((n) => n.level === "info" && /new session created/i.test(n.m)));
+		assert.ok(ctx.state.notices.some((n) => n.level === "info" && /новая сессия/i.test(n.m)));
 		assert.equal(ctx.state.aborts, 0);
 	}
 
@@ -683,7 +680,7 @@ async function testNewHandoff() {
 		const ctx = baseCtx({ model: undefined });
 		await h.commands.handoff.handler("", ctx);
 		assert.equal(ctx.state.newSessions.length, 0);
-		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /no model selected/i.test(n.m)));
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /модел/i.test(n.m)));
 	}
 
 	// Bad path: nothing to summarize -> warning, no new session.
@@ -698,7 +695,7 @@ async function testNewHandoff() {
 		});
 		await h.commands.handoff.handler("", ctx);
 		assert.equal(ctx.state.newSessions.length, 0);
-		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /nothing to transfer/i.test(n.m)));
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /нечего/i.test(n.m)));
 	}
 
 	// Bad path: auth failure -> warning, no model call, no new session.
@@ -756,7 +753,7 @@ async function testNewHandoff() {
 		const h = harness(handoffExtension);
 		const ctx = baseCtx({ async newSession() { return { cancelled: true }; } });
 		await h.commands.handoff.handler("", ctx);
-		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /cancelled/i.test(n.m)));
+		assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /отмен/i.test(n.m)));
 	}
 
 	// Bad path: malformed historical toolCall.arguments undefined must not crash.
@@ -882,14 +879,7 @@ async function testPrompt() {
     utimesSync(skillFile, past, past);
     await h.emit("resources_discover", { cwd: tmp, reason: "reload" }, mockCtx());
     assert.ok(Math.abs(statSync(skillFile).mtimeMs - past.getTime()) < 1);
-
-    const customCache = join(agentDir, "custom-cache");
-    process.env.PI_PROMPT_CACHE_DIR = customCache;
-    const r2 = await h.emit("resources_discover", { cwd: tmp, reason: "startup" }, mockCtx());
-    assert.deepEqual(r2.skillPaths, [join(customCache, "SKILL.md")]);
-    assert.ok(existsSync(join(customCache, "SKILL.md")), "PI_PROMPT_CACHE_DIR overrides cache location");
   } finally {
-    delete process.env.PI_PROMPT_CACHE_DIR;
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;
     rmSync(agentDir, { recursive: true, force: true });
@@ -952,8 +942,6 @@ async function testConnectTimeout() {
     await h.emit("turn_start", { type: "turn_start" }, {});
     assert.equal(undici.getGlobalDispatcher().constructor, undici.EnvHttpProxyAgent);
     await undici.getGlobalDispatcher().close();
-    await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
-    assert.equal(undici.getGlobalDispatcher(), prevDispatcher, "session_shutdown restores dispatcher");
   } finally {
     undici.setGlobalDispatcher(prevDispatcher);
   }
@@ -989,16 +977,6 @@ async function testThinkingLevels() {
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
     assert.deepEqual(model.thinkingLevelMap, tl.buildThinkingLevelMap(["none", "high"]));
     assert.deepEqual(getSupportedThinkingLevels(model), ["off", "high"]);
-
-    process.env.PI_THINKING_LEVELS_DISABLE = "1";
-    try {
-      const disabledModel = { provider: "openai-compatible", id: "test-model", baseUrl: `http://127.0.0.1:${server.address().port}`, reasoning: true };
-      const h2 = harness(tl.default, () => ({}), { model: disabledModel, modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "secret" }) } });
-      await h2.emit("session_start", { type: "session_start", reason: "startup" }, {});
-      assert.equal(disabledModel.thinkingLevelMap, undefined, "PI_THINKING_LEVELS_DISABLE skips model mutation");
-    } finally {
-      delete process.env.PI_THINKING_LEVELS_DISABLE;
-    }
   } finally {
     await new Promise(r => server.close(r));
   }
@@ -1137,24 +1115,7 @@ async function testRoi() {
     assert.equal(closed3.wastedReads, 2, "range-aware blk-read dedup with canonical paths");
     assert.equal(closed3.blkCounts.read, 5);
     assert.equal(closed3.blkCounts.edit, 1);
-
-    const customDir = join(agentDir, "custom-roi");
-    process.env.PI_ROI_DIR = customDir;
-    process.env.PI_ROI_DISABLED = "1";
-    const h4 = harness(roi.default, () => ({}), ctx3);
-    await h4.emit("session_start", { type: "session_start", reason: "startup" }, {});
-    await h4.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
-    assert.ok(!existsSync(customDir), "PI_ROI_DISABLED suppresses all ROI output");
-    delete process.env.PI_ROI_DISABLED;
-    const ctx5 = { ...ctx3, sessionManager: { getSessionId: () => "sess-4", getBranch: () => [] } };
-    const h5 = harness(roi.default, () => ({}), ctx5);
-    await h5.emit("session_start", { type: "session_start", reason: "startup" }, {});
-    await h5.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
-    assert.ok(existsSync(join(customDir, "sess-4.jsonl")), "PI_ROI_DIR overrides output directory");
-    delete process.env.PI_ROI_DIR;
   } finally {
-    delete process.env.PI_ROI_DISABLED;
-    delete process.env.PI_ROI_DIR;
     if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = prevEnv;
     rmSync(agentDir, { recursive: true, force: true });

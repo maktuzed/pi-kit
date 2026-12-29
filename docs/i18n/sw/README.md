@@ -26,7 +26,7 @@ Maelezo zaidi: [`TZ.md`](TZ.md) (malengo na mahitaji), [`AGENTS.md`](AGENTS.md) 
 | [`rdd`](../../../rdd/SKILL.md) | stadi | Maendeleo Yanayoongozwa na Matokeo: ramani ya matokeo, kazi, hali, kifuatiliaji `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | stadi | Tofauti ndogo kamilifu bila abstraksi zisizohitajika. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | stadi, mwongozo | Jinsi ya kuandika stadi za Pi: ≥90% script kwa zana, 0% kwa mapishi. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | stadi, zana | Kisambazaji cha `blk-*` chenye uthibitishaji wa hoja na misimbo ya kutoka; majaribio 50. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | stadi, zana | Kisambazaji cha `blk-*` chenye uthibitishaji wa hoja na misimbo ya kutoka; majaribio 26. |
 | [`blood`](../../../blood/SKILL.md) | stadi, marejeleo | Lugha ya Blood 0.0.26, vifurushi, makosa na mitego; `references/` na `examples/`. |
 
 ## Usakinishaji

@@ -94,7 +94,7 @@ Blood wà ní pre-alpha láìsí ìbáramu-ìyìn ṣáájú 1.0. Dáwọ́ ẹ�
   - Àdéhùn: `blk-grep <pattern> [root]`, wíwá ọ̀rọ̀ abẹ́ gangan ní ìtẹ̀léra, `path:line:text`, ó fo àwọn tí ó fara pamọ́ àti àwọn fáìlì tí kì í ṣe UTF-8; exit 0 = àwọn ìbámu, 1 = kò sí ìbámu, 2 = àríyànjiyàn búburú / root tí ó sọnù.
   - `blood-0.0.25 test` (ìdánwò 1 pẹ̀lú MemFs + Stdio.Capture), `check`, `lint` (àwárí 0), `build` kọjá; a jẹ́rìí rẹ̀ nínú Pi bash-nìkan tó yàtọ̀ (a rí ọ̀nà búburú tí a sì tún ìjamba fáìlì alakomeji ṣe).
 
-- `blk-toolkit` — ọgbọ́n irinṣẹ́ tí ó ń pín iṣẹ́ fún gbogbo fáìlì alakomeji `blk-*` márùn-ún; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (ìdánwò ohun-àbùkù búburú 50 tí a gbìn, 94% àwọn ìlà ìwé afọwọkọ), `getSkills()` àyẹ̀wò 0, a jẹ́rìí rẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
+- `blk-toolkit` — ọgbọ́n irinṣẹ́ tí ó ń pín iṣẹ́ fún gbogbo fáìlì alakomeji `blk-*` márùn-ún; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (ìdánwò ohun-àbùkù búburú 17 tí a gbìn, 94% àwọn ìlà ìwé afọwọkọ), `getSkills()` àyẹ̀wò 0, a jẹ́rìí rẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
 
 ## 6. A/B ti profaili `blk` bash-nìkan (iṣẹ́ Docker Terminal-Bench 3)
 
@@ -116,7 +116,7 @@ Lórí `farm-16k/deepseek-v4.1-flash-free`, profaili bash-nìkan ni ó lérò k�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (aṣà 16 KiB) + ìwífúnú gé ẹ̀yà tó bá Pi mu `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Ìtẹ́síwájú `~`, àbò dọ́lẹ̀ọ́kù / binary / bad-arg, àti ìsòdáà síṣe alábàápìn-ìwé-ilé tó kéye.
-- Àwọn ìdánwò ẹ̀yà Blood 44 + àwọn ìdánwò bad-artifact `blk-toolkit` 50; `check`, `lint` (0 wàhálà), `build` dára; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
+- Àwọn ìdánwò ẹ̀yà Blood 11 + àwọn ìdánwò bad-artifact `blk-toolkit` 17; `check`, `lint` (0 wàhálà), `build` dára; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
 
 ### Ìbẹ̀rẹ̀ iṣelò ọwọ́ fún gbogbo irinṣé marùn-ún (v2)
 
@@ -128,7 +128,7 @@ Lórí `farm-16k/deepseek-v4.1-flash-free`, profaili bash-nìkan ni ó lérò k�
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, àwọn ìdánwò 4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, àwọn ìdánwò 5 |
 
-`blk-toolkit`: àwọn ìdánwò bad-artifact 50 tó gbinwò (a ṣe àgbéyẹ̀wò sí àdéhùn exit v2), àwọn ìlà àpitàn 94%, 0 àyẹ̀wò. Gbogbo `blood-0.0.25 check`/`lint`/`test`/`build` dára pẹ̀lú 0 wàhálà lint; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
+`blk-toolkit`: àwọn ìdánwò bad-artifact 25 tó gbinwò (a ṣe àgbéyẹ̀wò sí àdéhùn exit v2), àwọn ìlà àpitàn 94%, 0 àyẹ̀wò. Gbogbo `blood-0.0.25 check`/`lint`/`test`/`build` dára pẹ̀lú 0 wàhálà lint; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
 
 ## 7. A/B ti profaili `blk` v2 lórí àwọn iṣé Terminal-Bench 10 tó wú àrin-ìṣòro
 
@@ -149,12 +149,12 @@ Lórí `farm-16k/deepseek-v4.1-flash-free`, profaili bash-nìkan ni ó lérò k�
 
 ### Ìdánwò v3 (a tún padà sí ẹ̀yà tẹ́lẹ̀)
 
-A dán `blk-read` v3 (`--grep`, `--tail`) àti `blk-grep` v3 (`-C/-A/-B`, `--count`) wò nínú àwọn iṣé tó wú àrin-ìṣòro kanna 10: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Ìdíwọ́ ìnáwó kò fi gba ìbàjẹ́ ìwòye 10/10 -> 6/10 padà; a tún mejeeji padà sí v2, `blk-toolkit` padà sí àwọn ìdánwò 50.
+A dán `blk-read` v3 (`--grep`, `--tail`) àti `blk-grep` v3 (`-C/-A/-B`, `--count`) wò nínú àwọn iṣé tó wú àrin-ìṣòro kanna 10: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Ìdíwọ́ ìnáwó kò fi gba ìbàjẹ́ ìwòye 10/10 -> 6/10 padà; a tún mejeeji padà sí v2, `blk-toolkit` padà sí àwọn ìdánwò 25.
 
 ### Ìdáàbòbò ìwòye
 - `bench/tb/run.mjs`: fipamọ́ JSON lẹ́yìn iṣé kọ̀ọ̀kan, ó ṣe ìrànwọ́ fún `--resume` àti `--repeats N`; `compare.mjs` múka iye àwọn iṣé láti `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` ní àwọn ìpàdé tó ṣí sílẹ̀ (kò sí `session_shutdown`) pẹ̀lú `open: true`; `session_start` ń ṣe àkọsílẹ̀ `promptTokens` kí àwọn ìròyìn ṣíṣí lè ṣàfihàn rẹ̀; `roi/report.mjs` ń ṣe àmì àwọn ìpàdé ṣíṣí pẹ̀lú `*`.
-- Àwọn iwe: a ṣe àgbéyẹ̀wò iye extensions/skills sí 5/4 àti àwọn ìdánwò `blk-toolkit` sí 50 káákùrù README, gbogbo ìtumọ̀, `package.json`.
+- Àwọn iwe: a ṣe àgbéyẹ̀wò iye extensions/skills sí 5/4 àti àwọn ìdánwò `blk-toolkit` sí 26 káákùrù README, gbogbo ìtumọ̀, `package.json`.
 
 ## 8. A/B tí a tún ṣe (olùkóṣílẹ́ ìlànà tó wúlò)
 > **Aṣiṣe olutumọ-itọnisọna ti tunṣe (2026-12-28):** `instructionOf` nínú `bench/tb/run.mjs` dúró ní ìlà òfo àkọ́kọ́ tí kò ní ìtẹ̀síwájú tẹ́lẹ̀, ó gé àwọn itọnisọna iṣẹ́ 7/10 kúrú (`regex-log` pàdánù `Save your regex in /app/regex.txt`; `classifier-debug` gba 68 nínú àwọn ohun kikọ 7531). Gbogbo àwọn nọ́mbà tí a samisi "aiṣètọ́" ni a wọn ṣáájú àtúnṣe yìí. Ìṣiṣẹ́ 1×10 kan lẹ́yìn àtúnṣe náà fún baseline **9/10**, blk **9/10**, lean **9/10**, gbogbo wọn kùnà ní `dna-insert` nìkan. A wọn apá 6–7 pẹ̀lú olutumọ tí a gé kúrú kan náà, wọ́n sì jẹ́ aiṣètọ́ pẹ̀lú.

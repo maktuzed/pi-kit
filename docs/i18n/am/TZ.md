@@ -94,7 +94,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
   - ውል፦ `blk-grep <pattern> [root]`፣ ተደጋጋሚ ቀጥተኛ ንዑስ ጽሑፍ ፍለጋ፣ `path:line:text`፣ የተደበቁ እና UTF-8 ያልሆኑ ፋይሎች ይተዋሉ፤ exit 0 = ተመሳሳይ ተገኝቷል፣ 1 = ምንም አልተገኘም፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ root።
   - `blood-0.0.25 test` (1 ሙከራ ከ MemFs + Stdio.Capture ጋር)፣ `check`፣ `lint` (0 ግኝቶች)፣ `build` አልፈዋል፤ በየተለየ bash-only Pi ተረጋግጧል (የተሳሳተ መንገድ ተገኝቶ የሁለትዮሽ ፋይል ብልሽት ተስተካክሏል)።
 
-- `blk-toolkit` — አምስቱንም የ`blk-*` ሁካሾችን የሚያሰናብት የመሣሪያ ክህሎት፤ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 የተተከሉ መጥፎ-ቅርስ ሙከራዎች፣ 94% የስክሪፕት መስመሮች)፣ `getSkills()` 0 ምርመራዎች፣ በየተለየ bash-only Pi ተረጋግጧል።
+- `blk-toolkit` — አምስቱንም የ`blk-*` ሁካሾችን የሚያሰናብት የመሣሪያ ክህሎት፤ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 የተተከሉ መጥፎ-ቅርስ ሙከራዎች፣ 94% የስክሪፕት መስመሮች)፣ `getSkills()` 0 ምርመራዎች፣ በየተለየ bash-only Pi ተረጋግጧል።
 
 ## 6. የ bash-only `blk` መገለጫ A/B (3 የ Terminal-Bench Docker ተግባራት)
 
@@ -116,7 +116,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ነባሪ 16 KiB) + ከ Pi ጋር የሚዋሃድ የመቁረጥ ማሳሰቢያ `[Showing lines X-Y of N. Use --offset M to continue.]`።
 - የ`~` መስፋፋት፣ የሂደት ፋይል / ባይነሪ / የተሳሳተ ምርጫ ጠባቂዎች፣ ትክክለኛ የመጨረሻ አዲስ መስመር አያያዝ።
-- 44 Blood ክፍል ምርመራዎች + 50 የ`blk-toolkit` ጎዳና አርማ ምርመራዎች; `check`፣ `lint` (0 ግኝቶች)፣ `build` ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
+- 11 Blood ክፍል ምርመራዎች + 17 የ`blk-toolkit` ጎዳና አርማ ምርመራዎች; `check`፣ `lint` (0 ግኝቶች)፣ `build` ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
 
 ### የአምስቱም መሣሪያዎች የምርት ማሻሻል (v2)
 
@@ -128,7 +128,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 | `blk-find` | `--type f\|d`፣ `--max-depth`፣ `--hidden`፣ `**`፣ 4 ምርመራዎች |
 | `blk-grep` | `-i`፣ `-l`፣ `-n`፣ `--json`፣ `--max-count`፣ `--hidden`፣ 5 ምርመራዎች |
 
-`blk-toolkit`: 50 የተተከሉ ጎዳና አርማ ምርመራዎች (ወደ v2 የመውጣት ኮንትራት ተዘምነዋል)፣ 94% የስክሪፕት መስመሮች፣ 0 የመራቀቅ ምላሽ። ሁሉም `blood-0.0.25 check`/`lint`/`test`/`build` በ0 የlint ግኝቶች ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
+`blk-toolkit`: 25 የተተከሉ ጎዳና አርማ ምርመራዎች (ወደ v2 የመውጣት ኮንትራት ተዘምነዋል)፣ 94% የስክሪፕት መስመሮች፣ 0 የመራቀቅ ምላሽ። ሁሉም `blood-0.0.25 check`/`lint`/`test`/`build` በ0 የlint ግኝቶች ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
 
 ## 7. በ10 መካከለኛ-ከባድ Terminal-Bench ተግባራት ላይ የv2 `blk` መገለጫ A/B
 
@@ -149,12 +149,12 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 
 ### የv3 ሙከራ (ተመላሷል)
 
-`blk-read` v3 (`--grep`፣ `--tail`) እና `blk-grep` v3 (`-C/-A/-B`፣ `--count`) በተመሳሳዩ 10 መካከለኛ-ከባድ ተግባራት ላይ ተፈትነዋል: 6/10 pass፣ 597,150 ቶከኖች (-25% ከv2 ጋር ባወዳድር)፣ 672,552 ms (-11.8%)። ቀላል ወጪ 10/10 -> 6/10 የጥራት እርግፋትን አልተካካነም; ሁለቱም መሣሪያዎች ወደ v2 ተመልሰዋል፣ `blk-toolkit` ወደ 50 ምርመራዎች ተመልሷል።
+`blk-read` v3 (`--grep`፣ `--tail`) እና `blk-grep` v3 (`-C/-A/-B`፣ `--count`) በተመሳሳዩ 10 መካከለኛ-ከባድ ተግባራት ላይ ተፈትነዋል: 6/10 pass፣ 597,150 ቶከኖች (-25% ከv2 ጋር ባወዳድር)፣ 672,552 ms (-11.8%)። ቀላል ወጪ 10/10 -> 6/10 የጥራት እርግፋትን አልተካካነም; ሁለቱም መሣሪያዎች ወደ v2 ተመልሰዋል፣ `blk-toolkit` ወደ 25 ምርመራዎች ተመልሷል።
 
 ### የመለኪያ ታማኝነት
 - `bench/tb/run.mjs`: በእያንዳንዱ ተግባር ጨርሶ JSON ያስቀምጣል፣ `--resume` እና `--repeats N` ይደግፋል; `compare.mjs` የተግባር ብዛትን ከ`summary.tasks` ያትማል።
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` ክፍት ክፍለ-ጊዜዎችን (የማይኖራቸው `session_shutdown`) በ`open: true` ያካትታል; `session_start` የ`promptTokens` ሪኮርድ ያደርጋል ስለዚህ ክፍት ሪፖርቶች ያሳያሉ; `roi/report.mjs` ክፍት ክፍለ-ጊዜዎችን በ`*` ይመልክታል።
-- ሰነዶች: የማራዘሚያ/ክህሎት ብዛቶች ወደ 5/4 እና የ`blk-toolkit` ምርመራዎች በREADME፣ በሁሉም ትርጉሞች፣ በ`package.json` ወደ 50 ተዘምነዋል።
+- ሰነዶች: የማራዘሚያ/ክህሎት ብዛቶች ወደ 5/4 እና የ`blk-toolkit` ምርመራዎች በREADME፣ በሁሉም ትርጉሞች፣ በ`package.json` ወደ 26 ተዘምነዋል።
 
 ## 8. የተደገመ A/B (ትክክለኛ የመመሪያ አንጋፋ)
 > **የመመሪያ-ተንታኝ ስህተት ተስተካክሏል (2026-12-28):** `instructionOf` በ `bench/tb/run.mjs` ውስጥ ቀደም ሲል በመጀመሪያው ያልተገባ ባዶ መስመር ላይ ይቆም ነበር፣ ይህም ከ7/10 የተግባር መመሪያዎችን አሳጥሯል (`regex-log` `Save your regex in /app/regex.txt` አጥቷል፤ `classifier-debug` ከ7531 ቁምፊዎች 68 ብቻ ተቀብሏል)። "ልክ ያልሆኑ" ተብለው የተሰየሙ ሁሉም ቁጥሮች ከዚህ ጥገና በፊት የተለኩ ናቸው። ከጥገናው በኋላ አንድ 1×10 ሩጫ baseline **9/10**፣ blk **9/10**፣ lean **9/10** ሰጥቷል፣ ሁሉም ያልተሳኩት `dna-insert` ላይ ብቻ ነው። ክፍል 6–7 በተመሳሳይ የተቆረጠ ተንታኝ የተለኩ ስለሆኑ እነሱም ልክ ያልሆኑ ናቸው።
