@@ -44,6 +44,7 @@ pi config                     # включить только нужные ре�
 
 ```bash
 npm test                      # тесты расширений
+npm run check:types           # строгая проверка типов TypeScript
 npm run roi                   # сводка телеметрии по сессиям
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
 python3 scripts/check-i18n.py # проверка ссылок переводов

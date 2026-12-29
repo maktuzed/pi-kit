@@ -2,12 +2,12 @@
 import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { getPackageDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { connectTimeoutMs } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
 export const CONNECT_TIMEOUT_MS = connectTimeoutMs();
+export const DEFAULT_HTTP_IDLE_TIMEOUT_MS = 300_000;
 
 export interface HttpAgentOptions {
 	allowH2: false;
@@ -26,6 +26,18 @@ export function buildHttpAgentOptions(idleTimeoutMs: number): HttpAgentOptions {
 		headersTimeout: idleTimeoutMs,
 		connect: { timeout: CONNECT_TIMEOUT_MS, autoSelectFamilyAttemptTimeout: 2_000 },
 	};
+}
+
+/** Pi's httpIdleTimeoutMs setting: numeric milliseconds or "disabled"; invalid returns undefined and falls back. */
+export function parseHttpIdleTimeoutMs(value: unknown): number | undefined {
+	if (typeof value === "string") {
+		const trimmed = value.trim();
+		if (trimmed.toLowerCase() === "disabled") return 0;
+		if (trimmed.length === 0) return undefined;
+		return parseHttpIdleTimeoutMs(Number(trimmed));
+	}
+	if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
+	return Math.floor(value);
 }
 
 type UndiciModule = {
@@ -49,12 +61,6 @@ function loadUndici(): UndiciModule | undefined {
 export default function connectTimeout(pi: ExtensionAPI): void {
 	const undici = loadUndici();
 	if (!undici) return;
-	const piHttp = import(
-		pathToFileURL(join(getPackageDir(), "dist", "core", "http-dispatcher.js")).href
-	) as Promise<{
-		parseHttpIdleTimeoutMs?: (raw: unknown) => number | undefined;
-		DEFAULT_HTTP_IDLE_TIMEOUT_MS?: number;
-	}>;
 
 	// Pi keeps a no-op 'error' listener on Clients: errorRequest() in undici can emit
 	// 'error' on Client directly when onResponseError throws on an aborted stream.
@@ -72,19 +78,7 @@ export default function connectTimeout(pi: ExtensionAPI): void {
 	let currentIdle: number | undefined;
 	let originalDispatcher: EventEmitter | undefined;
 
-	const apply = async (): Promise<void> => {
-		let piHttpMod: Awaited<typeof piHttp>;
-		try {
-			piHttpMod = await piHttp;
-		} catch (error) {
-			trace("connect-timeout", `Pi http-dispatcher unavailable: ${errorMessage(error)}`);
-			return;
-		}
-		const { parseHttpIdleTimeoutMs, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = piHttpMod;
-		if (typeof parseHttpIdleTimeoutMs !== "function") {
-			trace("connect-timeout", "Pi http-dispatcher has no parseHttpIdleTimeoutMs");
-			return;
-		}
+	const apply = (): void => {
 		let raw: unknown;
 		try {
 			raw = pi.getSettings().httpIdleTimeoutMs;
@@ -93,10 +87,6 @@ export default function connectTimeout(pi: ExtensionAPI): void {
 			raw = undefined;
 		}
 		const idle = parseHttpIdleTimeoutMs(raw) ?? DEFAULT_HTTP_IDLE_TIMEOUT_MS;
-		if (typeof idle !== "number") {
-			trace("connect-timeout", "Pi http idle timeout is unavailable");
-			return;
-		}
 		try {
 			if (!agent || currentIdle !== idle) {
 				agent = withListener(new undici.EnvHttpProxyAgent({ ...buildHttpAgentOptions(idle), factory }));

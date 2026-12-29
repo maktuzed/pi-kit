@@ -29,8 +29,13 @@
   },
   "scripts": {
     "test": "node --experimental-strip-types test.mjs && node scripts/check-boundaries.mjs",
+    "check:types": "tsc --noEmit",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "bench": "node bench/run.mjs",
     "roi": "node roi/report.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
   }
 }

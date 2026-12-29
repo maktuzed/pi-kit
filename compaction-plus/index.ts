@@ -6,7 +6,12 @@
  * Pi owns the scheduler; never cancels compaction or calls ctx.abort().
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	SessionBeforeCompactEvent,
+	SessionBeforeCompactResult,
+} from "@earendil-works/pi-coding-agent";
 import { handoffTimeoutMs, pruneLimits } from "../lib/config.ts";
 import {
 	HANDOFF_FORMAT,
@@ -15,41 +20,19 @@ import {
 	cleanForHandoff,
 	compactWithHandoff,
 } from "../lib/handoff-core.ts";
-import { blkReadRange, coversRange } from "../lib/blk-command.ts";
-import { buildCallIndex, callSite, parseBlkOps, type CallSite } from "../lib/session.ts";
+import { blkReadRange, coversRange, parseBlkOps } from "../lib/blk-command.ts";
+import { buildCallIndex, callSite, type CallSite } from "./context.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 import { planPrune } from "./prune.ts";
 import { planStaleReads, readRange } from "./stale-read.ts";
 
 type CompactHandoffInput = Parameters<typeof compactWithHandoff>[0];
 
-interface HandoffEvent {
-	signal: AbortSignal;
-	reason?: string;
-	preparation: {
-		messagesToSummarize: readonly unknown[];
-		[key: string]: unknown;
-	};
-	customInstructions?: string;
-}
-
-interface HandoffContext {
-	model?: CompactHandoffInput["model"];
-	modelRegistry: {
-		getApiKeyAndHeaders(model: CompactHandoffInput["model"]): Promise<{
-			ok: boolean;
-			apiKey?: string;
-			headers?: Record<string, string>;
-		}>;
-		streamSimple: CompactHandoffInput["streamFn"];
-	};
-	sessionManager: {
-		getSessionId?: () => string;
-	};
-	ui: { notify(message: string, level?: string): void };
-}
-
-async function runHandoff(pi: ExtensionAPI, event: HandoffEvent, ctx: HandoffContext): Promise<unknown> {
+async function runHandoff(
+	pi: ExtensionAPI,
+	event: SessionBeforeCompactEvent,
+	ctx: ExtensionContext,
+): Promise<SessionBeforeCompactResult | undefined> {
 	const model = ctx.model;
 	if (!model) return;
 	const timeoutMs = handoffTimeoutMs();
@@ -58,11 +41,10 @@ async function runHandoff(pi: ExtensionAPI, event: HandoffEvent, ctx: HandoffCon
 	try {
 		const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
 		if (!auth.ok || signal.aborted) return;
-		const messagesToSummarize = cleanForHandoff(event.preparation.messagesToSummarize);
 		const preparation = {
 			...event.preparation,
-			messagesToSummarize,
-		} as unknown as CompactHandoffInput["preparation"];
+			messagesToSummarize: cleanForHandoff(event.preparation.messagesToSummarize),
+		};
 		const customInstructions = [event.customInstructions, HANDOFF_FORMAT].filter(Boolean).join("\n\n");
 		const streamFn: CompactHandoffInput["streamFn"] = (m, c, o) => ctx.modelRegistry.streamSimple(m, c, o);
 		const result = await compactWithHandoff({
@@ -77,11 +59,15 @@ async function runHandoff(pi: ExtensionAPI, event: HandoffEvent, ctx: HandoffCon
 				typeof ctx.sessionManager.getSessionId === "function" ? ctx.sessionManager.getSessionId() : undefined,
 		});
 		if (event.signal.aborted) return;
+		const previousDetails =
+			typeof result.details === "object" && result.details !== null
+				? (result.details as Record<string, unknown>)
+				: {};
 		return {
 			compaction: {
 				...result,
 				summary: `${HANDOFF_FRAMING}\n\n${result.summary}`,
-				details: { ...result.details, method: "handoff" },
+				details: { ...previousDetails, method: "handoff" },
 			},
 		};
 	} catch (error) {

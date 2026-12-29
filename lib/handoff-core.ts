@@ -63,7 +63,7 @@ function isBadToolCall(block: unknown): block is ToolCallBlock & { arguments?: u
 	return isRecord(block) && block.type === "toolCall" && (!block.arguments || typeof block.arguments !== "object");
 }
 
-export function cleanForHandoff(messages: readonly unknown[]): unknown[] {
+export function cleanForHandoff<T>(messages: readonly T[]): T[] {
 	return messages.map((message) => {
 		if (!isRecord(message) || message.role !== "assistant" || !Array.isArray(message.content)) return message;
 		const content: unknown[] = message.content;
@@ -71,7 +71,7 @@ export function cleanForHandoff(messages: readonly unknown[]): unknown[] {
 		return {
 			...message,
 			content: content.map((block) => (isBadToolCall(block) ? { ...block, arguments: {} } : block)),
-		};
+		} as T;
 	});
 }
 
@@ -182,7 +182,7 @@ export async function compactWithHandoff(input: {
 	pi: ExtensionAPI;
 	preparation: Preparation;
 	model: CompactModel;
-	auth: { apiKey?: string; headers?: Record<string, string> };
+	auth: { apiKey?: string; headers?: Record<string, string | null> };
 	customInstructions: string;
 	signal: AbortSignal;
 	streamFn: CompactStreamFn;
@@ -194,7 +194,8 @@ export async function compactWithHandoff(input: {
 				input.preparation,
 				input.model,
 				input.auth.apiKey,
-				input.auth.headers,
+				// ProviderHeaders permits null to suppress a header; compact's public type only says string.
+				input.auth.headers as Record<string, string> | undefined,
 				input.customInstructions,
 				input.signal,
 				"low",

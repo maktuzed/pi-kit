@@ -1,11 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import { realpathSync } from "node:fs";
-import { homedir } from "node:os";
-import { isAbsolute, resolve } from "node:path";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
-import { parseBlkOps, type BlkOp } from "./blk-command.ts";
+import { parseBlkOps, type BlkOp } from "../lib/blk-command.ts";
 
-export { parseBlkOps, type BlkOp };
 export type CallSite = { name?: string; path?: string; offset?: number; command?: string; blkOps?: BlkOp[] };
 export type Range = { start: number; end: number | null };
 export type StaleReason = "modified" | "reread" | "modifiedOnDisk" | "spill";
@@ -84,18 +80,6 @@ export function buildCallIndex(
 	}
 	for (const [id, site] of captured) calls.set(id, site);
 	return calls;
-}
-
-export function canonicalPath(rawPath: string, cwd?: string): string {
-	const path = rawPath.trim();
-	const home = homedir();
-	const expanded = path === "~" ? home : path.startsWith("~/") ? home + path.slice(1) : path;
-	const abs = isAbsolute(expanded) ? expanded : resolve(cwd || process.cwd(), expanded);
-	try {
-		return realpathSync(abs);
-	} catch {
-		return abs;
-	}
 }
 
 export function staleNotice(reason: StaleReason, displayPath: string): string {

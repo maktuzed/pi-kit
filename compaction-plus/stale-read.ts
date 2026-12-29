@@ -2,7 +2,8 @@
 import { statSync } from "node:fs";
 import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
 import { blkReadRange, coversRange } from "../lib/blk-command.ts";
-import { canonicalPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type CallSite, type Range, type StaleReason } from "../lib/session.ts";
+import { canonicalPath } from "../lib/path.ts";
+import { msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type CallSite, type Range, type StaleReason } from "./context.ts";
 
 const READ_TRUNCATED_NOTICE =
 	/\n\n\[Showing lines (\d+)-(\d+) of \d+(?: \([^)]*\))?\. Use offset=\d+ to continue\.\]\s*$/;

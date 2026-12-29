@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { getPackageDir } from "@earendil-works/pi-coding-agent";
-const { getSupportedThinkingLevels } = await import(pathToFileURL(join(getPackageDir(), "..", "pi-ai", "dist", "models.js")).href);
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const cp = await import(pathToFileURL(join(root, "compaction-plus", "index.ts")).href);
@@ -931,9 +930,7 @@ async function testConnectTimeout() {
     }
 
     // Pi resets global dispatcher (e.g. on /reload or changing httpIdleTimeoutMs in /settings).
-    const httpDispPath = join(pkgDir, "dist", "core", "http-dispatcher.js");
-    const { configureHttpDispatcher, DEFAULT_HTTP_IDLE_TIMEOUT_MS } = await import(pathToFileURL(httpDispPath).href);
-    configureHttpDispatcher(idleSetting);
+    undici.setGlobalDispatcher(prevDispatcher);
     assert.notEqual(undici.getGlobalDispatcher(), ours);
     await h.emit("turn_start", { type: "turn_start" }, {});
     assert.equal(undici.getGlobalDispatcher(), ours, "turn_start re-asserts cached agent after Pi reset");
@@ -984,7 +981,10 @@ async function testThinkingLevels() {
     const h = harness(tl.default, () => ({}), { model, modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "secret" }) } });
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
     assert.deepEqual(model.thinkingLevelMap, tl.buildThinkingLevelMap(["none", "high"]));
-    assert.deepEqual(getSupportedThinkingLevels(model), ["off", "high"]);
+    assert.deepEqual(
+      Object.entries(model.thinkingLevelMap).filter(([, effort]) => effort !== null).map(([level]) => level),
+      ["off", "high"],
+    );
   } finally {
     await new Promise(r => server.close(r));
   }
@@ -1008,9 +1008,10 @@ async function testRoi() {
     let sysPrompt = "x".repeat(400);
     let branch = [];
     const ctx = {
+      cwd: "/tmp",
       sessionManager: { getSessionId: () => "sess-1", getBranch: () => branch },
       getSystemPrompt: () => sysPrompt,
-      setStatus: (key, text) => statuses.push([key, text]),
+      ui: { setStatus: (key, text) => statuses.push([key, text]) },
     };
     const h = harness(roi.default, () => ({}), ctx);
     await h.emit("session_start", { type: "session_start", reason: "startup" }, {});
@@ -1072,9 +1073,10 @@ async function testRoi() {
     assert.equal(reopenedSummary.promptTokens, 333, "latest segment prompt wins after restart");
 
     const ctx2 = {
+      cwd: "/tmp",
       sessionManager: { getSessionId: () => "sess-2" },
       getSystemPrompt: () => "y".repeat(80),
-      setStatus: () => {},
+      ui: { setStatus: () => {} },
     };
     const h2 = harness(roi.default, () => ({}), ctx2);
     await h2.emit("session_start", { type: "session_start", reason: "startup" }, {});
@@ -1096,7 +1098,7 @@ async function testRoi() {
       cwd: join(agentDir, "work"),
       sessionManager: { getSessionId: () => "sess-3", getBranch: () => [] },
       getSystemPrompt: () => "z".repeat(80),
-      setStatus: () => {},
+      ui: { setStatus: () => {} },
     };
     const h3 = harness(roi.default, () => ({}), ctx3);
     await h3.emit("session_start", { type: "session_start", reason: "startup" }, {});

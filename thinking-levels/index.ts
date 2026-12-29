@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import type { ExtensionAPI, ExtensionContext, Model } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { thinkingFetchTimeoutMs } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
@@ -19,7 +19,8 @@ export function buildThinkingLevelMap(efforts: readonly string[]): Record<string
 
 type ReasoningLevel = { effort?: unknown };
 type ModelsBody = { models?: Array<{ slug?: unknown; supported_reasoning_levels?: unknown }> };
-type ModelWithBaseUrl = Model<unknown> & { baseUrl?: string };
+type SessionModel = NonNullable<ExtensionContext["model"]>;
+type ModelWithBaseUrl = SessionModel & { baseUrl?: string };
 type MutableThinkingModel = { thinkingLevelMap?: Record<string, string | null> };
 
 export default function thinkingLevels(pi: ExtensionAPI): void {

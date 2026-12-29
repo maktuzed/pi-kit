@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { estimateTokens, type ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
 import { pruneLimits } from "../lib/config.ts";
-import { isProtectedPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, textOf, type CallSite } from "../lib/session.ts";
+import { isProtectedPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, textOf, type CallSite } from "./context.ts";
 
 function hasProtectedBlk(site: CallSite | undefined): boolean {
 	return Array.isArray(site?.blkOps) && site.blkOps.some((op) => isProtectedPath(op.path));
@@ -57,7 +57,15 @@ export function planPrune(
 			const cmd = site?.command;
 			const header = `[Output truncated - ${tokens} tokens${cmd ? `; command: "${cmd}"` : ""}]`;
 			const replacement = `${header}\n\n${tail}`;
-			const saved = tokens - estimateTokens({ role: "toolResult", content: [{ type: "text", text: replacement }] });
+			const estimatedReplacementTokens = estimateTokens({
+				role: "toolResult",
+				toolCallId: "prune-probe",
+				toolName: "bash",
+				content: [{ type: "text", text: replacement }],
+				isError: false,
+				timestamp: 0,
+			});
+			const saved = tokens - estimatedReplacementTokens;
 			if (saved > 0) candidates.push({ targetId: source.id, saved, text: replacement });
 		}
 	}

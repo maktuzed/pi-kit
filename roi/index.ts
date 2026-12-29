@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { estimateTokens, getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { estimateTokens, getAgentDir, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { blkReadRange, coversRange, parseBlkOps, type BlkOp, type TextRange } from "../lib/blk-command.ts";
 import { roiDir } from "../lib/config.ts";
-import { canonicalPath } from "../lib/session.ts";
+import { canonicalPath } from "../lib/path.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
 /**
@@ -66,7 +66,14 @@ function contextEditSavings(entries: unknown, ctx: any): number {
 		const original = originals.get(draft.targetId);
 		if (!original) continue;
 		const before = estimateTokens(original.message ?? original);
-		const after = estimateTokens({ role: "toolResult", content: draft.replacement?.content ?? [] });
+		const after = estimateTokens({
+			role: "toolResult",
+			toolCallId: "context-edit",
+			toolName: "edit",
+			content: draft.replacement?.content ?? [],
+			isError: false,
+			timestamp: 0,
+		});
 		if (before > after) saved += before - after;
 	}
 	return saved;
@@ -106,10 +113,10 @@ export default function roi(pi: ExtensionAPI): void {
 	const publish = (
 		event: string,
 		delta: Record<string, number | string>,
-		ctx?: { setStatus?: (key: string, text: string | undefined) => void },
+		ctx?: ExtensionContext,
 		final = false,
 	): void => {
-		try { ctx?.setStatus?.("roi", statusLine(stats)); } catch { /* ignore */ }
+		try { ctx?.ui.setStatus("roi", statusLine(stats)); } catch { /* ignore */ }
 		log(event, delta, final);
 	};
 
@@ -127,7 +134,7 @@ export default function roi(pi: ExtensionAPI): void {
 			mkdirSync(dir, { recursive: true });
 			trace("roi", `session ${stats.session}: logging to ${dir}`);
 			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
-			stats.promptTokens = prompt ? estimateTokens({ role: "system", content: prompt }) : null;
+			stats.promptTokens = prompt ? estimateTokens({ role: "system", content: prompt, timestamp: 0 }) : null;
 		} catch (error) {
 			trace("roi", `session_start failed: ${errorMessage(error)}`);
 			dir = undefined;
@@ -147,7 +154,7 @@ export default function roi(pi: ExtensionAPI): void {
 		};
 		const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
 		if (prompt) {
-			const tokens = estimateTokens({ role: "system", content: prompt });
+			const tokens = estimateTokens({ role: "system", content: prompt, timestamp: 0 });
 			if (tokens !== stats.promptTokens) {
 				delta.promptTokens = tokens;
 				stats.promptTokens = tokens;
@@ -184,7 +191,7 @@ export default function roi(pi: ExtensionAPI): void {
 			const raw = activeReadPaths.get(event.toolCallId) ?? "";
 			activeReadPaths.delete(event.toolCallId);
 			if (raw) {
-				const key = canonicalPath(raw, (ctx as any)?.cwd);
+				const key = canonicalPath(raw, ctx.cwd);
 				const range: TextRange = { start: 1, end: null };
 				if (isWastedRead(key, range)) delta.wastedReads = 1;
 				rememberRead(key, range);
@@ -204,7 +211,7 @@ export default function roi(pi: ExtensionAPI): void {
 						? blkReadRange(event.result, op.offset)
 						: { start: op.offset ?? 1, end: null };
 					if (range.end !== null && range.end < range.start) continue;
-					const key = canonicalPath(op.path, (ctx as any)?.cwd);
+					const key = canonicalPath(op.path, ctx.cwd);
 					if (isWastedRead(key, range)) delta.wastedReads = ((delta.wastedReads as number) ?? 0) + 1;
 					rememberRead(key, range);
 				}
@@ -234,7 +241,7 @@ export default function roi(pi: ExtensionAPI): void {
 
 	pi.on("session_shutdown", (_event, ctx) => {
 		publish("session_shutdown", {}, ctx, true);
-		try { ctx?.setStatus?.("roi", undefined); } catch { /* ignore */ }
+		try { ctx.ui.setStatus("roi", undefined); } catch { /* ignore */ }
 		started = false;
 		dir = undefined;
 		stats = emptyStats("unknown");

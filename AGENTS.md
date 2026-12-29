@@ -19,6 +19,7 @@ Build a minimal Pi harness: **one tool (`bash`) + our own small CLI/MCP utilitie
 
 ```bash
 npm test
+npm run check:types
 python3 scripts/check-i18n.py
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
 ```
