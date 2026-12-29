@@ -1,4 +1,6 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
+import { isRecord } from "./types.ts";
+
 export type BlkOp = { kind: "read" | "edit" | "write" | "find" | "grep"; path: string; offset?: number };
 export type TextRange = { start: number; end: number | null };
 
@@ -15,7 +17,10 @@ const COMMAND_SEPARATORS = new Set(["&&", "||", ";", "|", "&", "|&"]);
 const SHELL_WRAPPERS = new Set(["env", "sudo", "command", "nohup", "time", "nice"]);
 const BLK_SHOWING_NOTICE =
 	/\[Showing lines (\d+)-(\d+) of \d+[^\]]*Use --offset \d+ to continue\.?\]\s*$/;
-const REPLACED_NOTICE = /^(?:\[Output truncated - \d+ tokens|\[Output too large \(\d+ tokens\)|\[Stale read of )/;
+
+/** Outputs already replaced by prune, stale-read eviction, or Pi truncation. */
+export const REPLACED_OUTPUT_NOTICE =
+	/^(?:\[Output truncated - \d+ tokens|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])/;
 
 function shellTokens(command: string): string[] {
 	const out: string[] = [];
@@ -68,6 +73,7 @@ export function parseBlkOps(command: string): BlkOp[] {
 	let expectCommand = true;
 	for (let i = 0; i < tokens.length; i++) {
 		const token = tokens[i];
+		if (token === undefined) continue;
 		if (COMMAND_SEPARATORS.has(token)) { expectCommand = true; continue; }
 		if (token === "<" || token === ">" || token === ">>") continue;
 		if (!expectCommand) continue;
@@ -89,14 +95,20 @@ export function parseBlkOps(command: string): BlkOp[] {
 		if (!kind || start < 0) { expectCommand = false; continue; }
 		expectCommand = false;
 		let end = start;
-		while (end < tokens.length && !SHELL_SEPARATORS.has(tokens[end])) end++;
+		while (end < tokens.length) {
+			const sep = tokens[end];
+			if (sep === undefined || SHELL_SEPARATORS.has(sep)) break;
+			end++;
+		}
 		const args = tokens.slice(start, end);
 		let path: string | undefined;
 		let offset: number | undefined;
 		for (let j = 0; j < args.length; j++) {
 			const arg = args[j];
+			if (arg === undefined) continue;
 			if (arg === "--") {
-				if (!path && j + 1 < args.length) path = args[j + 1];
+				const next = args[j + 1];
+				if (!path && next !== undefined) path = next;
 				continue;
 			}
 			if (arg.startsWith("-")) {
@@ -124,20 +136,22 @@ export function parseBlkOps(command: string): BlkOp[] {
 export function textOfContent(content: unknown): string {
 	if (typeof content === "string") return content;
 	if (!Array.isArray(content)) return "";
-	return content
-		.filter((block: any) => block?.type === "text" && typeof block.text === "string")
-		.map((block: any) => block.text)
-		.join("\n");
+	const parts: string[] = [];
+	for (const block of content) {
+		if (isRecord(block) && block.type === "text" && typeof block.text === "string") parts.push(block.text);
+	}
+	return parts.join("\n");
 }
 
-export function blkReadRange(msg: any, offset?: number): TextRange {
+export function blkReadRange(msg: unknown, offset?: number): TextRange {
 	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
-	const text = (typeof msg === "string" ? msg : msg?.content !== undefined ? textOfContent(msg.content) : textOfContent(msg)).trim();
-	if (!text || REPLACED_NOTICE.test(text)) return { start, end: start - 1 };
+	const content = isRecord(msg) && "content" in msg ? msg.content : msg;
+	const text = textOfContent(content).trim();
+	if (!text || REPLACED_OUTPUT_NOTICE.test(text)) return { start, end: start - 1 };
 	if (text.startsWith("{")) {
 		try {
-			const parsed = JSON.parse(text);
-			if (parsed && Array.isArray(parsed.lines)) {
+			const parsed: unknown = JSON.parse(text);
+			if (isRecord(parsed) && Array.isArray(parsed.lines)) {
 				const s = typeof parsed.offset === "number" && Number.isInteger(parsed.offset) && parsed.offset > 0 ? parsed.offset : start;
 				return { start: s, end: s + parsed.lines.length - 1 };
 			}

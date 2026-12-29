@@ -3,44 +3,15 @@ import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { getPackageDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { connectTimeoutMs } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
+import {
+	CONNECT_TIMEOUT_MS,
+	DEFAULT_HTTP_IDLE_TIMEOUT_MS,
+	buildHttpAgentOptions,
+	parseHttpIdleTimeoutMs,
+} from "./http.ts";
 
-export const CONNECT_TIMEOUT_MS = connectTimeoutMs();
-export const DEFAULT_HTTP_IDLE_TIMEOUT_MS = 300_000;
-
-export interface HttpAgentOptions {
-	allowH2: false;
-	proxyTunnel: true;
-	bodyTimeout: number;
-	headersTimeout: number;
-	connect: { timeout: number; autoSelectFamilyAttemptTimeout: number };
-}
-
-/** Same options as Pi's configureHttpDispatcher(), with a 60s TCP connect timeout by default. */
-export function buildHttpAgentOptions(idleTimeoutMs: number): HttpAgentOptions {
-	return {
-		allowH2: false,
-		proxyTunnel: true,
-		bodyTimeout: idleTimeoutMs,
-		headersTimeout: idleTimeoutMs,
-		connect: { timeout: CONNECT_TIMEOUT_MS, autoSelectFamilyAttemptTimeout: 2_000 },
-	};
-}
-
-/** Pi's httpIdleTimeoutMs setting: numeric milliseconds or "disabled"; invalid returns undefined and falls back. */
-export function parseHttpIdleTimeoutMs(value: unknown): number | undefined {
-	if (typeof value === "string") {
-		const trimmed = value.trim();
-		if (trimmed.toLowerCase() === "disabled") return 0;
-		if (trimmed.length === 0) return undefined;
-		return parseHttpIdleTimeoutMs(Number(trimmed));
-	}
-	if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
-	return Math.floor(value);
-}
-
-type UndiciModule = {
+export type UndiciModule = {
 	Client: new (origin: unknown, opts: unknown) => EventEmitter;
 	Pool: new (origin: unknown, opts: unknown) => EventEmitter;
 	EnvHttpProxyAgent: new (opts: unknown) => EventEmitter;
@@ -48,18 +19,42 @@ type UndiciModule = {
 	setGlobalDispatcher(dispatcher: EventEmitter): void;
 };
 
-function loadUndici(): UndiciModule | undefined {
-	try {
-		const undici = createRequire(join(getPackageDir(), "package.json"))("undici") as UndiciModule;
-		return undici;
-	} catch (error) {
-		trace("connect-timeout", `undici unavailable: ${errorMessage(error)}`);
-		return undefined;
+export function isUndiciModule(value: unknown): value is UndiciModule {
+	if (typeof value !== "object" || value === null) return false;
+	if (
+		!(
+			"Client" in value &&
+			"Pool" in value &&
+			"EnvHttpProxyAgent" in value &&
+			"getGlobalDispatcher" in value &&
+			"setGlobalDispatcher" in value
+		)
+	) {
+		return false;
 	}
+	return (
+		typeof value.Client === "function" &&
+		typeof value.Pool === "function" &&
+		typeof value.EnvHttpProxyAgent === "function" &&
+		typeof value.getGlobalDispatcher === "function" &&
+		typeof value.setGlobalDispatcher === "function"
+	);
 }
 
-export default function connectTimeout(pi: ExtensionAPI): void {
-	const undici = loadUndici();
+export function loadUndici(
+	loader: () => unknown = () => createRequire(join(getPackageDir(), "package.json"))("undici"),
+): UndiciModule | undefined {
+	try {
+		const mod = loader();
+		if (isUndiciModule(mod)) return mod;
+		trace("connect-timeout", "undici module shape mismatch");
+	} catch (error) {
+		trace("connect-timeout", `undici unavailable: ${errorMessage(error)}`);
+	}
+	return undefined;
+}
+
+export function installConnectTimeout(pi: ExtensionAPI, undici: UndiciModule | undefined): void {
 	if (!undici) return;
 
 	// Pi keeps a no-op 'error' listener on Clients: errorRequest() in undici can emit
@@ -117,4 +112,8 @@ export default function connectTimeout(pi: ExtensionAPI): void {
 	pi.on("session_start", apply);
 	pi.on("turn_start", apply);
 	pi.on("session_shutdown", restore);
+}
+
+export default function connectTimeout(pi: ExtensionAPI): void {
+	installConnectTimeout(pi, loadUndici());
 }

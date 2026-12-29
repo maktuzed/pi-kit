@@ -5,7 +5,9 @@ import {
 	HANDOFF_FORMAT,
 	HANDOFF_FRAMING,
 	buildHandoffPreparation,
-	compactWithHandoff,
+	createHandoffSignal,
+	readSessionId,
+	runContextHandoff,
 } from "../lib/handoff-core.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
@@ -22,15 +24,9 @@ export default function handoff(pi: ExtensionAPI): void {
 			}
 
 			const timeoutMs = handoffTimeoutMs();
-			const timeout = AbortSignal.timeout(timeoutMs);
 			const contextSignal = "signal" in ctx && ctx.signal instanceof AbortSignal ? ctx.signal : undefined;
-			const signal = contextSignal ? AbortSignal.any([contextSignal, timeout]) : timeout;
+			const { timeout, signal } = createHandoffSignal(timeoutMs, contextSignal);
 			try {
-				const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
-				if (!auth?.ok) {
-					ctx.ui.notify("handoff: нет авторизации для модели", "warning");
-					return;
-				}
 				if (signal.aborted) {
 					ctx.ui.notify("handoff: отменено", "warning");
 					return;
@@ -44,25 +40,20 @@ export default function handoff(pi: ExtensionAPI): void {
 
 				const focus = typeof args === "string" ? args.trim() : "";
 				const customInstructions = [focus, HANDOFF_FORMAT].filter(Boolean).join("\n\n");
-				const sessionId =
-					typeof ctx.sessionManager.getSessionId === "function" ? ctx.sessionManager.getSessionId() : undefined;
+				const sessionId = readSessionId(ctx.sessionManager);
 				trace("handoff", `compacting session ${sessionId ?? "unknown"}`);
 
-				const result = await compactWithHandoff({
-					pi,
-					preparation,
-					model,
-					auth,
-					customInstructions,
-					signal,
-					streamFn: (m, c, o) => ctx.modelRegistry.streamSimple(m, c, o),
-					sessionId,
-				});
-				if (!result) throw new Error("пустая сводка");
+				const outcome = await runContextHandoff(pi, ctx, model, { preparation, customInstructions, signal });
+				if (!outcome.ok) {
+					ctx.ui.notify("handoff: нет авторизации для модели", "warning");
+					return;
+				}
 				if (signal.aborted) {
 					ctx.ui.notify("handoff: отменено", "warning");
 					return;
 				}
+				const result = outcome.result;
+				if (!result) throw new Error("пустая сводка");
 
 				const handoffText = `${HANDOFF_FRAMING}\n\n${result.summary}`;
 				const parentSession =

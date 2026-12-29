@@ -1,18 +1,29 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import { estimateTokens, type ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
+import {
+	estimateTokens,
+	type ContextEditEntryDraft,
+	type ProjectedSessionEntry,
+} from "@earendil-works/pi-coding-agent";
+import { REPLACED_OUTPUT_NOTICE, textOfContent } from "../lib/blk-command.ts";
 import { pruneLimits } from "../lib/config.ts";
-import { isProtectedPath, msgsOf, note, REPLACED_OUTPUT_NOTICE, textOf, type CallSite } from "./context.ts";
+import {
+	isProtectedPath,
+	msgsOf,
+	note,
+	type CallSite,
+	type ToolResultMessage,
+} from "./context.ts";
 
 function hasProtectedBlk(site: CallSite | undefined): boolean {
 	return Array.isArray(site?.blkOps) && site.blkOps.some((op) => isProtectedPath(op.path));
 }
 
-function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite>): boolean {
+function isProtected(msg: ToolResultMessage, text: string, calls: ReadonlyMap<string, CallSite>): boolean {
 	const own = calls.get(msg.toolCallId);
-	if (msg.toolName === "skill" || own?.name === "skill") return true;
+	if (own?.name === "skill") return true;
 	if (own?.path && isProtectedPath(own.path)) return true;
 	if (hasProtectedBlk(own)) return true;
-	for (const nested of Array.isArray(msg?.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
+	for (const nested of msg.nestedCalls?.calls ?? []) {
 		const c = calls.get(nested.id);
 		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path)) || hasProtectedBlk(c)) return true;
 	}
@@ -20,7 +31,7 @@ function isProtected(msg: any, text: string, calls: ReadonlyMap<string, CallSite
 }
 
 export function planPrune(
-	entries: readonly any[],
+	entries: readonly ProjectedSessionEntry[],
 	calls: ReadonlyMap<string, CallSite> = new Map(),
 	skip: ReadonlySet<string> = new Set(),
 ): { edits: ContextEditEntryDraft[]; savedTokens: number } {
@@ -36,7 +47,7 @@ export function planPrune(
 		const msgs = msgsOf(entry);
 		for (let j = msgs.length - 1; j >= 0; j--) {
 			const msg = msgs[j];
-			if (msg?.role !== "toolResult") continue;
+			if (!msg || msg.role !== "toolResult") continue;
 			// Leave read lifecycle to stale-read eviction; prune only noisy command outputs.
 			const site = calls.get(msg.toolCallId);
 			if ((site?.name ?? msg.toolName) === "read") continue;
@@ -48,7 +59,7 @@ export function planPrune(
 				continue;
 			}
 			if (tokens < limits.minResultTokens) continue;
-			const text = textOf(msg.content);
+			const text = textOfContent(msg.content);
 			if (!text || REPLACED_OUTPUT_NOTICE.test(text.trim())) continue;
 			if (isProtected(msg, text, calls)) continue;
 			// Pi appends exit-code status and "Full output: <path>" at the very end of
@@ -74,12 +85,12 @@ export function planPrune(
 	candidates.sort((a, b) => b.saved - a.saved);
 	const edits: ContextEditEntryDraft[] = [];
 	let savedTokens = 0;
-	for (const c of candidates) {
+	for (const candidate of candidates) {
 		if (edits.length >= limits.maxEdits) break;
-		if (blocked.has(c.targetId)) continue;
-		blocked.add(c.targetId);
-		savedTokens += c.saved;
-		edits.push(note(c.targetId, c.text));
+		if (blocked.has(candidate.targetId)) continue;
+		blocked.add(candidate.targetId);
+		savedTokens += candidate.saved;
+		edits.push(note(candidate.targetId, candidate.text));
 	}
 	return savedTokens < limits.minSavingTokens ? { edits: [], savedTokens: 0 } : { edits, savedTokens };
 }

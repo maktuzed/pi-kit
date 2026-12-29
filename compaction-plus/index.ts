@@ -6,83 +6,11 @@
  * Pi owns the scheduler; never cancels compaction or calls ctx.abort().
  */
 
-import type {
-	ExtensionAPI,
-	ExtensionContext,
-	SessionBeforeCompactEvent,
-	SessionBeforeCompactResult,
-} from "@earendil-works/pi-coding-agent";
-import { handoffTimeoutMs, pruneLimits } from "../lib/config.ts";
-import {
-	HANDOFF_FORMAT,
-	HANDOFF_FRAMING,
-	HANDOFF_TIMEOUT_MS,
-	cleanForHandoff,
-	compactWithHandoff,
-} from "../lib/handoff-core.ts";
-import { blkReadRange, coversRange, parseBlkOps } from "../lib/blk-command.ts";
-import { buildCallIndex, callSite, type CallSite } from "./context.ts";
-import { errorMessage, trace } from "../lib/trace.ts";
-import { planPrune } from "./prune.ts";
-import { planStaleReads, readRange } from "./stale-read.ts";
-
-type CompactHandoffInput = Parameters<typeof compactWithHandoff>[0];
-
-async function runHandoff(
-	pi: ExtensionAPI,
-	event: SessionBeforeCompactEvent,
-	ctx: ExtensionContext,
-): Promise<SessionBeforeCompactResult | undefined> {
-	const model = ctx.model;
-	if (!model) return;
-	const timeoutMs = handoffTimeoutMs();
-	const timeout = AbortSignal.timeout(timeoutMs);
-	const signal = AbortSignal.any([event.signal, timeout]);
-	try {
-		const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
-		if (!auth.ok || signal.aborted) return;
-		const preparation = {
-			...event.preparation,
-			messagesToSummarize: cleanForHandoff(event.preparation.messagesToSummarize),
-		};
-		const customInstructions = [event.customInstructions, HANDOFF_FORMAT].filter(Boolean).join("\n\n");
-		const streamFn: CompactHandoffInput["streamFn"] = (m, c, o) => ctx.modelRegistry.streamSimple(m, c, o);
-		const result = await compactWithHandoff({
-			pi,
-			preparation,
-			model,
-			auth,
-			customInstructions,
-			signal,
-			streamFn,
-			sessionId:
-				typeof ctx.sessionManager.getSessionId === "function" ? ctx.sessionManager.getSessionId() : undefined,
-		});
-		if (event.signal.aborted) return;
-		const previousDetails =
-			typeof result.details === "object" && result.details !== null
-				? (result.details as Record<string, unknown>)
-				: {};
-		return {
-			compaction: {
-				...result,
-				summary: `${HANDOFF_FRAMING}\n\n${result.summary}`,
-				details: { ...previousDetails, method: "handoff" },
-			},
-		};
-	} catch (error) {
-		if (event.signal.aborted) return;
-		if (event.reason === "manual") {
-			const message = timeout.aborted
-				? `таймаут ${timeoutMs / 1000} с`
-				: error instanceof Error
-					? error.message
-					: String(error);
-			ctx.ui.notify(`compaction-plus: handoff failed (${message}); используется штатная компакция Pi`, "warning");
-		}
-		// Stock Pi compaction runs as fallback. Never cancel or abort.
-	}
-}
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { trace } from "../lib/trace.ts";
+import { type CallSite } from "./context.ts";
+import { runHandoff } from "./handoff.ts";
+import { captureToolResult, planTurnHygiene } from "./hygiene.ts";
 
 export default function compactionPlus(pi: ExtensionAPI): void {
 	// Effective `input` at execution time (top-level and nested). Needed because
@@ -100,51 +28,7 @@ export default function compactionPlus(pi: ExtensionAPI): void {
 		trace("compaction-plus", "session_shutdown: cleared captured inputs");
 	});
 
-	pi.on("tool_result", (event) => {
-		try {
-			if (typeof event.toolCallId !== "string") return;
-			const name = event.toolName;
-			if (name !== "read" && name !== "edit" && name !== "write" && name !== "skill" && name !== "bash") return;
-			const input = event.input && typeof event.input === "object" ? event.input : {};
-			capturedInputs.delete(event.toolCallId);
-			capturedInputs.set(event.toolCallId, callSite(name, input));
-			if (capturedInputs.size > pruneLimits().maxCapturedInputs) {
-				const oldest = capturedInputs.keys().next().value;
-				if (oldest !== undefined) capturedInputs.delete(oldest);
-			}
-		} catch (error) {
-			trace("compaction-plus", `tool_result capture skipped: ${errorMessage(error)}`);
-		}
-	});
-
+	pi.on("tool_result", (event) => captureToolResult(capturedInputs, event));
 	pi.on("session_before_compact", (event, ctx) => runHandoff(pi, event, ctx));
-
-	pi.on("turn_end", (event, ctx) => {
-		try {
-			if (event.outcome !== "completed") return;
-			const branch =
-				typeof ctx.sessionManager.getBranch === "function" ? ctx.sessionManager.getBranch() : [];
-			const existing = Array.isArray(event.entries) ? event.entries : [];
-			const skip = new Set<string>();
-			for (const entry of [...branch, ...existing]) {
-				if (entry?.type === "context_edit" && typeof entry.targetId === "string") skip.add(entry.targetId);
-			}
-			const projection = ctx.sessionManager.buildSessionProjection();
-			const entries = Array.isArray(projection.entries) ? projection.entries : [];
-			const calls = buildCallIndex(branch, capturedInputs);
-
-			const stale = planStaleReads(entries, ctx.cwd, calls, skip);
-			for (const edit of stale) skip.add(edit.targetId);
-			const pruned = planPrune(entries, calls, skip).edits;
-
-			if (stale.length === 0 && pruned.length === 0) return;
-			trace("compaction-plus", `turn_end: stale=${stale.length} pruned=${pruned.length}`);
-			return { entries: [...existing, ...stale, ...pruned] };
-		} catch (error) {
-			trace("compaction-plus", `turn_end skipped: ${errorMessage(error)}`);
-			// Never interfere with a turn because context hygiene failed.
-		}
-	});
+	pi.on("turn_end", (event, ctx) => planTurnHygiene(event, ctx, capturedInputs));
 }
-
-export { blkReadRange, buildCallIndex, coversRange, HANDOFF_TIMEOUT_MS, parseBlkOps, planPrune, planStaleReads, readRange };

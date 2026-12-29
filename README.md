@@ -43,15 +43,16 @@ pi config                     # включить только нужные ре�
 ## Разработка
 
 ```bash
-npm test                      # тесты расширений
+npm test                      # check-style + test/*.test.mjs (13 модулей) + AST boundary-checker (25 кейсов)
+npm run test:coverage         # кросс-платформенный Node runner: line 95 / functions 95 / branches 90
+npm run check:style           # tabs, LF, финальный newline, trailing whitespace
 npm run check:types           # строгая проверка типов TypeScript
+npm run check:boundaries      # только AST-границы импортов + self-test
 npm run roi                   # сводка телеметрии по сессиям
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
 python3 scripts/check-i18n.py # проверка ссылок переводов
 ```
 
-Для новых утилит и MCP-серверов: **язык Blood**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.
+Архитектура и границы импортов: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Для новых утилит и MCP-серверов: **язык Blood**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.
 
 Лицензия — **GPL-3.0-only**. Заимствования и атрибуция — в [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-

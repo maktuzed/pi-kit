@@ -1,18 +1,26 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
 	compact,
 	DEFAULT_COMPACTION_SETTINGS,
 	estimateTokens,
 	type CompactionResult,
+	type ExtensionAPI,
+	type ExtensionContext,
+	type SessionProjection,
 } from "@earendil-works/pi-coding-agent";
-import { DEFAULT_HANDOFF_TIMEOUT_MS } from "./config.ts";
+import { isRecord } from "./types.ts";
 
 type Preparation = Parameters<typeof compact>[0];
 type CompactModel = Parameters<typeof compact>[1];
 type CompactStreamFn = NonNullable<Parameters<typeof compact>[7]>;
+type CompactRetryPolicy = Parameters<typeof compact>[9];
+type AgentMessage = SessionProjection["messages"][number];
+type AssistantMessage = Extract<AgentMessage, { role: "assistant" }>;
+type AssistantBlock = AssistantMessage["content"][number];
+type FileOperations = Preparation["fileOps"];
 
-export const HANDOFF_TIMEOUT_MS = DEFAULT_HANDOFF_TIMEOUT_MS;
+const DEFAULT_RETRY_MAX = 3;
+const DEFAULT_RETRY_BASE_DELAY_MS = 2000;
 
 export const HANDOFF_FRAMING =
 	"Context replaced. Below is your own working memory from a prior instance; first-person pronouns refer to it. Re-check Next Steps against the latest user message. Do not write another handoff unless asked; rely on previous work.";
@@ -48,89 +56,58 @@ export const HANDOFF_FORMAT = `Format override — ignore any section layout abo
 ## Next Steps
 1. [Concrete next action]`;
 
-type ToolCallBlock = { type?: unknown; name?: unknown; arguments?: unknown };
-type HandoffMessage = {
-	role?: unknown;
-	content?: unknown;
-	nestedCalls?: { calls?: ReadonlyArray<{ name?: unknown; arguments?: unknown }> };
-};
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
-}
-
-function isBadToolCall(block: unknown): block is ToolCallBlock & { arguments?: unknown } {
+function isBadToolCall(block: unknown): boolean {
 	return isRecord(block) && block.type === "toolCall" && (!block.arguments || typeof block.arguments !== "object");
 }
 
-export function cleanForHandoff<T>(messages: readonly T[]): T[] {
+export function cleanForHandoff(messages: readonly AgentMessage[]): AgentMessage[] {
 	return messages.map((message) => {
-		if (!isRecord(message) || message.role !== "assistant" || !Array.isArray(message.content)) return message;
-		const content: unknown[] = message.content;
-		if (!content.some(isBadToolCall)) return message;
-		return {
-			...message,
-			content: content.map((block) => (isBadToolCall(block) ? { ...block, arguments: {} } : block)),
-		} as T;
+		if (message.role !== "assistant" || !Array.isArray(message.content)) return message;
+		if (!message.content.some(isBadToolCall)) return message;
+		const content = message.content.map((block): AssistantBlock => {
+			if (isBadToolCall(block) && block.type === "toolCall") {
+				return { ...block, arguments: {} };
+			}
+			return block;
+		});
+		return { ...message, content };
 	});
 }
 
-type CompactRetryPolicy = Parameters<typeof compact>[9];
-
 export function retryPolicy(pi: ExtensionAPI): CompactRetryPolicy {
 	try {
-		const getSettings = (pi as { getSettings?: () => { retry?: CompactRetryPolicy } | undefined }).getSettings;
-		return typeof getSettings === "function" ? getSettings.call(pi)?.retry : undefined;
+		const retry = pi.getSettings().retry;
+		if (!retry) return undefined;
+		return {
+			enabled: retry.enabled === true,
+			maxRetries: retry.maxRetries ?? DEFAULT_RETRY_MAX,
+			baseDelayMs: retry.baseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS,
+			...(retry.maxAgentDelayMs !== undefined ? { maxAgentDelayMs: retry.maxAgentDelayMs } : {}),
+		};
 	} catch {
 		return undefined;
 	}
 }
 
-function fileOpsFromMessages(messages: readonly HandoffMessage[]): {
-	read: Set<string>;
-	written: Set<string>;
-	edited: Set<string>;
-} {
-	const fileOps = { read: new Set<string>(), written: new Set<string>(), edited: new Set<string>() };
-	const addFileOp = (toolName: unknown, args: unknown): void => {
-		if (!isRecord(args) || typeof args.path !== "string" || !args.path) return;
-		if (toolName === "read") fileOps.read.add(args.path);
-		else if (toolName === "write") fileOps.written.add(args.path);
-		else if (toolName === "edit") fileOps.edited.add(args.path);
-	};
-
-	for (const message of messages) {
-		if (message?.role === "toolResult") {
-			for (const call of message.nestedCalls?.calls ?? []) addFileOp(call?.name, call?.arguments);
-		} else if (message?.role === "assistant" && Array.isArray(message.content)) {
-			for (const block of message.content) {
-				if (isRecord(block) && block.type === "toolCall") addFileOp(block.name, block.arguments);
-			}
-		}
-	}
-	return fileOps;
-}
-
-export function buildHandoffPreparation(projection: unknown): {
-	messages: HandoffMessage[];
+export function buildHandoffPreparation(projection: SessionProjection): {
+	messages: AgentMessage[];
 	preparation: Preparation;
 } {
-	const projectionRecord = isRecord(projection) ? projection : {};
-	const entries = Array.isArray(projectionRecord.entries)
-		? (projectionRecord.entries as ReadonlyArray<Record<string, unknown>>)
-		: [];
+	const entries = projection.entries;
 	const prevCompactionIndex = entries.findIndex((entry) => {
-		const source = entry?.sourceEntry;
-		return isRecord(source) && source.type === "compaction" && Array.isArray(entry.messages) && entry.messages.length > 0;
+		const source = entry.sourceEntry;
+		return source.type === "compaction" && Array.isArray(entry.messages) && entry.messages.length > 0;
 	});
-	const previousCompaction = prevCompactionIndex >= 0 ? entries[prevCompactionIndex]?.sourceEntry : undefined;
-	const previousCompactionRecord = isRecord(previousCompaction) ? previousCompaction : undefined;
+	const previousCompaction =
+		prevCompactionIndex >= 0 && entries[prevCompactionIndex]?.sourceEntry.type === "compaction"
+			? entries[prevCompactionIndex].sourceEntry
+			: undefined;
 	const previousSummary =
-		typeof previousCompactionRecord?.summary === "string" ? previousCompactionRecord.summary : undefined;
-	const fileOps = { read: new Set<string>(), written: new Set<string>(), edited: new Set<string>() };
+		typeof previousCompaction?.summary === "string" ? previousCompaction.summary : undefined;
+	const fileOps: FileOperations = { read: new Set(), written: new Set(), edited: new Set() };
 
-	if (previousCompactionRecord && !previousCompactionRecord.fromHook && isRecord(previousCompactionRecord.details)) {
-		const details = previousCompactionRecord.details;
+	if (previousCompaction && !previousCompaction.fromHook && isRecord(previousCompaction.details)) {
+		const details = previousCompaction.details;
 		if (Array.isArray(details.readFiles)) {
 			for (const file of details.readFiles) if (typeof file === "string") fileOps.read.add(file);
 		}
@@ -139,14 +116,12 @@ export function buildHandoffPreparation(projection: unknown): {
 		}
 	}
 
-	const messages: HandoffMessage[] = [];
+	const messages: AgentMessage[] = [];
 	for (let i = prevCompactionIndex >= 0 ? prevCompactionIndex + 1 : 0; i < entries.length; i++) {
 		const entry = entries[i];
-		const source = isRecord(entry?.sourceEntry) ? entry.sourceEntry : undefined;
-		if (source?.type === "compaction") continue;
-		const entryMessages = Array.isArray(entry?.messages) ? (entry.messages as HandoffMessage[]) : [];
-		for (const message of entryMessages) {
-			if (message?.role !== "system") messages.push(message);
+		if (!entry || entry.sourceEntry.type === "compaction") continue;
+		for (const message of entry.messages) {
+			if (message.role !== "system") messages.push(message);
 		}
 	}
 	const extracted = fileOpsFromMessages(messages);
@@ -154,28 +129,44 @@ export function buildHandoffPreparation(projection: unknown): {
 	for (const path of extracted.written) fileOps.written.add(path);
 	for (const path of extracted.edited) fileOps.edited.add(path);
 
-	const projectedMessages = Array.isArray(projectionRecord.messages) ? projectionRecord.messages : [];
-	const tokensBefore = projectedMessages.reduce(
-		(sum: number, message) => sum + estimateTokens(message as Parameters<typeof estimateTokens>[0]),
-		0,
-	);
+	const projectedMessages = projection.messages;
+	const tokensBefore = projectedMessages.reduce((sum, message) => sum + estimateTokens(message), 0);
 	const lastEntry = entries[entries.length - 1];
-	const lastSource = isRecord(lastEntry?.sourceEntry) ? lastEntry.sourceEntry : undefined;
-	const firstKeptEntryId = typeof lastSource?.id === "string" ? lastSource.id : "handoff";
+	const firstKeptEntryId = typeof lastEntry?.sourceEntry.id === "string" ? lastEntry.sourceEntry.id : "handoff";
 
-	// The object is built from Pi's CompactionPreparation fields; the cast only bridges our loose projection input.
-	const preparation = {
+	const preparation: Preparation = {
 		messagesToSummarize: cleanForHandoff(messages),
 		turnPrefixMessages: [],
 		isSplitTurn: false,
 		tokensBefore,
 		firstKeptEntryId,
-		previousSummary,
+		...(previousSummary !== undefined ? { previousSummary } : {}),
 		fileOps,
 		settings: DEFAULT_COMPACTION_SETTINGS,
-	} as unknown as Preparation;
+	};
 
 	return { messages, preparation };
+}
+
+function fileOpsFromMessages(messages: readonly AgentMessage[]): FileOperations {
+	const fileOps: FileOperations = { read: new Set(), written: new Set(), edited: new Set() };
+	const addFileOp = (toolName: unknown, args: unknown): void => {
+		if (!isRecord(args) || typeof args.path !== "string" || !args.path) return;
+		if (toolName === "read") fileOps.read.add(args.path);
+		else if (toolName === "write") fileOps.written.add(args.path);
+		else if (toolName === "edit") fileOps.edited.add(args.path);
+	};
+
+	for (const message of messages) {
+		if (message.role === "toolResult") {
+			for (const call of message.nestedCalls?.calls ?? []) addFileOp(call?.name, call?.arguments);
+		} else if (message.role === "assistant") {
+			for (const block of message.content) {
+				if (block.type === "toolCall") addFileOp(block.name, block.arguments);
+			}
+		}
+	}
+	return fileOps;
 }
 
 export async function compactWithHandoff(input: {
@@ -188,7 +179,7 @@ export async function compactWithHandoff(input: {
 	streamFn: CompactStreamFn;
 	sessionId?: string;
 }): Promise<CompactionResult> {
-	for (let attempt = 0; attempt < 2; attempt++) {
+	for (let attempt = 0; ; attempt++) {
 		try {
 			return await compact(
 				input.preparation,
@@ -212,5 +203,44 @@ export async function compactWithHandoff(input: {
 			throw error;
 		}
 	}
-	throw new Error("handoff compaction failed without an error");
+}
+
+/** Build the timeout signal and optional parent abort signal shared by both handoff flows. */
+export function createHandoffSignal(
+	timeoutMs: number,
+	parentSignal?: AbortSignal,
+): { timeout: AbortSignal; signal: AbortSignal } {
+	const timeout = AbortSignal.timeout(timeoutMs);
+	return { timeout, signal: parentSignal ? AbortSignal.any([parentSignal, timeout]) : timeout };
+}
+
+export function readSessionId(sessionManager: { getSessionId?: () => string }): string | undefined {
+	return typeof sessionManager.getSessionId === "function" ? sessionManager.getSessionId() : undefined;
+}
+
+export type ContextHandoffResult =
+	| { ok: true; result: CompactionResult }
+	| { ok: false; reason: "no-auth" };
+
+/** Shared auth/stream/session-id wiring for the /handoff command and compaction-plus hook. */
+export async function runContextHandoff(
+	pi: ExtensionAPI,
+	ctx: Pick<ExtensionContext, "modelRegistry" | "sessionManager">,
+	model: CompactModel,
+	input: { preparation: Preparation; customInstructions: string; signal: AbortSignal },
+): Promise<ContextHandoffResult> {
+	const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
+	if (!auth?.ok) return { ok: false, reason: "no-auth" };
+	const sessionId = readSessionId(ctx.sessionManager);
+	const result = await compactWithHandoff({
+		pi,
+		preparation: input.preparation,
+		model,
+		auth,
+		customInstructions: input.customInstructions,
+		signal: input.signal,
+		streamFn: (m, c, o) => ctx.modelRegistry.streamSimple(m, c, o),
+		...(sessionId !== undefined ? { sessionId } : {}),
+	});
+	return { ok: true, result };
 }

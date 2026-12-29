@@ -1,30 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { thinkingFetchTimeoutMs } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
+import { loadThinkingLevelMap, type ProviderThinkingMaps } from "./client.ts";
 
-const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export { buildThinkingLevelMap } from "./client.ts";
+
 const PROVIDERS = ["openai-compatible"];
 
-/** Map provider effort names to Pi's canonical thinking levels. */
-export function buildThinkingLevelMap(efforts: readonly string[]): Record<string, string | null> {
-	const set = new Set(efforts);
-	const map: Record<string, string | null> = {};
-	for (const level of LEVELS) {
-		const effort = level === "off" ? "none" : level;
-		map[level] = set.has(effort) || set.has(level) ? effort : null;
-	}
-	return map;
-}
-
-type ReasoningLevel = { effort?: unknown };
-type ModelsBody = { models?: Array<{ slug?: unknown; supported_reasoning_levels?: unknown }> };
-type SessionModel = NonNullable<ExtensionContext["model"]>;
-type ModelWithBaseUrl = SessionModel & { baseUrl?: string };
-type MutableThinkingModel = { thinkingLevelMap?: Record<string, string | null> };
-
 export default function thinkingLevels(pi: ExtensionAPI): void {
-	const cache = new Map<string, Map<string, Record<string, string | null>>>();
+	const cache = new Map<string, ProviderThinkingMaps>();
 	let pending: Promise<void> | undefined;
 	let generation = 0;
 
@@ -41,46 +25,14 @@ export default function thinkingLevels(pi: ExtensionAPI): void {
 						trace("thinking-levels", `${provider}: no API key; keeping model defaults`);
 						return;
 					}
-					const baseUrl = (model as ModelWithBaseUrl).baseUrl?.replace(/\/$/, "");
+					const rawBaseUrl = "baseUrl" in model && typeof model.baseUrl === "string" ? model.baseUrl : undefined;
+					const baseUrl = rawBaseUrl?.replace(/\/$/, "");
 					if (!baseUrl) {
 						trace("thinking-levels", `${provider}: model has no baseUrl; keeping model defaults`);
 						return;
 					}
-					let res: Response;
-					try {
-						res = await fetch(`${baseUrl}/models`, {
-							headers: { Authorization: `Bearer ${auth.apiKey}` },
-							signal: AbortSignal.timeout(thinkingFetchTimeoutMs()),
-						});
-					} catch (error) {
-						trace("thinking-levels", `${provider}: /models request failed: ${errorMessage(error)}`);
-						return;
-					}
-					if (!res.ok) {
-						trace("thinking-levels", `${provider}: /models returned HTTP ${res.status}`);
-						return;
-					}
-					let body: ModelsBody;
-					try {
-						body = (await res.json()) as ModelsBody;
-					} catch (error) {
-						trace("thinking-levels", `${provider}: invalid /models JSON: ${errorMessage(error)}`);
-						return;
-					}
-					const entries = Array.isArray(body?.models) ? body.models : [];
-					const byId = new Map<string, Record<string, string | null>>();
-					for (const entry of entries) {
-						if (typeof entry?.slug !== "string" || !Array.isArray(entry.supported_reasoning_levels)) continue;
-						const efforts = entry.supported_reasoning_levels
-							.map((level: unknown) =>
-								typeof level === "object" && level !== null && "effort" in level && typeof level.effort === "string"
-									? level.effort
-									: undefined,
-							)
-							.filter((effort): effort is string => typeof effort === "string");
-						byId.set(entry.slug, buildThinkingLevelMap(efforts));
-					}
-					if (currentGeneration === generation) cache.set(provider, byId);
+					const byId = await loadThinkingLevelMap(baseUrl, auth.apiKey);
+					if (byId && currentGeneration === generation) cache.set(provider, byId);
 				})().finally(() => {
 					if (currentGeneration === generation) pending = undefined;
 				});
@@ -91,8 +43,7 @@ export default function thinkingLevels(pi: ExtensionAPI): void {
 				trace("thinking-levels", `${provider}/${model.id}: no thinking map in /models response`);
 				return;
 			}
-			const target = model as MutableThinkingModel;
-			target.thinkingLevelMap = map;
+			Object.assign(model, { thinkingLevelMap: map });
 			trace("thinking-levels", `${provider}/${model.id}: applied thinking map`);
 		} catch (error) {
 			trace("thinking-levels", `${provider}: setup failed: ${errorMessage(error)}`);

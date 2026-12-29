@@ -1,9 +1,19 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { statSync } from "node:fs";
-import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
-import { blkReadRange, coversRange } from "../lib/blk-command.ts";
+import type { ContextEditEntryDraft, ProjectedSessionEntry } from "@earendil-works/pi-coding-agent";
+import { REPLACED_OUTPUT_NOTICE, blkReadRange, coversRange, textOfContent } from "../lib/blk-command.ts";
 import { canonicalPath } from "../lib/path.ts";
-import { msgsOf, note, REPLACED_OUTPUT_NOTICE, staleNotice, textOf, type ActiveRead, type CallSite, type Range, type StaleReason } from "./context.ts";
+import { isEnoent, isRecord } from "../lib/types.ts";
+import {
+	msgsOf,
+	note,
+	staleNotice,
+	type ActiveRead,
+	type CallSite,
+	type Range,
+	type StaleReason,
+	type ToolResultMessage,
+} from "./context.ts";
 
 const READ_TRUNCATED_NOTICE =
 	/\n\n\[Showing lines (\d+)-(\d+) of \d+(?: \([^)]*\))?\. Use offset=\d+ to continue\.\]\s*$/;
@@ -12,14 +22,15 @@ const READ_FIRST_LINE_NOTICE =
 const READ_MORE_LINES_NOTICE =
 	/\n\n\[(\d+) more lines in file\. Use offset=(\d+) to continue\.\]\s*$/;
 
-export function readRange(msg: any, offset?: number): Range {
+export function readRange(msg: ToolResultMessage, offset?: number): Range {
 	const start = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 1;
 	const empty: Range = { start, end: start - 1 };
-	const text = textOf(msg.content).trim();
+	const text = textOfContent(msg.content).trim();
 	if (!text || REPLACED_OUTPUT_NOTICE.test(text)) return empty;
 
-	const truncation = msg.details?.truncation;
-	if (truncation && typeof truncation === "object") {
+	const details = isRecord(msg.details) ? msg.details : undefined;
+	const truncation = isRecord(details?.truncation) ? details.truncation : undefined;
+	if (truncation) {
 		if (truncation.firstLineExceedsLimit === true) return empty;
 		if (truncation.truncated === true) {
 			const lines = truncation.outputLines;
@@ -39,7 +50,7 @@ export function readRange(msg: any, offset?: number): Range {
 }
 
 export function planStaleReads(
-	entries: readonly any[],
+	entries: readonly ProjectedSessionEntry[],
 	cwd: string,
 	calls: ReadonlyMap<string, CallSite> = new Map(),
 	skip: ReadonlySet<string> = new Set(),
@@ -52,9 +63,10 @@ export function planStaleReads(
 	const spills = new Set<string>();
 	for (const entry of entries) {
 		for (const msg of msgsOf(entry)) {
-			if (msg?.role !== "toolResult") continue;
-			for (const m of textOf(msg.content).matchAll(/Full output: ([^\s\]]+)/g)) {
-				spills.add(canonicalPath(m[1], cwd));
+			if (msg.role !== "toolResult") continue;
+			for (const match of textOfContent(msg.content).matchAll(/Full output: ([^\s\]]+)/g)) {
+				const path = match[1];
+				if (path) spills.add(canonicalPath(path, cwd));
 			}
 		}
 	}
@@ -89,9 +101,9 @@ export function planStaleReads(
 		const source = entry?.sourceEntry;
 		if (!source || source.type === "compaction" || blocked.has(source.id)) continue;
 		for (const msg of msgsOf(entry)) {
-			if (msg?.role !== "toolResult") continue;
+			if (msg.role !== "toolResult") continue;
 
-			for (const nested of Array.isArray(msg.nestedCalls?.calls) ? msg.nestedCalls.calls : []) {
+			for (const nested of msg.nestedCalls?.calls ?? []) {
 				if (nested?.status && nested.status !== "ok") continue;
 				const c = calls.get(nested.id);
 				if (c?.path && (c.name === "edit" || c.name === "write")) evictPath(c.path, "modified");
@@ -124,9 +136,9 @@ export function planStaleReads(
 			if (ts === undefined) continue;
 			try {
 				if (statSync(key).mtimeMs > ts) evict(key, read, "modifiedOnDisk");
-			} catch (err: any) {
+			} catch (err: unknown) {
 				// Only a missing file proves the read no longer reflects disk (ignore EACCES etc.).
-				if (err?.code === "ENOENT") evict(key, read, "modifiedOnDisk");
+				if (isEnoent(err)) evict(key, read, "modifiedOnDisk");
 			}
 		}
 	}

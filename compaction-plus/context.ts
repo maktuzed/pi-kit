@@ -1,34 +1,37 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import type { ContextEditEntryDraft } from "@earendil-works/pi-coding-agent";
+import type {
+	ContextEditEntryDraft,
+	ProjectedSessionEntry,
+	SessionEntry,
+	SessionProjection,
+} from "@earendil-works/pi-coding-agent";
 import { parseBlkOps, type BlkOp } from "../lib/blk-command.ts";
+import { isRecord } from "../lib/types.ts";
 
-export type CallSite = { name?: string; path?: string; offset?: number; command?: string; blkOps?: BlkOp[] };
+export type AgentMessage = SessionProjection["messages"][number];
+export type ToolResultMessage = Extract<AgentMessage, { role: "toolResult" }>;
+export type EntryLike = ProjectedSessionEntry | SessionEntry | AgentMessage;
+export type CallSite = {
+	name?: string | undefined;
+	path?: string | undefined;
+	offset?: number | undefined;
+	command?: string | undefined;
+	blkOps?: BlkOp[] | undefined;
+};
 export type Range = { start: number; end: number | null };
 export type StaleReason = "modified" | "reread" | "modifiedOnDisk" | "spill";
 export type ActiveRead = { targetId: string; range: Range; timestamp: unknown };
 
-// Outputs already replaced by prune, stale-read eviction or legacy spill rescue.
-export const REPLACED_OUTPUT_NOTICE =
-	/^(?:\[Output truncated - \d+ tokens|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])/;
-
-export function textOf(content: unknown): string {
-	if (typeof content === "string") return content;
-	if (!Array.isArray(content)) return "";
-	return content
-		.filter((b: any) => b?.type === "text" && typeof b.text === "string")
-		.map((b: any) => b.text)
-		.join("\n");
-}
-
-export function msgsOf(entry: any): any[] {
-	if (Array.isArray(entry?.messages)) return entry.messages;
-	if (entry?.message) return [entry.message];
-	return entry?.role ? [entry] : [];
+export function msgsOf(entry: EntryLike): AgentMessage[] {
+	if ("messages" in entry && Array.isArray(entry.messages)) return entry.messages;
+	if ("message" in entry && entry.message) return [entry.message];
+	if ("role" in entry) return [entry];
+	return [];
 }
 
 export function toolPath(args: unknown): string | undefined {
-	if (!args || typeof args !== "object") return undefined;
-	const path = (args as { path?: unknown }).path;
+	if (!isRecord(args)) return undefined;
+	const path = args.path;
 	return typeof path === "string" && path.trim() ? path : undefined;
 }
 
@@ -41,14 +44,15 @@ export function note(targetId: string, text: string): ContextEditEntryDraft {
 	return { type: "context_edit", targetId, replacement: { content: [{ type: "text", text }] } };
 }
 
-export function callSite(name: string | undefined, args: any): CallSite {
-	const rawCommand = name === "bash" && typeof args?.command === "string" ? args.command : undefined;
+export function callSite(name: string | undefined, args: unknown): CallSite {
+	const rawCommand = name === "bash" && isRecord(args) && typeof args.command === "string" ? args.command : undefined;
 	const command = rawCommand ? rawCommand.replace(/\s+/g, " ").trim().slice(0, 100) : undefined;
 	const blkOps = rawCommand ? parseBlkOps(rawCommand) : [];
+	const offset = isRecord(args) && typeof args.offset === "number" ? args.offset : undefined;
 	return {
 		name,
 		path: toolPath(args),
-		offset: typeof args?.offset === "number" ? args.offset : undefined,
+		offset,
 		command: command || undefined,
 		...(blkOps.length > 0 ? { blkOps } : {}),
 	};
@@ -61,19 +65,21 @@ export function callSite(name: string | undefined, args: any): CallSite {
  * execution-time captured input (handles omitted nested args and tool_call mutation).
  */
 export function buildCallIndex(
-	branch: readonly any[],
+	branch: readonly EntryLike[],
 	captured: ReadonlyMap<string, CallSite>,
 ): Map<string, CallSite> {
 	const calls = new Map<string, CallSite>();
 	for (const entry of branch) {
 		for (const msg of msgsOf(entry)) {
-			if (msg?.role === "assistant" && Array.isArray(msg.content)) {
-				for (const b of msg.content) {
-					if (b?.type === "toolCall" && typeof b.id === "string") calls.set(b.id, callSite(b.name, b.arguments));
+			if (msg.role === "assistant") {
+				for (const block of msg.content) {
+					if (block.type === "toolCall" && typeof block.id === "string") {
+						calls.set(block.id, callSite(block.name, block.arguments));
+					}
 				}
-			} else if (msg?.role === "toolResult" && Array.isArray(msg.nestedCalls?.calls)) {
-				for (const n of msg.nestedCalls.calls) {
-					if (typeof n?.id === "string") calls.set(n.id, callSite(n.name, n.arguments));
+			} else if (msg.role === "toolResult") {
+				for (const nested of msg.nestedCalls?.calls ?? []) {
+					if (typeof nested.id === "string") calls.set(nested.id, callSite(nested.name, nested.arguments));
 				}
 			}
 		}
