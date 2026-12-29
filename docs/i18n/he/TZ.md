@@ -113,7 +113,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 
 ### blk-read v2 (חוזה פרודקשן)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ברירת מחדל 16 KiB) + הודעת קיצור תואמת Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - הרחבת `~`, הגנות מפני תיקייה / קובץ בינארי / ארגומנט שגוי, טיפול מדויק בשורה חדשה בסוף.
 - 11 בדיקות יחידה של Blood + 17 בדיקות ארטיפקטים פגומים של `blk-toolkit`; `check`, `lint` (0 ממצאים), `build` עוברים; אומת ב-Pi נפרד במצב bash-only.
@@ -123,9 +123,9 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 בדיקות ארטיפקטים פגומים שהושתלו (עודכנו לחוזה היציאה של v2), 94% שורות סקריפט, 0 דיאגנוסטיקות. כל `blood-0.0.25 check`/`lint`/`test`/`build` עוברים עם 0 ממצאי lint; אומת ב-Pi נפרד במצב bash-only.

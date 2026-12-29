@@ -113,7 +113,7 @@ Blood 1.0 కంటే ముందు బ్యాక్-కాంపాట్ 
 
 ### blk-read v2 (ప్రొడక్షన్ కాంట్రాక్ట్)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (డిఫాల్ట్ 16 KiB) + Pi-అనుకూల కత్తిరింపు నోటీసు `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` విస్తరణ, డైరెక్టరీ / బైనరీ / bad-arg గార్డులు, ఖచ్చితమైన trailing-newline నిర్వహణ.
 - 11 Blood యూనిట్ టెస్టులు + 17 `blk-toolkit` bad-artifact టెస్టులు; `check`, `lint` (0 ఫైండింగ్‌లు), `build` పాస్ అవుతాయి; ప్రత్యేక bash-only Piలో ధృవీకరించబడింది.
@@ -123,9 +123,9 @@ Blood 1.0 కంటే ముందు బ్యాక్-కాంపాట్ 
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 ప్లాంటెడ్ bad-artifact టెస్టులు (v2 ఎగ్జిట్ కాంట్రాక్ట్‌కు నవీకరించబడ్డాయి), 94% స్క్రిప్ట్ లైన్లు, 0 డయాగ్నస్టిక్స్. అన్ని `blood-0.0.25 check`/`lint`/`test`/`build` లు 0 లింట్ ఫైండింగ్‌లతో పాస్ అవుతాయి; ప్రత్యేక bash-only Piలో ధృవీకరించబడింది.

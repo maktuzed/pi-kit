@@ -113,7 +113,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is die bash-only-profiel effens meer akku
 
 ### blk-read v2 (produksiekontrak)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (verstek 16 KiB) + Pi-versoenbare afkappingskennisgewing `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-uitbreiding, gids-/binêre-/slegte-argument-bewakings, presiese hantering van laaste nuwe reël.
 - 11 Blood-eenheidstoetse + 17 `blk-toolkit`-slegte-artefaktoetse; `check`, `lint` (0 bevindings), `build` slaag; geverifieer in afsonderlike bash-only Pi.
@@ -125,7 +125,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is die bash-only-profiel effens meer akku
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-versoenbare afkappingskennisgewing, `~`, 11 toetse |
 | `blk-edit` | `--dry-run`, `--json`, afrit 3 = nie gevind nie / 4 = nie uniek nie, `~`, 11 toetse |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, ouergids-bewaking, `~`, 5 toetse |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 toetse |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 toetse |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 toetse |
 
 `blk-toolkit`: 25 geplante slegte-artefaktoetse (opgedateer na v2-afritkontrak), 94% skripagtige reëls, 0 diagnostieke. Al `blood-0.0.25 check`/`lint`/`test`/`build` slaag met 0 lint-bevindings; geverifieer in afsonderlike bash-only Pi.

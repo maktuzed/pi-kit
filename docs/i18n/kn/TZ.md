@@ -113,7 +113,7 @@ Blood ಈಗ pre-alpha ಹಂತದಲ್ಲಿದ್ದು 1.0 ಮೊದಲು 
 
 ### blk-read v2 (ಉತ್ಪಾದನಾ ಒಪ್ಪಂದ)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ಡೀಫಾಲ್ಟ್ 16 KiB) + Pi-ಹೊಂದಾಣಿಕೆಯ ಟ್ರಂಕೇಶನ್ ಸೂಚನೆ `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` ವಿಸ್ತರಣೆ, ಡೈರೆಕ್ಟರಿ / ಬೈನರಿ / ಕೆಟ್ಟ-ಆರ್ಗ್ ರಕ್ಷಣೆಗಳು, ನಿಖರವಾದ trailing-newline ನಿರ್ವಹಣೆ.
 - 11 Blood ಘಟಕ ಪರೀಕ್ಷೆಗಳು + 17 `blk-toolkit` ಕೆಟ್ಟ-artifact ಪರೀಕ್ಷೆಗಳು; `check`, `lint` (0 findings), `build` ಯಶಸ್ವಿ; ಪ್ರತ್ಯೇಕ ಕೇವಲ-bash Pi ಯಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.
@@ -123,9 +123,9 @@ Blood ಈಗ pre-alpha ಹಂತದಲ್ಲಿದ್ದು 1.0 ಮೊದಲು 
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-ಹೊಂದಾಣಿಕೆಯ ಟ್ರಂಕೇಶನ್ ಸೂಚನೆ, `~`, 11 ಪರೀಕ್ಷೆಗಳು |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = ಸಿಗಲಿಲ್ಲ / 4 = ಏಕೀಯವಲ್ಲ, `~`, 11 ಪರೀಕ್ಷೆಗಳು |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = ಸಿಗಲಿಲ್ಲ / ಏಕೀಯವಲ್ಲ, `~`, 11 ಪರೀಕ್ಷೆಗಳು |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, ಪೋಷಕ-ಡೈರೆಕ್ಟರಿ ರಕ್ಷಣೆ, `~`, 5 ಪರೀಕ್ಷೆಗಳು |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 ಪರೀಕ್ಷೆಗಳು |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ಪರೀಕ್ಷೆಗಳು |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ಪರೀಕ್ಷೆಗಳು |
 
 `blk-toolkit`: 25 ನೆಟ್ಟಗೇ ಮಳಕಿದ ಕೆಟ್ಟ-artifact ಪರೀಕ್ಷೆಗಳು (v2 exit ಒಪ್ಪಂದಕ್ಕೆ ನವೀಕರಿಸಲಾಗಿದೆ), 94% ಸ್ಕ್ರಿಪ್ಟ್ ಸಾಲುಗಳು, 0 ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಗಳು. ಎಲ್ಲಾ `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint findings ಜೊತೆ ಯಶಸ್ವಿಯಾಗುತ್ತವೆ; ಪ್ರತ್ಯೇಕ ಕೇವಲ-bash Pi ಯಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.

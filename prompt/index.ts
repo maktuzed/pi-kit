@@ -32,12 +32,12 @@ const RULES = [
 ];
 
 const BLK_COMMANDS = [
-  "blk-read <path> [--offset N --limit N --max-bytes N --json]",
-  "blk-edit <path> --old <text> --new <text> [--dry-run]",
+  "blk-read <path|-> [--offset N --limit N --max-bytes N --json] (stdin with -; stdout=data; notice on stderr)",
+  "blk-edit <path> --old <text> --new <text> [--dry-run] [--json]",
   "blk-write <path> (stdin; --backup)",
-  "blk-find <glob> [root] [--type f|d] [--hidden] [--sort]",
+  "blk-find <glob> [root] [--type f|d] [--hidden] (sorted)",
   "blk-grep <pattern> [root] [-i -l -n --json --max-count N --hidden]",
-  "`blk-toolkit.sh help` lists all flags. Exit: 0 ok, 1 no match/IO, 2 bad args/ambiguous edit, 3 not found, 4 not unique.",
+  "`blk-toolkit.sh help` lists all flags; commands accept --help. Exit: 0 ok, 1 no match or runtime/IO error, 2 bad args/missing or ambiguous target (all grep errors).",
   "Work efficiently; report the result and its path.",
 ];
 

@@ -113,7 +113,7 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
 
 ### blk-read v2 (প্রোডাকশন চুক্তি)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ডিফল্ট 16 KiB) + Pi-সামঞ্জস্যপূর্ণ ট্রাঙ্কেশন নোটিশ `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` এক্সপানশন, directory / binary / bad-arg গার্ড, সঠিক trailing-newline হ্যান্ডলিং।
 - 11টি Blood ইউনিট টেস্ট + 17টি `blk-toolkit` bad-artifact টেস্ট; `check`, `lint` (0টি finding), `build` পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।
@@ -123,9 +123,9 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25টি ইচ্ছাকৃতভাবে বসানো bad-artifact টেস্ট (v2 exit contract অনুযায়ী হালনাগাদ), 94% স্ক্রিপ্ট লাইন, 0 ডায়াগনস্টিক। সব `blood-0.0.25 check`/`lint`/`test`/`build` 0টি lint finding নিয়ে পাস করে; পৃথক bash-only Pi-তে যাচাই করা হয়েছে।

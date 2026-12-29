@@ -113,7 +113,7 @@ On `farm-16k/deepseek-v4.1-flash-free` a csak bash-t használó profil valamivel
 
 ### blk-read v2 (éles szerződés)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (alapértelmezett 16 KiB) + Pi-kompatibilis csonkolási értesítés: `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` kiterjesztés, könyvtár / bináris / hibás argumentum ellenőrzések, pontos záró újsor-kezelés.
 - 11 Blood egységteszt + 17 `blk-toolkit` hibás artefaktum teszt; `check`, `lint` (0 találat), `build` sikeres; külön, csak bash-t használó Pi-ben ellenőrizve.
@@ -125,7 +125,7 @@ On `farm-16k/deepseek-v4.1-flash-free` a csak bash-t használó profil valamivel
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-kompatibilis csonkolási értesítés, `~`, 11 teszt |
 | `blk-edit` | `--dry-run`, `--json`, 3-as kilépés = nem található / 4 = nem egyedi, `~`, 11 teszt |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, szülőkönyvtár-ellenőrzés, `~`, 5 teszt |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 teszt |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 teszt |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 teszt |
 
 `blk-toolkit`: 25 beültetett hibás artefaktum teszt (frissítve a v2 kilépési szerződésre), a szkriptsorok 94%-a, 0 diagnosztika. Minden `blood-0.0.25 check`/`lint`/`test`/`build` sikeres, 0 lint találattal; külön, csak bash-t használó Pi-ben ellenőrizve.

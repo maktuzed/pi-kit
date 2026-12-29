@@ -1,8 +1,10 @@
 /// blk-edit v2 — exact, unique text replacement with dry-run and JSON output.
-/// Contract: exit 0 = ok, 2 = bad args / missing file / directory / not writable,
-/// 3 = old text not found, 4 = old text not unique, 1 = IO error.
+/// Contract: exit 0 = ok, 2 = bad args / missing file / directory / old text not found or not unique,
+/// 1 = IO / not writable / malformed UTF-8.
 /// Usage: blk-edit <path> --old <text> --new <text> [--dry-run] [--json]
 namespace blk_edit
+
+const USAGE: str = "usage: blk-edit <path> --old <text> --new <text> [--dry-run] [--json]"
 
 struct Args {
     path: str,
@@ -79,11 +81,25 @@ pub fn replace_once(text: str, old: str, new: str) -> Option<str> {
     .Some("${text[..first]}$new${text[first + old.len()..]}")
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
-    let args = match parse_args(std.os.args()) {
+/// Probe write permission without truncating (atomic replacement can bypass target mode bits).
+fn is_writable(path: str) -> bool needs { std.sys.Fs } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite) catch {
+        std.sys.IoError { .. } => return false
+    }
+    std.sys.Fs.close_quiet(move fd)
+    true
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let argv = std.os.args()
+    if argv.len() == 1 && (argv[0] == "--help" || argv[0] == "-h") {
+        std.sys.Stdio.write_out("${USAGE}\n")?
+        return 0
+    }
+    let args = match parse_args(argv) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-edit: usage: blk-edit <path> --old <text> --new <text> [--dry-run] [--json]")
+            std.sys.Stdio.eprintln(USAGE)
             return 2
         }
     }
@@ -98,28 +114,46 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
         std.sys.Stdio.eprintln("blk-edit: is a directory: $path")
         return 2
     }
-    let text = std.sys.Fs.read_text(path)?
+    let text = std.sys.Fs.read_text(path) catch {
+        std.Malformed => {
+            std.sys.Stdio.eprintln("blk-edit: not valid UTF-8: $path")
+            return 1
+        }
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("blk-edit: cannot read: $path")
+            return 1
+        }
+    }
     let count = count_occurrences(text, args.old)
     if count == 0 {
         std.sys.Stdio.eprintln("blk-edit: old text not found")
-        return 3
+        return 2
     }
     if count > 1 {
         std.sys.Stdio.eprintln("blk-edit: old text not unique ($count occurrences)")
-        return 4
+        return 2
     }
     let res = EditResult {
         path: path.clone(), old: args.old.clone(), new: args.new.clone(),
         dry_run: args.dry_run, occurrences: count,
     }
+    if !args.dry_run {
+        if !is_writable(path) {
+            std.sys.Stdio.eprintln("blk-edit: target is not writable: $path")
+            return 1
+        }
+        match replace_once(text, args.old, args.new) {
+            .Some(updated) => std.sys.write_text(path, updated) catch {
+                std.sys.IoError { .. } => {
+                    std.sys.Stdio.eprintln("blk-edit: cannot write: $path")
+                    return 1
+                }
+            },
+            .None => return 2,
+        }
+    }
     if args.json {
         std.sys.Stdio.write_out("${std.json.encode(res)}\n")?
-    }
-    if !args.dry_run {
-        match replace_once(text, args.old, args.new) {
-            .Some(updated) => std.sys.write_text(path, updated)?,
-            .None => return 4,
-        }
     }
     0
 }

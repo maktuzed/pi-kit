@@ -113,7 +113,7 @@ Blood находится в стадии pre-alpha и не обеспечива�
 
 ### blk-read v2 (производственный контракт)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (по умолчанию 16 KiB) + Pi-совместимое уведомление об усечении `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - раскрытие `~`, защитные проверки для каталогов / бинарных файлов / неверных аргументов, точная обработка завершающего перевода строки.
 - 11 модульных тестов Blood + 17 тестов `blk-toolkit` на некорректные артефакты; `check`, `lint` (0 замечаний), `build` проходят; проверено в отдельном Pi только с bash.
@@ -123,9 +123,9 @@ Blood находится в стадии pre-alpha и не обеспечива�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 тестов с внедрёнными некорректными артефактами (обновлены под контракт кодов завершения v2), 94% строк скриптов, 0 диагностических сообщений. Все `blood-0.0.25 check`/`lint`/`test`/`build` проходят с 0 замечаний линтера; проверено в отдельном Pi только с bash.

@@ -113,7 +113,7 @@ Blood हे pre-alpha आहे आणि 1.0 पूर्वी back-compat �
 
 ### blk-read v2 (प्रॉडक्शन करार)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (डीफॉल्ट 16 KiB) + Pi-सुसंगत ट्रंकेक्शन सूचना `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` विस्तार, डिरेक्टरी / बायनरी / चुकीच्या-आर्ग्युमेंट गार्ड, अचूक ट्रेलिंग-न्यूलाइन हाताळणी.
 - 11 Blood युनिट चाचण्या + 17 `blk-toolkit` खराब-आर्टिफॅक्ट चाचण्या; `check`, `lint` (0 निष्कर्ष), `build` उत्तीर्ण; स्वतंत्र bash-only Pi मध्ये सत्यापित.
@@ -123,9 +123,9 @@ Blood हे pre-alpha आहे आणि 1.0 पूर्वी back-compat �
 | साधन | जोडलेले |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-सुसंगत ट्रंकेक्शन सूचना, `~`, 11 चाचण्या |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = सापडले नाही / 4 = अद्वितीय नाही, `~`, 11 चाचण्या |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = सापडले नाही / अद्वितीय नाही, `~`, 11 चाचण्या |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir गार्ड, `~`, 5 चाचण्या |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 चाचण्या |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 चाचण्या |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 चाचण्या |
 
 `blk-toolkit`: 25 प्लांटेड खराब-आर्टिफॅक्ट चाचण्या (v2 एक्झिट करारानुसार अद्ययावत), 94% स्क्रिप्ट ओळी, 0 डायग्नोस्टिक्स. सर्व `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint निष्कर्षांसह उत्तीर्ण; स्वतंत्र bash-only Pi मध्ये सत्यापित.

@@ -113,7 +113,7 @@ On `farm-16k/deepseek-v4.1-flash-free` ਬੈਸ਼-ਓਨਲੀ ਪ੍ਰੋਫ
 
 ### blk-read v2 (ਪ੍ਰੋਡਕਸ਼ਨ ਕੰਟਰੈਕਟ)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ਡਿਫ਼ਾਲਟ 16 KiB) + Pi-ਅਨੁਕੂਲ ਟਰੰਕੇਸ਼ਨ ਨੋਟਿਸ `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` ਐਕਸਪੈਂਸ਼ਨ, ਡਾਇਰੈਕਟਰੀ / ਬਾਈਨਰੀ / ਗਲਤ-ਆਰਗ ਗਾਰਡ, ਸਹੀ ਟ੍ਰੇਲਿੰਗ-ਨਿਊਲਾਈਨ ਹੈਂਡਲਿੰਗ।
 - 11 Blood ਯੂਨਿਟ ਟੈਸਟ + 17 `blk-toolkit` ਬੈਡ-ਆਰਟੀਫੈਕਟ ਟੈਸਟ; `check`, `lint` (0 ਫਾਈਂਡਿੰਗਜ਼), `build` ਪਾਸ; ਵੱਖਰੇ ਬੈਸ਼-ਓਨਲੀ Pi ਵਿੱਚ ਤਸਦੀਕ ਕੀਤਾ ਗਿਆ।
@@ -123,9 +123,9 @@ On `farm-16k/deepseek-v4.1-flash-free` ਬੈਸ਼-ਓਨਲੀ ਪ੍ਰੋਫ
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-ਅਨੁਕੂਲ ਟਰੰਕੇਸ਼ਨ ਨੋਟਿਸ, `~`, 11 ਟੈਸਟ |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = ਨਹੀਂ ਮਿਲਿਆ / 4 = ਯੂਨੀਕ ਨਹੀਂ, `~`, 11 ਟੈਸਟ |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = ਨਹੀਂ ਮਿਲਿਆ / ਯੂਨੀਕ ਨਹੀਂ, `~`, 11 ਟੈਸਟ |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, ਪੇਰੈਂਟ-ਡਾਇਰ ਗਾਰਡ, `~`, 5 ਟੈਸਟ |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 ਟੈਸਟ |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ਟੈਸਟ |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ਟੈਸਟ |
 
 `blk-toolkit`: 25 ਪਲਾਂਟਡ ਬੈਡ-ਆਰਟੀਫੈਕਟ ਟੈਸਟ (v2 ਐਗਜ਼ਿਟ ਕੰਟਰੈਕਟ ਅਨੁਸਾਰ ਅੱਪਡੇਟ ਕੀਤੇ), 94% ਸਕ੍ਰਿਪਟ ਲਾਈਨਾਂ, 0 ਡਾਇਗਨੌਸਟਿਕਸ। ਸਾਰੇ `blood-0.0.25 check`/`lint`/`test`/`build` 0 ਲਿੰਟ ਫਾਈਂਡਿੰਗਜ਼ ਨਾਲ ਪਾਸ; ਵੱਖਰੇ ਬੈਸ਼-ਓਨਲੀ Pi ਵਿੱਚ ਤਸਦੀਕ ਕੀਤਾ ਗਿਆ।

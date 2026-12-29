@@ -113,7 +113,7 @@ Blood प्री-अल्फा है और 1.0 से पहले को�
 
 ### blk-read v2 (उत्पादन अनुबंध)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (डिफ़ॉल्ट 16 KiB) + Pi-संगत ट्रंकेशन सूचना `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` विस्तार, निर्देशिका / बाइनरी / bad-arg गार्ड, सटीक ट्रेलिंग-न्यूलाइन प्रबंधन।
 - 11 Blood यूनिट टेस्ट + 17 `blk-toolkit` bad-artifact टेस्ट; `check`, `lint` (0 निष्कर्ष), `build` पास; अलग केवल-bash Pi में सत्यापित।
@@ -123,9 +123,9 @@ Blood प्री-अल्फा है और 1.0 से पहले को�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 जानबूझकर रखे गए bad-artifact टेस्ट (v2 exit अनुबंध के अनुसार अद्यतन), 94% स्क्रिप्ट पंक्तियाँ, 0 डायग्नोस्टिक्स। सभी `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint निष्कर्षों के साथ पास; अलग केवल-bash Pi में सत्यापित।

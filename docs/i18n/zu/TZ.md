@@ -116,7 +116,7 @@ Ku-`farm-16k/deepseek-v4.1-flash-free` iphrofayela esebenzisa i-bash kuphela ine
 
 ### blk-read v2 (isivumelwano se-production)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (okuzenzakalelayo 16 KiB) + isaziso sokunqamula esivumelana ne-Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Ukwandisa i-`~`, amavikela edayisekithri / ye-binary / yezimpahla ezingalungile, nokuphathwa okunembile kokuqhamuka komugqa okukhonkosiwe.
 - 11 izivivinyo ze-Blood unit + 17 izivivinyo ze-`blk-toolkit` bad-artifact; `check`, `lint` (0 izithokoziso), `build` ziphumelela; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.
@@ -126,9 +126,9 @@ Ku-`farm-16k/deepseek-v4.1-flash-free` iphrofayela esebenzisa i-bash kuphela ine
 | Utility | Kungezwe |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), isaziso sokunqamula esivumelana ne-Pi, `~`, izivivinyo ezi-11 |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = ayitholakalanga / 4 = ayizodwa, `~`, izivivinyo ezi-11 |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = ayitholakalanga / ayizodwa, `~`, izivivinyo ezi-11 |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, ivikela ledayisekithri yomzali, `~`, izivivinyo ezi-5 |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, izivivinyo ezi-4 |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, izivivinyo ezi-4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, izivivinyo ezi-5 |
 
 `blk-toolkit`: izivivinyo ezingama-25 zezigigaba zika-bad-artifact ezifakwe (zibuyekezwe kuqobo lwesivumelwano sokuphuma se-v2), imigqa yama-script engama-94%, 0 izinzwa. Konke `blood-0.0.25 check`/`lint`/`test`/`build` kuphumelela nge-0 izithokoziso ze-lint; kuqinisekiswe ku-Pi esebenzisa i-bash kuphela ehlongozwe.

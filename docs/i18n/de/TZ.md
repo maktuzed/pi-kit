@@ -113,7 +113,7 @@ Auf `farm-16k/deepseek-v4.1-flash-free` ist das Bash-only-Profil etwas genauer, 
 
 ### blk-read v2 (Produktionsvertrag)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (Standard: 16 KiB) + Pi-kompatibler Kürzungshinweis `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-Expansion, Absicherungen für Verzeichnisse / Binärdateien / ungültige Argumente, exakte Behandlung abschließender Zeilenumbrüche.
 - 11 Blood-Unit-Tests + 17 `blk-toolkit`-Tests für fehlerhafte Artefakte; `check`, `lint` (0 Befunde), `build` bestehen; in einem separaten Bash-only-Pi verifiziert.
@@ -123,9 +123,9 @@ Auf `farm-16k/deepseek-v4.1-flash-free` ist das Bash-only-Profil etwas genauer, 
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 eingeschleuste Tests für fehlerhafte Artefakte (auf den v2-Exit-Vertrag aktualisiert), 94% Skriptzeilen, 0 Diagnosen. Alle `blood-0.0.25 check`/`lint`/`test`/`build` bestehen mit 0 Lint-Befunden; in einem separaten Bash-only-Pi verifiziert.

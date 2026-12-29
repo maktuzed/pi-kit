@@ -114,7 +114,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
 
 ### blk-read v2 (tuotantosopimus)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (oletus 16 KiB) + Pi-yhteensopiva katkaisuilmoitus `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-laajennus, hakemisto- / binääri- / virheellisten argumenttien suojaukset, tarkka lopun rivinvaihdon käsittely.
 - 11 Blood-yksikkötestiä + 17 `blk-toolkit`-virheellisten artefaktien testiä; `check`, `lint` (0 löydöstä), `build` menevät läpi; vahvistettu erillisessä bash-only-Pi:ssä.
@@ -126,7 +126,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-yhteensopiva katkaisuilmoitus, `~`, 11 testiä |
 | `blk-edit` | `--dry-run`, `--json`, poistumiskoodi 3 = ei löytynyt / 4 = ei yksilöllinen, `~`, 11 testiä |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, pääkansion suojaus, `~`, 5 testiä |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 testiä |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testiä |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testiä |
 
 `blk-toolkit`: 25 istutettua virheellisten artefaktien testiä (päivitetty v2-poistumissopimukseen), 94 % skriptiriveistä, 0 diagnostiikkaa. Kaikki `blood-0.0.25 check`/`lint`/`test`/`build` menevät läpi 0 lint-löydöksellä; vahvistettu erillisessä bash-only-Pi:ssä.

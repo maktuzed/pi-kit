@@ -113,7 +113,7 @@ A `farm-16k/deepseek-v4.1-flash-free`, el perfil només amb bash és lleugeramen
 
 ### blk-read v2 (contracte de producció)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (per defecte 16 KiB) + avís de truncament compatible amb Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Expansió de `~`, proteccions per a directoris / binaris / arguments incorrectes, gestió exacta del salt de línia final.
 - 11 proves unitàries de Blood + 17 proves de bad-artifact de `blk-toolkit`; `check`, `lint` (0 troballes), `build` passen; verificat en un Pi separat només amb bash.
@@ -123,9 +123,9 @@ A `farm-16k/deepseek-v4.1-flash-free`, el perfil només amb bash és lleugeramen
 | Utilitat | Afegit |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), avís de truncament compatible amb Pi, `~`, 11 proves |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = no trobat / 4 = no únic, `~`, 11 proves |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = no trobat / no únic, `~`, 11 proves |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, protecció de directori pare, `~`, 5 proves |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 proves |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 proves |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 proves |
 
 `blk-toolkit`: 25 proves de bad-artifact plantades (actualitzades al contracte de sortida de v2), 94% de línies de script, 0 diagnòstics. Tots els `blood-0.0.25 check`/`lint`/`test`/`build` passen amb 0 troballes de lint; verificat en un Pi separat només amb bash.

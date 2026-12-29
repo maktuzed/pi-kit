@@ -113,7 +113,7 @@ Blood je u pre-alpha fazi bez kompatibilnosti unazad pre verzije 1.0. Fiksirati 
 
 ### blk-read v2 (производни уговор)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (подразумевано 16 KiB) + обавештење о скраћивању компатибилно са Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` експанзија, провере за директоријум / бинарни фајл / неисправан аргумент, прецизно руковање завршним знаком за нови ред.
 - 11 Blood јединичних тестова + 17 `blk-toolkit` тестова за неисправне артефакте; `check`, `lint` (0 налаза), `build` пролазе; проверено у одвојеном Pi само са bash.
@@ -125,7 +125,7 @@ Blood je u pre-alpha fazi bez kompatibilnosti unazad pre verzije 1.0. Fiksirati 
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), обавештење о скраћивању компатибилно са Pi, `~`, 11 тестова |
 | `blk-edit` | `--dry-run`, `--json`, излазни код 3 = није пронађено / 4 = није јединствено, `~`, 11 тестова |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, провера родитељског директоријума, `~`, 5 тестова |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 тестова |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 тестова |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 тестова |
 
 `blk-toolkit`: 25 усађених тестова за неисправне артефакте (ажурирани на v2 уговор о излазним кодовима), 94% линија скрипте, 0 дијагностика. Сви `blood-0.0.25 check`/`lint`/`test`/`build` пролазе са 0 налаза линтера; проверено у одвојеном Pi само са bash.

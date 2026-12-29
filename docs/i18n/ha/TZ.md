@@ -113,7 +113,7 @@ A kan `farm-16k/deepseek-v4.1-flash-free` bayanin martaba na bash-kawai ya ɗan 
 
 ### blk-read v2 (kwangilar samarwa)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default 16 KiB) + sanarwar yanke mai dacewa da Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` faɗaɗawa, kariyar kundin adireshi / binary / mummunan hujja, sarrafa madaidaicin sabon-layi na ƙarshe.
 - Gwaje-gwajen raka'a 11 na Blood + gwaje-gwajen mummunan artifact 17 na `blk-toolkit`; `check`, `lint` (sakamako 0), `build` sun wuce; an tabbatar a cikin Pi na bash-kawai daban.
@@ -125,7 +125,7 @@ A kan `farm-16k/deepseek-v4.1-flash-free` bayanin martaba na bash-kawai ya ɗan 
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), sanarwar yanke mai dacewa da Pi, `~`, gwaje-gwaje 11 |
 | `blk-edit` | `--dry-run`, `--json`, fita 3 = ba a samu ba / 4 = ba na musamman ba, `~`, gwaje-gwaje 11 |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, kariyar kundin iyaye, `~`, gwaje-gwaje 5 |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, gwaje-gwaje 4 |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, gwaje-gwaje 4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, gwaje-gwaje 5 |
 
 `blk-toolkit`: gwaje-gwajen mummunan artifact 25 da aka dasa (an sabunta zuwa kwangilar fita ta v2), layukan rubutu 94%, bincike 0. Duk `blood-0.0.25 check`/`lint`/`test`/`build` sun wuce ba tare da sakamakon lint ba; an tabbatar a cikin Pi na bash-kawai daban.

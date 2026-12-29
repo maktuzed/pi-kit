@@ -113,7 +113,7 @@ Blood પ્રી-આલ્ફા છે અને 1.0 પહેલાં ક�
 
 ### blk-read v2 (ઉત્પાદન કરાર)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (મૂળભૂત 16 KiB) + Pi-સુસંગત ટ્રંકેશન નોટિસ `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` વિસ્તરણ, ડિરેક્ટરી / બાઇનરી / ખરાબ-આર્ગ ગાર્ડ્સ, ચોક્કસ ટ્રેલિંગ-ન્યૂલાઇન હેન્ડલિંગ.
 - 11 Blood યુનિટ ટેસ્ટ + 17 `blk-toolkit` ખરાબ-આર્ટિફેક્ટ ટેસ્ટ; `check`, `lint` (0 શોધો), `build` પાસ; અલગ ફક્ત-bash Pi માં ચકાસાયેલ.
@@ -125,7 +125,7 @@ Blood પ્રી-આલ્ફા છે અને 1.0 પહેલાં ક�
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-સુસંગત ટ્રંકેશન નોટિસ, `~`, 11 ટેસ્ટ |
 | `blk-edit` | `--dry-run`, `--json`, એક્ઝિટ 3 = મળ્યું નથી / 4 = અનન્ય નથી, `~`, 11 ટેસ્ટ |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, પેરેન્ટ-ડિર ગાર્ડ, `~`, 5 ટેસ્ટ |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 ટેસ્ટ |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ટેસ્ટ |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ટેસ્ટ |
 
 `blk-toolkit`: 25 નાખેલા ખરાબ-આર્ટિફેક્ટ ટેસ્ટ (v2 એક્ઝિટ કરાર મુજબ અપડેટ કરેલ), 94% સ્ક્રિપ્ટ લાઇન, 0 ડાયગ્નોસ્ટિક્સ. બધા `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint શોધો સાથે પાસ; અલગ ફક્ત-bash Pi માં ચકાસાયેલ.

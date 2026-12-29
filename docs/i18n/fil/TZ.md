@@ -113,7 +113,7 @@ Sa `farm-16k/deepseek-v4.1-flash-free`, ang bash-only na profile ay bahagyang ma
 
 ### blk-read v2 (kontrata sa produksiyon)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default na 16 KiB) + Pi-compatible na paunawa sa truncation `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Pagpapalawak ng `~`, mga guard para sa directory / binary / bad-arg, eksaktong paghawak sa trailing-newline.
 - 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; pumasa ang `check`, `lint` (0 findings), `build`; na-verify sa hiwalay na bash-only Pi.
@@ -123,9 +123,9 @@ Sa `farm-16k/deepseek-v4.1-flash-free`, ang bash-only na profile ay bahagyang ma
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 na-plant na bad-artifact tests (na-update sa v2 exit contract), 94% ng mga linya ng script, 0 diagnostics. Lahat ng `blood-0.0.25 check`/`lint`/`test`/`build` ay pumasa na may 0 lint findings; na-verify sa hiwalay na bash-only Pi.

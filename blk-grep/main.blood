@@ -1,7 +1,10 @@
 /// blk-grep v2 — recursive literal search with flags, JSON output and hit limit.
-/// Contract: exit 0 = matches, 1 = no matches / IO error, 2 = bad args / missing root.
-/// Usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]
+/// Contract: exit 0 = matches, 1 = no matches, 2 = bad args / missing root / IO error.
+/// Sorted paths make output deterministic for the same tree.
+/// Usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--hidden]
 namespace blk_grep
+
+const USAGE: str = "usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--hidden]"
 
 struct Args {
     pattern: str,
@@ -39,12 +42,6 @@ fn parse_args(args: Vec<str>) -> Option<Args> {
             }
             if v == 0 { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
             continue(i + 2, pattern, root, ic, lo, ln, js, .Some(v), hid)
-        }
-        if a == "--type" {
-            if i + 1 >= n { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
-            let v = args[i + 1]
-            if v != "f" && v != "d" { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
-            continue(i + 2, pattern, root, ic, lo, ln, js, mc, hid)
         }
         if a.starts_with("-") { break (pattern, root, ic, lo, ln, js, mc, hid, false) }
         match pattern {
@@ -128,11 +125,18 @@ pub fn walk(dir: str, args: Args, mut out: std.Vec<str>) needs { std.sys.Fs } fa
     }
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = match parse_args(std.os.args()) {
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let argv = std.os.args()
+    if argv.len() == 1 && (argv[0] == "--help" || argv[0] == "-h") {
+        std.sys.Stdio.write_out("${USAGE}\n") catch {
+            std.sys.IoError { .. } => return 1
+        }
+        return 0
+    }
+    let args = match parse_args(argv) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-grep: usage: blk-grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--type f|d] [--hidden]")
+            std.sys.Stdio.eprintln(USAGE)
             return 2
         }
     }
@@ -147,13 +151,22 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
     if st.kind is std.sys.FileKind.File {
         files.push(root.clone())
     } else {
-        walk(root, args, mut files)?
+        walk(root, args, mut files) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-grep: cannot read root: $root")
+                return 2
+            }
+        }
     }
+    files.sort()
     let total: u64 = 0
     for f in files {
         let hits = scan_file(f, args, mut total) catch {
             std.Malformed => continue
-            _ => ?
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-grep: cannot read file: $f")
+                return 2
+            }
         }
         total = hits
         let capped = match args.max_count {
@@ -180,6 +193,7 @@ test "rejects bad args" {
     assert parse_args([]) is .None
     assert parse_args(["pat", "--max-count", "0"]) is .None
     assert parse_args(["pat", "--bogus"]) is .None
+    assert parse_args(["pat", "--type", "f"]) is .None
 }
 
 test "json result shape" {

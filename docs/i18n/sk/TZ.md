@@ -113,7 +113,7 @@ On `farm-16k/deepseek-v4.1-flash-free` je profil iba pre bash o niečo presnejš
 
 ### blk-read v2 (produkčná zmluva)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (predvolene 16 KiB) + upozornenie na skrátenie kompatibilné s Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Rozširovanie `~`, ochrany pre adresáre / binárne súbory / nesprávne argumenty, presné ošetrenie koncového znaku nového riadku.
 - 11 jednotkových testov Blood + 17 testov chybných artefaktov `blk-toolkit`; `check`, `lint` (0 nálezov), `build` prechádzajú; overené v samostatnom Pi iba pre bash.
@@ -125,7 +125,7 @@ On `farm-16k/deepseek-v4.1-flash-free` je profil iba pre bash o niečo presnejš
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), upozornenie na skrátenie kompatibilné s Pi, `~`, 11 testov |
 | `blk-edit` | `--dry-run`, `--json`, kód ukončenia 3 = nenájdené / 4 = nie je jedinečné, `~`, 11 testov |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, ochrana nadradeného adresára, `~`, 5 testov |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 testy |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testy |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testov |
 
 `blk-toolkit`: 25 testov chybných artefaktov so zavedenými chybami (aktualizované na kód ukončenia v2), 94 % riadkov skriptov, 0 diagnostík. Všetky `blood-0.0.25 check`/`lint`/`test`/`build` prechádzajú s 0 nálezmi lintu; overené v samostatnom Pi iba pre bash.

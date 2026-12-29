@@ -113,7 +113,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
 
 ### blk-read v2 (üretim sözleşmesi)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (varsayılan 16 KiB) + Pi uyumlu kesme bildirimi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` genişletme, dizin / ikili dosya / hatalı argüman korumaları, sondaki satır sonunun tam olarak işlenmesi.
 - 11 Blood birim testi + 17 `blk-toolkit` hatalı yapıt testi; `check`, `lint` (0 bulgu), `build` geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
@@ -125,7 +125,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi uyumlu kesme bildirimi, `~`, 11 test |
 | `blk-edit` | `--dry-run`, `--json`, çıkış 3 = bulunamadı / 4 = benzersiz değil, `~`, 11 test |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, üst dizin koruması, `~`, 5 test |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 test |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 test |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 test |
 
 `blk-toolkit`: 25 yerleştirilmiş hatalı yapıt testi (v2 çıkış sözleşmesine güncellendi), %94 betik satırı, 0 tanılama. Tüm `blood-0.0.25 check`/`lint`/`test`/`build` komutları 0 lint bulgusuyla geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.

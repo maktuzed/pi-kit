@@ -113,7 +113,7 @@ On `farm-16k/deepseek-v4.1-flash-free`, the bash-only profile is slightly more a
 
 ### blk-read v2（生产契约）
 
-- `--json`（`@derive(std.Json)`）：`{"path","offset","total_lines","lines","truncated","full_output"}`。
+- `--json`（`@derive(std.Json)`）：`{"path","offset","total_lines","lines","truncated","trailing_newline"}`。
 - `--max-bytes N`（默认 16 KiB）+ 兼容 Pi 的截断提示 `[Showing lines X-Y of N. Use --offset M to continue.]`。
 - `~` 展开、目录 / 二进制 / 错误参数防护、精确的尾随换行符处理。
 - 11 个 Blood 单元测试 + 17 个 `blk-toolkit` 异常产物测试；`check`、`lint`（0 条发现）、`build` 均通过；已在单独的纯 bash Pi 中验证。
@@ -125,7 +125,7 @@ On `farm-16k/deepseek-v4.1-flash-free`, the bash-only profile is slightly more a
 | `blk-read` | `--json`、`--max-bytes`（16 KiB）、兼容 Pi 的截断提示、`~`、11 项测试 |
 | `blk-edit` | `--dry-run`、`--json`、退出码 3 = 未找到 / 4 = 不唯一、`~`、11 项测试 |
 | `blk-write` | `--dry-run`、`--json`、`--backup`、父目录防护、`~`、5 项测试 |
-| `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`--sort`、`**`、4 项测试 |
+| `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`**`、4 项测试 |
 | `blk-grep` | `-i`、`-l`、`-n`、`--json`、`--max-count`、`--hidden`、5 项测试 |
 
 `blk-toolkit`：25 项预置的异常产物测试（已更新至 v2 退出契约）、94% 脚本行、0 条诊断。所有 `blood-0.0.25 check`/`lint`/`test`/`build` 均通过，lint 发现数为 0；已在单独的纯 bash Pi 中验证。

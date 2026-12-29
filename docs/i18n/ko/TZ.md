@@ -113,7 +113,7 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
 
 ### blk-read v2 (프로덕션 계약)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (기본값 16 KiB) + Pi 호환 잘림 알림 `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` 확장, 디렉터리 / 바이너리 / 잘못된 인자 가드, 정확한 후행 개행 처리.
 - 11개의 Blood 단위 테스트 + 17개의 `blk-toolkit` 잘못된 아티팩트 테스트; `check`, `lint` (발견 사항 0개), `build` 통과; 별도의 bash 전용 Pi에서 검증됨.
@@ -123,9 +123,9 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25개의 심어진 잘못된 아티팩트 테스트(v2 종료 계약으로 업데이트됨), 스크립트 라인 94%, 진단 0개. 모든 `blood-0.0.25 check`/`lint`/`test`/`build`가 lint 발견 사항 0개로 통과함; 별도의 bash 전용 Pi에서 검증됨.

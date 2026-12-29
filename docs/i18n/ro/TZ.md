@@ -113,7 +113,7 @@ Pe `farm-16k/deepseek-v4.1-flash-free`, profilul bazat exclusiv pe bash este pu�
 
 ### blk-read v2 (contract de producție)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (implicit 16 KiB) + notificare de trunchiere compatibilă cu Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Expandarea `~`, protecții pentru director / binar / argumente incorecte, gestionarea exactă a noii linii finale.
 - 11 teste unitare Blood + 17 teste `blk-toolkit` cu artefacte defecte; `check`, `lint` (0 constatări), `build` trec; verificat într-un Pi separat bazat exclusiv pe bash.
@@ -123,9 +123,9 @@ Pe `farm-16k/deepseek-v4.1-flash-free`, profilul bazat exclusiv pe bash este pu�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 de teste cu artefacte defecte introduse intenționat (actualizate la contractul de ieșire v2), 94% din liniile de script, 0 diagnostice. Toate `blood-0.0.25 check`/`lint`/`test`/`build` trec cu 0 constatări de lint; verificat într-un Pi separat bazat exclusiv pe bash.

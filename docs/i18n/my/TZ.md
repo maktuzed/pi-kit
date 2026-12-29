@@ -122,7 +122,7 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
 
 ### blk-read v2 (production သတ်မှတ်ချက်)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`။
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`။
 - `--max-bytes N` (မူလတန်ဖိုး 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`။
 - `~` ချဲ့ခြင်း၊ directory / binary / bad-arg ကာကွယ်မှုများ၊ trailing-newline ကို တိတိကျကျ ကိုင်တွယ်ခြင်း။
 - Blood unit test 11 ခု + `blk-toolkit` bad-artifact test 17 ခု။ `check`, `lint` (findings 0)၊ `build` အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။
@@ -132,9 +132,9 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
 | Utility | ထည့်သွင်းချက် |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, စမ်းသပ်မှု 11 ခု |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, စမ်းသပ်မှု 11 ခု |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, စမ်းသပ်မှု 11 ခု |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, စမ်းသပ်မှု 5 ခု |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, စမ်းသပ်မှု 4 ခု |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, စမ်းသပ်မှု 4 ခု |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, စမ်းသပ်မှု 5 ခု |
 
 `blk-toolkit`: ရည်ရွယ်တပ်ဆင်ထားသော bad-artifact စမ်းသပ်မှု 25 ခု (v2 exit contract သို့ အပ်ဒိတ်လုပ်ထားသည်)၊ script line 94%၊ diagnostics 0။ `blood-0.0.25 check`/`lint`/`test`/`build` အားလုံး lint findings 0 ဖြင့် အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။

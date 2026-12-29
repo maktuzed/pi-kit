@@ -113,7 +113,7 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen litt mer nøyaktig
 
 ### blk-read v2 (produksjonskontrakt)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standardverdi 16 KiB) + Pi-kompatibel avkortingsmelding `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-utvidelse, kontroller for katalog / binær / ugyldig argument, eksakt håndtering av avsluttende linjeskift.
 - 11 Blood-enhetstester + 17 `blk-toolkit`-tester for defekte artefakter; `check`, `lint` (0 funn), `build` består; verifisert i en separat bash-only Pi.
@@ -123,9 +123,9 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen litt mer nøyaktig
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 plantede tester for defekte artefakter (oppdatert til v2-avslutningskontrakten), 94% skriptlinjer, 0 diagnostikkmeldinger. Alle `blood-0.0.25 check`/`lint`/`test`/`build` består med 0 lint-funn; verifisert i en separat bash-only Pi.

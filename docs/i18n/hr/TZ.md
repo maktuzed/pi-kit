@@ -113,7 +113,7 @@ Na `farm-16k/deepseek-v4.1-flash-free` profil samo s bashom nešto je točniji, 
 
 ### blk-read v2 (produkcijski ugovor)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (zadano 16 KiB) + Pi-kompatibilna obavijest o skraćivanju `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - proširenje `~`, zaštite za direktorije / binarne datoteke / pogrešne argumente, točno rukovanje završnim znakom novog retka.
 - 11 Blood jediničnih testova + 17 `blk-toolkit` testova loših artefakata; `check`, `lint` (0 nalaza), `build` prolaze; provjereno u odvojenom Pi koji koristi samo bash.
@@ -123,9 +123,9 @@ Na `farm-16k/deepseek-v4.1-flash-free` profil samo s bashom nešto je točniji, 
 | Uslužni program | Dodano |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-kompatibilna obavijest o skraćivanju, `~`, 11 testova |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = nije pronađeno / 4 = nije jedinstveno, `~`, 11 testova |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = nije pronađeno / nije jedinstveno, `~`, 11 testova |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, zaštita nadređenog direktorija, `~`, 5 testova |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 testa |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testa |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testova |
 
 `blk-toolkit`: 25 namjerno umetnutih testova loših artefakata (ažurirano na ugovor izlaznih kodova v2), 94% redaka skripte, 0 dijagnostika. Svi `blood-0.0.25 check`/`lint`/`test`/`build` prolaze s 0 lint nalaza; provjereno u odvojenom Pi koji koristi samo bash.

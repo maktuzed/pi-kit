@@ -113,7 +113,7 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
 
 ### blk-read v2（本番契約）
 
-- `--json`（`@derive(std.Json)`）: `{"path","offset","total_lines","lines","truncated","full_output"}`。
+- `--json`（`@derive(std.Json)`）: `{"path","offset","total_lines","lines","truncated","trailing_newline"}`。
 - `--max-bytes N`（デフォルト 16 KiB）+ Pi 互換の切り詰め通知 `[Showing lines X-Y of N. Use --offset M to continue.]`。
 - `~` 展開、ディレクトリ / バイナリ / 不正引数のガード、末尾改行の正確な処理。
 - Blood ユニットテスト 11 件 + `blk-toolkit` の悪意ある成果物テスト 17 件。`check`、`lint`（指摘 0 件）、`build` が成功。bash 専用の別 Pi で検証済み。
@@ -123,9 +123,9 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
 | ユーティリティ | 追加内容 |
 |---|---|
 | `blk-read` | `--json`、`--max-bytes`（16 KiB）、Pi 互換の切り詰め通知、`~`、テスト 11 件 |
-| `blk-edit` | `--dry-run`、`--json`、exit 3 = 見つからない / 4 = 一意でない、`~`、テスト 11 件 |
+| `blk-edit` | `--dry-run`、`--json`、exit 2 = 見つからない / 一意でない、`~`、テスト 11 件 |
 | `blk-write` | `--dry-run`、`--json`、`--backup`、親ディレクトリガード、`~`、テスト 5 件 |
-| `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`--sort`、`**`、テスト 4 件 |
+| `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`**`、テスト 4 件 |
 | `blk-grep` | `-i`、`-l`、`-n`、`--json`、`--max-count`、`--hidden`、テスト 5 件 |
 
 `blk-toolkit`: 悪意ある成果物テスト 25 件（v2 の終了契約に更新）、スクリプト行カバレッジ 94%、診断 0 件。`blood-0.0.25 check`/`lint`/`test`/`build` はすべて成功し、lint の指摘は 0 件。bash 専用の別 Pi で検証済み。

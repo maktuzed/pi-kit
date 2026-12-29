@@ -1,7 +1,9 @@
 /// blk-write v2 — create or overwrite a file from stdin, verbatim, with optional backup.
-/// Contract: exit 0 = ok, 2 = bad args / parent missing / not writable, 1 = IO / malformed UTF-8.
+/// Contract: exit 0 = ok, 2 = bad args / missing parent / directory, 1 = IO / not writable / malformed UTF-8.
 /// Usage: blk-write <path> [--dry-run] [--json] [--backup]
 namespace blk_write
+
+const USAGE: str = "usage: blk-write <path> [--dry-run] [--json] [--backup]"
 
 struct Args { path: str, dry_run: bool, json: bool, backup: bool }
 
@@ -44,11 +46,25 @@ pub fn parent_of(path: str) -> str {
     if slash == 0 { "/" } else { path[..slash] }
 }
 
+/// Probe write permission without truncating (atomic replacement can bypass target mode bits).
+fn is_writable(path: str) -> bool needs { std.sys.Fs } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite) catch {
+        std.sys.IoError { .. } => return false
+    }
+    std.sys.Fs.close_quiet(move fd)
+    true
+}
+
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
-    let args = match parse_args(std.os.args()) {
+    let argv = std.os.args()
+    if argv.len() == 1 && (argv[0] == "--help" || argv[0] == "-h") {
+        std.sys.Stdio.write_out("${USAGE}\n")?
+        return 0
+    }
+    let args = match parse_args(argv) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-write: usage: blk-write <path> [--dry-run] [--json] [--backup]")
+            std.sys.Stdio.eprintln(USAGE)
             return 2
         }
     }
@@ -79,15 +95,30 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std
             return 1
         }
     }
+    if !args.dry_run && existed && !is_writable(path) {
+        std.sys.Stdio.eprintln("blk-write: target is not writable: $path")
+        return 1
+    }
     let backup = if args.backup && existed && !args.dry_run {
         let bak = "${path}.bak"
-        std.sys.write_text(bak, std.sys.Fs.read_text(path)?)?
+        let old = std.sys.Fs.read_text(path)?
+        std.sys.write_text(bak, old) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-write: cannot write backup: $bak")
+                return 1
+            }
+        }
         bak
     } else {
         ""
     }
     if !args.dry_run {
-        std.sys.write_text(path, text)?
+        std.sys.write_text(path, text) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-write: cannot write: $path")
+                return 1
+            }
+        }
     }
     if args.json {
         let res = WriteResult { path: path, bytes: bytes_len(text), existed: existed, dry_run: args.dry_run, backup: backup }

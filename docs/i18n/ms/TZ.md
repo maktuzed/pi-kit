@@ -113,7 +113,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free`, profil bash sahaja sedikit lebih tepat
 
 ### blk-read v2 (kontrak pengeluaran)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (lalai 16 KiB) + notis pemotongan serasi Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - pengembangan `~`, pengawal direktori / binari / arg tidak sah, pengendalian baris baharu di hujung yang tepat.
 - 11 ujian unit Blood + 17 ujian artifak rosak bagi `blk-toolkit`; `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan.
@@ -125,7 +125,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free`, profil bash sahaja sedikit lebih tepat
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), notis pemotongan serasi Pi, `~`, 11 ujian |
 | `blk-edit` | `--dry-run`, `--json`, kod keluar 3 = tidak ditemui / 4 = tidak unik, `~`, 11 ujian |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, pengawal direktori induk, `~`, 5 ujian |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 ujian |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ujian |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ujian |
 
 `blk-toolkit`: 25 ujian artifak rosak yang ditanam (dikemas kini kepada kontrak kod keluar v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 penemuan lint; disahkan dalam Pi khusus bash yang berasingan.

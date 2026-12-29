@@ -113,7 +113,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 
 ### blk-read v2 (قرارداد پروداکشن)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (پیش‌فرض 16 KiB) + اعلان برش سازگار با Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - بسط `~`، گاردهای پوشه / باینری / آرگومان نامعتبر، مدیریت دقیق خط‌جدید انتهایی.
 - 11 تست واحد Blood + 17 تست bad-artifact در `blk-toolkit`؛ `check`، `lint` (0 یافته)، `build` پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.
@@ -125,7 +125,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 | `blk-read` | `--json`، `--max-bytes` (16 KiB)، اعلان برش سازگار با Pi، `~`، 11 تست |
 | `blk-edit` | `--dry-run`، `--json`، کد خروج 3 = یافت نشد / 4 = غیریکتا، `~`، 11 تست |
 | `blk-write` | `--dry-run`، `--json`، `--backup`، گارد پوشهٔ والد، `~`، 5 تست |
-| `blk-find` | `--type f\|d`، `--max-depth`، `--hidden`، `--sort`، `**`، 4 تست |
+| `blk-find` | `--type f\|d`، `--max-depth`، `--hidden`، `**`، 4 تست |
 | `blk-grep` | `-i`، `-l`، `-n`، `--json`، `--max-count`، `--hidden`، 5 تست |
 
 `blk-toolkit`: 25 تست bad-artifact کاشته‌شده (به‌روزرسانی‌شده برای قرارداد خروج v2)، 94% خطوط اسکریپت، 0 تشخیص. همهٔ `blood-0.0.25 check`/`lint`/`test`/`build` با 0 یافتهٔ lint پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.

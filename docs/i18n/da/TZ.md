@@ -113,7 +113,7 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen en smule mere præ
 
 ### blk-read v2 (produktionskontrakt)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standard 16 KiB) + Pi-kompatibel trunkeringsmeddelelse `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-udvidelse, kontroller for mapper / binærfiler / ugyldige argumenter, præcis håndtering af afsluttende linjeskift.
 - 11 Blood-enhedstests + 17 `blk-toolkit`-tests for ugyldige artefakter; `check`, `lint` (0 fund), `build` består; verificeret i separat bash-only Pi.
@@ -123,9 +123,9 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen en smule mere præ
 | Værktøj | Tilføjet |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-kompatibel trunkeringsmeddelelse, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = ikke fundet / 4 = ikke unik, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = ikke fundet / ikke unik, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, kontrol af overordnet mappe, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 plantede tests for ugyldige artefakter (opdateret til v2-exitkontrakten), 94% scriptlinjer, 0 diagnostik. Alle `blood-0.0.25 check`/`lint`/`test`/`build` består med 0 lint-fund; verificeret i separat bash-only Pi.

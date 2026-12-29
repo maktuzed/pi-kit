@@ -113,7 +113,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 
 ### blk-read v2 (የምርት ኮንትራት)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ነባሪ 16 KiB) + ከ Pi ጋር የሚዋሃድ የመቁረጥ ማሳሰቢያ `[Showing lines X-Y of N. Use --offset M to continue.]`።
 - የ`~` መስፋፋት፣ የሂደት ፋይል / ባይነሪ / የተሳሳተ ምርጫ ጠባቂዎች፣ ትክክለኛ የመጨረሻ አዲስ መስመር አያያዝ።
 - 11 Blood ክፍል ምርመራዎች + 17 የ`blk-toolkit` ጎዳና አርማ ምርመራዎች; `check`፣ `lint` (0 ግኝቶች)፣ `build` ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
@@ -123,9 +123,9 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`፣ `--max-bytes` (16 KiB)፣ ከ Pi ጋር የሚዋሃድ የመቁረጥ ማሳሰቢያ፣ `~`፣ 11 ምርመራዎች |
-| `blk-edit` | `--dry-run`፣ `--json`፣ exit 3 = አልተገኘም / 4 = ብቸኛ አይደለም፣ `~`፣ 11 ምርመራዎች |
+| `blk-edit` | `--dry-run`፣ `--json`፣ exit 2 = አልተገኘም / ብቸኛ አይደለም፣ `~`፣ 11 ምርመራዎች |
 | `blk-write` | `--dry-run`፣ `--json`፣ `--backup`፣ የወላጅ-ዶሴ ጠባቂ፣ `~`፣ 5 ምርመራዎች |
-| `blk-find` | `--type f\|d`፣ `--max-depth`፣ `--hidden`፣ `--sort`፣ `**`፣ 4 ምርመራዎች |
+| `blk-find` | `--type f\|d`፣ `--max-depth`፣ `--hidden`፣ `**`፣ 4 ምርመራዎች |
 | `blk-grep` | `-i`፣ `-l`፣ `-n`፣ `--json`፣ `--max-count`፣ `--hidden`፣ 5 ምርመራዎች |
 
 `blk-toolkit`: 25 የተተከሉ ጎዳና አርማ ምርመራዎች (ወደ v2 የመውጣት ኮንትራት ተዘምነዋል)፣ 94% የስክሪፕት መስመሮች፣ 0 የመራቀቅ ምላሽ። ሁሉም `blood-0.0.25 check`/`lint`/`test`/`build` በ0 የlint ግኝቶች ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።

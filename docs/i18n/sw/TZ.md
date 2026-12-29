@@ -113,7 +113,7 @@ Kwenye `farm-16k/deepseek-v4.1-flash-free`, profaili ya bash pekee ni sahihi zai
 
 ### blk-read v2 (mkataba wa uzalishaji)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (chaguo-msingi 16 KiB) + ilani ya upunguzaji inayolingana na Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Upanuzi wa `~`, vizuizi vya saraka / binary / hoja mbovu, na utunzaji kamili wa newline ya mwisho.
 - Majaribio 11 ya vitengo vya Blood + majaribio 17 ya `blk-toolkit` ya vitu vilivyoharibika; `check`, `lint` (hitilafu 0), `build` hupita; imethibitishwa katika Pi tofauti ya bash pekee.
@@ -123,9 +123,9 @@ Kwenye `farm-16k/deepseek-v4.1-flash-free`, profaili ya bash pekee ni sahihi zai
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: majaribio 25 ya vitu vilivyoharibika vilivyopandikizwa (yamesasishwa hadi mkataba wa kutoka wa v2), 94% ya mistari ya script, utambuzi 0. Amri zote za `blood-0.0.25 check`/`lint`/`test`/`build` zinapita zikiwa na hitilafu 0 za lint; imethibitishwa katika Pi tofauti ya bash pekee.

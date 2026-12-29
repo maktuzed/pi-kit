@@ -113,7 +113,7 @@ W przypadku `farm-16k/deepseek-v4.1-flash-free` profil oparty wyłącznie na bas
 
 ### blk-read v2 (kontrakt produkcyjny)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (domyślnie 16 KiB) + powiadomienie o obcięciu zgodne z Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - rozwijanie `~`, zabezpieczenia dla katalogów / plików binarnych / błędnych argumentów, dokładna obsługa końcowego znaku nowej linii.
 - 11 testów jednostkowych Blood + 17 testów uszkodzonych artefaktów `blk-toolkit`; `check`, `lint` (0 uwag), `build` przechodzą; zweryfikowano w osobnym Pi opartym wyłącznie na bashu.
@@ -125,7 +125,7 @@ W przypadku `farm-16k/deepseek-v4.1-flash-free` profil oparty wyłącznie na bas
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), powiadomienie o obcięciu zgodne z Pi, `~`, 11 testów |
 | `blk-edit` | `--dry-run`, `--json`, kod wyjścia 3 = nie znaleziono / 4 = nie jest unikalny, `~`, 11 testów |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, zabezpieczenie katalogu nadrzędnego, `~`, 5 testów |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 testy |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testy |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testów |
 
 `blk-toolkit`: 25 testów z celowo wprowadzonymi uszkodzonymi artefaktami (zaktualizowanych do kontraktu kodów wyjścia v2), 94% linii skryptu, 0 komunikatów diagnostycznych. Wszystkie `blood-0.0.25 check`/`lint`/`test`/`build` przechodzą z 0 uwagami lint; zweryfikowano w osobnym Pi opartym wyłącznie na bashu.

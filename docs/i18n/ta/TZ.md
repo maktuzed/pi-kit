@@ -113,7 +113,7 @@ Blood 1.0-க்கு முன் பின்னோக்கு இணக்�
 
 ### blk-read v2 (production ஒப்பந்தம்)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (இயல்புநிலை 16 KiB) + Pi-க்கு இணக்கமான truncation அறிவிப்பு `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` விரிவாக்கம், directory / binary / bad-arg பாதுகாப்புகள், துல்லியமான trailing-newline கையாளுதல்.
 - 11 Blood unit சோதனைகள் + 17 `blk-toolkit` bad-artifact சோதனைகள்; `check`, `lint` (0 கண்டுபிடிப்புகள்), `build` வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.
@@ -123,9 +123,9 @@ Blood 1.0-க்கு முன் பின்னோக்கு இணக்�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 planted bad-artifact சோதனைகள் (v2 exit contract-க்கு புதுப்பிக்கப்பட்டது), 94% script lines, 0 கண்டறிதல்கள். அனைத்து `blood-0.0.25 check`/`lint`/`test`/`build`-மும் 0 lint findings உடன் வெற்றியடைகின்றன; தனியான bash-only Pi-இல் சரிபார்க்கப்பட்டது.

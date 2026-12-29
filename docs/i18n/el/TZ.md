@@ -113,7 +113,7 @@
 
 ### blk-read v2 (συμβόλαιο παραγωγής)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (προεπιλογή 16 KiB) + ειδοποίηση περικοπής συμβατή με Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - επέκταση `~`, έλεγχοι καταλόγου / δυαδικού αρχείου / μη έγκυρου ορίσματος, ακριβής χειρισμός τελικής αλλαγής γραμμής.
 - 11 δοκιμές μονάδας Blood + 17 δοκιμές ελαττωματικών artifacts για το `blk-toolkit`· `check`, `lint` (0 ευρήματα), `build` περνούν· επαληθεύτηκε σε ξεχωριστό Pi αποκλειστικά bash.
@@ -125,7 +125,7 @@
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), ειδοποίηση περικοπής συμβατή με Pi, `~`, 11 δοκιμές |
 | `blk-edit` | `--dry-run`, `--json`, κωδικός εξόδου 3 = δεν βρέθηκε / 4 = μη μοναδικό, `~`, 11 δοκιμές |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, έλεγχος γονικού καταλόγου, `~`, 5 δοκιμές |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 δοκιμές |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 δοκιμές |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 δοκιμές |
 
 `blk-toolkit`: 25 φυτεμένες δοκιμές ελαττωματικών artifacts (ενημερωμένες στο συμβόλαιο εξόδου v2), 94% γραμμές σεναρίου, 0 διαγνωστικά. Όλα τα `blood-0.0.25 check`/`lint`/`test`/`build` περνούν με 0 ευρήματα lint· επαληθεύτηκε σε ξεχωριστό Pi αποκλειστικά bash.

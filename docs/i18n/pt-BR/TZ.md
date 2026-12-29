@@ -113,7 +113,7 @@ Em `farm-16k/deepseek-v4.1-flash-free`, o perfil somente bash é um pouco mais p
 
 ### blk-read v2 (contrato de produção)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (padrão 16 KiB) + aviso de truncamento compatível com Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Expansão de `~`, proteções de diretório / binário / argumento inválido, tratamento exato de nova linha final.
 - 11 testes unitários do Blood + 17 testes de artefatos inválidos do `blk-toolkit`; `check`, `lint` (0 achados), `build` passam; verificado em Pi separado somente bash.
@@ -125,7 +125,7 @@ Em `farm-16k/deepseek-v4.1-flash-free`, o perfil somente bash é um pouco mais p
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), aviso de truncamento compatível com Pi, `~`, 11 testes |
 | `blk-edit` | `--dry-run`, `--json`, código de saída 3 = não encontrado / 4 = não único, `~`, 11 testes |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, proteção de diretório pai, `~`, 5 testes |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 testes |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testes |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testes |
 
 `blk-toolkit`: 25 testes plantados de artefatos inválidos (atualizados para o contrato de saída v2), 94% das linhas de script, 0 diagnósticos. Todos os `blood-0.0.25 check`/`lint`/`test`/`build` passam com 0 achados de lint; verificado em Pi separado somente bash.

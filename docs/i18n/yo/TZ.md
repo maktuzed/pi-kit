@@ -113,7 +113,7 @@ Lórí `farm-16k/deepseek-v4.1-flash-free`, profaili bash-nìkan ni ó lérò k�
 
 ### blk-read v2 (àdéhùn iṣelò ọwọ́)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (aṣà 16 KiB) + ìwífúnú gé ẹ̀yà tó bá Pi mu `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Ìtẹ́síwájú `~`, àbò dọ́lẹ̀ọ́kù / binary / bad-arg, àti ìsòdáà síṣe alábàápìn-ìwé-ilé tó kéye.
 - Àwọn ìdánwò ẹ̀yà Blood 11 + àwọn ìdánwò bad-artifact `blk-toolkit` 17; `check`, `lint` (0 wàhálà), `build` dára; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.
@@ -123,9 +123,9 @@ Lórí `farm-16k/deepseek-v4.1-flash-free`, profaili bash-nìkan ni ó lérò k�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), ìwífúnú gé ẹ̀yà tó bá Pi mu, `~`, àwọn ìdánwò 11 |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = kò rí i / 4 = kò ṣoṣo, `~`, àwọn ìdánwò 11 |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = kò rí i / kò ṣoṣo, `~`, àwọn ìdánwò 11 |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, àbò parent-dir, `~`, àwọn ìdánwò 5 |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, àwọn ìdánwò 4 |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, àwọn ìdánwò 4 |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, àwọn ìdánwò 5 |
 
 `blk-toolkit`: àwọn ìdánwò bad-artifact 25 tó gbinwò (a ṣe àgbéyẹ̀wò sí àdéhùn exit v2), àwọn ìlà àpitàn 94%, 0 àyẹ̀wò. Gbogbo `blood-0.0.25 check`/`lint`/`test`/`build` dára pẹ̀lú 0 wàhálà lint; a fìdí rẹ̀ múlẹ̀ nínú Pi bash-nìkan tó yàtọ̀.

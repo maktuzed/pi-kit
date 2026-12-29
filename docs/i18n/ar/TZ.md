@@ -122,7 +122,7 @@ Blood في مرحلة ما قبل ألفا ولا يوفر توافقاً رجع
 
 ### blk-read v2 (عقد الإنتاج)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (القيمة الافتراضية 16 KiB) + إشعار اقتطاع متوافق مع Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - توسيع `~`، وحمايات الدليل / الملف الثنائي / الوسائط السيئة، ومعالجة دقيقة للسطر الجديد الختامي.
 - 11 اختبار وحدة في Blood + 17 اختبار قطعة أثرية سيئة في `blk-toolkit`؛ تنجح `check` و`lint` (0 ملاحظات) و`build`؛ وتم التحقق في Pi منفصل يعمل بـ bash فقط.
@@ -132,9 +132,9 @@ Blood في مرحلة ما قبل ألفا ولا يوفر توافقاً رجع
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 اختبارًا مُدخَلًا عمدًا لقطعة أثرية سيئة (محدَّثة وفق عقد الخروج v2)، و94% من أسطر السكربت، و0 تشخيصات. تنجح جميع أوامر `blood-0.0.25 check`/`lint`/`test`/`build` مع 0 ملاحظات lint؛ وتم التحقق في Pi منفصل يعمل بـ bash فقط.

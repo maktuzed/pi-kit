@@ -113,7 +113,7 @@ On `farm-16k/deepseek-v4.1-flash-free` صرف-bash پروفائل قدرے زی�
 
 ### blk-read v2 (پروڈکشن کنٹریکٹ)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`۔
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`۔
 - `--max-bytes N` (پیش‌فرض 16 KiB) + Pi کے مطابق truncation نوٹس `[Showing lines X-Y of N. Use --offset M to continue.]`۔
 - `~` کی توسیع، ڈائریکٹری / بائنری / غلط-آرگ گارڈز، اور آخری نئی لائن کی عین مطابق ہینڈلنگ۔
 - 11 Blood یونٹ ٹیسٹ + 17 `blk-toolkit` خراب-آرٹیفیکٹ ٹیسٹ؛ `check`، `lint` (0 findings)، `build` پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔
@@ -123,9 +123,9 @@ On `farm-16k/deepseek-v4.1-flash-free` صرف-bash پروفائل قدرے زی�
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 لگائے گئے خراب-آرٹیفیکٹ ٹیسٹ (v2 exit contract کے مطابق اپ ڈیٹ شدہ)، 94% اسکرپٹ لائنیں، 0 تشخیصات۔ تمام `blood-0.0.25 check`/`lint`/`test`/`build` 0 lint findings کے ساتھ پاس؛ الگ صرف-bash Pi میں تصدیق شدہ۔

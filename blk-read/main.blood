@@ -1,9 +1,11 @@
-/// blk-read v2 — read a file with explicit range, byte budget and truncation notice.
-/// Contract: exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / binary / malformed UTF-8.
-/// Usage: blk-read <path> [--offset N] [--limit N] [--max-bytes N] [--json]
+/// blk-read v2 — read a file with explicit range and byte budget; stdout is pure data.
+/// Contract: stdout = exact selected text, stderr = diagnostics/truncation notice.
+/// Exit: 0 = ok, 2 = bad args / missing file / directory, 1 = IO / binary / malformed UTF-8.
+/// Usage: blk-read <path|-> [--offset N] [--limit N] [--max-bytes N] [--json]
 namespace blk_read
 
 const DEFAULT_MAX_BYTES: u64 = 16384
+const USAGE: str = "usage: blk-read <path|-> [--offset N] [--limit N] [--max-bytes N] [--json]"
 
 struct Args {
     path: str,
@@ -20,7 +22,7 @@ pub struct ReadResult {
     total_lines: u64,
     lines: Vec<str>,
     truncated: bool,
-    full_output: str,
+    trailing_newline: bool,
 }
 
 /// Parse argv (compiled binary has no argv[0]).
@@ -73,11 +75,12 @@ pub fn expand_home(path: str, home: Option<str>) -> str {
 
 /// Build a read result with byte-budget truncation and line accounting.
 pub fn build_result(text: str, path: str, offset: u64, limit: Option<u64>, max_bytes: u64) -> ReadResult {
+    let trailing = text.ends_with("\n")
     let lines = text.split("\n")
     let raw_total = lines.len()
     let total = if text.is_empty() {
         0
-    } else if text.ends_with("\n") {
+    } else if trailing {
         raw_total - 1
     } else {
         raw_total
@@ -103,56 +106,83 @@ pub fn build_result(text: str, path: str, offset: u64, limit: Option<u64>, max_b
     }
     ReadResult {
         path: path.clone(), offset: offset, total_lines: total,
-        lines: picked, truncated: truncated, full_output: path.clone(),
+        lines: picked, truncated: truncated, trailing_newline: trailing,
     }
 }
 
-/// Render text output with Pi-compatible truncation notice.
+/// Render exact selected text: no invented trailing newline and no stdout notices.
 pub fn render(r: ReadResult) -> str {
+    if r.lines.len() == 0 { return "" }
     let body = std.text.join(r.lines, "\n")
-    if !r.truncated && !body.is_empty() { return "$body\n" }
-    let first = r.offset
     let last = r.offset + r.lines.len() - 1
-    let next = r.offset + r.lines.len()
-    let notice = "[Showing lines $first-$last of ${r.total_lines}. Use --offset $next to continue.]"
-    if body.is_empty() {
-        "$notice\n"
-    } else {
-        "$body\n$notice\n"
+    if last < r.total_lines || r.trailing_newline {
+        return "$body\n"
     }
+    body
+}
+
+/// Build the truncation diagnostic for stderr (empty when nothing was truncated).
+pub fn truncation_notice(offset: u64, total_lines: u64, shown: u64, truncated: bool) -> str {
+    if !truncated { return "" }
+    if shown == 0 {
+        return "[No lines shown: first line exceeds --max-bytes. Use a larger --max-bytes or --offset.]"
+    }
+    let first = offset
+    let last = offset + shown - 1
+    let next = offset + shown
+    "[Showing lines $first-$last of $total_lines. Use --offset $next to continue.]"
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = match parse_args(std.os.args()) {
+    let argv = std.os.args()
+    if argv.len() == 1 && (argv[0] == "--help" || argv[0] == "-h") {
+        std.sys.Stdio.write_out("${USAGE}\n")?
+        return 0
+    }
+    let args = match parse_args(argv) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-read: usage: blk-read <path> [--offset N] [--limit N] [--max-bytes N] [--json]")
+            std.sys.Stdio.eprintln(USAGE)
             return 2
         }
     }
     let path = expand_home(args.path, std.sys.Env.var("HOME"))
-    let st = std.sys.Fs.stat(path) catch {
-        std.sys.IoError { .. } => {
-            std.sys.Stdio.eprintln("blk-read: no such path: $path")
+    let text = if path == "-" {
+        let bytes = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+        bytes.to_str() catch {
+            std.Malformed => {
+                std.sys.Stdio.eprintln("blk-read: stdin is not valid UTF-8")
+                return 1
+            }
+        }
+    } else {
+        let st = std.sys.Fs.stat(path) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-read: no such path: $path")
+                return 2
+            }
+        }
+        if st.kind is std.sys.FileKind.Dir {
+            std.sys.Stdio.eprintln("blk-read: is a directory: $path")
             return 2
         }
-    }
-    if st.kind is std.sys.FileKind.Dir {
-        std.sys.Stdio.eprintln("blk-read: is a directory: $path")
-        return 2
-    }
-    let text = std.sys.Fs.read_text(path) catch {
-        std.Malformed => {
-            std.sys.Stdio.eprintln("blk-read: not valid UTF-8: $path")
-            return 1
+        std.sys.Fs.read_text(path) catch {
+            std.Malformed => {
+                std.sys.Stdio.eprintln("blk-read: not valid UTF-8: $path")
+                return 1
+            }
+            e => fail e
         }
-        e => fail e
     }
     let r = build_result(text, path, args.offset, args.limit, args.max_bytes)
     if args.json {
         std.sys.Stdio.write_out("${std.json.encode(r)}\n")?
     } else {
+        let msg = truncation_notice(r.offset, r.total_lines, r.lines.len(), r.truncated)
         std.sys.Stdio.write_out(render(r))?
+        if !msg.is_empty() {
+            std.sys.Stdio.eprintln(msg)
+        }
     }
     0
 }
@@ -179,20 +209,30 @@ test "empty file" {
 
 test "no trailing newline" {
     let r = build_result("a\nb", "/f", 1, .None, 16384)
-    assert render(r) == "a\nb\n" && r.total_lines == 2
+    assert render(r) == "a\nb" && r.total_lines == 2 && !r.trailing_newline
 }
 
-test "truncation notice" {
+test "preserves empty final line" {
+    let r = build_result("\n", "/f", 1, .None, 16384)
+    assert render(r) == "\n" && r.total_lines == 1 && r.trailing_newline
+}
+
+test "truncation notice stays out of stdout" {
     let r = build_result("aaaa\nbbbb\ncccc\n", "/f", 1, .None, 6)
     assert r.truncated && r.lines.len() == 1
-    let out = render(r)
-    assert out.contains("[Showing lines 1-1 of 3. Use --offset 2 to continue.]")
+    assert truncation_notice(r.offset, r.total_lines, r.lines.len(), r.truncated) == "[Showing lines 1-1 of 3. Use --offset 2 to continue.]"
+    assert render(r) == "aaaa\n"
+}
+
+test "no notice when full" {
+    let r = build_result("a\n", "/f", 1, .None, 16384)
+    assert truncation_notice(r.offset, r.total_lines, r.lines.len(), r.truncated) == ""
 }
 
 test "json output" {
     let r = build_result("a\nb\n", "/f", 1, .None, 16384)
     let j = std.json.encode(r)
-    assert j.contains("\"total_lines\":2") && j.contains("\"truncated\":false")
+    assert j.contains("\"total_lines\":2") && j.contains("\"truncated\":false") && j.contains("\"trailing_newline\":true")
 }
 
 test "parses path only" {
@@ -215,4 +255,3 @@ test "expands home" {
     assert expand_home("~/a.txt", .Some("/home/u")) == "/home/u/a.txt"
     assert expand_home("~", .Some("/home/u")) == "/home/u"
 }
-

@@ -113,7 +113,7 @@ På `farm-16k/deepseek-v4.1-flash-free` är bash-only-profilen något mer korrek
 
 ### blk-read v2 (produktionskontrakt)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standard 16 KiB) + Pi-kompatibelt trunkeringsmeddelande `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - expansion av `~`, skydd mot kataloger / binärfiler / ogiltiga argument, exakt hantering av avslutande radbrytning.
 - 11 Blood-enhetstester + 17 `blk-toolkit`-tester för felaktiga artefakter; `check`, `lint` (0 anmärkningar), `build` passerar; verifierat i separat bash-only-Pi.
@@ -125,7 +125,7 @@ På `farm-16k/deepseek-v4.1-flash-free` är bash-only-profilen något mer korrek
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-kompatibelt trunkeringsmeddelande, `~`, 11 tester |
 | `blk-edit` | `--dry-run`, `--json`, avslutningskod 3 = hittades inte / 4 = inte unik, `~`, 11 tester |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, skydd för överordnad katalog, `~`, 5 tester |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tester |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tester |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tester |
 
 `blk-toolkit`: 25 planterade tester för felaktiga artefakter (uppdaterade till avslutningskontraktet i v2), 94% skriptrader, 0 diagnostikmeddelanden. Alla `blood-0.0.25 check`/`lint`/`test`/`build` passerar med 0 anmärkningar från lint; verifierat i separat bash-only-Pi.

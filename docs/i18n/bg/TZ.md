@@ -113,7 +113,7 @@ Blood е пред-алфа без обратна съвместимост пре
 
 ### blk-read v2 (производствен договор)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (по подразбиране 16 KiB) + съвместимо с Pi съобщение за съкращаване `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Разгъване на `~`, проверки за директория / двоичен файл / лош аргумент, точно обработване на крайния нов ред.
 - 11 unit теста на Blood + 17 теста за лоши артефакти на `blk-toolkit`; `check`, `lint` (0 находки), `build` минават; проверено в отделен Pi само с bash.
@@ -125,7 +125,7 @@ Blood е пред-алфа без обратна съвместимост пре
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), съвместимо с Pi съобщение за съкращаване, `~`, 11 теста |
 | `blk-edit` | `--dry-run`, `--json`, код за изход 3 = не е намерено / 4 = не е уникално, `~`, 11 теста |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, проверка за родителска директория, `~`, 5 теста |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 теста |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 теста |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 теста |
 
 `blk-toolkit`: 25 вградени теста за лоши артефакти (обновени към договора за изходни кодове на v2), 94% покритие на редовете на скриптовете, 0 диагностики. Всички `blood-0.0.25 check`/`lint`/`test`/`build` минават с 0 находки от lint; проверено в отделен Pi само с bash.

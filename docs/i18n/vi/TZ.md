@@ -113,7 +113,7 @@ Trên `farm-16k/deepseek-v4.1-flash-free`, cấu hình chỉ dùng bash chính x
 
 ### blk-read v2 (hợp đồng production)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (mặc định 16 KiB) + thông báo cắt bớt tương thích Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Mở rộng `~`, kiểm tra bảo vệ thư mục / nhị phân / đối số sai, xử lý chính xác dòng mới cuối.
 - 11 bài kiểm thử đơn vị Blood + 17 bài kiểm thử artifact lỗi của `blk-toolkit`; `check`, `lint` (0 phát hiện), `build` đều đạt; đã xác minh trong một Pi chỉ dùng bash riêng.
@@ -123,9 +123,9 @@ Trên `farm-16k/deepseek-v4.1-flash-free`, cấu hình chỉ dùng bash chính x
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 bài kiểm thử artifact lỗi được cố tình cấy vào (đã cập nhật theo hợp đồng mã thoát v2), 94% dòng script, 0 chẩn đoán. Tất cả `blood-0.0.25 check`/`lint`/`test`/`build` đều đạt với 0 phát hiện lint; đã xác minh trong một Pi chỉ dùng bash riêng.

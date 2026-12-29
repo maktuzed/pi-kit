@@ -1,7 +1,10 @@
-/// blk-find v2 — recursive path finder with type, depth, hidden, sort and glob filters.
-/// Contract: exit 0 = ok, 2 = bad args / missing root, 1 = IO error.
-/// Usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden] [--sort]
+/// blk-find v2 — recursive path finder with type, depth, hidden and glob filters.
+/// Contract: exit 0 = ok (including no matches), 2 = bad args / missing root, 1 = IO error.
+/// Output is sorted for deterministic stdout.
+/// Usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden]
 namespace blk_find
+
+const USAGE: str = "usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden]"
 
 struct Args {
     pattern: str,
@@ -9,44 +12,54 @@ struct Args {
     kind: str,
     max_depth: Option<u64>,
     hidden: bool,
-    sort: bool,
 }
 
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, kind: str = "a", depth: Option<u64> = .None, hidden: bool = false, sort: bool = false) {
-        if i >= n { break (pattern, root, kind, depth, hidden, sort, true) }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, kind: str = "a", depth: Option<u64> = .None, hidden: bool = false) {
+        if i >= n { break (pattern, root, kind, depth, hidden, true) }
         let a = args[i]
-        if a == "--hidden" { continue(i + 1, pattern, root, kind, depth, true, sort) }
-        if a == "--sort" { continue(i + 1, pattern, root, kind, depth, hidden, true) }
+        if a == "--hidden" { continue(i + 1, pattern, root, kind, depth, true) }
         if a == "--type" || a == "--max-depth" {
-            if i + 1 >= n { break (pattern, root, kind, depth, hidden, sort, false) }
+            if i + 1 >= n { break (pattern, root, kind, depth, hidden, false) }
             let v = args[i + 1].clone()
             if a == "--type" {
-                if v != "f" && v != "d" && v != "a" { break (pattern, root, kind, depth, hidden, sort, false) }
-                continue(i + 2, pattern, root, v, depth, hidden, sort)
+                if v != "f" && v != "d" && v != "a" { break (pattern, root, kind, depth, hidden, false) }
+                continue(i + 2, pattern, root, v, depth, hidden)
             }
             let d = std.num.parse_u64(v) catch {
-                std.Malformed | std.Overflow => break (pattern, root, kind, depth, hidden, sort, false)
+                std.Malformed | std.Overflow => break (pattern, root, kind, depth, hidden, false)
             }
-            continue(i + 2, pattern, root, kind, .Some(d), hidden, sort)
+            continue(i + 2, pattern, root, kind, .Some(d), hidden)
         }
-        if a.starts_with("--") { break (pattern, root, kind, depth, hidden, sort, false) }
+        if a.starts_with("--") { break (pattern, root, kind, depth, hidden, false) }
         match pattern {
-            .None => continue(i + 1, .Some(a.clone()), root, kind, depth, hidden, sort),
+            .None => continue(i + 1, .Some(a.clone()), root, kind, depth, hidden),
             .Some(_) => match root {
-                .None => continue(i + 1, pattern, .Some(a.clone()), kind, depth, hidden, sort),
-                .Some(_) => break (pattern, root, kind, depth, hidden, sort, false),
+                .None => continue(i + 1, pattern, .Some(a.clone()), kind, depth, hidden),
+                .Some(_) => break (pattern, root, kind, depth, hidden, false),
             },
         }
     }
     match parsed {
-        (.Some(p), r, k, d, h, s, true) => .Some(Args {
+        (.Some(p), r, k, d, h, true) => .Some(Args {
             pattern: p, root: match r { .Some(x) => x, .None => "." },
-            kind: k, max_depth: d, hidden: h, sort: s,
+            kind: k, max_depth: d, hidden: h,
         }),
         _ => .None,
+    }
+}
+
+/// Expand leading `~` to HOME.
+pub fn expand_home(path: str, home: Option<str>) -> str {
+    let p = path.clone()
+    if p == "~" {
+        match home { .Some(h) => h.clone(), .None => p.clone() }
+    } else if p.starts_with("~/") {
+        match home { .Some(h) => "${h}/${p[2..]}", .None => p.clone() }
+    } else {
+        p
     }
 }
 
@@ -88,26 +101,37 @@ pub fn walk(dir: str, base: str, args: Args, level: u64, mut out: std.Vec<str>) 
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let args = match parse_args(std.os.args()) {
+    let argv = std.os.args()
+    if argv.len() == 1 && (argv[0] == "--help" || argv[0] == "-h") {
+        std.sys.Stdio.write_out("${USAGE}\n")?
+        return 0
+    }
+    let args = match parse_args(argv) {
         .Some(a) => a,
         .None => {
-            std.sys.Stdio.eprintln("blk-find: usage: blk-find <glob> [root] [--type f|d] [--max-depth N] [--hidden] [--sort]")
+            std.sys.Stdio.eprintln(USAGE)
             return 2
         }
     }
-    let st = std.sys.Fs.stat(args.root) catch {
+    let root = expand_home(args.root, std.sys.Env.var("HOME"))
+    let st = std.sys.Fs.stat(root) catch {
         std.sys.IoError { .. } => {
-            std.sys.Stdio.eprintln("blk-find: no such root: ${args.root}")
+            std.sys.Stdio.eprintln("blk-find: no such root: $root")
             return 2
         }
     }
     let out = std.Vec.new<str>()
     if st.kind is std.sys.FileKind.File {
-        if glob_match(args.pattern, args.root) { out.push(args.root.clone()) }
+        if glob_match(args.pattern, root) { out.push(root.clone()) }
     } else {
-        walk(args.root, args.root, args, 0, mut out)?
+        walk(root, root, args, 0, mut out) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("blk-find: cannot read tree: $root")
+                return 1
+            }
+        }
     }
-    if args.sort { out.sort() }
+    out.sort()
     for p in out {
         std.sys.Stdio.write_out("${p}\n")?
     }
@@ -127,12 +151,18 @@ test "prefix suffix and any glob" {
 }
 
 test "parses flags" {
-    let a = parse_args(["*.txt", "/tmp", "--type", "f", "--max-depth", "2", "--hidden", "--sort"])
-    assert a is .Some(v) && v.pattern == "*.txt" && v.root == "/tmp" && v.kind == "f" && v.sort && v.hidden
+    let a = parse_args(["*.txt", "/tmp", "--type", "f", "--max-depth", "2", "--hidden"])
+    assert a is .Some(v) && v.pattern == "*.txt" && v.root == "/tmp" && v.kind == "f" && v.hidden
 }
 
 test "rejects bad flags" {
     assert parse_args(["*.txt", "--type", "x"]) is .None
     assert parse_args(["*.txt", "--max-depth", "abc"]) is .None
+    assert parse_args(["*.txt", "--sort"]) is .None
     assert parse_args([]) is .None
+}
+
+test "expands home" {
+    assert expand_home("~/x", .Some("/home/u")) == "/home/u/x"
+    assert expand_home("~", .Some("/home/u")) == "/home/u"
 }

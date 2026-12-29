@@ -122,7 +122,7 @@ Sul profilo `farm-16k/deepseek-v4.1-flash-free`, il profilo solo-bash è leggerm
 
 ### blk-read v2 (contratto di produzione)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default 16 KiB) + avviso di troncamento compatibile con Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Espansione di `~`, protezioni per directory / binari / argomenti errati, gestione esatta della newline finale.
 - 11 test unitari Blood + 17 test `blk-toolkit` su artefatti errati; `check`, `lint` (0 risultati), `build` passano; verificato in una Pi separata solo-bash.
@@ -132,9 +132,9 @@ Sul profilo `farm-16k/deepseek-v4.1-flash-free`, il profilo solo-bash è leggerm
 | Utilità | Aggiunto |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), avviso di troncamento compatibile con Pi, `~`, 11 test |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = non trovato / 4 = non univoco, `~`, 11 test |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = non trovato / non univoco, `~`, 11 test |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, protezione della directory genitore, `~`, 5 test |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 test |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 test |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 test |
 
 `blk-toolkit`: 25 test su artefatti errati inseriti (aggiornati al contratto di exit v2), 94% di righe di script, 0 diagnostiche. Tutti i comandi `blood-0.0.25 check`/`lint`/`test`/`build` passano con 0 risultati di lint; verificato in una Pi separata solo-bash.

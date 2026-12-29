@@ -15,8 +15,8 @@ Replace a broad built-in tool set and a long prompt with a minimal harness:
 ### FR-1 — Utility contract
 Every utility is a standalone executable with:
 - one responsibility;
-- plain-text stdin/stdout, structured output only when explicitly requested (`--json`);
-- documented exit codes (0 = success, 2 = bad input, 1 = runtime failure);
+- plain-text stdin/stdout, data only on stdout, diagnostics on stderr, structured output only when explicitly requested (`--json`);
+- documented, test-covered exit codes: `0` success; `1` runtime/IO failure (or no matches for `blk-grep`); `2` bad input (usage, missing/ambiguous/not-found target; all errors for `blk-grep`);
 - deterministic behavior — identical input yields identical output;
 - no hidden state; all state is in files or the session log.
 
@@ -25,7 +25,7 @@ Replacing built-in `read` / `edit` / `write` / search:
 - `blk-read <path> [offset] [limit]` — read with explicit range and truncation note;
 - `blk-edit <path> --old <text> --new <text>` — exact, unique replacement (exit 2 on ambiguity);
 - `blk-write <path>` — create or overwrite from stdin;
-- `blk-find` / `blk-grep` — thin, documented wrappers over `rg`/`find`.
+- `blk-find` / `blk-grep` — deterministic recursive path matching and literal search.
 
 ### FR-3 — Skills
 New skills follow the tool/recipe split:
@@ -67,28 +67,29 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 ## 5. Implemented (phase 1, first utility)
 
 - `blk-read` — Blood package `blk-read/`, compiled binary `bin/blk-read`.
-  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = bad args / missing file, 1 = IO error.
-  - `blood test` (5 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
+  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = exact selected text, stderr = diagnostics/truncation notice, exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / malformed UTF-8.
+  - `blk-read -` reads stdin; every `blk-*` accepts `--help`/`-h` on stdout with exit 0.
+  - `blood test` (13 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
   - Verified in a **separate `pi -p --tools bash --no-extensions` session** (without touching the working session's tools).
 
 - `blk-edit` — Blood 0.0.25 package `blk-edit/`, compiled binary `bin/blk-edit`.
-  - Contract: `blk-edit <path> --old <text> --new <text>`, exact unique replacement; exit 0 = ok, 2 = bad args / missing file / old text not unique or missing, 1 = IO error.
-  - `blood-0.0.25 test` (6 tests), `check`, `lint` (0 findings), `build` all pass.
+  - Contract: `blk-edit <path> --old <text> --new <text>`, exact unique replacement; exit 0 = ok, 2 = bad args / missing file / old text not found or not unique, 1 = IO / not writable / malformed UTF-8.
+  - `blood-0.0.25 test` (11 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
 
 - `blk-write` — Blood 0.0.25 package `blk-write/`, compiled binary `bin/blk-write`.
-  - Contract: `blk-write <path>` reads stdin verbatim and creates/overwrites the file; exit 0 = ok, 2 = bad args, 1 = IO / malformed UTF-8 error.
-  - `blood-0.0.25 test` (4 tests), `check`, `lint` (0 findings), `build` all pass.
+  - Contract: `blk-write <path>` reads stdin verbatim and creates/overwrites the file; exit 0 = ok, 2 = bad args / missing parent / directory, 1 = IO / not writable / malformed UTF-8 error.
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` all pass.
   - Verified in a separate `pi -p --tools bash --no-extensions` session.
 
 - `blk-find` — Blood 0.0.25 package `blk-find/`, binary `bin/blk-find`.
-  - Contract: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), recursive, skips hidden; exit 0 = ok, 2 = bad args / missing root, 1 = IO error.
-  - `blood-0.0.25 test` (2 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+  - Contract: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), recursive, sorted deterministic output, skips hidden; exit 0 = ok (including no matches), 2 = bad args / missing root, 1 = IO error.
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
 - `blk-grep` — Blood 0.0.25 package `blk-grep/`, binary `bin/blk-grep`.
-  - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root.
-  - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
+  - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, sorted paths, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root / IO error.
+  - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
-- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries through a transparent `exec` wrapper (`scripts/blk-toolkit.sh`, no duplicate validation) + `scripts/test_blk_toolkit.sh` contract tests for streams, `~`, read-only guards and exit codes; `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
 
 ## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
 
@@ -108,22 +109,22 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 
 ### blk-read v2 (production contract)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
-- `--max-bytes N` (default 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling.
-- 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
+- `--max-bytes N` (default 16 KiB); truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]` goes to stderr, keeping stdout pure data.
+- `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling (including missing final newline and empty final line).
+- 13 Blood unit tests + `blk-toolkit` contract tests; `check`, `lint` (0 findings), `build` pass; exact stream verification in `test_blk_toolkit.sh`.
 
 ### Production upgrade of all five utilities (v2)
 
 | Utility | Added |
 |---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-read` | `--json`, `--max-bytes` (16 KiB), truncation notice on stderr, `~`, 13 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, writable check, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, always sorted, `~`, 5 tests |
+| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, sorted paths, 5 tests |
 
-`blk-toolkit`: 25 planted bad-artifact tests (updated to v2 exit contract), 94% script lines, 0 diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings; verified in separate bash-only Pi.
+`blk-toolkit`: transparent `exec` dispatcher with contract tests covering stdout/stderr separation, exact bytes, `~`, dead flags and exit codes; 0 skills diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings.
 
 ## 7. A/B of v2 `blk` profile on 10 medium-hard Terminal-Bench tasks
 

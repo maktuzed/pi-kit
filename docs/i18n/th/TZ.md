@@ -113,7 +113,7 @@ Blood อยู่ในระยะ pre-alpha และไม่มีควา
 
 ### blk-read v2 (ข้อกำหนดสำหรับ production)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (ค่าเริ่มต้น 16 KiB) + ข้อความแจ้งการตัดทอนที่เข้ากันได้กับ Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - การขยาย `~`, การป้องกันไดเรกทอรี / ไบนารี / อาร์กิวเมนต์ที่ไม่ถูกต้อง, การจัดการการขึ้นบรรทัดใหม่ท้ายไฟล์อย่างแม่นยำ.
 - การทดสอบยูนิต Blood 11 รายการ + การทดสอบ bad-artifact ของ `blk-toolkit` 17 รายการ; `check`, `lint` (พบ 0 รายการ), `build` ผ่าน; ตรวจสอบยืนยันใน Pi แบบใช้เฉพาะ bash แยกต่างหาก.
@@ -123,9 +123,9 @@ Blood อยู่ในระยะ pre-alpha และไม่มีควา
 | Utility | Added |
 |---|---|
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 3 = not found / 4 = not unique, `~`, 11 tests |
+| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: การทดสอบ bad-artifact ที่ฝังไว้ 25 รายการ (อัปเดตเป็นข้อกำหนด exit ของ v2), 94% ของบรรทัดสคริปต์, diagnostics 0 รายการ. `blood-0.0.25 check`/`lint`/`test`/`build` ทั้งหมดผ่านโดยมีข้อตรวจพบจาก lint 0 รายการ; ตรวจสอบยืนยันใน Pi แบบใช้เฉพาะ bash แยกต่างหาก.

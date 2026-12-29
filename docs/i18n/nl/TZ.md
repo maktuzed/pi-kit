@@ -113,7 +113,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is het bash-only-profiel iets nauwkeurige
 
 ### blk-read v2 (productiecontract)
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","full_output"}`.
+- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standaard 16 KiB) + Pi-compatibele afkapmelding `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-expansie, controles op mappen / binaire bestanden / ongeldige argumenten, exacte behandeling van afsluitende nieuwe regels.
 - 11 Blood-unittests + 17 `blk-toolkit`-tests voor foute artefacten; `check`, `lint` (0 bevindingen), `build` slagen; geverifieerd in een aparte bash-only Pi.
@@ -125,7 +125,7 @@ Op `farm-16k/deepseek-v4.1-flash-free` is het bash-only-profiel iets nauwkeurige
 | `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatibele afkapmelding, `~`, 11 tests |
 | `blk-edit` | `--dry-run`, `--json`, exitcode 3 = niet gevonden / 4 = niet uniek, `~`, 11 tests |
 | `blk-write` | `--dry-run`, `--json`, `--backup`, controle op bovenliggende map, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `--sort`, `**`, 4 tests |
+| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
 `blk-toolkit`: 25 geplante tests met foute artefacten (bijgewerkt naar het v2-exitcontract), 94% scriptregels, 0 diagnostische meldingen. Alle `blood-0.0.25 check`/`lint`/`test`/`build` slagen met 0 lintbevindingen; geverifieerd in een aparte bash-only Pi.
