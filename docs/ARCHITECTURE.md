@@ -6,10 +6,10 @@
 
 - Каталог плагина (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`) может импортировать только свои файлы, `shared/` и `lib/`.
 - Ни один плагин не импортирует другой плагин и не знает его имён.
-- `shared/` — доменные модули, общие для нескольких плагинов (`blk-command.ts`, `handoff-core.ts`, `handoff-format.ts`); они могут импортировать только `shared/`, `lib/`, `node:*` и публичный API Pi.
+- `shared/` — доменные модули, общие для нескольких плагинов (`blk-command.ts`, `handoff-core.ts`, `handoff-format.ts`); они могут импортировать только `shared/`, `lib/`, `node:*` и публичный API Pi. Новый модуль попадает сюда только если его используют минимум два плагина или он задаёт общий контракт/формат; иначе код остаётся в плагине.
 - `lib/` — общий инфраструктурный слой без привязки к плагину; он может импортировать только `lib/`, `node:*` и публичный API Pi. Compaction-специфика (`context.ts`, `prune.ts`, `stale-read.ts`) в `lib/` не попадает.
 - Внешние импорты — deny-by-default: разрешены только `@earendil-works/pi-coding-agent` (без подпутей `dist/*`) и встроенные модули `node:*`. `@earendil-works/pi-ai`, `undici` и прочие пакеты статически импортировать нельзя.
-- Правило проверяется автоматически: `node scripts/check-boundaries.mjs` (входит в `npm test`). Скрипт разбирает исходники через TypeScript compiler API (`ts.createSourceFile`) в AST и проверяет `ImportDeclaration`, `ExportDeclaration`, `ImportEqualsDeclaration`, `ImportTypeNode`, динамические `import()` и `require()`. Вычисляемые specifier'ы запрещаются, комментарии и строки не дают ложных срабатываний; allowlist внешних импортов проверяется отдельно. Встроенный self-test — 31 позитивный и негативный кейс, включая `dist/*`, `pi-ai`, `undici`, cross-plugin, выход за репозиторий, правила `shared/`/`lib/`, `import type` и вычисляемый импорт.
+- Правило проверяется автоматически: `node scripts/check-boundaries.mjs` (входит в `npm test`). Скрипт разбирает исходники через TypeScript compiler API (`ts.createSourceFile`) в AST и проверяет `ImportDeclaration`, `ExportDeclaration`, `ImportEqualsDeclaration`, `ImportTypeNode`, динамические `import()` и `require()`. Вычисляемые specifier'ы запрещаются, комментарии и строки не дают ложных срабатываний; allowlist внешних импортов проверяется отдельно. Встроенный self-test — 34 позитивных и негативных кейса, включая `dist/*`, `pi-ai`, `undici`, cross-plugin, выход за репозиторий, правила `shared/`/`lib/`, `import type` и вычисляемый импорт.
 
 ## Общие слои `shared/` и `lib/`
 
@@ -44,15 +44,17 @@
 
 ## Тесты
 
-- `test.mjs` — тонкий раннер: последовательно импортирует `test/*.test.mjs`, печатает каждый модуль и итог `ALL TESTS PASSED (13 modules)`.
+- `test.mjs` — тонкий раннер: последовательно импортирует `test/*.test.mjs`, печатает каждый модуль и итог `ALL TESTS PASSED (15 modules)`.
 - `test/helpers.mjs` — общий harness, `mockCtx`, `VALID_HANDOFF`, `toolPair`.
 - `test/compaction-plus-*.test.mjs` — планировщики и хуки `compaction-plus` напрямую через их модули.
+- `test/blk-command.test.mjs` — разбор bash-команд (`pipes`, redirections, флаги, обёртки), `textOfContent`, `blkReadRange`, `coversRange`; покрытие `shared/blk-command.ts` 100% line/branch/funcs.
+- `test/pi-integration.test.mjs` — контрактный smoke с установленным `@earendil-works/pi-coding-agent@1.12.0`: запускает реальный `pi --mode rpc --offline --no-session --agent-dir <tmp>` со всеми 6 `-e` entrypoint'ами и проверяет `/handoff`, `skill:pi`/`SKILL.md`, статус ROI и `get_state` без сети и API-ключей. Дочерний процесс получает отдельный `NODE_V8_COVERAGE`, чтобы не смешивать замер покрытия.
 - `test/handoff.test.mjs`, `test/handoff-core.test.mjs`, `test/prompt.test.mjs`, `test/connect-timeout.test.mjs`, `test/thinking-levels.test.mjs`, `test/roi.test.mjs`, `test/roi-context-edit.test.mjs`, `test/roi-session.test.mjs`, `test/roi-report.test.mjs` — плагины, общие handoff-хелперы, state machine ROI, `context_edit`-экономия и CLI-отчёт.
 - `test/lib.test.mjs` — `lib/config.ts`, `lib/path.ts`, `lib/trace.ts`, `lib/types.ts`.
-- Всего 13 тестовых модулей `test/*.test.mjs`; `test.mjs` печатает каждый модуль и итог `ALL TESTS PASSED (13 modules)`.
+- Всего 15 тестовых модулей `test/*.test.mjs`; `test.mjs` печатает каждый модуль и итог `ALL TESTS PASSED (15 modules)`.
 - `npm test` запускает `scripts/check-style.mjs`, раннер модульных тестов и `scripts/check-boundaries.mjs` (с self-test).
 - `npm run check:style` (также входит в `npm test`) проверяет tab-индентацию, LF, финальный newline и отсутствие trailing whitespace; self-test — 6 кейсов, JSDoc-строки `*` разрешены.
-- `npm run test:coverage` запускает кросс-платформенный `scripts/test-coverage.mjs`: Node сам собирает `test/*.test.mjs` (работает в Windows cmd/PowerShell и POSIX), запускает `node --test --experimental-strip-types --experimental-test-coverage --test-coverage-exclude=test/**` с порогами line 95 / functions 95 / branches 90 (текущий замер — 99.20% line / 97.05% branch / 100.00% funcs).
+- `npm run test:coverage` запускает кросс-платформенный `scripts/test-coverage.mjs`: Node сам собирает `test/*.test.mjs` (работает в Windows cmd/PowerShell и POSIX), запускает `node --test --experimental-strip-types --experimental-test-coverage --test-coverage-exclude=test/**` с порогами line 95 / functions 95 / branches 90 (текущий замер — 100.00% line / 98.86% branch / 100.00% funcs).
 
 ## Конфигурация (env)
 
@@ -83,11 +85,11 @@
 ## Проверка
 
 ```bash
-npm test                                  # check-style + test/*.test.mjs (13 modules) + check-boundaries (31 cases)
+npm test                                  # check-style + test/*.test.mjs (15 modules) + check-boundaries (34 cases)
 npm run test:coverage                     # test-coverage.mjs: line 95 / functions 95 / branches 90
 npm run check:style                       # tabs/LF/final newline/trailing whitespace + self-test
 npm run check:types                       # tsc --noEmit (strict flags)
-npm run check:boundaries                  # только AST-границы импортов + self-test (31 cases)
+npm run check:boundaries                  # только AST-границы импортов + self-test (34 cases)
 python3 scripts/check-i18n.py             # относительные ссылки в 50 переводах
 rm -rf /tmp/pi-clean-check && mkdir -p /tmp/pi-clean-check
 git archive HEAD | tar -x -C /tmp/pi-clean-check  # после коммита всех новых файлов

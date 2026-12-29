@@ -11,6 +11,10 @@ const s = emptyStats("s");
 s.input = 40; s.cacheRead = 60;
 assert.equal(cacheHitRate(s), 60);
 assert.match(statusLine(s), /0t · 0k tok · 60% cache/);
+const legacyBlk = summarizeRoiLog(
+	[1, 2].map((ts) => JSON.stringify({ ts, event: "tool_execution_end", blkTool: "read" })).join("\n") + "\n",
+);
+assert.equal(legacyBlk.blkCounts.read, 2);
 
 const agentDir = mkdtempSync(join(tmpdir(), "roi-test-"));
 const prevEnv = process.env.PI_CODING_AGENT_DIR;

@@ -71,9 +71,9 @@ export function parseBlkOps(command: string): BlkOp[] {
 	const tokens = shellTokens(command);
 	const ops: BlkOp[] = [];
 	let expectCommand = true;
-	for (let i = 0; i < tokens.length; i++) {
-		const token = tokens[i];
-		if (token === undefined) continue;
+	let resumeAt = 0;
+	for (const [i, token] of tokens.entries()) {
+		if (i < resumeAt) continue;
 		if (COMMAND_SEPARATORS.has(token)) { expectCommand = true; continue; }
 		if (token === "<" || token === ">" || token === ">>") continue;
 		if (!expectCommand) continue;
@@ -103,9 +103,9 @@ export function parseBlkOps(command: string): BlkOp[] {
 		const args = tokens.slice(start, end);
 		let path: string | undefined;
 		let offset: number | undefined;
-		for (let j = 0; j < args.length; j++) {
-			const arg = args[j];
-			if (arg === undefined) continue;
+		let skipNext = false;
+		for (const [j, arg] of args.entries()) {
+			if (skipNext) { skipNext = false; continue; }
 			if (arg === "--") {
 				const next = args[j + 1];
 				if (!path && next !== undefined) path = next;
@@ -117,18 +117,21 @@ export function parseBlkOps(command: string): BlkOp[] {
 				const eq = arg.indexOf("=");
 				if (eq > 0) { flag = arg.slice(0, eq); value = arg.slice(eq + 1); }
 				if (flag === "--offset") {
-					if (value === undefined && j + 1 < args.length) value = args[++j];
+					if (value === undefined && j + 1 < args.length) {
+						value = args[j + 1];
+						skipNext = true;
+					}
 					const n = Number(value);
 					if (Number.isInteger(n) && n > 0) offset = n;
 				} else if (BLK_VALUE_FLAGS.has(flag) && value === undefined && j + 1 < args.length) {
-					j++;
+					skipNext = true;
 				}
 				continue;
 			}
 			if (!path) path = arg;
 		}
 		if (path) ops.push({ kind, path, ...(kind === "read" && offset !== undefined ? { offset } : {}) });
-		i = end - 1;
+		resumeAt = end;
 	}
 	return ops;
 }
