@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { after, test } from "node:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,20 +17,23 @@ const entry = (id, text, extra = {}) => ({
 	messages: [{ role: "toolResult", toolName: "bash", toolCallId: "tc-" + id, content: [{ type: "text", text }], timestamp: 1, ...extra }],
 });
 
-try {
-	const entries = [
-		entry("old-big", "y".repeat(120000)),
-		entry("old-skill", "z".repeat(200000), { toolName: "skill", content: [{ type: "text", text: '<skill name="x">' + "z".repeat(200000) + "</skill>" }] }),
-		entry("old-small", "small"),
-		entry("old-pruned", "[Output truncated - 99999 tokens]"),
-		entry("recent-big", "x".repeat(180000)),
-	];
+const entries = [
+	entry("old-big", "y".repeat(120000)),
+	entry("old-skill", "z".repeat(200000), { toolName: "skill", content: [{ type: "text", text: '<skill name="x">' + "z".repeat(200000) + "</skill>" }] }),
+	entry("old-small", "small"),
+	entry("old-pruned", "[Output truncated - 99999 tokens]"),
+	entry("recent-big", "x".repeat(180000)),
+];
+
+test("planPrune prunes old large bash output and saves tokens", () => {
 	const plan = planPrune(entries);
 	assert.equal(plan.edits.length, 1);
 	assert.equal(plan.edits[0].targetId, "old-big");
 	assert.ok(plan.edits[0].replacement.content[0].text.startsWith("[Output truncated - 30000 tokens]\n\n"));
 	assert.ok(plan.savedTokens > 29000 && plan.savedTokens < 30000);
+});
 
+test("planPrune preserves command preview, failure lines, spill path, and exit code", () => {
 	// Command preview and tail failure summary / full-output path survive pruning.
 	{
 		const log = "info line detail\n".repeat(8000) +
@@ -50,7 +54,9 @@ try {
 		const again = [{ sourceEntry: { id: "b1", type: "message" }, messages: [{ role: "toolResult", toolCallId: "call-bash-1", toolName: "bash", content: [{ type: "text", text: out }], timestamp: 2 }] }, entry("recent2", "x".repeat(180000))];
 		assert.equal(planPrune(again, calls).edits.length, 0, "new prune format idempotent");
 	}
+});
 
+test("planPrune leaves bash spill log reads owned by stale-read", () => {
 	// Bash spill log read is not pinned as active: planPrune may reclaim it.
 	{
 		const spill = "/tmp/pi-bash-spill.log";
@@ -65,7 +71,9 @@ try {
 		assert.match(stale[0].replacement.content[0].text, /bash spill log.*re-read that path/);
 		assert.equal(planPrune([...spillRead, ...bashOut], calls).edits.length, 0, "read stays owned by stale-read");
 	}
+});
 
+test("planPrune enforces minimum savings, protected window, and edited targets", () => {
 	assert.equal(planPrune([entry("old", "y".repeat(60000)), entry("recent", "x".repeat(180000))]).edits.length, 0, "below minimum savings");
 	assert.equal(planPrune([entry("recent", "x".repeat(180000))]).edits.length, 0, "protected window");
 	assert.deepEqual(planPrune(entries, new Map(), new Set(["old-big"])).edits, [], "already edited target skipped");
@@ -74,7 +82,9 @@ try {
 		[],
 	);
 	assert.deepEqual(planPrune([entry("old-space", " ".repeat(120000)), entry("recent", "x".repeat(180000))]).edits.map(e => e.targetId), ["old-space"]);
+});
 
+test("planPrune protects skill paths and leaves native reads to stale-read", () => {
 	// Skill path protection via calls map (single precomputed lookup map).
 	const skillOut = [entry("skill-out", "s".repeat(120000), { toolName: "grep", toolCallId: "c-skill" }), entry("recent-big", "x".repeat(180000))];
 	assert.deepEqual(planPrune(skillOut).edits.map(e => e.targetId), ["skill-out"]);
@@ -87,7 +97,9 @@ try {
 	const readEntry = [entry("old-read", "r".repeat(120000), { toolName: "read", toolCallId: "c-read" }), entry("recent-big", "x".repeat(180000))];
 	assert.deepEqual(planPrune(readEntry).edits, []);
 	assert.deepEqual(planPrune(readEntry, new Map([["c-read", { name: "read", path: "/repo/src/app.ts" }]])).edits, []);
+});
 
+test("planPrune leaves bash blk-read outputs to stale-read and protects bash SKILL.md", () => {
 	// bash blk-read results are owned by stale-read too; bash SKILL.md paths are protected from prune.
 	const bashCall = (id, command) => ({ message: { role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] } });
 	{
@@ -101,7 +113,9 @@ try {
 		const bashCalls = buildCallIndex([bashCall("c-blk-bash", "blk-edit /repo/src/app.ts --old a --new b")], new Map());
 		assert.deepEqual(planPrune(oldBlkBash, bashCalls).edits.map(e => e.targetId), ["old-blk-bash"]);
 	}
+});
 
+test("planPrune protects nested skill reads and resolves omitted arguments via captures", () => {
 	// Nested skill protection and omitted arguments (pre-resolved into calls map).
 	const nestedSkill = entry("old-nested", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n/1", name: "read", status: "ok", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }] } });
 	const recent = entry("recent", "x".repeat(180000));
@@ -111,7 +125,9 @@ try {
 	assert.deepEqual(planPrune([omitted, recent]).edits.map(e => e.targetId), ["old-omitted"]);
 	const omittedProtected = buildCallIndex([omitted, recent], new Map([["n-big/1", { name: "read", path: "/repo/.pi/skills/foo/SKILL.md" }]]));
 	assert.deepEqual(planPrune([omitted, recent], omittedProtected).edits, []);
+});
 
+test("planPrune uses hook-effective read paths to cancel skill protection", async () => {
 	// Hook mutation cancels protection via captured effective path, not raw branch path.
 	const hMut = harness(compactionPlus);
 	const ctxMut = mockCtx();
@@ -129,7 +145,9 @@ try {
 		sessionManager: { getBranch: () => rawBranch, buildSessionProjection: () => ({ entries: projected }) },
 	}));
 	assert.ok(resMut?.entries.some(e => e.targetId === "old-mut"), "hook-mutated path should cancel skill protection");
+});
 
+test("planPrune uses captured bash commands for command previews", async () => {
 	// Effective bash input captured in tool_result supplies command preview for prune.
 	const hBash = harness(compactionPlus);
 	await hBash.emit("tool_result", { toolName: "bash", toolCallId: "c-bash-eff", input: { command: "actual --effective-flag" } }, mockCtx());
@@ -146,7 +164,9 @@ try {
 		sessionManager: { getBranch: () => rawB, buildSessionProjection: () => ({ entries: projB }) },
 	}));
 	assert.ok(resB?.entries.some(e => e.targetId === "old-b" && e.replacement.content[0].text.includes('command: "actual --effective-flag"')));
+});
 
+test("turn_end cooperation respects outcome, existing drafts, and sibling drafts", async () => {
 	// turn_end cooperation: existing drafts respected, max edits bounded, outcome gate.
 	const h = harness(compactionPlus);
 	const hCtx = mockCtx({ sessionManager: { getBranch: () => [], buildSessionProjection: () => ({ entries }) } });
@@ -168,8 +188,11 @@ try {
 		}));
 		assert.equal(rDrafts, undefined);
 	}
+});
 
+test("turn_end combines stale-read and prune without duplicate target ids", async () => {
 	// Combined stale-read + prune in one turn_end never emit same targetId twice.
+	const h = harness(compactionPlus);
 	const f = join(tmp, "combo.txt");
 	writeFileSync(f, "old\n");
 	const comboEntries = [
@@ -184,6 +207,9 @@ try {
 	}));
 	const ids = (combined?.entries ?? []).map(e => e.targetId);
 	assert.equal(ids.length, new Set(ids).size, "stale and prune target sets must be disjoint");
+});
+
+test("hygiene capture and planTurnHygiene contain bounded maps and bad events", async () => {
 	// Hygiene direct unit coverage: bounded capture map, throwing event, invalid projections.
 	{
 		const cap = new Map();
@@ -220,7 +246,9 @@ try {
 			undefined,
 		);
 	}
+});
 
+test("planPrune covers protected calls, short tails, sorting limits, and duplicate targets", () => {
 	// Coverage for protected call sites, empty token messages, short tails, sorting limits and duplicate target ids.
 	{
 		const recentFor = (id) => entry(id, "x".repeat(180000));
@@ -310,6 +338,8 @@ try {
 		const deduped = planPrune(duplicateTarget);
 		assert.deepEqual(deduped.edits.map((e) => e.targetId), ["same-target"]);
 	}
-} finally {
+});
+
+after(() => {
 	rmSync(tmp, { recursive: true, force: true });
-}
+});

@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | مهارة | فرق كامل بأقل قدر ممكن دون تجريدات غير ضرورية. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | مهارة، دليل | كيفية كتابة مهارات Pi: ≥90% نصوص برمجية للأدوات، 0% للوصفات. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | مهارة، أداة | موزّع لـ `blk-*` مع التحقق من الوسائط ورموز الخروج؛ 26 اختبارًا. |
-| [`blood`](../../../blood/SKILL.md) | مهارة، مرجع | لغة Blood 0.0.26، والحزم، والأخطاء والفخاخ؛ `references/` و`examples/`. |
+| [`blood`](../../../blood/SKILL.md) | مهارة، مرجع | لغة Blood 0.0.25، والحزم، والأخطاء والفخاخ؛ `references/` و`examples/`. |
 
 ## التثبيت
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 لا تحتفظ بنسخ محلية من هذه الوحدات في `~/.pi/agent/extensions/` أو `~/.pi/agent/skills/` إلى جانب الحزمة — سيقوم Pi بتحميلها مرتين.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## التطوير
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 بالنسبة للأدوات الجديدة وخوادم MCP: **لغة Blood**، `blood test` في الحلقة الداخلية، `blood check` + `blood lint` قبل الانتهاء.
 
 الترخيص — **GPL-3.0-only**. الاستعارات والإسناد — في [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

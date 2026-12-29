@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { after, test } from "node:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +13,7 @@ const baseOptions = () => ({
 	toolGuidelines: { read: ["r"], bash: ["PI_* hint"], edit: ["e"], write: ["w"], customTool: ["keep me"] },
 	promptGuidelines: ["User rule"],
 });
-{
+test("before_agent_start shapes profiles and honors customPrompt", async () => {
 	const h = harness(promptPlugin);
 	assert.deepEqual(Object.keys(h.handlers).sort(), ["before_agent_start", "resources_discover"]);
 	const o = baseOptions();
@@ -77,13 +78,12 @@ const baseOptions = () => ({
 	await h.emit("before_agent_start", { systemPromptOptions: readOnly }, mockCtx());
 	assert.equal(readOnly.sections.tools, "Tools are declared in the request.");
 	assert.equal(readOnly.promptGuidelines.length, 6);
-}
+});
 
-// resources_discover: cache outside repo, idempotent write.
 const prevEnv = process.env.PI_CODING_AGENT_DIR;
 const agentDir = mkdtempSync(join(tmpdir(), "prompt-test-"));
 process.env.PI_CODING_AGENT_DIR = agentDir;
-try {
+test("resources_discover writes cached SKILL.md idempotently", async () => {
 	const h = harness(promptPlugin);
 	const r1 = await h.emit("resources_discover", { cwd: tmpdir(), reason: "startup" }, mockCtx());
 	const skillFile = join(agentDir, "cache", "prompt", "SKILL.md");
@@ -95,8 +95,9 @@ try {
 	utimesSync(skillFile, past, past);
 	await h.emit("resources_discover", { cwd: tmpdir(), reason: "reload" }, mockCtx());
 	assert.ok(Math.abs(statSync(skillFile).mtimeMs - past.getTime()) < 1);
-} finally {
+});
+after(() => {
 	if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
 	else process.env.PI_CODING_AGENT_DIR = prevEnv;
 	rmSync(agentDir, { recursive: true, force: true });
-}
+});

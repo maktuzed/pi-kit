@@ -27,15 +27,15 @@ Butiran lanjut: [`TZ.md`](TZ.md) (matlamat dan keperluan), [`AGENTS.md`](AGENTS.
 | [`ponytail`](../../../ponytail/SKILL.md) | kemahiran | Diff lengkap minimum tanpa abstraksi yang tidak perlu. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | kemahiran, manual | Cara menulis kemahiran Pi: ≥90% skrip untuk alat, 0% untuk resipi. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | kemahiran, alat | Penghantar untuk `blk-*` dengan pengesahan argumen dan kod keluar; 26 ujian. |
-| [`blood`](../../../blood/SKILL.md) | kemahiran, rujukan | Bahasa Blood 0.0.26, pakej, ralat dan perangkap; `references/` dan `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | kemahiran, rujukan | Bahasa Blood 0.0.25, pakej, ralat dan perangkap; `references/` dan `examples/`. |
 
 ## Pemasangan
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Jangan simpan salinan tempatan modul ini dalam `~/.pi/agent/extensions/` atau `~/.pi/agent/skills/` bersama pakej — Pi akan memuatkannya dua kali.
@@ -43,12 +43,21 @@ Jangan simpan salinan tempatan modul ini dalam `~/.pi/agent/extensions/` atau `~
 ## Pembangunan
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Untuk utiliti dan pelayan MCP baharu: **bahasa Blood**, `blood test` dalam gelung dalam, `blood check` + `blood lint` sebelum selesai.
 
 Lesen — **GPL-3.0-only**. Peminjaman dan atribusi — dalam [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

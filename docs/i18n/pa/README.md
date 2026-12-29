@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | ਸਕਿੱਲ | ਗੈਰ-ਜ਼ਰੂਰੀ ਐਬਸਟ੍ਰੈਕਸ਼ਨਾਂ ਤੋਂ ਬਿਨਾਂ ਘੱਟੋ-ਘੱਟ ਪੂਰਨ diff। |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | ਸਕਿੱਲ, ਮੈਨੂਅਲ | Pi ਸਕਿੱਲ ਕਿਵੇਂ ਲਿਖਣੇ ਹਨ: ਟੂਲਾਂ ਲਈ ≥90% ਸਕ੍ਰਿਪਟਾਂ, ਰੈਸਿਪੀਆਂ ਲਈ 0%। |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | ਸਕਿੱਲ, ਟੂਲ | `blk-*` ਲਈ ਡਿਸਪੈਚਰ, ਆਰਗੂਮੈਂਟ ਵੈਲੀਡੇਸ਼ਨ ਅਤੇ ਐਗਜ਼ਿਟ ਕੋਡਾਂ ਸਮੇਤ; 26 ਟੈਸਟ। |
-| [`blood`](../../../blood/SKILL.md) | ਸਕਿੱਲ, ਸੰਦਰਭ | Blood 0.0.26 ਭਾਸ਼ਾ, ਪੈਕੇਜ, ਗਲਤੀਆਂ ਅਤੇ ਟਰੈਪਾਂ; `references/` ਅਤੇ `examples/`। |
+| [`blood`](../../../blood/SKILL.md) | ਸਕਿੱਲ, ਸੰਦਰਭ | Blood 0.0.25 ਭਾਸ਼ਾ, ਪੈਕੇਜ, ਗਲਤੀਆਂ ਅਤੇ ਟਰੈਪਾਂ; `references/` ਅਤੇ `examples/`। |
 
 ## ਇੰਸਟਾਲੇਸ਼ਨ
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 ਇਨ੍ਹਾਂ ਮੌਡਿਊਲਾਂ ਦੀਆਂ ਲੋਕਲ ਕਾਪੀਆਂ ਪੈਕੇਜ ਦੇ ਨਾਲ `~/.pi/agent/extensions/` ਜਾਂ `~/.pi/agent/skills/` ਵਿੱਚ ਨਾ ਰੱਖੋ — Pi ਉਨ੍ਹਾਂ ਨੂੰ ਦੋ ਵਾਰ ਲੋਡ ਕਰੇਗਾ।
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## ਵਿਕਾਸ
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 ਨਵੀਆਂ ਯੂਟਿਲਿਟੀਆਂ ਅਤੇ MCP ਸਰਵਰਾਂ ਲਈ: **Blood ਭਾਸ਼ਾ**, ਅੰਦਰੂਨੀ ਲੂਪ ਵਿੱਚ `blood test`, ਖ਼ਤਮ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ `blood check` + `blood lint`।
 
 ਲਾਇਸੰਸ — **GPL-3.0-only**। ਉਧਾਰ ਲਏ ਹਿੱਸੇ ਅਤੇ ਸ਼੍ਰੇਯ — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) ਵਿੱਚ।
+
+[Architecture](../../../docs/ARCHITECTURE.md)

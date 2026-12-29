@@ -27,15 +27,15 @@ Viac podrobností: [`TZ.md`](TZ.md) (ciele a požiadavky), [`AGENTS.md`](AGENTS.
 | [`ponytail`](../../../ponytail/SKILL.md) | zručnosť | Minimálny kompletný diff bez zbytočných abstrakcií. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | zručnosť, manuál | Ako písať zručnosti Pi: ≥90 % skriptov pre nástroje, 0 % pre recepty. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | zručnosť, nástroj | Dispečer pre `blk-*` s validáciou argumentov a exit kódmi; 26 testov. |
-| [`blood`](../../../blood/SKILL.md) | zručnosť, referencia | Jazyk Blood 0.0.26, balíky, chyby a pasce; `references/` a `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | zručnosť, referencia | Jazyk Blood 0.0.25, balíky, chyby a pasce; `references/` a `examples/`. |
 
 ## Inštalácia
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Nezachovávajte lokálne kópie týchto modulov v `~/.pi/agent/extensions/` ani `~/.pi/agent/skills/` popri balíku — Pi ich načíta dvakrát.
@@ -43,12 +43,21 @@ Nezachovávajte lokálne kópie týchto modulov v `~/.pi/agent/extensions/` ani 
 ## Vývoj
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Pre nové utility a MCP servery: **jazyk Blood**, `blood test` v internej slučke, `blood check` + `blood lint` pred dokončením.
 
 Licencia — **GPL-3.0-only**. Prenájmy a atribúcie — v [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

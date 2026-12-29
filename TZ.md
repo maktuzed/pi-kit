@@ -89,7 +89,7 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, sorted paths, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root / IO error.
   - `blood-0.0.25 test` (5 tests), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
-- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries through a transparent `exec` wrapper (`scripts/blk-toolkit.sh`, no duplicate validation) + `scripts/test_blk_toolkit.sh` contract tests for streams, `~`, read-only guards and exit codes; `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries through a transparent `exec` wrapper (`blk-toolkit/scripts/blk-toolkit.sh`, no duplicate validation) + `blk-toolkit/scripts/test_blk_toolkit.sh` contract tests for streams, `~`, read-only guards and exit codes; `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
 
 ## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
 

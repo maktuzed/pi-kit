@@ -26,6 +26,12 @@ Bygg en minimal Pi-harness: **ett verktyg (`bash`) + våra egna små CLI-/MCP-ve
 
 ```bash
 npm test
-python3 scripts/check-i18n.py
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run check:i18n
 ```
+
+[Architecture](../../../docs/ARCHITECTURE.md)

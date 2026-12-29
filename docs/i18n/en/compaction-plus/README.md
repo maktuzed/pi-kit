@@ -47,3 +47,5 @@ Paths are canonicalized via `realpath` from `cwd` (relative paths, `~`, symlinks
 Edit history is derived from the session log on every turn (stateless). One in-memory Map `capturedInputs` (FIFO, max 2048) holds effective `input` for `read`/`edit`/`write`/`skill`/`bash` — for when Pi omits large nested arguments or a `tool_call` hook mutates `input`. After `/reload` it is empty and refills as tools are called.
 
 Never returns `cancel: true`, never calls `ctx.abort()`, never writes dead-end markers; internal errors are caught and never block a turn.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

@@ -27,15 +27,15 @@ Meer besonderhede: [`TZ.md`](TZ.md) (doelwitte en vereistes), [`AGENTS.md`](AGEN
 | [`ponytail`](../../../ponytail/SKILL.md) | vaardigheid | Minimale volledige diff sonder onnodige abstraksies. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | vaardigheid, handleiding | Hoe om Pi-vaardighede te skryf: ≥90% skripte vir hulpmiddels, 0% vir resepte. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | vaardigheid, hulpmiddel | Versender vir `blk-*` met argumentvalidering en afritkodes; 26 toetse. |
-| [`blood`](../../../blood/SKILL.md) | vaardigheid, verwysing | Blood 0.0.26-taal, pakkette, foute en struike; `references/` en `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | vaardigheid, verwysing | Blood 0.0.25-taal, pakkette, foute en struike; `references/` en `examples/`. |
 
 ## Installasie
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Moenie plaaslike kopieë van hierdie modules in `~/.pi/agent/extensions/` of `~/.pi/agent/skills/` langs die pakket hou nie — Pi sal dit twee keer laai.
@@ -43,12 +43,21 @@ Moenie plaaslike kopieë van hierdie modules in `~/.pi/agent/extensions/` of `~/
 ## Ontwikkeling
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Vir nuwe nutsgoed en MCP-bewaarders: **Blood-taal**, `blood test` in die binne-lus, `blood check` + `blood lint` voor voltooiing.
 
 Lisensie — **GPL-3.0-only**. Lenings en erkenning — in [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

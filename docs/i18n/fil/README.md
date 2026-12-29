@@ -27,15 +27,15 @@ Higit pang detalye: [`TZ.md`](TZ.md) (mga layunin at kinakailangan), [`AGENTS.md
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal na kumpletong diff nang walang mga hindi kinakailangang abstraction. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Paano magsulat ng mga skill ng Pi: ≥90% na mga script para sa mga tool, 0% para sa mga recipe. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher para sa `blk-*` na may argument validation at exit codes; 26 na test. |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Wika ng Blood 0.0.26, mga package, mga error at trap; `references/` at `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Wika ng Blood 0.0.25, mga package, mga error at trap; `references/` at `examples/`. |
 
 ## Pag-install
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Huwag mag-iwan ng mga lokal na kopya ng mga module na ito sa `~/.pi/agent/extensions/` o `~/.pi/agent/skills/` kasabay ng package — dalawang beses na iki-load ng Pi ang mga ito.
@@ -43,12 +43,21 @@ Huwag mag-iwan ng mga lokal na kopya ng mga module na ito sa `~/.pi/agent/extens
 ## Pag-unlad
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Para sa mga bagong utility at MCP server: **wikang Blood**, `blood test` sa inner loop, `blood check` + `blood lint` bago matapos.
 
 Lisensya — **GPL-3.0-only**. Mga hiniram at attribution — nasa [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

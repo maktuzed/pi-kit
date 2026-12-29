@@ -27,15 +27,15 @@ Weitere Details: [`TZ.md`](TZ.md) (Ziele und Anforderungen), [`AGENTS.md`](AGENT
 | [`ponytail`](../../../ponytail/SKILL.md) | Skill | Minimaler vollständiger Diff ohne unnötige Abstraktionen. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | Skill, Anleitung | Wie man Pi-Skills schreibt: ≥90 % Skripte für Tools, 0 % für Rezepte. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | Skill, Tool | Dispatcher für `blk-*` mit Argumentprüfung und Exit-Codes; 26 Tests. |
-| [`blood`](../../../blood/SKILL.md) | Skill, Referenz | Blood-0.0.26-Sprache, Pakete, Fehler und Fallstricke; `references/` und `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | Skill, Referenz | Blood-0.0.25-Sprache, Pakete, Fehler und Fallstricke; `references/` und `examples/`. |
 
 ## Installation
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Keine lokalen Kopien dieser Module in `~/.pi/agent/extensions/` oder `~/.pi/agent/skills/` neben dem Paket aufbewahren — Pi lädt sie sonst doppelt.
@@ -43,12 +43,21 @@ Keine lokalen Kopien dieser Module in `~/.pi/agent/extensions/` oder `~/.pi/agen
 ## Entwicklung
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Für neue Werkzeuge und MCP-Server: **Blood-Sprache**, `blood test` in der inneren Schleife, `blood check` + `blood lint` vor dem Abschluss.
 
 Lizenz — **GPL-3.0-only**. Übernahmen und Quellenangaben — siehe [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

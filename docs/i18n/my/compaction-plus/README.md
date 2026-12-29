@@ -46,3 +46,5 @@ Paths များကို `cwd` မှ `realpath` ဖြင့် canonicalize
 Edit history ကို session log မှ turn တိုင်းတွင် (stateless) ဆင်းသက်တွက်ချက်ရယူသည်။ In-memory Map တစ်ခုဖြစ်သည့် `capturedInputs` (FIFO, အများဆုံး 2048) သည် `read`/`edit`/`write`/`skill`/`bash` အတွက် ထိရောက်သော `input` ကို သိမ်းဆည်းထားသည် — Pi က nested arguments အကြီးများကို ချန်လှပ်ထားသောအခါ သို့မဟုတ် `tool_call` hook တစ်ခုက `input` ကို mutate ပြုလုပ်ပြောင်းလဲသောအခါ အသုံးပြုရန်ဖြစ်သည်။ `/reload` ပြီးနောက် ၎င်းသည် အလွတ်ဖြစ်သွားပြီး tools များကို ခေါ်ယူသည့်အခါ ပြန်လည်ဖြည့်တင်းလာသည်။
 
 `cancel: true` ကို ဘယ်တော့မှ မပြန်ပေးပါ၊ `ctx.abort()` ကို ဘယ်တော့မှ မခေါ်ပါ၊ dead-end marker များကို ဘယ်တော့မှ မရေးသားပါ။ အတွင်းပိုင်း error များကို ဖမ်းဆီးကိုင်တွယ်ထားသဖြင့် turn တစ်ခုကို ဘယ်တော့မှ ပိတ်ဆို့မသွားစေပါ။
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

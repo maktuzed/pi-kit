@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import handoffExtension from "../handoff/index.ts";
 import { VALID_HANDOFF, harness, model } from "./helpers.mjs";
 
@@ -50,7 +51,7 @@ function baseCtx(overrides = {}) {
 }
 
 // Success: waits for idle, asks compact() for the compaction-plus handoff format, creates one seeded session, never auto-sends.
-{
+test("Success: waits for idle, asks compact() for the compaction-plus handoff format, creates on", async () => {
 	let seenPrompt = "";
 	let seenReasoning;
 	const h = harness(handoffExtension);
@@ -83,10 +84,10 @@ function baseCtx(overrides = {}) {
 	assert.equal(ctx.state.sentUser, 0, "does not auto-send a user prompt");
 	assert.ok(ctx.state.notices.some((n) => n.level === "info" && /новая сессия/i.test(n.m)));
 	assert.equal(ctx.state.aborts, 0);
-}
+});
 
 // ProviderHeaders null suppressions flow through StreamFn options without casting.
-{
+test("ProviderHeaders null suppressions flow through StreamFn options without casting.", async () => {
 	let seenHeaders;
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
@@ -101,19 +102,19 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler("", ctx);
 	assert.deepEqual(seenHeaders, { "x-test": "1", "x-suppress": null });
 	assert.equal(ctx.state.newSessions.length, 1);
-}
+});
 
 // Bad path: no model -> warning, no new session.
-{
+test("Bad path: no model -> warning, no new session.", async () => {
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({ model: undefined });
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /модел/i.test(n.m)));
-}
+});
 
 // Bad path: nothing to summarize -> warning, no new session.
-{
+test("Bad path: nothing to summarize -> warning, no new session.", async () => {
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
 		sessionManager: {
@@ -125,10 +126,10 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /нечего/i.test(n.m)));
-}
+});
 
 // Bad path: auth failure -> warning, no model call, no new session.
-{
+test("Bad path: auth failure -> warning, no model call, no new session.", async () => {
 	let calls = 0;
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
@@ -141,10 +142,10 @@ function baseCtx(overrides = {}) {
 	assert.equal(calls, 0);
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning"));
-}
+});
 
 // Bad path: length cap retried once, then succeeds.
-{
+test("Bad path: length cap retried once, then succeeds.", async () => {
 	let calls = 0;
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
@@ -160,10 +161,10 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(calls, 2);
 	assert.equal(ctx.state.newSessions.length, 1);
-}
+});
 
 // Bad path: persistent summarizer failure -> warning, no new session, no abort.
-{
+test("Bad path: persistent summarizer failure -> warning, no new session, no abort.", async () => {
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
 		modelRegistry: {
@@ -175,18 +176,18 @@ function baseCtx(overrides = {}) {
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.equal(ctx.state.aborts, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning"));
-}
+});
 
 // Bad path: newSession cancelled -> warning, no crash.
-{
+test("Bad path: newSession cancelled -> warning, no crash.", async () => {
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({ async newSession() { return { cancelled: true }; } });
 	await h.commands.handoff.handler("", ctx);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /отмен/i.test(n.m)));
-}
+});
 
 // Bad path: malformed historical toolCall.arguments undefined must not crash.
-{
+test("Bad path: malformed historical toolCall.arguments undefined must not crash.", async () => {
 	const h = harness(handoffExtension);
 	const badProjection = {
 		entries: [{ sourceEntry: { id: "b1", type: "message" }, messages: [
@@ -203,10 +204,10 @@ function baseCtx(overrides = {}) {
 	});
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(ctx.state.newSessions.length, 1);
-}
+});
 
 // Bad path: context signal already aborted -> warning, no summary/new session.
-{
+test("Bad path: context signal already aborted -> warning, no summary/new session.", async () => {
 	const ac = new AbortController();
 	ac.abort();
 	const h = harness(handoffExtension);
@@ -214,10 +215,10 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /отмен/i.test(n.m)));
-}
+});
 
 // Bad path: signal aborts during summarization -> warning, no new session.
-{
+test("Bad path: signal aborts during summarization -> warning, no new session.", async () => {
 	const ac = new AbortController();
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
@@ -233,10 +234,10 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler("", ctx);
 	assert.equal(ctx.state.newSessions.length, 0);
 	assert.ok(ctx.state.notices.some((n) => n.level === "warning" && /отмен/i.test(n.m)));
-}
+});
 
 // Non-string args (runtime callers) and session manager without getSessionFile.
-{
+test("Non-string args (runtime callers) and session manager without getSessionFile.", async () => {
 	const h = harness(handoffExtension);
 	const ctx = baseCtx({
 		sessionManager: {
@@ -247,10 +248,10 @@ function baseCtx(overrides = {}) {
 	await h.commands.handoff.handler(undefined, ctx);
 	assert.equal(ctx.state.newSessions.length, 1);
 	assert.equal("parentSession" in ctx.state.newSessions[0].options, false);
-}
+});
 
 // Timeout path: timeout abort is reported as таймаут, not generic error.
-{
+test("Timeout path: timeout abort is reported as таймаут, not generic error.", async () => {
 	const prev = process.env.PI_HANDOFF_TIMEOUT_MS;
 	process.env.PI_HANDOFF_TIMEOUT_MS = "1";
 	try {
@@ -271,4 +272,18 @@ function baseCtx(overrides = {}) {
 		if (prev === undefined) delete process.env.PI_HANDOFF_TIMEOUT_MS;
 		else process.env.PI_HANDOFF_TIMEOUT_MS = prev;
 	}
-}
+});
+
+
+// Session manager without getSessionId still logs/traces and completes handoff.
+test("Session manager without getSessionId still logs/traces and completes handoff.", async () => {
+	const h = harness(handoffExtension);
+	const ctx = baseCtx({
+		sessionManager: {
+			getSessionFile: () => parentSession,
+			buildSessionProjection: () => projection,
+		},
+	});
+	await h.commands.handoff.handler("", ctx);
+	assert.equal(ctx.state.newSessions.length, 1);
+});

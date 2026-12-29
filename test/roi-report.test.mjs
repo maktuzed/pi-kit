@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { after, test } from "node:test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,9 +10,11 @@ const dir = mkdtempSync(join(tmpdir(), "roi-report-test-"));
 const report = ["--experimental-strip-types", here("roi/report.ts")];
 const run = (target = dir) => execFileSync(process.execPath, [...report, target], { encoding: "utf8" });
 
-try {
+test("empty report directory prints no roi sessions", () => {
 	assert.equal(run().trim(), "no roi sessions");
+});
 
+test("roi report ignores non-jsonl files and prints closed/blk-only sessions", () => {
 	// Non-jsonl files and empty logs are ignored; a closed session without tools covers the empty footer.
 	writeFileSync(join(dir, "notes.txt"), "not a log\n");
 	writeFileSync(join(dir, "empty.jsonl"), "");
@@ -51,7 +54,9 @@ try {
 		join(dir, "blkonly.jsonl"),
 		JSON.stringify({ ts: 1, event: "session_shutdown", session: "blkonly", blkCounts: { grep: 2 } }) + "\n",
 	);
+});
 
+test("roi report renders open sessions, totals, and solo tool/blk footers", () => {
 	const closed = [
 		{ ts: 1, event: "session_start", promptTokens: 100 },
 		{ ts: 2, event: "message_end", llmCalls: 1, input: 100, output: 20, cacheRead: 300 },
@@ -98,6 +103,16 @@ try {
 	const solo = run(soloDir);
 	assert.match(solo, /^toolonly\s+tools: read:1$/m);
 	assert.match(solo, /^TOTAL\s+tools: read:1$/m);
-} finally {
+	const blkSoloDir = join(dir, "blk-solo");
+	mkdirSync(blkSoloDir);
+	writeFileSync(
+		join(blkSoloDir, "blkonly.jsonl"),
+		JSON.stringify({ ts: 1, event: "session_shutdown", session: "blkonly", blkCounts: { grep: 1 } }) + "\n",
+	);
+	const blkSolo = run(blkSoloDir);
+	assert.match(blkSolo, /^blkonly\s+tools: - \| blk: grep:1$/m);
+	assert.match(blkSolo, /^TOTAL\s+tools: - \| blk: grep:1$/m);
+});
+after(() => {
 	rmSync(dir, { recursive: true, force: true });
-}
+});

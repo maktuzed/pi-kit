@@ -46,3 +46,5 @@
 Ìtàn àtúnṣe ń jẹ́ yọ̀ láti inú àkọsílẹ̀ ìgbà iṣẹ́ lórí gbogbo ìyí (lái sí ipò ìpamọ́). Map kan ní inú ìrántí `capturedInputs` (FIFO, max 2048) ń pa `input` tí ó wà ní ipa mọ́ fún `read`/`edit`/`write`/`skill`/`bash` — fún ìgbà tí Pi bá fi àwọn àrgúmẹ́ntì ńlá tí wọ́n wà ní inú àwọn mìíràn sílẹ̀ tàbí kí ìdẹ̀mọ́ `tool_call` bá yí `input` padà. Lẹ́yìn `/reload` ó ṣófo ó sì ń kún padà bí a ṣe ń pe àwọn irinṣẹ́.
 
 Kò ní dá `cancel: true` padà, kò ní pe `ctx.abort()`, kò ní kọ àwọn àmì ọ̀nà tí kò ní àbájáde; a ń mú àwọn àṣìṣe inú mú, wọ́n kò sì ní dí ìyí kan.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

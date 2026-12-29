@@ -46,3 +46,5 @@ Kết quả `read` cũ được thay bằng một thông báo ngắn kèm lý do
 Lịch sử chỉnh sửa được suy ra từ nhật ký phiên trên mỗi lượt (không trạng thái). Một Map trong bộ nhớ `capturedInputs` (FIFO, tối đa 2048) lưu `input` hiệu lực cho `read`/`edit`/`write`/`skill`/`bash` — dùng khi Pi bỏ qua các đối số lồng nhau lớn hoặc khi một hook `tool_call` biến đổi `input`. Sau `/reload`, nó rỗng và được nạp lại khi các công cụ được gọi.
 
 Không bao giờ trả về `cancel: true`, không bao giờ gọi `ctx.abort()`, không bao giờ ghi các marker ngõ cụt; các lỗi nội bộ được bắt và không bao giờ chặn một lượt.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

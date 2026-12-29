@@ -27,15 +27,15 @@ Mai multe detalii: [`TZ.md`](TZ.md) (obiective și cerințe), [`AGENTS.md`](AGEN
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff complet minimal fără abstracții inutile. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Cum să scrii skill-uri Pi: ≥90% scripturi pentru instrumente, 0% pentru rețete. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, instrument | Dispatcher pentru `blk-*` cu validarea argumentelor și coduri de ieșire; 26 de teste. |
-| [`blood`](../../../blood/SKILL.md) | skill, referință | Limbajul Blood 0.0.26, pachete, erori și capcane; `references/` și `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referință | Limbajul Blood 0.0.25, pachete, erori și capcane; `references/` și `examples/`. |
 
 ## Instalare
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Nu păstra copii locale ale acestor module în `~/.pi/agent/extensions/` sau `~/.pi/agent/skills/` alături de pachet — Pi le va încărca de două ori.
@@ -43,12 +43,21 @@ Nu păstra copii locale ale acestor module în `~/.pi/agent/extensions/` sau `~/
 ## Dezvoltare
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Pentru utilitare noi și servere MCP: **limbajul Blood**, `blood test` în bucla internă, `blood check` + `blood lint` înainte de finalizare.
 
 Licență — **GPL-3.0-only**. Împrumuturi și atribuiri — în [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

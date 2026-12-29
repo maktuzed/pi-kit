@@ -46,3 +46,5 @@ Las rutas se canonicalizan mediante `realpath` desde `cwd` (rutas relativas, `~`
 El historial de ediciones se deriva del registro de sesión en cada turno (sin estado). Un Map en memoria `capturedInputs` (FIFO, máximo 2048) contiene el `input` efectivo para `read`/`edit`/`write`/`skill`/`bash` — para cuando Pi omite argumentos anidados grandes o un hook `tool_call` modifica `input`. Después de `/reload` está vacío y se rellena a medida que se llaman a las herramientas.
 
 Nunca devuelve `cancel: true`, nunca llama a `ctx.abort()`, nunca escribe marcadores de callejón sin salida; los errores internos se capturan y nunca bloquean un turno.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

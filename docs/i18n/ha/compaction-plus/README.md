@@ -46,3 +46,5 @@ Ana daidaita hanyoyi ta hanyar `realpath` daga `cwd` (hanyoyi na dangi, `~`, sym
 Tarihin gyare-gyare ana samo shi daga rubutun zaman a kowane juyi (maras jiha). Map ɗaya a cikin ƙwaƙwalwa `capturedInputs` (FIFO, max 2048) tana riƙe ainihin `input` na `read`/`edit`/`write`/`skill`/`bash` — domin lokacin da Pi ta tsallake manyan hujjoji masu zurfi ko kuma ƙugiyar `tool_call` ta canza `input`. Bayan `/reload` tana fanko kuma tana sake cikawa yayin da ake kiran kayan aiki.
 
 Ba a taɓa dawo da `cancel: true` ba, ba a taɓa kiran `ctx.abort()` ba, ba a taɓa rubuta alamun makoma maras fita ba; ana kama kurakuran ciki kuma ba su taɓa toshe juyi ba.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

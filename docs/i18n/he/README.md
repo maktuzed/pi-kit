@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | מיומנות | דיף מינימלי ושלם ללא הפשטות מיותרות. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | מיומנות, מדריך | כיצד לכתוב מיומנויות Pi: ≥90% סקריפטים לכלים, 0% למתכונים. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | מיומנות, כלי | מנתב עבור `blk-*` עם אימות ארגומנטים וקודי יציאה; 26 בדיקות. |
-| [`blood`](../../../blood/SKILL.md) | מיומנות, עיון | שפת Blood 0.0.26, חבילות, שגיאות ומלכודות; `references/` ו-`examples/`. |
+| [`blood`](../../../blood/SKILL.md) | מיומנות, עיון | שפת Blood 0.0.25, חבילות, שגיאות ומלכודות; `references/` ו-`examples/`. |
 
 ## התקנה
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 אל תשמור עותקים מקומיים של המודולים האלה ב-`~/.pi/agent/extensions/` או ב-`~/.pi/agent/skills/` לצד החבילה — Pi יטען אותם פעמיים.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## פיתוח
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 עבור כלי עזר ושרתי MCP חדשים: **שפת Blood**, `blood test` בלולאה הפנימית, `blood check` + `blood lint` לפני הסיום.
 
 רישיון — **GPL-3.0-only**. שאילת חומרים וייחוס — ב-[`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

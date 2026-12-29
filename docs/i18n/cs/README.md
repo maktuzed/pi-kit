@@ -27,15 +27,15 @@ Další podrobnosti: [`TZ.md`](TZ.md) (cíle a požadavky), [`AGENTS.md`](AGENTS
 | [`ponytail`](../../../ponytail/SKILL.md) | dovednost | Minimální kompletní diff bez zbytečných abstrakcí. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | dovednost, manuál | Jak psát dovednosti Pi: ≥90% skriptů pro nástroje, 0% pro recepty. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | dovednost, nástroj | Dispečer pro `blk-*` s validací argumentů a návratovými kódy; 26 testů. |
-| [`blood`](../../../blood/SKILL.md) | dovednost, reference | Jazyk Blood 0.0.26, balíčky, chyby a pasti; `references/` a `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | dovednost, reference | Jazyk Blood 0.0.25, balíčky, chyby a pasti; `references/` a `examples/`. |
 
 ## Instalace
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Neponechávejte místní kopie těchto modulů v `~/.pi/agent/extensions/` ani v `~/.pi/agent/skills/` vedle balíčku — Pi je načte dvakrát.
@@ -43,12 +43,21 @@ Neponechávejte místní kopie těchto modulů v `~/.pi/agent/extensions/` ani v
 ## Vývoj
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Pro nové utility a servery MCP: **jazyk Blood**, `blood test` ve vnitřní smyčce, `blood check` + `blood lint` před dokončením.
 
 Licence — **GPL-3.0-only**. Převzaté části a uvedení zdrojů — v [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

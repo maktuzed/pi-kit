@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | умение | Минимален пълен diff без ненужни абстракции. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | умение, ръководство | Как да пишем умения за Pi: ≥90% скриптове за инструменти, 0% за рецепти. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | умение, инструмент | Диспетчер за `blk-*` с валидиране на аргументите и кодове за изход; 26 теста. |
-| [`blood`](../../../blood/SKILL.md) | умение, справочник | Език Blood 0.0.26, пакети, грешки и капани; `references/` и `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | умение, справочник | Език Blood 0.0.25, пакети, грешки и капани; `references/` и `examples/`. |
 
 ## Инсталация
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Не дръжте локални копия на тези модули в `~/.pi/agent/extensions/` или `~/.pi/agent/skills/` заедно с пакета — Pi ще ги зареди два пъти.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## Разработка
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 За нови помощни програми и MCP сървъри: **език Blood**, `blood test` в тесния цикъл, `blood check` + `blood lint` преди завършване.
 
 Лиценз — **GPL-3.0-only**. Заимствания и атрибуция — в [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

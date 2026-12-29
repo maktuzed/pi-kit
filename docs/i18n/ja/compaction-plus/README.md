@@ -46,3 +46,5 @@
 編集履歴は毎ターン、セッションログから導出される（ステートレス）。メモリ内の Map `capturedInputs`（FIFO、最大 2048）が、`read`/`edit`/`write`/`skill`/`bash` の実効 `input` を保持する——Pi が大きなネスト引数を省略した場合や、`tool_call` フックが `input` を改変した場合に備えるためだ。`/reload` 後は空になり、ツールが呼ばれるにつれて埋まっていく。
 
 `cancel: true` を返すことはなく、`ctx.abort()` を呼ぶこともなく、行き止まりのマーカーを書き込むこともない。内部エラーは捕捉され、ターンをブロックすることは決してない。
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

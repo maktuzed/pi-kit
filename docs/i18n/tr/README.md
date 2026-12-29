@@ -27,15 +27,15 @@ Daha fazla ayrıntı: [`TZ.md`](TZ.md) (hedefler ve gereksinimler), [`AGENTS.md`
 | [`ponytail`](../../../ponytail/SKILL.md) | beceri | Gereksiz soyutlamalar olmadan minimal eksiksiz diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | beceri, kılavuz | Pi becerileri nasıl yazılır: araçlar için ≥90% betik, tarifler için %0. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | beceri, araç | `blk-*` için bağımsız değişken doğrulaması ve çıkış kodlarıyla yönlendirici; 26 test. |
-| [`blood`](../../../blood/SKILL.md) | beceri, başvuru kaynağı | Blood 0.0.26 dili, paketler, hatalar ve tuzaklar; `references/` ve `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | beceri, başvuru kaynağı | Blood 0.0.25 dili, paketler, hatalar ve tuzaklar; `references/` ve `examples/`. |
 
 ## Kurulum
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Bu modüllerin yerel kopyalarını paketle birlikte `~/.pi/agent/extensions/` veya `~/.pi/agent/skills/` içinde tutmayın — Pi bunları iki kez yükler.
@@ -43,12 +43,21 @@ Bu modüllerin yerel kopyalarını paketle birlikte `~/.pi/agent/extensions/` ve
 ## Geliştirme
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Yeni yardımcı programlar ve MCP sunucuları için: **Blood dili**, iç döngüde `blood test`, bitirmeden önce `blood check` + `blood lint`.
 
 Lisans — **GPL-3.0-only**. Ödünç alınanlar ve atıflar — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) içinde.
+
+[Architecture](../../../docs/ARCHITECTURE.md)

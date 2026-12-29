@@ -46,3 +46,5 @@ Laluan dikanonikalkan melalui `realpath` dari `cwd` (laluan relatif, `~`, pautan
 Sejarah suntingan diterbitkan daripada log sesi pada setiap pusingan (tanpa keadaan). Satu Map dalam memori `capturedInputs` (FIFO, maks 2048) menyimpan `input` berkesan untuk `read`/`edit`/`write`/`skill`/`bash` — untuk apabila Pi mengabaikan argumen bersarang yang besar atau cangkuk `tool_call` mengubah `input`. Selepas `/reload` ia kosong dan diisi semula semasa alat dipanggil.
 
 Tidak pernah mengembalikan `cancel: true`, tidak pernah memanggil `ctx.abort()`, tidak pernah menulis penanda jalan buntu; ralat dalaman ditangkap dan tidak pernah menyekat pusingan.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

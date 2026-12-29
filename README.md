@@ -27,32 +27,37 @@
 | [`ponytail`](ponytail/SKILL.md) | скилл | Минимальный полный diff без лишних абстракций. |
 | [`write-a-skill`](write-a-skill/SKILL.md) | скилл, ручной | Как писать скиллы Pi: ≥90% скриптов для инструментов, 0% для рецептов. |
 | [`blk-toolkit`](blk-toolkit/SKILL.md) | скилл, инструмент | Прозрачный `exec`-диспетчер `blk-*`; контрактные тесты stdout/stderr и exit-кодов. |
-| [`blood`](blood/SKILL.md) | скилл, справочник | Язык Blood 0.0.26, пакеты, ошибки и ловушки; `references/` и `examples/`. |
+| [`blood`](blood/SKILL.md) | скилл, справочник | Язык Blood 0.0.25, пакеты, ошибки и ловушки; `references/` и `examples/`. |
 
 ## Установка
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
-# в Pi: /reload
-pi update --extensions        # обновление
-pi config                     # включить только нужные ресурсы
+# in Pi: /reload
+pi update --extensions
+pi config
 ```
 
 Не держите локальные копии этих модулей в `~/.pi/agent/extensions/` или `~/.pi/agent/skills/` одновременно с пакетом — Pi загрузит их дважды.
 
+Для тестового конвейера нужен Blood 0.0.25: `bash scripts/install-blood-ci.sh` ставит закреплённый релиз и проверяет SHA256. `npm test` прогоняет style, granular `node --test` тесты, AST boundary-checker и единый полиглот-конвейер (`test:polyglot`: Blood-тесты `blk-*`, контрактные тесты `blk-toolkit`, RDD Python); `bin/blk-*` собираются из `*.blood` скриптом `npm run build:blk` (пакет собирает их через `prepack`). Кросс-платформенный `npm run test:coverage` требует 100% line/branch/function по каждому файлу, `npm run check:i18n` проверяет ссылки, структуру, код-блоки и семантические маркеры 50 переводов.
+
 ## Разработка
 
 ```bash
-npm test                      # check-style + node --test test/*.test.mjs + AST/граф boundary-checker
-npm run test:coverage         # кросс-платформенный Node runner: line 100 / functions 100 / branches 98
-npm run check:style           # tabs, LF, финальный newline, trailing whitespace
-npm run check:types           # строгая проверка типов TypeScript
-npm run check:boundaries      # AST-границы, циклы импортов, допуск shared + self-test
-npm run roi                   # сводка телеметрии по сессиям
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # ссылки и структурная синхронность переводов
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
-Архитектура и границы импортов: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Для новых утилит и MCP-серверов: **язык Blood**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.
+Архитектура и границы импортов: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Для новых утилит и MCP-серверов: **язык Blood 0.0.25**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.
 
 Лицензия — **GPL-3.0-only**. Заимствования и атрибуция — в [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

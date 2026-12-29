@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | မလိုအပ်သော abstraction များမပါဘဲ အနည်းဆုံး ပြီးပြည့်စုံသော diff။ |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, လက်စွဲစာအုပ် | Pi skills များ ဘယ်လိုရေးရမည်နည်း— ကိရိယာများအတွက် script ≥90%, ချက်ပြုတ်နည်းအတွက် 0%။ |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, ကိရိယာ | argument အတည်ပြုချက်နှင့် exit codes များဖြင့် `blk-*` အတွက် dispatcher; စမ်းသပ်မှု 26 ခု။ |
-| [`blood`](../../../blood/SKILL.md) | skill, ကိုးကားချက် | Blood 0.0.26 ဘာသာစကား, packages, အမှားများနှင့် က Trap များ; `references/` နှင့် `examples/`။ |
+| [`blood`](../../../blood/SKILL.md) | skill, ကိုးကားချက် | Blood 0.0.25 ဘာသာစကား, packages, အမှားများနှင့် က Trap များ; `references/` နှင့် `examples/`။ |
 
 ## တပ်ဆင်ခြင်း
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 ဤ module များ၏ local မိတ္တူများကို package နှင့်အတူ `~/.pi/agent/extensions/` သို့မဟုတ် `~/.pi/agent/skills/` ထဲတွင် မထားပါနှင့် — Pi က ၎င်းတို့ကို နှစ်ကြိမ် load လုပ်မိပါလိမ့်မည်။
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## ဖွံ့ဖြိုးတိုးတက်ရေး
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Utility အသစ်များနှင့် MCP server အသစ်များအတွက်- **Blood language**၊ inner loop ထဲတွင် `blood test`၊ မပြီးဆုံးမီ `blood check` + `blood lint`။
 
 လိုင်စင် — **GPL-3.0-only**။ ခိုးယူသုံးစွဲမှုများနှင့် အခွင့်အရေးပေးခြင်း — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) ထဲတွင်ရှိသည်။
+
+[Architecture](../../../docs/ARCHITECTURE.md)

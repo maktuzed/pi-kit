@@ -27,15 +27,15 @@ Imininingwane eyengeziwe: [`TZ.md`](TZ.md) (izinhloso nezimfuneko), [`AGENTS.md`
 | [`ponytail`](../../../ponytail/SKILL.md) | isakhono | I-diff ephelele encane ngaphandle kwezokwenza izinto ezinyewze (izabstralizani ezingadingekile). |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | isakhono, incwadi yokuqondisa | Indlela yokubhala amakhono e-Pi: ≥90% imibhalo yamathuluzi, 0% yezindlela zokwenza. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | isakhono, ithuluzi | Isihlukanisi se-`blk-*` nokuqinisekiswa kwemiphangela kanye namakhowudi ophumayo; ama-26 ukuhlolwa. |
-| [`blood`](../../../blood/SKILL.md) | isakhono, itokhoelwa (isokumpondo) | Ulimi lwe-Blood 0.0.26, amaphakheji, amaphutha namangaliso; `references/` ne-`examples/`. |
+| [`blood`](../../../blood/SKILL.md) | isakhono, itokhoelwa (isokumpondo) | Ulimi lwe-Blood 0.0.25, amaphakheji, amaphutha namangaliso; `references/` ne-`examples/`. |
 
 ## Ukufakwa
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Ungagcini amakopi endawo wale modyuli ku-`~/.pi/agent/extensions/` noma ku-`~/.pi/agent/skills/` ndawonye nephakheji — i-Pi izoyilayisha kabili.
@@ -43,12 +43,21 @@ Ungagcini amakopi endawo wale modyuli ku-`~/.pi/agent/extensions/` noma ku-`~/.p
 ## Intuthuko
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Lezinsiza ezintsha neziseva ze-MCP: **ulimi lwe-Blood**, i-`blood test` ekujikelezeni kokuqala, i-`blood check` + `blood lint` ngaphambi kokuqeda.
 
 Ilayisensi — **GPL-3.0-only**. Iziborshwa nokusabelana — ku-[`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

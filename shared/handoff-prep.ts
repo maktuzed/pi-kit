@@ -1,12 +1,27 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import { DEFAULT_COMPACTION_SETTINGS, type SessionProjection, type compact } from "@earendil-works/pi-coding-agent";
+import type { FileOperations, SessionProjection } from "@earendil-works/pi-coding-agent";
 import { isRecord } from "../lib/types.ts";
 
-type Preparation = Parameters<typeof compact>[0];
+export type HandoffCompactionSettings = {
+	enabled: boolean;
+	reserveTokens: number;
+	keepRecentTokens: number;
+};
+
+/** Pi-free shape of a handoff preparation; public Pi types keep it structurally compatible with compact(). */
+export type HandoffPreparation = {
+	messagesToSummarize: AgentMessage[];
+	turnPrefixMessages: AgentMessage[];
+	isSplitTurn: boolean;
+	tokensBefore: number;
+	firstKeptEntryId: string;
+	previousSummary?: string;
+	fileOps: FileOperations;
+	settings: HandoffCompactionSettings;
+};
 type AgentMessage = SessionProjection["messages"][number];
 type AssistantMessage = Extract<AgentMessage, { role: "assistant" }>;
 type AssistantBlock = AssistantMessage["content"][number];
-type FileOperations = Preparation["fileOps"];
 type TokenCounter = (message: AgentMessage) => number;
 
 function isBadToolCall(block: unknown): boolean {
@@ -30,9 +45,10 @@ export function cleanForHandoff(messages: readonly AgentMessage[]): AgentMessage
 export function buildHandoffPreparation(
 	projection: SessionProjection,
 	countTokens: TokenCounter,
+	settings: HandoffCompactionSettings,
 ): {
 	messages: AgentMessage[];
-	preparation: Preparation;
+	preparation: HandoffPreparation;
 } {
 	const entries = projection.entries;
 	const prevCompactionIndex = entries.findIndex((entry) => {
@@ -75,7 +91,7 @@ export function buildHandoffPreparation(
 	const lastEntry = entries[entries.length - 1];
 	const firstKeptEntryId = typeof lastEntry?.sourceEntry.id === "string" ? lastEntry.sourceEntry.id : "handoff";
 
-	const preparation: Preparation = {
+	const preparation: HandoffPreparation = {
 		messagesToSummarize: cleanForHandoff(messages),
 		turnPrefixMessages: [],
 		isSplitTurn: false,
@@ -83,7 +99,7 @@ export function buildHandoffPreparation(
 		firstKeptEntryId,
 		...(previousSummary !== undefined ? { previousSummary } : {}),
 		fileOps,
-		settings: DEFAULT_COMPACTION_SETTINGS,
+		settings,
 	};
 
 	return { messages, preparation };

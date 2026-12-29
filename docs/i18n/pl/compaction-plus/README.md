@@ -46,3 +46,5 @@ Stary wynik `read` jest zastępowany krótkim komunikatem z konkretnym powodem, 
 Historia edycji jest wyprowadzana z dziennika sesji przy każdej turze (bezstanowo). Jedna mapa w pamięci `capturedInputs` (FIFO, maks. 2048) przechowuje efektywne `input` dla `read`/`edit`/`write`/`skill`/`bash` — na wypadek gdy Pi pomija duże zagnieżdżone argumenty lub gdy hook `tool_call` modyfikuje `input`. Po `/reload` jest pusta i zapełnia się na nowo w miarę wywoływania narzędzi.
 
 Nigdy nie zwraca `cancel: true`, nigdy nie wywołuje `ctx.abort()`, nigdy nie zapisuje znaczników ślepych uliczek; błędy wewnętrzne są przechwytywane i nigdy nie blokują tury.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

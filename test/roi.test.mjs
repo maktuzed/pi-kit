@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { after, test } from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,20 +7,25 @@ import roi from "../roi/index.ts";
 import { cacheHitRate, emptyStats, statusLine, summarizeRoiLog } from "../roi/stats.ts";
 import { harness } from "./helpers.mjs";
 
-assert.equal(cacheHitRate(emptyStats("s")), 0);
-const s = emptyStats("s");
-s.input = 40; s.cacheRead = 60;
-assert.equal(cacheHitRate(s), 60);
-assert.match(statusLine(s), /0t · 0k tok · 60% cache/);
-const legacyBlk = summarizeRoiLog(
-	[1, 2].map((ts) => JSON.stringify({ ts, event: "tool_execution_end", blkTool: "read" })).join("\n") + "\n",
-);
-assert.equal(legacyBlk.blkCounts.read, 2);
+
+
+test("stats helpers compute cache hit rate, status line, and legacy blk counts", () => {
+	assert.equal(cacheHitRate(emptyStats("s")), 0);
+	const s = emptyStats("s");
+	s.input = 40; s.cacheRead = 60;
+	assert.equal(cacheHitRate(s), 60);
+	assert.match(statusLine(s), /0t · 0k tok · 60% cache/);
+	const legacyBlk = summarizeRoiLog(
+		[1, 2].map((ts) => JSON.stringify({ ts, event: "tool_execution_end", blkTool: "read" })).join("\n") + "\n",
+	);
+	assert.equal(legacyBlk.blkCounts.read, 2);
+});
 
 const agentDir = mkdtempSync(join(tmpdir(), "roi-test-"));
 const prevEnv = process.env.PI_CODING_AGENT_DIR;
 process.env.PI_CODING_AGENT_DIR = agentDir;
-try {
+
+test("roi lifecycle records messages, tools, wasted reads, edits, compaction, and summaries", async () => {
 	const statuses = [];
 	let sysPrompt = "x".repeat(400);
 	let branch = [];
@@ -78,7 +84,9 @@ try {
 	assert.equal(closedSummary.cacheHitRate, 75);
 	assert.equal(closedSummary.toolCounts.read, 2);
 	assert.equal(closedSummary.toolCounts.bash, 1);
+});
 
+test("summarizeRoiLog keeps reopened sessions open and uses latest segment prompt tokens", async () => {
 	// Pi can restart and reopen the same session file: a stale mid-file shutdown must not close or override it.
 	const reopened = readFileSync(join(agentDir, "roi", "sess-1.jsonl"), "utf8") + [
 		{ ts: 1, event: "session_start", promptTokens: 973 },
@@ -87,7 +95,9 @@ try {
 	const reopenedSummary = summarizeRoiLog(reopened);
 	assert.equal(reopenedSummary.open, true, "session reopened after shutdown is open");
 	assert.equal(reopenedSummary.promptTokens, 333, "latest segment prompt wins after restart");
+});
 
+test("roi tracks blk-* commands in bash and prompt tokens for a second session", async () => {
 	const ctx2 = {
 		cwd: "/tmp",
 		sessionManager: { getSessionId: () => "sess-2" },
@@ -109,7 +119,9 @@ try {
 	assert.equal(open2.blkCounts.grep, 1);
 	assert.equal(open2.wastedReads, 1);
 	assert.equal(open2.promptTokens, 20);
+});
 
+test("roi deduplicates range-aware blk-read calls with canonical paths", async () => {
 	const ctx3 = {
 		cwd: join(agentDir, "work"),
 		sessionManager: { getSessionId: () => "sess-3", getBranch: () => [] },
@@ -141,8 +153,29 @@ try {
 	assert.equal(closed3.wastedReads, 2, "range-aware blk-read dedup with canonical paths");
 	assert.equal(closed3.blkCounts.read, 5);
 	assert.equal(closed3.blkCounts.edit, 1);
-} finally {
+});
+
+test("summarizeRoiLog skips non-record JSONL lines and falls back to unknown session", async () => {
+	// Non-record JSONL lines are skipped; missing sessions fall back through to "unknown".
+	const oddLog = summarizeRoiLog(
+		[
+			"null",
+			"[]",
+			JSON.stringify({ ts: 1, event: "tool_execution_end", toolName: "read", blkTool: "grep", blkTools: "read,,edit" }),
+			JSON.stringify({ ts: 2, event: "session_shutdown", toolCounts: "not-a-record", blkCounts: null }),
+		].join("\n"),
+	);
+	assert.equal(oddLog.session, "unknown");
+	assert.equal(oddLog.toolCounts.read, 1);
+	assert.equal(oddLog.blkCounts.grep, 1);
+	assert.equal(oddLog.blkCounts.read, 1);
+	assert.equal(oddLog.blkCounts.edit, 1);
+	assert.equal(oddLog.open, false);
+	assert.equal(oddLog.promptTokens, null);
+});
+
+after(() => {
 	if (prevEnv === undefined) delete process.env.PI_CODING_AGENT_DIR;
 	else process.env.PI_CODING_AGENT_DIR = prevEnv;
 	rmSync(agentDir, { recursive: true, force: true });
-}
+});

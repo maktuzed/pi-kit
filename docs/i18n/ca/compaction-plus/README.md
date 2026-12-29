@@ -46,3 +46,5 @@ Els camins es canonicalitzen mitjançant `realpath` des de `cwd` (camins relatiu
 L'historial d'edicions es deriva del registre de sessió a cada torn (sense estat). Un Map en memòria `capturedInputs` (FIFO, màx. 2048) conté l'`input` efectiu per a `read`/`edit`/`write`/`skill`/`bash` — per quan Pi omet arguments niats grans o un hook `tool_call` muta l'`input`. Després de `/reload` està buit i es torna a omplir a mesura que es criden les eines.
 
 Mai retorna `cancel: true`, mai crida `ctx.abort()`, mai escriu marcadors de carreró sense sortida; els errors interns es capturen i mai bloquegen un torn.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

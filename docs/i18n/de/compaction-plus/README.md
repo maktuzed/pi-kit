@@ -46,3 +46,5 @@ Pfade werden mittels `realpath` ausgehend von `cwd` kanonisiert (relative Pfade,
 Die Bearbeitungshistorie wird bei jedem Turn aus dem Sitzungsprotokoll abgeleitet (zustandslos). Eine In-Memory-Map `capturedInputs` (FIFO, max. 2048) enthält das effektive `input` für `read`/`edit`/`write`/`skill`/`bash` — für Fälle, in denen Pi große verschachtelte Argumente auslässt oder ein `tool_call`-Hook `input` verändert. Nach `/reload` ist sie leer und füllt sich, während Werkzeuge aufgerufen werden.
 
 Gibt niemals `cancel: true` zurück, ruft niemals `ctx.abort()` auf, schreibt niemals Dead-End-Marker; interne Fehler werden abgefangen und blockieren niemals einen Turn.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

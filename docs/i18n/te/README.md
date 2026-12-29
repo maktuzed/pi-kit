@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | స్కిల్ | అనవసరమైన అమూర్తీకరణలు లేకుండా కనిష్ఠ పూర్తి diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | స్కిల్, మాన్యువల్ | Pi స్కిల్స్ ఎలా రాయాలి: సాధనాల కోసం ≥90% స్క్రిప్ట్లు, రెసిపీల కోసం 0%. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | స్కిల్, సాధనం | ఆర్గ్యుమెంట్ ధృవీకరణ మరియు ఎగ్జిట్ కోడ్లతో `blk-*` కోసం డిస్పాచర్; 26 పరీక్షలు. |
-| [`blood`](../../../blood/SKILL.md) | స్కిల్, సూచన | Blood 0.0.26 భాష, ప్యాకేజీలు, లోపాలు మరియు ట్రాప్లు; `references/` మరియు `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | స్కిల్, సూచన | Blood 0.0.25 భాష, ప్యాకేజీలు, లోపాలు మరియు ట్రాప్లు; `references/` మరియు `examples/`. |
 
 ## ఇన్స్టాలేషన్
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 ఈ మాడ్యూల్స్ యొక్క స్థానిక కాపీలను ప్యాకేజీతో పాటు `~/.pi/agent/extensions/` లేదా `~/.pi/agent/skills/`లో ఉంచకూడదు — Pi వాటిని రెండుసార్లు లోడ్ చేస్తుంది.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## అభివృద్ధి
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 కొత్త యుటిలిటీలు మరియు MCP సర్వర్ల కోసం: **Blood భాష**, ఇన్నర్ లూప్లో `blood test`, పూర్తి చేసే ముందు `blood check` + `blood lint`.
 
 లైసెన్స్ — **GPL-3.0-only**. తీసుకున్న భాగాలు మరియు ఆపాదింపు వివరాలు — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) లో.
+
+[Architecture](../../../docs/ARCHITECTURE.md)

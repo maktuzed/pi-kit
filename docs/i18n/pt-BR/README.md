@@ -27,15 +27,15 @@ Mais detalhes: [`TZ.md`](TZ.md) (objetivos e requisitos), [`AGENTS.md`](AGENTS.m
 | [`ponytail`](../../../ponytail/SKILL.md) | habilidade | Diff mínimo e completo sem abstrações desnecessárias. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | habilidade, manual | Como escrever habilidades do Pi: ≥90% scripts para ferramentas, 0% para receitas. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | habilidade, ferramenta | Despachante para `blk-*` com validação de argumentos e códigos de saída; 26 testes. |
-| [`blood`](../../../blood/SKILL.md) | habilidade, referência | Linguagem Blood 0.0.26, pacotes, erros e armadilhas; `references/` e `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | habilidade, referência | Linguagem Blood 0.0.25, pacotes, erros e armadilhas; `references/` e `examples/`. |
 
 ## Instalação
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Não mantenha cópias locais desses módulos em `~/.pi/agent/extensions/` ou `~/.pi/agent/skills/` junto com o pacote — o Pi os carregará duas vezes.
@@ -43,12 +43,21 @@ Não mantenha cópias locais desses módulos em `~/.pi/agent/extensions/` ou `~/
 ## Desenvolvimento
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Para novos utilitários e servidores MCP: **linguagem Blood**, `blood test` no ciclo interno, `blood check` + `blood lint` antes de finalizar.
 
 Licença — **GPL-3.0-only**. Empréstimos e atribuição — em [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

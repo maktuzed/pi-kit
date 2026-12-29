@@ -46,3 +46,5 @@ Putanje se kanoniziraju putem `realpath` iz `cwd` (relativne putanje, `~`, simbo
 Povijest uređivanja izvodi se iz zapisa sesije u svakom potezu (bez stanja). Jedna Map u memoriji `capturedInputs` (FIFO, najviše 2048) drži učinkoviti `input` za `read`/`edit`/`write`/`skill`/`bash` — za slučaj kad Pi izostavi velike ugniježdene argumente ili `tool_call` kuka promijeni `input`. Nakon `/reload` prazna je i ponovno se popunjava kako se alati pozivaju.
 
 Nikada ne vraća `cancel: true`, nikada ne poziva `ctx.abort()`, nikada ne zapisuje oznake slijepog kraja; interne pogreške se hvataju i nikada ne blokiraju potez.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

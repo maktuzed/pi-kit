@@ -46,3 +46,5 @@ Căile sunt canonicalizate prin `realpath` din `cwd` (căi relative, `~`, symlin
 Istoricul editărilor este derivat din jurnalul sesiunii la fiecare tură (fără stare). Un Map în memorie `capturedInputs` (FIFO, max 2048) reține `input` efectiv pentru `read`/`edit`/`write`/`skill`/`bash` — pentru cazurile în care Pi omite argumente imbricate mari sau un hook `tool_call` modifică `input`. După `/reload` acesta este gol și se reumple pe măsură ce instrumentele sunt apelate.
 
 Nu returnează niciodată `cancel: true`, nu apelează niciodată `ctx.abort()`, nu scrie niciodată marcaje de fundătură; erorile interne sunt prinse și nu blochează niciodată un tur.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

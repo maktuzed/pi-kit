@@ -17,9 +17,13 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm ci
+      - name: Install Blood 0.0.25
+        run: |
+          bash scripts/install-blood-ci.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Typecheck
         run: npm run check:types
-      - name: Extension tests
+      - name: Tests
         run: npm test
       - name: Create GitHub release
         env:

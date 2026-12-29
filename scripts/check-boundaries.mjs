@@ -3,12 +3,12 @@
 // - plugin -> own files, shared/, lib/, node:* builtins, public Pi API
 // - shared/ -> shared/, lib/, node:* builtins, public Pi API
 // - lib/ -> lib/ and node:* builtins only (no runtime Pi dependency)
-// - test/, scripts/, bench/ -> repository files, node:*, public Pi API
-//   (scripts may also import the local TypeScript compiler)
+// - test/, scripts/, bench/ -> repository files, node:*, declared package deps
+// - connect-timeout/dispatcher.ts -> the one declared runtime exception: undici
 // External packages are deny-by-default; private dist/* paths and
 // @earendil-works/pi-ai are rejected. Source files are parsed with the
 // TypeScript compiler API, so comments and strings cannot fool the checker.
-// Computed dynamic imports are rejected outside the benchmark harness.
+// Computed dynamic imports are rejected everywhere.
 // The graph checks reject import cycles and require every shared/ module to
 // be reachable from at least two different plugin zones.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -32,6 +32,12 @@ const TOOLING_ZONES = new Set(["test", "scripts", "bench"]);
 const sourceExtensions = /\.(?:[cm]?[jt]s)$/;
 const skippedDirs = new Set(["node_modules", ".git"]);
 const ALLOWED_EXTERNAL = new Set(["@earendil-works/pi-coding-agent"]);
+const ALLOWED_RUNTIME_EXCEPTIONS = new Map([["connect-timeout/dispatcher.ts", new Set(["undici"])]]);
+const DECLARED_DEPENDENCIES = new Set([
+	...Object.keys(pkg.dependencies ?? {}),
+	...Object.keys(pkg.devDependencies ?? {}),
+	...Object.keys(pkg.peerDependencies ?? {}),
+]);
 const ALLOWED_NODE_PREFIX = "node:";
 const COMPUTED_MESSAGE = "computed import/require — static boundary checker cannot verify it";
 
@@ -73,16 +79,19 @@ function resolveRelativeTarget(relFile, spec) {
 	return normalizeRel(relative(root, resolve(dirname(resolve(root, relFile)), spec)));
 }
 
-function externalAllowedLabel(zone) {
+function externalAllowedLabel(zone, relFile = "") {
 	if (zone === "lib") return "node:*";
-	if (zone === "scripts") return "@earendil-works/pi-coding-agent, typescript, node:*";
+	if (TOOLING_ZONES.has(zone)) return "declared package dependencies, node:*";
+	const exceptions = ALLOWED_RUNTIME_EXCEPTIONS.get(normalizeRel(relFile));
+	if (exceptions) return `public Pi API (${ALLOWED_EXTERNAL.values().next().value}), ${[...exceptions].join(", ")}, node:*`;
 	return "@earendil-works/pi-coding-agent, node:*";
 }
 
-export function externalSpecifierAllowed(spec, zone = "roi") {
+export function externalSpecifierAllowed(spec, zone = "roi", relFile = "") {
 	if (spec.startsWith(ALLOWED_NODE_PREFIX)) return spec.length > ALLOWED_NODE_PREFIX.length;
 	if (zone === "lib") return false;
-	if (zone === "scripts" && spec === "typescript") return true;
+	if (TOOLING_ZONES.has(zone)) return DECLARED_DEPENDENCIES.has(spec);
+	if (ALLOWED_RUNTIME_EXCEPTIONS.get(normalizeRel(relFile))?.has(spec)) return true;
 	return ALLOWED_EXTERNAL.has(spec);
 }
 
@@ -144,9 +153,9 @@ export function checkSource(relFile, source) {
 	for (const { spec, line } of specs) {
 		const isRelative = spec.startsWith(".") || spec.startsWith("/");
 		if (!isRelative) {
-			if (!externalSpecifierAllowed(spec, zone)) {
+			if (!externalSpecifierAllowed(spec, zone, relFile)) {
 				violations.push(
-					`${relFile}:${line}: ${spec} — external import not in allowlist for ${zone} (allowed: ${externalAllowedLabel(zone)})`,
+					`${relFile}:${line}: ${spec} — external import not in allowlist for ${zone} (allowed: ${externalAllowedLabel(zone, relFile)})`,
 				);
 			}
 			continue;
@@ -172,12 +181,8 @@ export function checkSource(relFile, source) {
 				: `targets ${targetZone || "repository root"} instead of ${allowedLabel}`;
 		violations.push(`${relFile}:${line}: ${spec} — ${reason}`);
 	}
-	// The benchmark runner intentionally loads Pi's internal SDK from its package
-	// directory via pathToFileURL; all other tooling must stay statically checkable.
-	if (zone !== "bench") {
-		for (const line of computedLines) {
-			violations.push(`${relFile}:${line}: ${COMPUTED_MESSAGE}`);
-		}
+	for (const line of computedLines) {
+		violations.push(`${relFile}:${line}: ${COMPUTED_MESSAGE}`);
 	}
 	return violations;
 }
@@ -257,6 +262,8 @@ export function runSelfTest() {
 		["roi/example.ts", 'import { x } from "@earendil-works/pi-ai";', 1],
 		["roi/example.ts", 'import { x } from "@earendil-works/pi-coding-agent/dist/core/x.js";', 1],
 		["roi/example.ts", 'import { x } from "undici";', 1],
+	["connect-timeout/dispatcher.ts", 'import * as undici from "undici";', 0],
+	["connect-timeout/http.ts", 'import * as undici from "undici";', 1],
 		["roi/example.ts", 'import "../lib/config.ts";', 0],
 		["roi/example.ts", 'import "../shared/blk-command.ts";', 0],
 		["handoff/example.ts", 'import "../shared/handoff-format.ts";', 0],
@@ -289,16 +296,18 @@ export function runSelfTest() {
 		["roi/example.ts", 'type Y = import("node:fs").Stats;', 0],
 		["roi/example.ts", '// import "undici"\nconst s = \'require("undici")\';\n', 0],
 		["test/example.test.mjs", 'import { getPackageDir } from "@earendil-works/pi-coding-agent";', 0],
-		["test/example.test.mjs", 'import { x } from "undici";', 1],
+		["test/example.test.mjs", 'import { x } from "undici";', 0],
+	["test/example.test.mjs", 'import { x } from "left-pad";', 1],
 		["test/example.test.mjs", 'import "../shared/blk-command.ts";', 0],
 		["test/example.test.mjs", 'import "../../outside.ts";', 1],
 		["test/example.test.mjs", 'const mod = await import(spec);', 1],
 		["scripts/example.mjs", 'import ts from "typescript";', 0],
-		["scripts/example.mjs", 'import { x } from "undici";', 1],
+		["scripts/example.mjs", 'import { x } from "undici";', 0],
+	["scripts/example.mjs", 'import { x } from "left-pad";', 1],
 		["scripts/example.mjs", 'const mod = await import(spec);', 1],
 		["bench/run.mjs", 'import { estimateTokens } from "@earendil-works/pi-coding-agent";', 0],
 		["bench/run.mjs", 'import { x } from "@earendil-works/pi-ai";', 1],
-		["bench/run.mjs", 'const mod = await import(computedUrl);', 0],
+		["bench/run.mjs", 'const mod = await import(computedUrl);', 1],
 		["bench/run.mjs", 'import "./tasks.mjs";', 0],
 		["bench/run.mjs", 'import "../../outside.ts";', 1],
 	];

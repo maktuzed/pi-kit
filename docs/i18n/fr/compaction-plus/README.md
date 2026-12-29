@@ -46,3 +46,5 @@ Les chemins sont canonisés via `realpath` depuis `cwd` (chemins relatifs, `~`, 
 L'historique des modifications est dérivé du journal de session à chaque tour (sans état). Une Map en mémoire `capturedInputs` (FIFO, max 2048) contient l'`input` effectif pour `read`/`edit`/`write`/`skill`/`bash` — pour lorsque Pi omet de grands arguments imbriqués ou qu'un hook `tool_call` modifie `input`. Après `/reload`, elle est vide et se remplit au fur et à mesure des appels d'outils.
 
 Ne renvoie jamais `cancel: true`, n'appelle jamais `ctx.abort()`, n'écrit jamais de marqueurs de cul-de-sac ; les erreurs internes sont interceptées et ne bloquent jamais un tour.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

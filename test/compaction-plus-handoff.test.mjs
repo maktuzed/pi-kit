@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import compactionPlus from "../compaction-plus/index.ts";
 import { runHandoff } from "../compaction-plus/handoff.ts";
 import { VALID_HANDOFF, harness, mockCtx } from "./helpers.mjs";
@@ -29,7 +30,7 @@ const goodResponse = {
 };
 
 // 1. Success: delegates to Pi compact(), passes thinkingLevel low, omits read bodies, keeps native file lists.
-{
+test("1. Success: delegates to Pi compact(), passes thinkingLevel low, omits read bodies, keeps ", async () => {
 	let seenReasoning;
 	let seenPrompt = "";
 	const h = harness(compactionPlus);
@@ -56,10 +57,10 @@ const goodResponse = {
 	assert.ok(seenPrompt.includes("## Failed Attempts") && seenPrompt.includes("## Verified State"));
 	assert.ok(seenPrompt.includes("SECRET_RAW_FILE_BODY"), "read bodies reach summarizer so summary can capture code context");
 	assert.ok(seenPrompt.includes("TAIL_AFTER_2000_CHARS") === false, "Pi's native 2000-char per-tool-result clip applies");
-}
+});
 
 // 2. Length stop retried once, then succeeds.
-{
+test("2. Length stop retried once, then succeeds.", async () => {
 	let calls = 0;
 	const h = harness(compactionPlus);
 	const ctx = mockCtx({
@@ -77,10 +78,10 @@ const goodResponse = {
 	const res = await h.emit("session_before_compact", { reason: "threshold", preparation: prepFixture(), branchEntries: [], signal: new AbortController().signal }, ctx);
 	assert.ok(res?.compaction, "second attempt should produce handoff");
 	assert.equal(calls, 2);
-}
+});
 
 // 3. Persistent failure: falls back to stock without cancel/abort, warns only for manual.
-{
+test("3. Persistent failure: falls back to stock without cancel/abort, warns only for manual.", async () => {
 	let calls = 0;
 	let aborts = 0;
 	const notices = [];
@@ -106,10 +107,10 @@ const goodResponse = {
 	assert.equal(aborts, 0);
 	assert.equal(notices.length, 1);
 	assert.match(notices[0].m, /используется штатная компакция Pi/);
-}
+});
 
 // 4. Robust when pi.getSettings() throws (uninitialized runtime) or auth missing.
-{
+test("4. Robust when pi.getSettings() throws (uninitialized runtime) or auth missing.", async () => {
 	let hook;
 	const pi = { on: (n, f) => { if (n === "session_before_compact") hook = f; }, getSettings() { throw new Error("Extension runtime not initialized"); } };
 	compactionPlus(pi);
@@ -121,10 +122,10 @@ const goodResponse = {
 	});
 	const res = await hook({ reason: "threshold", preparation: prepFixture(), branchEntries: [], signal: new AbortController().signal }, ctx);
 	assert.ok(res?.compaction, "handoff should still work with default retry policy");
-}
+});
 
 // 5. Aborted event signal: never notifies.
-{
+test("5. Aborted event signal: never notifies.", async () => {
 	const notices = [];
 	const ac = new AbortController();
 	ac.abort();
@@ -139,10 +140,10 @@ const goodResponse = {
 	const res = await h.emit("session_before_compact", { reason: "manual", preparation: prepFixture(), branchEntries: [], signal: ac.signal }, ctx);
 	assert.equal(res, undefined);
 	assert.equal(notices.length, 0);
-}
+});
 
 // Malformed historical toolCall with undefined arguments never crashes compact() serialization.
-{
+test("Malformed historical toolCall with undefined arguments never crashes compact() serializati", async () => {
 	let sawArgs;
 	const h = harness(compactionPlus);
 	const prep = prepFixture();
@@ -161,7 +162,7 @@ const goodResponse = {
 	const res = await h.emit("session_before_compact", { reason: "threshold", preparation: prep, branchEntries: [], signal: new AbortController().signal }, ctx);
 	assert.ok(res?.compaction, "handoff should survive undefined toolCall arguments");
 	assert.ok(!sawArgs.includes('bash(undefined)'), "undefined args normalized to {}");
-}
+});
 
 // Handlers registered: three content hooks plus per-session state lifecycle, no session_compact* interference.
 const handlersHarness = harness(compactionPlus);
@@ -176,7 +177,7 @@ await handlersHarness.emit("session_start", { type: "session_start" }, {});
 await handlersHarness.emit("session_shutdown", { type: "session_shutdown" }, {});
 
 // Direct hook guards: no model returns undefined; auth failure/abort after summary returns undefined.
-{
+test("Direct hook guards: no model returns undefined; auth failure/abort after summary returns u", async () => {
 	const pi = { getSettings: () => ({ retry: {} }) };
 	const prep = prepFixture();
 	const event = { reason: "threshold", preparation: prep, branchEntries: [], signal: new AbortController().signal };
@@ -211,10 +212,10 @@ await handlersHarness.emit("session_shutdown", { type: "session_shutdown" }, {})
 		}),
 	);
 	assert.equal(abortedRes, undefined);
-}
+});
 
 // Manual timeout failure reports таймаут.
-{
+test("Manual timeout failure reports таймаут.", async () => {
 	const prev = process.env.PI_HANDOFF_TIMEOUT_MS;
 	process.env.PI_HANDOFF_TIMEOUT_MS = "1";
 	try {
@@ -246,4 +247,4 @@ await handlersHarness.emit("session_shutdown", { type: "session_shutdown" }, {})
 		if (prev === undefined) delete process.env.PI_HANDOFF_TIMEOUT_MS;
 		else process.env.PI_HANDOFF_TIMEOUT_MS = prev;
 	}
-}
+});

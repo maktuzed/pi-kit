@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
 	REPLACED_OUTPUT_NOTICE,
 	blkReadRange,
@@ -10,9 +11,10 @@ import {
 const brief = (command) =>
 	parseBlkOps(command).map((op) => `${op.kind}:${op.path}:${op.offset ?? ""}`);
 
+test("empty command yields no operations", () => {
 assert.deepEqual(parseBlkOps(""), []);
-
-// Quotes, whitespace, newlines and command separators.
+});
+test("Quotes, whitespace, newlines and command separators.", () => {
 assert.deepEqual(brief("blk-read 'a b.txt' --offset 10 --limit 5"), ["read:a b.txt:10"]);
 assert.deepEqual(brief('blk-edit "a b.txt" --old x --new y'), ["edit:a b.txt:"]);
 assert.deepEqual(brief("FOO=bar /usr/bin/blk-read /x\t\r\nblk-write y & blk-find z"), [
@@ -32,8 +34,8 @@ assert.deepEqual(brief("sudo blk-read a && env blk-edit b && command blk-grep c"
 	"edit:b:",
 	"grep:c:",
 ]);
-
-// Backslash escapes and line continuations for the supported bash subset.
+});
+test("Backslash escapes and line continuations for the supported bash subset.", () => {
 assert.deepEqual(brief("blk-read my\\ file.txt"), ["read:my file.txt:"]);
 assert.deepEqual(brief('blk-read "a\\"b"'), ['read:a"b:']);
 assert.deepEqual(brief('blk-read "a\\\\b"'), ["read:a\\b:"]);
@@ -44,8 +46,8 @@ assert.deepEqual(brief("blk-read 'a\\b'"), ["read:a\\b:"]);
 assert.deepEqual(brief("blk-read a\\\nb"), ["read:ab:"]);
 assert.deepEqual(brief('blk-read "a\\\nb"'), ["read:ab:"]);
 assert.deepEqual(brief("blk-read a\\"), ["read:a\\:"]);
-
-// Wrappers, unknown commands, blk-toolkit subcommands and redirection tokens.
+});
+test("Wrappers, unknown commands, blk-toolkit subcommands and redirection tokens.", () => {
 assert.deepEqual(brief("echo blk-read a && grep blk-edit b"), []);
 assert.deepEqual(brief("blk-toolkit read a --offset 2 && blk-toolkit.sh write b && blk-toolkit nope c"), [
 	"read:a:2",
@@ -55,8 +57,8 @@ assert.deepEqual(brief("blk-toolkit.sh"), []);
 assert.deepEqual(brief("blk-read a -- --weird.txt"), ["read:a:"]);
 assert.deepEqual(brief("blk-read -- -file.txt --offset 3"), ["read:-file.txt:3"]);
 assert.deepEqual(brief("blk-read --"), []);
-
-// Flags: joined values, separate consumed values, invalid offsets and extra path args.
+});
+test("Flags: joined values, separate consumed values, invalid offsets and extra path args.", () => {
 assert.deepEqual(
 	brief("blk-read a --limit 5 --max-bytes 100 --offset 4 --old x --new y --max-depth 2 --max-count 3 --type f"),
 	["read:a:4"],
@@ -68,8 +70,8 @@ assert.deepEqual(brief("blk-read first second --old last"), ["read:first:"]);
 assert.deepEqual(brief("blk-read --limit"), []);
 assert.deepEqual(brief("blk-read a -- --offset 9 second"), ["read:a:9"]);
 assert.deepEqual(brief("blk-read a --old"), ["read:a:"]);
-
-// textOfContent covers strings, arrays and malformed blocks.
+});
+test("textOfContent covers strings, arrays and malformed blocks.", () => {
 assert.equal(textOfContent("plain"), "plain");
 assert.equal(textOfContent(null), "");
 assert.equal(textOfContent({ type: "text", text: "not-array" }), "");
@@ -83,8 +85,8 @@ assert.equal(
 	]),
 	"one\ntwo",
 );
-
-// blkReadRange: offsets, message shapes, empty/replaced output, JSON and notices.
+});
+test("blkReadRange: offsets, message shapes, empty/replaced output, JSON and notices.", () => {
 assert.deepEqual(blkReadRange("ignored", 0), { start: 1, end: 1 });
 assert.deepEqual(blkReadRange("ignored", -1), { start: 1, end: 1 });
 assert.deepEqual(blkReadRange("ignored", 1.5), { start: 1, end: 1 });
@@ -108,10 +110,11 @@ assert.deepEqual(
 	{ start: 3, end: 7 },
 );
 assert.deepEqual(blkReadRange("a\nb\nc"), { start: 1, end: 3 });
-
-// coversRange covers all ordering and open-ended range branches.
+});
+test("coversRange covers all ordering and open-ended range branches.", () => {
 assert.equal(coversRange({ start: 2, end: 5 }, { start: 1, end: 5 }), false);
 assert.equal(coversRange({ start: 1, end: null }, { start: 1, end: 5 }), true);
 assert.equal(coversRange({ start: 1, end: 5 }, { start: 1, end: null }), false);
 assert.equal(coversRange({ start: 1, end: 5 }, { start: 1, end: 4 }), true);
 assert.equal(coversRange({ start: 1, end: 4 }, { start: 1, end: 5 }), false);
+});

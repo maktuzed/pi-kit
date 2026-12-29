@@ -46,3 +46,5 @@ Stier kanoniseres via `realpath` fra `cwd` (relative stier, `~`, symlinks). Inte
 Redigeringshistorik udledes fra sessionsloggen ved hver tur (tilstandsløst). Ét Map i hukommelsen, `capturedInputs` (FIFO, maks. 2048), indeholder effektiv `input` for `read`/`edit`/`write`/`skill`/`bash` — til når Pi udelader store indlejrede argumenter, eller et `tool_call`-hook muterer `input`. Efter `/reload` er det tomt og fyldes igen, efterhånden som værktøjer kaldes.
 
 Returnerer aldrig `cancel: true`, kalder aldrig `ctx.abort()`, skriver aldrig blindgangsmarkører; interne fejl fanges og blokerer aldrig en tur.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

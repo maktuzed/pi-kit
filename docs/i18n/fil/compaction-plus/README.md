@@ -46,3 +46,5 @@ Ang mga path ay kino-canonicalize sa pamamagitan ng `realpath` mula sa `cwd` (re
 Ang kasaysayan ng pag-edit ay hinango mula sa session log sa bawat turn (walang estado). Isang in-memory Map na `capturedInputs` (FIFO, max 2048) ang may hawak ng epektibong `input` para sa `read`/`edit`/`write`/`skill`/`bash` — para sa mga pagkakataong hindi isinasama ng Pi ang malalaking nested na argumento o binabago ng isang `tool_call` hook ang `input`. Pagkatapos ng `/reload` ay walang laman ito at muling napupunan habang tinatawagan ang mga tool.
 
 Hindi kailanman nagbabalik ng `cancel: true`, hindi kailanman tumatawag sa `ctx.abort()`, hindi kailanman nagsusulat ng mga dead-end marker; ang mga internal na error ay hinuhuli at hindi kailanman humaharang sa isang turn.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | ಅನಗತ್ಯ ಅಬ್ಸ್ಟ್ರಾಕ್ಷನ್‌ಗಳಿಲ್ಲದೆ ಕನಿಷ್ಠ ಪೂರ್ಣ ಡಿಫ್. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Pi ಸ್ಕಿಲ್‌ಗಳನ್ನು ಹೇಗೆ ಬರೆಯುವುದು: ಟೂಲ್‌ಗಳಿಗೆ ≥90% ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು, ಪಾಕವಿಧಾನಗಳಿಗೆ 0%. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | `blk-*` ಗಾಗಿ ಆರ್ಗ್ಯುಮೆಂಟ್ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಕ್ಸಿಟ್ ಕೋಡ್‌ಗಳೊಂದಿಗೆ ಡಿಸ್ಪ್ಯಾಚರ್; 26 ಪರೀಕ್ಷೆಗಳು. |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 ಭಾಷೆ, ಪ್ಯಾಕೇಜ್‌ಗಳು, ದೋಷಗಳು ಮತ್ತು ಟ್ರ್ಯಾಪ್‌ಗಳು; `references/` ಮತ್ತು `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 ಭಾಷೆ, ಪ್ಯಾಕೇಜ್‌ಗಳು, ದೋಷಗಳು ಮತ್ತು ಟ್ರ್ಯಾಪ್‌ಗಳು; `references/` ಮತ್ತು `examples/`. |
 
 ## ಇನ್‌ಸ್ಟಾಲೇಶನ್
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 ಪ್ಯಾಕೇಜ್ ಜೊತೆಗೆ `~/.pi/agent/extensions/` ಅಥವಾ `~/.pi/agent/skills/` ನಲ್ಲಿ ಈ ಮಾಡ್ಯೂಲ್‌ಗಳ ಸ್ಥಳೀಯ ಪ್ರತಿಗಳನ್ನು ಇಡಬೇಡಿ — Pi ಅವುಗಳನ್ನು ಎರಡು ಬಾರಿ ಲೋಡ್ ಮಾಡುತ್ತದೆ.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## ಅಭಿವೃದ್ಧಿ
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 ಹೊಸ ಯುಟಿಲಿಟಿಗಳು ಮತ್ತು MCP ಸರ್ವರ್‌ಗಳಿಗಾಗಿ: **Blood ಭಾಷೆ**, ಆಂತರಿಕ ಲೂಪ್‌ನಲ್ಲಿ `blood test`, ಮುಗಿಸುವ ಮೊದಲು `blood check` + `blood lint`.
 
 ಪರವಾನಿಗೆ — **GPL-3.0-only**. ಉದ್ಧರಣೆಗಳು ಮತ್ತು ಕೃತಜ್ಞತೆ — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) ನಲ್ಲಿ.
+
+[Architecture](../../../docs/ARCHITECTURE.md)

@@ -46,3 +46,5 @@ Path dikanonikalisasi melalui `realpath` dari `cwd` (path relatif, `~`, symlink)
 Riwayat edit diturunkan dari log sesi pada setiap giliran (tanpa status). Satu Map dalam memori `capturedInputs` (FIFO, maks 2048) menyimpan `input` efektif untuk `read`/`edit`/`write`/`skill`/`bash` — untuk saat Pi menghilangkan argumen bersarang yang besar atau hook `tool_call` mengubah `input`. Setelah `/reload` ia kosong dan terisi kembali saat tool dipanggil.
 
 Tidak pernah mengembalikan `cancel: true`, tidak pernah memanggil `ctx.abort()`, tidak pernah menulis penanda jalan buntu; kesalahan internal ditangkap dan tidak pernah memblokir suatu giliran.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

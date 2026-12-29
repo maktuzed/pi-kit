@@ -27,15 +27,15 @@ További részletek: [`TZ.md`](TZ.md) (célok és követelmények), [`AGENTS.md`
 | [`ponytail`](../../../ponytail/SKILL.md) | készség | Minimális, teljes diff felesleges absztrakciók nélkül. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | készség, kézikönyv | Hogyan írjunk Pi-készségeket: ≥90% szkript az eszközökhöz, 0% a receptekhez. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | készség, eszköz | A `blk-*` diszpécsere argumentumvalidálással és kilépési kódokkal; 26 teszt. |
-| [`blood`](../../../blood/SKILL.md) | készség, referencia | Blood 0.0.26 nyelv, csomagok, hibák és csapdák; `references/` és `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | készség, referencia | Blood 0.0.25 nyelv, csomagok, hibák és csapdák; `references/` és `examples/`. |
 
 ## Telepítés
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Ne tartson helyi másolatokat ezekről a modulokról a csomag mellett a `~/.pi/agent/extensions/` vagy a `~/.pi/agent/skills/` könyvtárban — a Pi kétszer fogja betölteni őket.
@@ -43,12 +43,21 @@ Ne tartson helyi másolatokat ezekről a modulokról a csomag mellett a `~/.pi/a
 ## Fejlesztés
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Új segédprogramokhoz és MCP-szerverekhez: **Blood nyelv**, `blood test` a belső fejlesztési ciklusban, `blood check` + `blood lint` a befejezés előtt.
 
 Licenc — **GPL-3.0-only**. Átvett részek és forrásmegjelölések — a [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) fájlban.
+
+[Architecture](../../../docs/ARCHITECTURE.md)

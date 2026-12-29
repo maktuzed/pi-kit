@@ -46,3 +46,5 @@ Yollar, `cwd`'den `realpath` ile kurallı hale getirilir (göreli yollar, `~`, s
 Düzenleme geçmişi her turda oturum günlüğünden türetilir (durumsuz). Bellek içi bir Map `capturedInputs` (FIFO, en fazla 2048), `read`/`edit`/`write`/`skill`/`bash` için etkin `input` değerini tutar — Pi büyük iç içe argümanları atladığında veya bir `tool_call` kancası `input` değerini değiştirdiğinde. `/reload` sonrasında boştur ve araçlar çağrıldıkça yeniden dolar.
 
 Hiçbir zaman `cancel: true` döndürmez, `ctx.abort()` çağırmaz, çıkmaz işaretleyicileri yazmaz; iç hatalar yakalanır ve bir turu asla engellemez.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

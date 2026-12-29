@@ -46,3 +46,5 @@ Paden worden gecanonicaliseerd via `realpath` vanuit `cwd` (relatieve paden, `~`
 De bewerkingsgeschiedenis wordt bij elke beurt afgeleid uit het sessielog (stateless). Eén in-memory Map `capturedInputs` (FIFO, max 2048) houdt de effectieve `input` bij voor `read`/`edit`/`write`/`skill`/`bash` — voor wanneer Pi grote geneste argumenten weglaat of een `tool_call`-hook `input` wijzigt. Na `/reload` is deze leeg en vult hij zich weer aan naarmate tools worden aangeroepen.
 
 Geeft nooit `cancel: true` terug, roept nooit `ctx.abort()` aan en schrijft nooit dead-end-markers; interne fouten worden opgevangen en blokkeren nooit een beurt.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

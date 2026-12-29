@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 import { EventEmitter } from "node:events";
-import { createRequire } from "node:module";
-import { join } from "node:path";
-import { getPackageDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import * as undiciModule from "undici";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { errorMessage, trace } from "../lib/trace.ts";
 import {
 	CONNECT_TIMEOUT_MS,
@@ -42,7 +41,7 @@ export function isUndiciModule(value: unknown): value is UndiciModule {
 }
 
 export function loadUndici(
-	loader: () => unknown = () => createRequire(join(getPackageDir(), "package.json"))("undici"),
+	loader: () => unknown = () => undiciModule,
 ): UndiciModule | undefined {
 	try {
 		const mod = loader();

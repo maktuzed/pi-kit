@@ -10,7 +10,6 @@ import { createHandoffSignal, runContextHandoff } from "../shared/handoff-core.t
 import { cleanForHandoff } from "../shared/handoff-prep.ts";
 import { HANDOFF_FORMAT, HANDOFF_FRAMING } from "../shared/handoff-format.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
-import { isRecord } from "../lib/types.ts";
 
 export async function runHandoff(
 	pi: ExtensionAPI,
@@ -30,12 +29,11 @@ export async function runHandoff(
 		const outcome = await runContextHandoff(pi, ctx, model, { preparation, customInstructions, signal });
 		if (!outcome.ok || signal.aborted) return;
 		const result = outcome.result;
-		const previousDetails = isRecord(result.details) ? result.details : {};
 		return {
 			compaction: {
 				...result,
 				summary: `${HANDOFF_FRAMING}\n\n${result.summary}`,
-				details: { ...previousDetails, method: "handoff" },
+				details: Object.assign({}, result.details, { method: "handoff" }),
 			},
 		};
 	} catch (error) {

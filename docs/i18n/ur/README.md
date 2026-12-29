@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | اسکل | غیر ضروری تجرید کے بغیر کم سے کم مکمل diff۔ |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | اسکل، مینوئل | Pi اسکلز کیسے لکھیں: ٹولز کے لیے ≥90% اسکرپٹس، ترکیبوں کے لیے 0%۔ |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | اسکل، ٹول | `blk-*` کے لیے ڈسپیچر، آرگیومنٹ ویلیڈیشن اور ایگزٹ کوڈز کے ساتھ؛ 26 ٹیسٹس۔ |
-| [`blood`](../../../blood/SKILL.md) | اسکل، حوالہ | Blood 0.0.26 زبان، پیکجز، غلطیاں اور ٹریپس؛ `references/` اور `examples/`۔ |
+| [`blood`](../../../blood/SKILL.md) | اسکل، حوالہ | Blood 0.0.25 زبان، پیکجز، غلطیاں اور ٹریپس؛ `references/` اور `examples/`۔ |
 
 ## انسٹالیشن
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 پیکج کے ساتھ ساتھ `~/.pi/agent/extensions/` یا `~/.pi/agent/skills/` میں ان ماڈیولز کی مقامی کاپیاں نہ رکھیں — Pi انہیں دو بار لوڈ کرے گا۔
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## ڈیولپمنٹ
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 نئی یوٹیلٹیز اور MCP سرورز کے لیے: **Blood زبان**، اندرونی لوپ میں `blood test`، اور ختم کرنے سے پہلے `blood check` + `blood lint`۔
 
 لائسنس — **GPL-3.0-only**۔ مستعار مواد اور انتساب — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) میں۔
+
+[Architecture](../../../docs/ARCHITECTURE.md)

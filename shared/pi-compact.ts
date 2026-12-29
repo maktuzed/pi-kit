@@ -1,7 +1,8 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { compact, type CompactionResult, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { errorMessage } from "../lib/trace.ts";
+import type { HandoffPreparation } from "./handoff-prep.ts";
 
-type Preparation = Parameters<typeof compact>[0];
 type CompactModel = Parameters<typeof compact>[1];
 type CompactStreamFn = NonNullable<Parameters<typeof compact>[7]>;
 type CompactRetryPolicy = Parameters<typeof compact>[9];
@@ -34,7 +35,7 @@ export function retryPolicy(pi: ExtensionAPI): CompactRetryPolicy {
  */
 export async function compactWithHandoff(input: {
 	pi: ExtensionAPI;
-	preparation: Preparation;
+	preparation: HandoffPreparation;
 	model: CompactModel;
 	auth: { apiKey?: string; headers?: Record<string, string | null> };
 	customInstructions: string;
@@ -45,29 +46,28 @@ export async function compactWithHandoff(input: {
 	const authHeaders = input.auth.headers;
 	const streamFn: CompactStreamFn = (model, context, options) =>
 		authHeaders
-			? input.streamFn(model, context, { ...(options ?? {}), headers: authHeaders })
+			? input.streamFn(model, context, Object.assign({}, options, { headers: authHeaders }))
 			: input.streamFn(model, context, options);
-	for (let attempt = 0; ; attempt++) {
-		try {
-			return await compact(
-				input.preparation,
-				input.model,
-				input.auth.apiKey,
-				undefined,
-				input.customInstructions,
-				input.signal,
-				"low",
-				streamFn,
-				undefined,
-				retryPolicy(input.pi),
-				undefined,
-				input.sessionId,
-			);
-		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
-			const capped = message.includes("generation hit the token cap");
-			if (capped && attempt === 0 && !input.signal.aborted) continue;
-			throw error;
-		}
+	const run = () =>
+		compact(
+			input.preparation,
+			input.model,
+			input.auth.apiKey,
+			undefined,
+			input.customInstructions,
+			input.signal,
+			"low",
+			streamFn,
+			undefined,
+			retryPolicy(input.pi),
+			undefined,
+			input.sessionId,
+		);
+	try {
+		return await run();
+	} catch (error) {
+		const capped = errorMessage(error).includes("generation hit the token cap");
+		if (!capped || input.signal.aborted) throw error;
+		return await run();
 	}
 }

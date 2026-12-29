@@ -46,3 +46,5 @@ Paaie word via `realpath` vanaf `cwd` gekanoniseer (relatiewe paaie, `~`, simbol
 Wysigingsgeskiedenis word op elke beurt uit die sessieregister afgelei (toestandloos). Een Map in geheue, `capturedInputs` (FIFO, maks 2048), hou doeltreffende `input` vir `read`/`edit`/`write`/`skill`/`bash` — vir wanneer Pi groot geneste argumente weglaat of 'n `tool_call`-haak `input` verander. Na `/reload` is dit leeg en word dit weer gevul soos gereedskap geroep word.
 
 Gee nooit `cancel: true` terug nie, roep nooit `ctx.abort()` nie, skryf nooit doodlooptekens nie; interne foute word opgevang en blokkeer nooit 'n beurt nie.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

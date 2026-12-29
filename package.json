@@ -36,6 +36,9 @@
   "keywords": [
     "pi-package"
   ],
+  "dependencies": {
+    "undici": "^8.12.4"
+  },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": ">=1.12.0 <2"
   },
@@ -57,13 +60,20 @@
     ]
   },
   "scripts": {
-    "test": "node scripts/check-style.mjs && node scripts/run-tests.mjs && node scripts/check-boundaries.mjs",
+    "test": "node scripts/check-style.mjs && node scripts/run-tests.mjs && node scripts/check-boundaries.mjs && node scripts/run-polyglot-tests.mjs",
     "test:coverage": "node scripts/test-coverage.mjs",
     "check:types": "tsc --noEmit",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "bench": "node bench/run.mjs",
     "roi": "node --experimental-strip-types roi/report.ts",
-    "check:style": "node scripts/check-style.mjs"
+    "check:style": "node scripts/check-style.mjs",
+    "test:polyglot": "node scripts/run-polyglot-tests.mjs",
+    "test:blood": "node scripts/run-polyglot-tests.mjs blood",
+    "test:blk": "node scripts/run-polyglot-tests.mjs blk",
+    "test:rdd": "node scripts/run-polyglot-tests.mjs rdd",
+    "build:blk": "bash scripts/build-blk.sh",
+    "prepack": "bash scripts/build-blk.sh",
+    "check:i18n": "python3 scripts/check-i18n.py"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.12.0",

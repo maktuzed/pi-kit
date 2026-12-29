@@ -46,3 +46,5 @@
 编辑历史在每一轮都从会话日志中推导得出（无状态）。一个内存中的 Map `capturedInputs`（FIFO，最大 2048）保存 `read`/`edit`/`write`/`skill`/`bash` 的有效 `input` —— 用于 Pi 省略大型嵌套参数或 `tool_call` 钩子修改 `input` 的情况。`/reload` 之后它为空，并随着工具的调用而重新填充。
 
 从不返回 `cancel: true`，从不调用 `ctx.abort()`，从不写入死胡同标记；内部错误会被捕获，且从不阻塞一轮。
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

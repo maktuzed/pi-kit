@@ -46,3 +46,5 @@ Njia husawazishwa (canonicalized) kupitia `realpath` kutoka `cwd` (njia za jamaa
 Historia ya uhariri hutolewa kutoka kwenye kumbukumbu ya kipindi kwenye kila zamu (bila hifadhi ya hali). Ramani moja ya kwenye kumbukumbu `capturedInputs` (FIFO, kiwango cha juu 2048) huhifadhi `input` inayotumika kwa `read`/`edit`/`write`/`skill`/`bash` — kwa ajili ya wakati Pi inapoacha hoja kubwa zilizopachikwa au ndoano ya `tool_call` inapobadilisha `input`. Baada ya `/reload` huwa tupu na hujazwa tena kadri zana zinavyotumika.
 
 Kamwe hairudishi `cancel: true`, kamwe haiiti `ctx.abort()`, kamwe haiandiki alama za mwisho mkato; hitilafu za ndani hushikwa na kamwe hazizuii zamu.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

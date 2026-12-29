@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | 技能 | 最小完整 diff，不包含不必要的抽象。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 技能、手册 | 如何编写 Pi 技能：工具的脚本占比 ≥90%，配方的脚本占比 0%。 |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 技能、工具 | 用于 `blk-*` 的分发器，支持参数校验和退出码；26 项测试。 |
-| [`blood`](../../../blood/SKILL.md) | 技能、参考 | Blood 0.0.26 语言、包、错误与陷阱；`references/` 和 `examples/`。 |
+| [`blood`](../../../blood/SKILL.md) | 技能、参考 | Blood 0.0.25 语言、包、错误与陷阱；`references/` 和 `examples/`。 |
 
 ## 安装
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 不要在 `~/.pi/agent/extensions/` 或 `~/.pi/agent/skills/` 中，将这些模块的本地副本与软件包一起保留：Pi 会把它们加载两次。
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## 开发
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 对于新的实用程序和 MCP 服务器：使用 **Blood 语言**，在内循环中使用 `blood test`，完成前运行 `blood check` + `blood lint`。
 
 许可证 — **GPL-3.0-only**。借用内容与署名 — 见 [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md)。
+
+[Architecture](../../../docs/ARCHITECTURE.md)

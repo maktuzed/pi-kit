@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { contextEditSavings } from "../roi/context-edit.ts";
 
 const longText = "a".repeat(4000);
@@ -25,6 +26,8 @@ const branch = [
 const ctxFor = (value) => ({ sessionManager: { getBranch: () => value } });
 const ctx = ctxFor(branch);
 
+
+test("contextEditSavings ignores missing, broken, and non-positive drafts", () => {
 assert.equal(contextEditSavings(undefined, ctx), 0, "missing entries array");
 assert.equal(contextEditSavings([], ctx), 0, "empty entries");
 assert.equal(
@@ -39,6 +42,7 @@ assert.equal(
 	0,
 	"non-array branch is ignored",
 );
+});
 
 const drafts = [
 	null,
@@ -66,4 +70,6 @@ const drafts = [
 	{ type: "context_edit", targetId: "e3", replacement: { content: "not-an-array" } },
 ];
 
+test("contextEditSavings counts positive savings from valid draft replacements", () => {
 assert.ok(contextEditSavings(drafts, ctx) > 0, "large replacement yields positive savings");
+});

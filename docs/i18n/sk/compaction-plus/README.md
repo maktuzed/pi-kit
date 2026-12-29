@@ -46,3 +46,5 @@ Cesty sa kanonizujú pomocou `realpath` z `cwd` (relatívne cesty, `~`, symbolic
 História úprav sa odvodzuje zo záznamu relácie pri každom kole (bezstavovo). Jedna mapa v pamäti `capturedInputs` (FIFO, max. 2048) uchováva efektívny `input` pre `read`/`edit`/`write`/`skill`/`bash` — pre prípady, keď Pi vynechá veľké vnorené argumenty alebo hook `tool_call` zmení `input`. Po `/reload` je prázdna a naplní sa, keď sa volajú nástroje.
 
 Nikdy nevracia `cancel: true`, nikdy nevolá `ctx.abort()`, nikdy nezapisuje značky slepej uličky; interné chyby sa zachytávajú a nikdy neblokujú kolo.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

@@ -27,15 +27,15 @@ Detail selengkapnya: [`TZ.md`](TZ.md) (tujuan dan persyaratan), [`AGENTS.md`](AG
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff lengkap minimal tanpa abstraksi yang tidak perlu. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, panduan | Cara menulis skill Pi: ≥90% skrip untuk tool, 0% untuk resep. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Dispatcher untuk `blk-*` dengan validasi argumen dan kode keluar; 26 tes. |
-| [`blood`](../../../blood/SKILL.md) | skill, referensi | Bahasa Blood 0.0.26, paket, kesalahan, dan trap; `references/` dan `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referensi | Bahasa Blood 0.0.25, paket, kesalahan, dan trap; `references/` dan `examples/`. |
 
 ## Instalasi
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Jangan menyimpan salinan lokal modul-modul ini di `~/.pi/agent/extensions/` atau `~/.pi/agent/skills/` bersamaan dengan paket — Pi akan memuatnya dua kali.
@@ -43,12 +43,21 @@ Jangan menyimpan salinan lokal modul-modul ini di `~/.pi/agent/extensions/` atau
 ## Pengembangan
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Untuk utilitas dan server MCP baru: **bahasa Blood**, `blood test` di loop pengembangan inti, `blood check` + `blood lint` sebelum selesai.
 
 Lisensi — **GPL-3.0-only**. Peminjaman dan atribusi — di [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

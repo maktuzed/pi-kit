@@ -15,19 +15,18 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm ci
+      - name: Install Blood 0.0.25
+        run: |
+          bash scripts/install-blood-ci.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Typecheck
         run: npm run check:types
-      - name: Extension tests
+      - name: Extension and polyglot tests
         run: npm test
-      - name: Test coverage thresholds
+      - name: Test coverage (per-file 100%)
         run: npm run test:coverage
-      - name: RDD skill validation
-        run: |
-          cd rdd
-          python3 scripts/todo.py validate
-          python3 -m unittest discover -s scripts -p 'test_todo.py'
-      - name: Check i18n links
-        run: python3 scripts/check-i18n.py
+      - name: Check i18n links and semantic markers
+        run: npm run check:i18n
       - name: Bench syntax check
         run: |
           node --check bench/run.mjs

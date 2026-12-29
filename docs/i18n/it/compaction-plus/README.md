@@ -46,3 +46,5 @@ I percorsi vengono canonicalizzati tramite `realpath` da `cwd` (percorsi relativ
 La cronologia delle modifiche viene derivata dal log della sessione a ogni turno (senza stato). Una Map in memoria `capturedInputs` (FIFO, max 2048) conserva l'`input` effettivo per `read`/`edit`/`write`/`skill`/`bash` — per quando Pi omette argomenti annidati di grandi dimensioni o un hook `tool_call` modifica `input`. Dopo `/reload` è vuota e si riempie man mano che gli strumenti vengono chiamati.
 
 Non restituisce mai `cancel: true`, non chiama mai `ctx.abort()`, non scrive mai marcatori di vicolo cieco; gli errori interni vengono intercettati e non bloccano mai un turno.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

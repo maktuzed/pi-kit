@@ -27,15 +27,15 @@ Més detalls: [`TZ.md`](TZ.md) (objectius i requisits), [`AGENTS.md`](AGENTS.md)
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff mínim complet sense abstraccions innecessàries. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Com escriure skills de Pi: ≥90% scripts per a eines, 0% per a receptes. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, eina | Dispatcher per a `blk-*` amb validació d'arguments i codis de sortida; 26 proves. |
-| [`blood`](../../../blood/SKILL.md) | skill, referència | Llenguatge Blood 0.0.26, paquets, errors i trampes; `references/` i `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referència | Llenguatge Blood 0.0.25, paquets, errors i trampes; `references/` i `examples/`. |
 
 ## Instal·lació
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 No conserves còpies locals d'aquests mòduls a `~/.pi/agent/extensions/` o `~/.pi/agent/skills/` al costat del paquet: Pi les carregarà dues vegades.
@@ -43,12 +43,21 @@ No conserves còpies locals d'aquests mòduls a `~/.pi/agent/extensions/` o `~/.
 ## Desenvolupament
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Per a utilitats noves i servidors MCP: **llenguatge Blood**, `blood test` al bucle intern, `blood check` + `blood lint` abans d'acabar.
 
 Llicència — **GPL-3.0-only**. Préstecs i atribució — a [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

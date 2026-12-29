@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | 스킬 | 불필요한 추상화가 없는 최소한의 완전한 diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 스킬, 매뉴얼 | Pi 스킬 작성 방법: 도구에는 ≥90% 스크립트, 레시피에는 0%. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 스킬, 도구 | 인자 검증 및 종료 코드를 갖춘 `blk-*`용 디스패처; 테스트 26개. |
-| [`blood`](../../../blood/SKILL.md) | 스킬, 참고 자료 | Blood 0.0.26 언어, 패키지, 오류 및 트랩; `references/` 및 `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | 스킬, 참고 자료 | Blood 0.0.25 언어, 패키지, 오류 및 트랩; `references/` 및 `examples/`. |
 
 ## 설치
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 이 모듈의 로컬 복사본을 패키지와 함께 `~/.pi/agent/extensions/` 또는 `~/.pi/agent/skills/`에 보관하지 마세요 — Pi가 두 번 로드합니다.
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## 개발
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 새 유틸리티와 MCP 서버에는 **Blood 언어**를 사용하고, 개발 중에는 `blood test`, 마무리 전에는 `blood check` + `blood lint`를 실행하세요.
 
 라이선스 — **GPL-3.0-only**. 차용 및 출처 표시 — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) 참조.
+
+[Architecture](../../../docs/ARCHITECTURE.md)

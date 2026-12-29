@@ -46,3 +46,5 @@ Sökvägar kanoniseras via `realpath` från `cwd` (relativa sökvägar, `~`, sym
 Redigeringshistorik härleds från sessionsloggen vid varje tur (tillståndslös). En Map i minnet `capturedInputs` (FIFO, max 2048) lagrar effektiv `input` för `read`/`edit`/`write`/`skill`/`bash` – för när Pi utelämnar stora nästlade argument eller en `tool_call`-hook muterar `input`. Efter `/reload` är den tom och fylls på igen när verktyg anropas.
 
 Returnerar aldrig `cancel: true`, anropar aldrig `ctx.abort()`, skriver aldrig återvändsgrändsmarkörer; interna fel fångas och blockerar aldrig en tur.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

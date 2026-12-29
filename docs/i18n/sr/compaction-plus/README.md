@@ -46,3 +46,5 @@ Putanje se kanonizuju preko `realpath` iz `cwd` (relativne putanje, `~`, simboli
 Историја измена изводи се из дневника сесије при сваком окрету (без стања). Једна меморијска Map `capturedInputs` (FIFO, највише 2048) чува ефективни `input` за `read`/`edit`/`write`/`skill`/`bash` — за случај када Pi изостави велике угнежђене аргументе или `tool_call` кука измени `input`. Након `/reload` је празна и поново се пуни како се алати позивају.
 
 Никада не враћа `cancel: true`, никада не позива `ctx.abort()`, никада не уписује маркере ћорсокака; интерне грешке се хватају и никада не блокирају окрет.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

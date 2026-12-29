@@ -46,3 +46,5 @@ Izindlela zenziwa zibe yizinga elijwayelekile nge-`realpath` kusuka ku-`cwd` (iz
 Umlando wokuhlela uthathwa kulogi yeseshini kukho konke ukuphenduka (stateless). I-Map eyodwa esenkumbulweni `capturedInputs` (FIFO, max 2048) igcina i-`input` esebenzayo ye-`read`/`edit`/`write`/`skill`/`bash` — uma i-Pi yeqa ama-agumenti amakhulu afakwe ngaphakathi noma i-hook ye-`tool_call` iguqula i-`input`. Ngemva kwe-`/reload` ayinalutho futhi igcwaliswa kabusha njengoba amathuluzi ebizwa.
 
 Ayibuyisi neze `cancel: true`, ayibizi neze `ctx.abort()`, ayibhali neze izimpawu zokuphela okungenamphumela; amaphutha angaphakathi ayabanjwa futhi awavimbi neze ukuphenduka.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

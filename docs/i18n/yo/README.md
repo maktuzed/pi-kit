@@ -27,15 +27,15 @@ A ń lọ sí ibi ìhámọ́ra kékeré kan: **irinṣẹ́ kan `bash` + àwọ
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Ìyàtọ̀ pípé tó kéré jù láìsí àwọn àfojúsùn àìpọn dandan. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, àfọwọ́ṣe | Bí a ṣe lè kọ àwọn skill Pi: ≥90% àwọn ìwé afọwọkọ fún àwọn irinṣẹ́, 0% fún àwọn ìlànà. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, irinṣẹ́ | Olùpínpín fún `blk-*` pẹ̀lú ìfọwọ́sí àríyànjiyàn àti àwọn kóòdù ìjáde; àwọn ìdánwò 26. |
-| [`blood`](../../../blood/SKILL.md) | skill, ìtọ́kasí | Èdè Blood 0.0.26, àwọn àkójọ, àwọn àṣìṣe àti àwọn ìdẹ́kùn; `references/` àti `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, ìtọ́kasí | Èdè Blood 0.0.25, àwọn àkójọ, àwọn àṣìṣe àti àwọn ìdẹ́kùn; `references/` àti `examples/`. |
 
 ## Fífi sori ẹrọ
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Má ṣe tọ́jú àwọn ẹ̀dà àdúgbò ti àwọn mọ́dúlù wọ̀nyí sínú `~/.pi/agent/extensions/` tàbí `~/.pi/agent/skills/` lẹ́gbẹ̀ẹ́ àkójọ náà — Pi yóò kó wọn lẹ́ẹ̀mejì.
@@ -43,12 +43,21 @@ Má ṣe tọ́jú àwọn ẹ̀dà àdúgbò ti àwọn mọ́dúlù wọ̀nyí
 ## Ìdàgbàsókè
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 Fún àwọn ohun-èlò tuntun àti àwọn olupin MCP: **èdè Blood**, `blood test` nínú yíyípo inú, `blood check` + `blood lint` kí o tó parí.
 
 Ìwé-àṣẹ — **GPL-3.0-only**. Àwọn ìyàwòrán àti ìjẹ́wọ́ orísun — nínú [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

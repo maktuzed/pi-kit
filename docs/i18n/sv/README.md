@@ -27,15 +27,15 @@ Mer detaljer: [`TZ.md`](TZ.md) (mål och krav), [`AGENTS.md`](AGENTS.md) (regler
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Minimal komplett diff utan onödiga abstraktioner. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Hur man skriver Pi-skills: ≥90% skript för verktyg, 0% för recept. |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, verktyg | Dispatcher för `blk-*` med argumentvalidering och slutkoder; 26 tester. |
-| [`blood`](../../../blood/SKILL.md) | skill, referens | Blood 0.0.26 språk, paket, fel och fallgropar; `references/` och `examples/`. |
+| [`blood`](../../../blood/SKILL.md) | skill, referens | Blood 0.0.25 språk, paket, fel och fallgropar; `references/` och `examples/`. |
 
 ## Installation
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 Behåll inte lokala kopior av dessa moduler i `~/.pi/agent/extensions/` eller `~/.pi/agent/skills/` vid sidan av paketet — Pi kommer att ladda dem två gånger.
@@ -43,12 +43,21 @@ Behåll inte lokala kopior av dessa moduler i `~/.pi/agent/extensions/` eller `~
 ## Utveckling
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 För nya verktyg och MCP-servrar: **Blood-språket**, `blood test` i den inre loopen, `blood check` + `blood lint` innan du är klar.
 
 Licens — **GPL-3.0-only**. Lån och attribution — i [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).
+
+[Architecture](../../../docs/ARCHITECTURE.md)

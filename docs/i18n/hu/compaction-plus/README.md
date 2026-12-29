@@ -46,3 +46,5 @@ Az útvonalakat a `cwd`-ből kiindulva a `realpath` kanonikalizálja (relatív �
 A szerkesztési előzmények minden körben a munkamenet-naplóból származnak (állapotmentes). Egy memóriában lévő Map `capturedInputs` (FIFO, max 2048) tartalmazza a tényleges `input` értéket a `read`/`edit`/`write`/`skill`/`bash` esetében — arra az esetre, ha a Pi kihagyja a nagy beágyazott argumentumokat, vagy egy `tool_call` hook módosítja az `input`ot. A `/reload` után üres, és az eszközök meghívásakor töltődik újra.
 
 Soha nem ad vissza `cancel: true` értéket, soha nem hívja a `ctx.abort()` függvényt, soha nem ír zsákutcát jelző markereket; a belső hibákat elkapja, és soha nem blokkol egy kört.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

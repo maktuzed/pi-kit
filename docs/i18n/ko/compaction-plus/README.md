@@ -46,3 +46,5 @@ Pi의 공개 `compact()`를 8개 섹션 템플릿과 함께 호출합니다:
 편집 이력은 매 턴마다 세션 로그에서 파생됩니다(상태 비저장). 인메모리 Map `capturedInputs` 하나(FIFO, 최대 2048)가 `read`/`edit`/`write`/`skill`/`bash`의 실질 `input`을 보관합니다 — Pi가 큰 중첩 인수를 생략하거나 `tool_call` 훅이 `input`을 변경하는 경우를 위해서입니다. `/reload` 후에는 비어 있으며 도구가 호출됨에 따라 다시 채워집니다.
 
 절대 `cancel: true`를 반환하지 않고, `ctx.abort()`를 호출하지 않으며, 막다른 표식을 기록하지 않습니다. 내부 오류는 포착되며 턴을 차단하지 않습니다.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

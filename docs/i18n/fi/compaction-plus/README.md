@@ -46,3 +46,5 @@ Polut kanonisoidaan `realpath`-kutsulla `cwd`:stä käsin (suhteelliset polut, `
 Muokkaushistoria johdetaan istuntolokista jokaisella kierroksella (tilaton). Yksi muistissa oleva Map `capturedInputs` (FIFO, enintään 2048) pitää sisällään voimassa olevan `input`-arvon työkaluille `read`/`edit`/`write`/`skill`/`bash` — siltä varalta, että Pi jättää suuret sisäkkäiset argumentit pois tai `tool_call`-koukku muokkaa `input`-arvoa. `/reload`-toiminnon jälkeen se on tyhjä ja täyttyy uudelleen sitä mukaa kuin työkaluja kutsutaan.
 
 Ei koskaan palauta arvoa `cancel: true`, ei koskaan kutsu `ctx.abort()`-funktiota, ei koskaan kirjoita umpikujamerkkejä; sisäiset virheet siepataan, eivätkä ne koskaan estä kierrosta.
+
+[Architecture](../../../../docs/ARCHITECTURE.md)

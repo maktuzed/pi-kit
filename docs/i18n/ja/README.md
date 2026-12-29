@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | 不要な抽象化を避けた最小限の完全な差分。 |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Pi スキルの書き方: ツールでは >=90% をスクリプト、レシピでは 0%。 |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | 引数検証と終了コードを備えた `blk-*` 用ディスパッチャー; 26 のテスト。 |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 の言語、パッケージ、エラー、トラップ; `references/` と `examples/`。 |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 の言語、パッケージ、エラー、トラップ; `references/` と `examples/`。 |
 
 ## インストール
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 これらのモジュールのローカルコピーをパッケージと併せて `~/.pi/agent/extensions/` や `~/.pi/agent/skills/` に置かないでください — Pi が二重に読み込みます。
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## 開発
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 新しいユーティリティと MCP サーバーについて: **Blood 言語**、内側のループで `blood test`、完了前に `blood check` + `blood lint`。
 
 ライセンス — **GPL-3.0-only**。借用と帰属情報 — [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md)。
+
+[Architecture](../../../docs/ARCHITECTURE.md)

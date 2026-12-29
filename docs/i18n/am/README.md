@@ -27,15 +27,15 @@
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | ያላስፈላጊ ረቂቅ አወቃቀሮች የሌሉበት አነስተኛ ሙሉ diff። |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | የ Pi ክህሎቶችን እንዴት መጻፍ እንደሚቻል፡ ለመሣሪያዎች ≥90% ስክሪፕቶች፣ ለመመሪያዎች 0%። |
 | [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | ለ `blk-*` ከክርክር ማረጋገጫ እና የመውጫ ኮዶች ጋር አሰላላፊ፤ 26 ሙከራዎች። |
-| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.26 ቋንቋ፣ ጥቅሎች፣ ስህተቶች እና ወጥመዶች፤ `references/` እና `examples/`። |
+| [`blood`](../../../blood/SKILL.md) | skill, reference | Blood 0.0.25 ቋንቋ፣ ጥቅሎች፣ ስህተቶች እና ወጥመዶች፤ `references/` እና `examples/`። |
 
 ## ጭነት
 
 ```bash
 pi install git:github.com/maktuzed/pi-kit
 # in Pi: /reload
-pi update --extensions        # update
-pi config                     # enable only the resources you need
+pi update --extensions
+pi config
 ```
 
 ከጥቅሉ ጎን ለጎን በ `~/.pi/agent/extensions/` ወይም `~/.pi/agent/skills/` ውስጥ የእነዚህን ሞጁሎች አካባቢያዊ ቅጂዎች አትያዙ — Pi ሁለት ጊዜ ይጭናቸዋል።
@@ -43,12 +43,21 @@ pi config                     # enable only the resources you need
 ## ልማት
 
 ```bash
-npm test                      # extension tests
-npm run roi                   # session telemetry summary
-(cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # check translation links
+npm test
+npm run test:coverage
+npm run check:types
+npm run check:style
+npm run check:boundaries
+npm run test:polyglot
+npm run test:blood
+npm run test:blk
+npm run test:rdd
+npm run check:i18n
+npm run roi
 ```
 
 ለአዳዲስ መገልገያዎች እና MCP አገልጋዮች፡ **Blood language**፣ በውስጣዊ ዑደት ውስጥ `blood test`፣ ከመጨረስዎ በፊት `blood check` + `blood lint`።
 
 ፈቃድ — **GPL-3.0-only**። የተወሰዱ ነገሮች እና ምስጋና — በ [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) ውስጥ።
+
+[Architecture](../../../docs/ARCHITECTURE.md)

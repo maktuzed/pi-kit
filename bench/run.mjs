@@ -6,13 +6,13 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { estimateTokens, getPackageDir } from "@earendil-works/pi-coding-agent";
-const PI = getPackageDir();
-const { createAgentSession } = await import(pathToFileURL(join(PI, "dist", "core", "sdk.js")).href);
-const { SettingsManager } = await import(pathToFileURL(join(PI, "dist", "core", "settings-manager.js")).href);
-const { DefaultResourceLoader } = await import(pathToFileURL(join(PI, "dist", "core", "resource-loader.js")).href);
-const { buildSystemPrompt } = await import(pathToFileURL(join(PI, "dist", "core", "system-prompt.js")).href);
+import { fileURLToPath } from "node:url";
+import {
+	createAgentSession,
+	DefaultResourceLoader,
+	estimateTokens,
+	SettingsManager,
+} from "@earendil-works/pi-coding-agent";
 import { TASKS } from "./tasks.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) =>
@@ -44,19 +44,20 @@ function mkdtemp(prefix) {
 	return dir;
 }
 
-function applyVariant(options, name) {
-	const o = structuredClone(options);
-	if (name === "baseline") return o;
-	if (name.startsWith("file:")) {
-		const text = readFileSync(name.slice(5), "utf8");
-		o.customPrompt = text;
-		return o;
-	}
+function variantPrompt(name) {
+	if (name === "baseline") return undefined;
+	if (name.startsWith("file:")) return readFileSync(name.slice(5), "utf8");
 	throw new Error(`unknown variant: ${name}`);
 }
 
+const customPrompt = variantPrompt(variant);
 const settings = await SettingsManager.create(workspace, agentDir);
-const loader = new DefaultResourceLoader({ cwd: workspace, agentDir, settingsManager: settings });
+const loader = new DefaultResourceLoader({
+	cwd: workspace,
+	agentDir,
+	settingsManager: settings,
+	...(customPrompt !== undefined ? { systemPrompt: customPrompt } : {}),
+});
 await loader.reload();
 const rows = [];
 
@@ -71,14 +72,12 @@ try {
 			const { session } = await createAgentSession({
 				resourceLoader: loader, settingsManager: settings, model: MODEL, thinkingLevel: "off", cwd: workspace,
 			});
-			const opts = applyVariant(session._baseSystemPromptOptions, variant);
-			session._runSystemPromptOptions = opts;
-			const promptTokens = estimateTokens({ role: "system", content: buildSystemPrompt(opts) });
+			const promptTokens = estimateTokens({ role: "system", content: session.systemPrompt });
 
 			let calls = 0, tools = 0, errors = 0, input = 0, output = 0, cacheRead = 0, cacheWrite = 0;
 			const results = [];
 			const activeBash = new Map();
-			const unsub = session.agent.subscribe((e) => {
+			const unsub = session.subscribe((e) => {
 				if (e.type === "message_end" && e.message.role === "assistant" && e.message.usage) {
 					const u = e.message.usage;
 					calls++; input += u.input ?? 0; output += u.output ?? 0;

@@ -1,22 +1,13 @@
 # compaction-plus
 
-Handoff-компакция и гигиена живого контекста в одном расширении. Пороги и таймауты собраны в `lib/config.ts` (env-переменные перечислены в `docs/ARCHITECTURE.md`); тесты — `npm test` из корня репозитория.
+Handoff-компакция и гигиена живого контекста в одном расширении. Настройки и таймауты описаны в [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md); тесты — `npm test` из корня репозитория.
 
 Плагин использует движок самого Pi: `compact()` для сводки и штатные записи `context_edit` в логе сессии
 (переживают `/reload`, `/resume` и переключение веток). Своего HTTP-клиента и планировщика компакции нет.
 
-## Модули
-
-- `index.ts` — регистрация обработчиков и per-session `capturedInputs` (очищается на `session_start`/`session_shutdown`).
-- `handoff.ts` — `session_before_compact`: handoff-подготовка и вызов `compact()` через `shared/handoff-prep.ts`, `shared/handoff-core.ts` и `shared/pi-compact.ts`, фолбэк на штатную компакцию Pi.
-- `hygiene.ts` — захват `tool_result.input`, план `turn_end`; исключает уже заменённые цели.
-- `context.ts` — локальные типы из публичных типов Pi, `msgsOf`, `callSite`, `buildCallIndex`, `note`, защита путей `SKILL.md`/`skills/`.
-- `prune.ts` — обрезка старых выводов команд; `stale-read.ts` — вытеснение устаревших чтений (включая bash `blk-read`).
-- `shared/blk-command.ts` — общий с `roi` парсер `blk-*`, диапазоны строк, `textOfContent` и `REPLACED_OUTPUT_NOTICE`.
-
 ## 1. Handoff — `session_before_compact`
 
-Вызывает публичный `compact()` из Pi с нашим шаблоном из 8 секций:
+Вызывает публичный `compact()` из Pi через адаптер `shared/pi-compact.ts` с нашим шаблоном из 8 секций:
 
 `Goal` → `Constraints & Preferences` → `Progress` → `Failed Attempts` → `Verified State` → `Key Decisions` → `Critical Context` → `Next Steps`.
 
