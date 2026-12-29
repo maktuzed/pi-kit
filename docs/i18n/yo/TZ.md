@@ -73,7 +73,7 @@ Blood wà ní pre-alpha láìsí ìbáramu-ìyìn ṣáájú 1.0. Dáwọ́ ẹ�
 ## 5. Tí a ti ṣe (ìpele 1, irinṣẹ́ àkọ́kọ́)
 
 - `blk-read` — àkójọ Blood `blk-read/`, fáìlì alakomeji tí a kọ̀ `bin/blk-read`.
-  - Àdéhùn: `blk-read <path> [--offset N] [--limit N]`, stdout = ọ̀rọ̀, exit 0 = ó dáa, 2 = àríyànjiyàn búburú / fáìlì tí ó sọnù, 1 = àṣìṣe IO.
+  - Àdéhùn: `blk-read <path|-> [--offset N] [--limit N]`, stdout = ọ̀rọ̀, exit 0 = ó dáa, 2 = àríyànjiyàn búburú / fáìlì tí ó sọnù, 1 = àṣìṣe IO.
   - `blood test` (ìdánwò 5), `blood check`, `blood lint` (àwárí 0), `blood build` gbogbo rẹ̀ kọjá.
   - A jẹ́rìí rẹ̀ nínú **ìgbà `pi -p --tools bash --no-extensions` tó yàtọ̀** (láìfọwọ́kan àwọn irinṣẹ́ ìgbà iṣẹ́ tó ń ṣiṣẹ́ lọ́wọ́).
 

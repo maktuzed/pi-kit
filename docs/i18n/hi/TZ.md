@@ -73,7 +73,7 @@ Blood प्री-अल्फा है और 1.0 से पहले को�
 ## 5. कार्यान्वित (चरण 1, पहली उपयोगिता)
 
 - `blk-read` — Blood पैकेज `blk-read/`, संकलित बाइनरी `bin/blk-read`।
-  - अनुबंध: `blk-read <path> [--offset N] [--limit N]`, stdout = पाठ, exit 0 = ठीक, 2 = गलत आर्ग्युमेंट / फ़ाइल अनुपलब्ध, 1 = IO त्रुटि।
+  - अनुबंध: `blk-read <path|-> [--offset N] [--limit N]`, stdout = पाठ, exit 0 = ठीक, 2 = गलत आर्ग्युमेंट / फ़ाइल अनुपलब्ध, 1 = IO त्रुटि।
   - `blood test` (5 परीक्षण), `blood check`, `blood lint` (0 निष्कर्ष), `blood build` सभी उत्तीर्ण हैं।
   - एक **अलग `pi -p --tools bash --no-extensions` सत्र** में सत्यापित किया गया (कार्यशील सत्र के टूल्स को छुए बिना)।
 

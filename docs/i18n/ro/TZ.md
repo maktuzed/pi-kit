@@ -73,7 +73,7 @@ Blood este în stadiul pre-alpha, fără compatibilitate inversă înainte de 1.
 ## 5. Implementat (faza 1, prima utilitate)
 
 - `blk-read` — pachetul Blood `blk-read/`, binarul compilat `bin/blk-read`.
-  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = text, ieșire 0 = ok, 2 = argumente greșite / fișier lipsă, 1 = eroare de IO.
+  - Contract: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, ieșire 0 = ok, 2 = argumente greșite / fișier lipsă, 1 = eroare de IO.
   - `blood test` (5 teste), `blood check`, `blood lint` (0 constatări), `blood build` trec toate.
   - Verificat într-o **sesiune separată `pi -p --tools bash --no-extensions`** (fără a modifica uneltele sesiunii de lucru).
 

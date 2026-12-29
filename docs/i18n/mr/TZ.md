@@ -73,7 +73,7 @@ Blood हे pre-alpha आहे आणि 1.0 पूर्वी back-compat �
 ## 5. अंमलबजावणी (टप्पा 1, पहिली उपयोगिता)
 
 - `blk-read` — Blood पॅकेज `blk-read/`, कंपाइल केलेला बायनरी `bin/blk-read`.
-  - करार: `blk-read <path> [--offset N] [--limit N]`, stdout = मजकूर, exit 0 = ok, 2 = चुकीचे आर्ग्युमेंट्स / फाइल नाही, 1 = IO त्रुटी.
+  - करार: `blk-read <path|-> [--offset N] [--limit N]`, stdout = मजकूर, exit 0 = ok, 2 = चुकीचे आर्ग्युमेंट्स / फाइल नाही, 1 = IO त्रुटी.
   - `blood test` (5 चाचण्या), `blood check`, `blood lint` (0 आढळ), `blood build` सर्व पास होतात.
   - **स्वतंत्र `pi -p --tools bash --no-extensions` सत्रात** पडताळणी केली (कार्यरत सत्रातील साधनांना स्पर्श न करता).
 

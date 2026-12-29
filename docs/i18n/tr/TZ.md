@@ -73,7 +73,7 @@ Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındad
 ## 5. Uygulandı (1. aşama, ilk yardımcı program)
 
 - `blk-read` — Blood paketi `blk-read/`, derlenmiş ikili dosya `bin/blk-read`.
-  - Sözleşme: `blk-read <path> [--offset N] [--limit N]`, stdout = metin, çıkış 0 = tamam, 2 = hatalı argümanlar / eksik dosya, 1 = IO hatası.
+  - Sözleşme: `blk-read <path|-> [--offset N] [--limit N]`, stdout = metin, çıkış 0 = tamam, 2 = hatalı argümanlar / eksik dosya, 1 = IO hatası.
   - `blood test` (5 test), `blood check`, `blood lint` (0 bulgu), `blood build` tümü geçer.
   - **Ayrı bir `pi -p --tools bash --no-extensions` oturumunda** doğrulandı (çalışma oturumunun araçlarına dokunmadan).
 

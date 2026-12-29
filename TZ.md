@@ -67,7 +67,7 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
 ## 5. Implemented (phase 1, first utility)
 
 - `blk-read` — Blood package `blk-read/`, compiled binary `bin/blk-read`.
-  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = exact selected text, stderr = diagnostics/truncation notice, exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / malformed UTF-8.
+  - Contract: `blk-read <path|-> [--offset N] [--limit N]`, stdout = exact selected text, stderr = diagnostics/truncation notice, exit 0 = ok, 2 = bad args / missing file / directory, 1 = IO / malformed UTF-8.
   - `blk-read -` reads stdin; every `blk-*` accepts `--help`/`-h` on stdout with exit 0.
   - `blood test` (13 tests), `blood check`, `blood lint` (0 findings), `blood build` all pass.
   - Verified in a **separate `pi -p --tools bash --no-extensions` session** (without touching the working session's tools).

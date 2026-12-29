@@ -73,7 +73,7 @@ Blood is pre-alpha sonder terugwaartse verenigbaarheid voor 1.0. Speld die kompi
 ## 5. Geïmplementeer (fase 1, eerste nutsprogram)
 
 - `blk-read` — Blood-pakket `blk-read/`, gekompileerde binêre lêer `bin/blk-read`.
-  - Kontrak: `blk-read <path> [--offset N] [--limit N]`, stdout = teks, exit 0 = ok, 2 = slegte argumente / ontbrekende lêer, 1 = IO-fout.
+  - Kontrak: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teks, exit 0 = ok, 2 = slegte argumente / ontbrekende lêer, 1 = IO-fout.
   - `blood test` (5 toetse), `blood check`, `blood lint` (0 bevindings), `blood build` slaag almal.
   - Geverifieer in 'n **afsonderlike `pi -p --tools bash --no-extensions`-sessie** (sonder om die werksessie se gereedskap aan te raak).
 

@@ -73,7 +73,7 @@ Blood پری-الفا ہے اور 1.0 سے پہلے کوئی بیک کمپیٹ �
 ## 5. نافذ شدہ (مرحلہ 1، پہلی یوٹیلیٹی)
 
 - `blk-read` — Blood پیکج `blk-read/`، کمپائل شدہ بائنری `bin/blk-read`۔
-  - کنٹریکٹ: `blk-read <path> [--offset N] [--limit N]`، stdout = متن، ایگزٹ 0 = درست، 2 = غلط آرگز / فائل غائب، 1 = IO خرابی۔
+  - کنٹریکٹ: `blk-read <path|-> [--offset N] [--limit N]`، stdout = متن، ایگزٹ 0 = درست، 2 = غلط آرگز / فائل غائب، 1 = IO خرابی۔
   - `blood test` (5 ٹیسٹ)، `blood check`، `blood lint` (0 نشاندہی)، `blood build` سب پاس ہوتے ہیں۔
   - ایک **الگ `pi -p --tools bash --no-extensions` سیشن** میں تصدیق کی گئی (کام کرنے والے سیشن کے ٹولز کو چھوئے بغیر)۔
 

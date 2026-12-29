@@ -73,7 +73,7 @@ Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አ�
 ## 5. የተተገበረ (ደረጃ 1፣ የመጀመሪያ መሣሪያ)
 
 - `blk-read` — የ Blood ጥቅል `blk-read/`፣ የተጠረቀ ሁካሽ `bin/blk-read`።
-  - ውል፦ `blk-read <path> [--offset N] [--limit N]`፣ stdout = ጽሑፍ፣ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ ፋይል፣ 1 = IO ስህተት።
+  - ውል፦ `blk-read <path|-> [--offset N] [--limit N]`፣ stdout = ጽሑፍ፣ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ ፋይል፣ 1 = IO ስህተት።
   - `blood test` (5 ሙከራዎች)፣ `blood check`፣ `blood lint` (0 ግኝቶች)፣ `blood build` ሁሉም አልፈዋል።
   - በ**የተለየ `pi -p --tools bash --no-extensions` ክፍለ ጊዜ** ተረጋግጧል (የሥራ ክፍለ ጊዜውን መሣሪያዎች ሳይነካ)።
 

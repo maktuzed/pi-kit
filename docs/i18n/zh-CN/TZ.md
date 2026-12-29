@@ -73,7 +73,7 @@ Blood 处于预 alpha 阶段，在 1.0 之前无向后兼容性。固定编译�
 ## 5. 已实现（阶段 1，首个工具）
 
 - `blk-read` — Blood 包 `blk-read/`，编译后的二进制文件 `bin/blk-read`。
-  - 约定：`blk-read <path> [--offset N] [--limit N]`，stdout = 文本，退出码 0 = 成功，2 = 参数错误 / 文件缺失，1 = IO 错误。
+  - 约定：`blk-read <path|-> [--offset N] [--limit N]`，stdout = 文本，退出码 0 = 成功，2 = 参数错误 / 文件缺失，1 = IO 错误。
   - `blood test`（5 个测试）、`blood check`、`blood lint`（0 条发现）、`blood build` 全部通过。
   - 已在**单独的 `pi -p --tools bash --no-extensions` 会话**中验证（未改动工作会话的工具）。
 

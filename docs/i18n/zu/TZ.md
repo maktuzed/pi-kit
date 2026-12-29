@@ -76,7 +76,7 @@ I-Blood isepre-alpha futhi ayinalo ukuhambisana nobuchwepheshe obudala ngaphambi
 ## 5. Kwenziwe (isigaba 1, insiza yokuqala)
 
 - `blk-read` — Iphakheji ye-Blood `blk-read/`, i-binary eyahlanganiswa `bin/blk-read`.
-  - Isivumelwano: `blk-read <path> [--offset N] [--limit N]`, stdout = umbhalo, exit 0 = kulungile, 2 = ama-args amabi / ifayela alikho, 1 = iphutha ye-IO.
+  - Isivumelwano: `blk-read <path|-> [--offset N] [--limit N]`, stdout = umbhalo, exit 0 = kulungile, 2 = ama-args amabi / ifayela alikho, 1 = iphutha ye-IO.
   - `blood test` (izivivinyo ezi-5), `blood check`, `blood lint` (0 okufunyenwe), `blood build` zonke ziyapasa.
   - Iqinisekisiwe kwi-**session eyahlukile ye-`pi -p --tools bash --no-extensions`** (ngaphandle kokuthinta amathuluzi e-session esebenzayo).
 

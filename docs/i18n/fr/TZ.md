@@ -73,7 +73,7 @@ Blood est en pré-alpha sans rétrocompatibilité avant la version 1.0. Épingle
 ## 5. Implémenté (phase 1, premier utilitaire)
 
 - `blk-read` — package Blood `blk-read/`, binaire compilé `bin/blk-read`.
-  - Contrat : `blk-read <path> [--offset N] [--limit N]`, stdout = texte, code de sortie 0 = ok, 2 = arguments invalides / fichier manquant, 1 = erreur d'E/S.
+  - Contrat : `blk-read <path|-> [--offset N] [--limit N]`, stdout = texte, code de sortie 0 = ok, 2 = arguments invalides / fichier manquant, 1 = erreur d'E/S.
   - `blood test` (5 tests), `blood check`, `blood lint` (0 constat), `blood build` : tout passe.
   - Vérifié dans une **session `pi -p --tools bash --no-extensions` distincte** (sans modifier les outils de la session de travail).
 

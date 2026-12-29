@@ -82,7 +82,7 @@ Blood في مرحلة ما قبل ألفا ولا يوفر توافقاً رجع
 ## 5. المُنفَّذ (المرحلة 1، الأداة الأولى)
 
 - `blk-read` — حزمة Blood ‏`blk-read/`، والملف التنفيذي المُترجَم `bin/blk-read`.
-  - العقد: `blk-read <path> [--offset N] [--limit N]`، stdout = نص، exit 0 = نجاح، 2 = وسائط خاطئة / ملف مفقود، 1 = خطأ IO.
+  - العقد: `blk-read <path|-> [--offset N] [--limit N]`، stdout = نص، exit 0 = نجاح، 2 = وسائط خاطئة / ملف مفقود، 1 = خطأ IO.
   - `blood test` (5 اختبارات)، و`blood check`، و`blood lint` (0 ملاحظات)، و`blood build` كلها تنجح.
   - تم التحقق في **جلسة `pi -p --tools bash --no-extensions` منفصلة** (دون المساس بأدوات جلسة العمل).
 

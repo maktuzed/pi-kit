@@ -73,7 +73,7 @@ Blood প্রি-আলফা এবং 1.0-এর আগে কোনো ব�
 ## 5. বাস্তবায়িত (পর্যায় 1, প্রথম ইউটিলিটি)
 
 - `blk-read` — Blood প্যাকেজ `blk-read/`, কম্পাইল করা বাইনারি `bin/blk-read`।
-  - কন্ট্রাক্ট: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = খারাপ আর্গুমেন্ট / অনুপস্থিত ফাইল, 1 = IO ত্রুটি।
+  - কন্ট্রাক্ট: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = খারাপ আর্গুমেন্ট / অনুপস্থিত ফাইল, 1 = IO ত্রুটি।
   - `blood test` (5টি টেস্ট), `blood check`, `blood lint` (0টি ফাইন্ডিং), `blood build` সবই পাস করেছে।
   - একটি **আলাদা `pi -p --tools bash --no-extensions` সেশন**-এ যাচাই করা হয়েছে (চলমান সেশনের টুল স্পর্শ না করে)।
 

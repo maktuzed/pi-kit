@@ -73,7 +73,7 @@ Blood પ્રી-આલ્ફા છે અને 1.0 પહેલાં ક�
 ## 5. અમલમાં મૂકાયેલું (ફેઝ 1, પ્રથમ ઉપયોગિતા)
 
 - `blk-read` — Blood પેકેજ `blk-read/`, કમ્પાઇલ થયેલ બાઇનરી `bin/blk-read`.
-  - કરાર: `blk-read <path> [--offset N] [--limit N]`, stdout = ટેક્સ્ટ, exit 0 = બરાબર, 2 = ખોટા args / ફાઇલ ગેરહાજર, 1 = IO ભૂલ.
+  - કરાર: `blk-read <path|-> [--offset N] [--limit N]`, stdout = ટેક્સ્ટ, exit 0 = બરાબર, 2 = ખોટા args / ફાઇલ ગેરહાજર, 1 = IO ભૂલ.
   - `blood test` (5 ટેસ્ટ), `blood check`, `blood lint` (0 નોંધો), `blood build` બધા પાસ થાય છે.
   - **અલગ `pi -p --tools bash --no-extensions` સેશનમાં** ચકાસવામાં આવ્યું (કાર્યરત સેશનનાં ટૂલ્સને સ્પર્શ્યા વિના).
 

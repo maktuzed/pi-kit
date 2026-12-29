@@ -73,7 +73,7 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
 ## 5. 実装済み（フェーズ 1、最初のユーティリティ）
 
 - `blk-read` — Blood パッケージ `blk-read/`、コンパイル済みバイナリ `bin/blk-read`。
-  - 契約: `blk-read <path> [--offset N] [--limit N]`、stdout = テキスト、終了コード 0 = 正常、2 = 引数不正 / ファイルなし、1 = IO エラー。
+  - 契約: `blk-read <path|-> [--offset N] [--limit N]`、stdout = テキスト、終了コード 0 = 正常、2 = 引数不正 / ファイルなし、1 = IO エラー。
   - `blood test`（5 テスト）、`blood check`、`blood lint`（0 件の検出）、`blood build` はすべて成功。
   - **別の `pi -p --tools bash --no-extensions` セッション**で検証済み（作業セッションのツールには触れていません）。
 

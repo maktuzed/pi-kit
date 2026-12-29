@@ -73,7 +73,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 ## 5. پیادهسازیشده (فاز 1، اولین ابزار)
 
 - `blk-read` — بسته Blood در `blk-read/`، باینری کامپایلشده `bin/blk-read`.
-  - قرارداد: `blk-read <path> [--offset N] [--limit N]`، stdout = متن، کد خروج 0 = موفق، 2 = آرگومانهای نامعتبر / فایل ناموجود، 1 = خطای IO.
+  - قرارداد: `blk-read <path|-> [--offset N] [--limit N]`، stdout = متن، کد خروج 0 = موفق، 2 = آرگومانهای نامعتبر / فایل ناموجود، 1 = خطای IO.
   - `blood test` (5 آزمون)، `blood check`، `blood lint` (0 یافته)، `blood build` همگی پاس میشوند.
   - در یک **نشست جداگانه `pi -p --tools bash --no-extensions`** تأیید شد (بدون دستزدن به ابزارهای نشست کاری).
 

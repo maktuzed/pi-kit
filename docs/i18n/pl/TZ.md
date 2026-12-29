@@ -73,7 +73,7 @@ Blood jest w fazie pre-alpha bez zgodności wstecznej przed wersją 1.0. Przypni
 ## 5. Zaimplementowane (faza 1, pierwsze narzędzie)
 
 - `blk-read` — pakiet Blood `blk-read/`, skompilowany plik binarny `bin/blk-read`.
-  - Kontrakt: `blk-read <path> [--offset N] [--limit N]`, stdout = tekst, kod wyjścia 0 = ok, 2 = błędne argumenty / brak pliku, 1 = błąd wejścia/wyjścia.
+  - Kontrakt: `blk-read <path|-> [--offset N] [--limit N]`, stdout = tekst, kod wyjścia 0 = ok, 2 = błędne argumenty / brak pliku, 1 = błąd wejścia/wyjścia.
   - `blood test` (5 testów), `blood check`, `blood lint` (0 uwag), `blood build` — wszystkie przechodzą.
   - Zweryfikowano w **oddzielnej sesji `pi -p --tools bash --no-extensions`** (bez ingerencji w narzędzia sesji roboczej).
 

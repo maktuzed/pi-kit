@@ -73,7 +73,7 @@ Blood iko katika hatua ya pre-alpha na haina upatanifu wa nyuma kabla ya 1.0. Ba
 ## 5. Imetekelezwa (awamu ya 1, zana ya kwanza)
 
 - `blk-read` — kifurushi cha Blood `blk-read/`, binary iliyokusanywa `bin/blk-read`.
-  - Mkataba: `blk-read <path> [--offset N] [--limit N]`, stdout = maandishi, exit 0 = sawa, 2 = hoja mbovu / faili haipo, 1 = hitilafu ya IO.
+  - Mkataba: `blk-read <path|-> [--offset N] [--limit N]`, stdout = maandishi, exit 0 = sawa, 2 = hoja mbovu / faili haipo, 1 = hitilafu ya IO.
   - `blood test` (majaribio 5), `blood check`, `blood lint` (matokeo 0), `blood build` yote yanapita.
   - Imethibitishwa katika **kikao tofauti cha `pi -p --tools bash --no-extensions`** (bila kugusa zana za kikao kinachofanya kazi).
 

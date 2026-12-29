@@ -73,7 +73,7 @@ Ang Blood ay pre-alpha na walang back-compat bago ang 1.0. I-pin ang bersyon ng 
 ## 5. Naipatupad (phase 1, unang utility)
 
 - `blk-read` — Blood package na `blk-read/`, naka-compile na binary `bin/blk-read`.
-  - Kontrata: `blk-read <path> [--offset N] [--limit N]`, stdout = teksto, exit 0 = ok, 2 = maling args / nawawalang file, 1 = IO error.
+  - Kontrata: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teksto, exit 0 = ok, 2 = maling args / nawawalang file, 1 = IO error.
   - `blood test` (5 test), `blood check`, `blood lint` (0 findings), `blood build` ay pumasa lahat.
   - Na-verify sa isang **hiwalay na session ng `pi -p --tools bash --no-extensions`** (nang hindi ginagalaw ang mga tool ng working session).
 

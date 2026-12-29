@@ -73,7 +73,7 @@ Blood és pre-alfa sense compatibilitat enrere abans de l'1.0. Fixa la versió d
 ## 5. Implementat (fase 1, primera utilitat)
 
 - `blk-read` — paquet de Blood `blk-read/`, binari compilat `bin/blk-read`.
-  - Contracte: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = arguments incorrectes / fitxer inexistent, 1 = error d'E/S.
+  - Contracte: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = arguments incorrectes / fitxer inexistent, 1 = error d'E/S.
   - `blood test` (5 proves), `blood check`, `blood lint` (0 troballes), `blood build` passen tots.
   - Verificat en una **sessió `pi -p --tools bash --no-extensions` separada** (sense tocar les eines de la sessió de treball).
 

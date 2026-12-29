@@ -73,7 +73,7 @@ Blood pre-alpha ਹੈ ਅਤੇ 1.0 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਬ�
 ## 5. ਲਾਗੂ ਕੀਤਾ (ਪੜਾਅ 1, ਪਹਿਲੀ ਉਪਯੋਗਤਾ)
 
 - `blk-read` — Blood ਪੈਕੇਜ `blk-read/`, ਕੰਪਾਇਲ ਕੀਤੀ ਬਾਈਨਰੀ `bin/blk-read`.
-  - ਕੰਟਰੈਕਟ: `blk-read <path> [--offset N] [--limit N]`, stdout = ਟੈਕਸਟ, exit 0 = ਠੀਕ, 2 = ਗਲਤ ਆਰਗੂਮੈਂਟ / ਗੁੰਮ ਫਾਈਲ, 1 = IO ਗਲਤੀ।
+  - ਕੰਟਰੈਕਟ: `blk-read <path|-> [--offset N] [--limit N]`, stdout = ਟੈਕਸਟ, exit 0 = ਠੀਕ, 2 = ਗਲਤ ਆਰਗੂਮੈਂਟ / ਗੁੰਮ ਫਾਈਲ, 1 = IO ਗਲਤੀ।
   - `blood test` (5 ਟੈਸਟ), `blood check`, `blood lint` (0 ਖਾਮੀਆਂ), `blood build` ਸਾਰੇ ਪਾਸ ਹੁੰਦੇ ਹਨ।
   - **ਵੱਖਰੇ `pi -p --tools bash --no-extensions` ਸੈਸ਼ਨ** ਵਿੱਚ ਪਰਖਿਆ ਗਿਆ (ਵਰਕਿੰਗ ਸੈਸ਼ਨ ਦੇ ਟੂਲਾਂ ਨੂੰ ਛੂਹੇ ਬਿਨਾਂ)।
 

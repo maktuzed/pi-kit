@@ -73,7 +73,7 @@ Blood je u pre-alpha fazi bez kompatibilnosti unazad pre verzije 1.0. Fiksirati 
 ## 5. Имплементирано (фаза 1, први алат)
 
 - `blk-read` — Blood пакет `blk-read/`, компајлирани бинарни фајл `bin/blk-read`.
-  - Уговор: `blk-read <path> [--offset N] [--limit N]`, stdout = текст, exit 0 = ok, 2 = лоши аргументи / недостаје фајл, 1 = IO грешка.
+  - Уговор: `blk-read <path|-> [--offset N] [--limit N]`, stdout = текст, exit 0 = ok, 2 = лоши аргументи / недостаје фајл, 1 = IO грешка.
   - `blood test` (5 тестова), `blood check`, `blood lint` (0 налаза), `blood build` сви пролазе.
   - Верификовано у **засебној `pi -p --tools bash --no-extensions` сесији** (без додиривања алата активне сесије).
 

@@ -73,7 +73,7 @@ Blood yana pre-alpha ba tare da dacewa ta baya kafin 1.0 ba. A kulle sigar mai t
 ## 5. An aiwatar (mataki na 1, kayan aiki na farko)
 
 - `blk-read` — kunshin Blood `blk-read/`, binary da aka haɗa `bin/blk-read`.
-  - Yarjejeniya: `blk-read <path> [--offset N] [--limit N]`, stdout = rubutu, fita 0 = lafiya, 2 = sigogi marasa kyau / fayil da ba ya nan, 1 = kuskuren IO.
+  - Yarjejeniya: `blk-read <path|-> [--offset N] [--limit N]`, stdout = rubutu, fita 0 = lafiya, 2 = sigogi marasa kyau / fayil da ba ya nan, 1 = kuskuren IO.
   - `blood test` (gwaje-gwaje 5), `blood check`, `blood lint` (0 abubuwan da aka gano), `blood build` duk sun wuce.
   - An tabbatar a cikin **wani zaman `pi -p --tools bash --no-extensions` na daban** (ba tare da taɓa kayan aikin zaman aiki ba).
 

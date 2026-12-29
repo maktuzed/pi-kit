@@ -82,7 +82,7 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
 ## 5. အကောင်အထည်ဖော်ပြီး (အဆင့် 1, ပထမဆုံး အသုံးဝင်ကိရိယာ)
 
 - `blk-read` — Blood ပက်ကေ့ချ် `blk-read/`, compile လုပ်ပြီးသား binary `bin/blk-read`။
-  - သတ်မှတ်ချက်: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = argument မှားယွင်းခြင်း / ဖိုင်မရှိခြင်း, 1 = IO error။
+  - သတ်မှတ်ချက်: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = argument မှားယွင်းခြင်း / ဖိုင်မရှိခြင်း, 1 = IO error။
   - `blood test` (စမ်းသပ်မှု 5 ခု), `blood check`, `blood lint` (တွေ့ရှိချက် 0 ခု), `blood build` အားလုံး အောင်မြင်ပါသည်။
   - **သီးခြား `pi -p --tools bash --no-extensions` session** တွင် အတည်ပြုထားပါသည် (လုပ်ဆောင်နေသော session ၏ tools များကို မထိတွေ့ဘဲ)။
 

@@ -73,7 +73,7 @@ Blood je pre-alpha bez spätnej kompatibility pred verziou 1.0. Zafixujte verziu
 ## 5. Implementované (fáza 1, prvý nástroj)
 
 - `blk-read` — balík Blood `blk-read/`, skompilovaný binárny súbor `bin/blk-read`.
-  - Kontrakt: `blk-read <path> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = zlé argumenty / chýbajúci súbor, 1 = chyba IO.
+  - Kontrakt: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, exit 0 = ok, 2 = zlé argumenty / chýbajúci súbor, 1 = chyba IO.
   - `blood test` (5 testov), `blood check`, `blood lint` (0 nálezov), `blood build` všetky prechádzajú.
   - Overené v **samostatnej `pi -p --tools bash --no-extensions` relácii** (bez zásahu do nástrojov pracovnej relácie).
 

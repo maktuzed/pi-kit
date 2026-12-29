@@ -73,7 +73,7 @@ Blood är pre-alpha utan bakåtkompatibilitet före 1.0. Lås kompilatorversione
 ## 5. Implementerat (fas 1, första verktyget)
 
 - `blk-read` — Blood-paket `blk-read/`, kompilerad binär `bin/blk-read`.
-  - Kontrakt: `blk-read <path> [--offset N] [--limit N]`, stdout = text, utgångskod 0 = ok, 2 = felaktiga argument / saknad fil, 1 = IO-fel.
+  - Kontrakt: `blk-read <path|-> [--offset N] [--limit N]`, stdout = text, utgångskod 0 = ok, 2 = felaktiga argument / saknad fil, 1 = IO-fel.
   - `blood test` (5 tester), `blood check`, `blood lint` (0 anmärkningar), `blood build` godkänns alla.
   - Verifierat i en **separat `pi -p --tools bash --no-extensions`-session** (utan att röra verktygen i den arbetande sessionen).
 

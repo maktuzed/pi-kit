@@ -73,7 +73,7 @@ Blood je u pre-alpha fazi bez povratne kompatibilnosti prije verzije 1.0. Fiksir
 ## 5. Implementirano (faza 1, prvi uslužni program)
 
 - `blk-read` — Blood paket `blk-read/`, kompilirani binarni program `bin/blk-read`.
-  - Ugovor: `blk-read <path> [--offset N] [--limit N]`, stdout = tekst, izlazni kod 0 = u redu, 2 = neispravni argumenti / datoteka ne postoji, 1 = I/O pogreška.
+  - Ugovor: `blk-read <path|-> [--offset N] [--limit N]`, stdout = tekst, izlazni kod 0 = u redu, 2 = neispravni argumenti / datoteka ne postoji, 1 = I/O pogreška.
   - `blood test` (5 testova), `blood check`, `blood lint` (0 nalaza), `blood build` svi prolaze.
   - Provjereno u **zasebnoj sesiji `pi -p --tools bash --no-extensions`** (bez diranja alata radne sesije).
 

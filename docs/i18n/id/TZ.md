@@ -73,7 +73,7 @@ Blood masih pre-alpha tanpa kompatibilitas mundur sebelum 1.0. Kunci versi kompi
 ## 5. Implementasi (fase 1, utilitas pertama)
 
 - `blk-read` — paket Blood `blk-read/`, biner terkompilasi `bin/blk-read`.
-  - Kontrak: `blk-read <path> [--offset N] [--limit N]`, stdout = teks, exit 0 = ok, 2 = argumen salah / file tidak ditemukan, 1 = kesalahan IO.
+  - Kontrak: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teks, exit 0 = ok, 2 = argumen salah / file tidak ditemukan, 1 = kesalahan IO.
   - `blood test` (5 tes), `blood check`, `blood lint` (0 temuan), `blood build` semuanya lulus.
   - Diverifikasi dalam **sesi `pi -p --tools bash --no-extensions` terpisah** (tanpa menyentuh alat pada sesi kerja).
 

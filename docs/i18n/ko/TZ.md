@@ -73,7 +73,7 @@ Blood는 프리알파이며 1.0 전까지 하위 호환성이 없다. 컴파일�
 ## 5. 구현 완료 (1단계, 첫 번째 유틸리티)
 
 - `blk-read` — Blood 패키지 `blk-read/`, 컴파일된 바이너리 `bin/blk-read`.
-  - 계약: `blk-read <path> [--offset N] [--limit N]`, stdout = 텍스트, 종료 코드 0 = 정상, 2 = 잘못된 인자 / 파일 없음, 1 = IO 오류.
+  - 계약: `blk-read <path|-> [--offset N] [--limit N]`, stdout = 텍스트, 종료 코드 0 = 정상, 2 = 잘못된 인자 / 파일 없음, 1 = IO 오류.
   - `blood test` (테스트 5개), `blood check`, `blood lint` (발견 사항 0개), `blood build` 모두 통과.
   - **별도의 `pi -p --tools bash --no-extensions` 세션**에서 검증 (작업 세션의 도구를 건드리지 않음).
 

@@ -73,7 +73,7 @@ A Blood pre-alpha állapotban van, és az 1.0 előtt nincs visszafelé kompatibi
 ## 5. Megvalósítva (1. fázis, első segédeszköz)
 
 - `blk-read` — Blood-csomag: `blk-read/`, lefordított bináris: `bin/blk-read`.
-  - Szerződés: `blk-read <path> [--offset N] [--limit N]`, stdout = szöveg, kilépési kód 0 = ok, 2 = hibás argumentumok / hiányzó fájl, 1 = IO-hiba.
+  - Szerződés: `blk-read <path|-> [--offset N] [--limit N]`, stdout = szöveg, kilépési kód 0 = ok, 2 = hibás argumentumok / hiányzó fájl, 1 = IO-hiba.
   - `blood test` (5 teszt), `blood check`, `blood lint` (0 találat), `blood build` — mind átmegy.
   - Ellenőrizve egy **külön `pi -p --tools bash --no-extensions` munkamenetben** (anélkül, hogy a munkamenet eszközeihez hozzányúltunk volna).
 

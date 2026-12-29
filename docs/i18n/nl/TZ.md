@@ -73,7 +73,7 @@ Blood is pre-alpha en heeft geen achterwaartse compatibiliteit vóór 1.0. Zet d
 ## 5. Geïmplementeerd (fase 1, eerste hulpprogramma)
 
 - `blk-read` — Blood-pakket `blk-read/`, gecompileerde binary `bin/blk-read`.
-  - Contract: `blk-read <path> [--offset N] [--limit N]`, stdout = tekst, exit 0 = ok, 2 = ongeldige argumenten / ontbrekend bestand, 1 = IO-fout.
+  - Contract: `blk-read <path|-> [--offset N] [--limit N]`, stdout = tekst, exit 0 = ok, 2 = ongeldige argumenten / ontbrekend bestand, 1 = IO-fout.
   - `blood test` (5 tests), `blood check`, `blood lint` (0 bevindingen), `blood build` slagen allemaal.
   - Geverifieerd in een **afzonderlijke `pi -p --tools bash --no-extensions`-sessie** (zonder de tools van de werksessie aan te raken).
 

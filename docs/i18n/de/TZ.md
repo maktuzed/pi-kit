@@ -73,7 +73,7 @@ Blood ist Pre-Alpha und hat vor 1.0 keine Abwärtskompatibilität. Compiler-Vers
 ## 5. Implementiert (Phase 1, erstes Utility)
 
 - `blk-read` — Blood-Paket `blk-read/`, kompilierte Binärdatei `bin/blk-read`.
-  - Vertrag: `blk-read <path> [--offset N] [--limit N]`, stdout = Text, Exit 0 = ok, 2 = ungültige Argumente / fehlende Datei, 1 = IO-Fehler.
+  - Vertrag: `blk-read <path|-> [--offset N] [--limit N]`, stdout = Text, Exit 0 = ok, 2 = ungültige Argumente / fehlende Datei, 1 = IO-Fehler.
   - `blood test` (5 Tests), `blood check`, `blood lint` (0 Befunde), `blood build` bestehen alle.
   - Verifiziert in einer **separaten `pi -p --tools bash --no-extensions`-Sitzung** (ohne die Werkzeuge der Arbeitssitzung zu berühren).
 

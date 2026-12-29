@@ -73,7 +73,7 @@ Blood está en prealfa y no ofrece compatibilidad con versiones anteriores antes
 ## 5. Implementado (fase 1, primera utilidad)
 
 - `blk-read` — Paquete Blood `blk-read/`, binario compilado `bin/blk-read`.
-  - Contrato: `blk-read <path> [--offset N] [--limit N]`, stdout = texto, salida 0 = ok, 2 = argumentos inválidos / archivo inexistente, 1 = error de E/S.
+  - Contrato: `blk-read <path|-> [--offset N] [--limit N]`, stdout = texto, salida 0 = ok, 2 = argumentos inválidos / archivo inexistente, 1 = error de E/S.
   - `blood test` (5 pruebas), `blood check`, `blood lint` (0 hallazgos), `blood build` pasan todos.
   - Verificado en una **sesión separada de `pi -p --tools bash --no-extensions`** (sin tocar las herramientas de la sesión de trabajo).
 

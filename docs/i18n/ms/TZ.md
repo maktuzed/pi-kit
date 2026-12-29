@@ -73,7 +73,7 @@ Blood ialah pra-alpha tanpa keserasian ke belakang sebelum 1.0. Pin versi kompil
 ## 5. Dilaksanakan (fasa 1, utiliti pertama)
 
 - `blk-read` — Pakej Blood `blk-read/`, binari tersusun `bin/blk-read`.
-  - Kontrak: `blk-read <path> [--offset N] [--limit N]`, stdout = teks, keluar 0 = ok, 2 = argumen salah / fail tiada, 1 = ralat IO.
+  - Kontrak: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teks, keluar 0 = ok, 2 = argumen salah / fail tiada, 1 = ralat IO.
   - `blood test` (5 ujian), `blood check`, `blood lint` (0 penemuan), `blood build` semuanya lulus.
   - Disahkan dalam **sesi `pi -p --tools bash --no-extensions` yang berasingan** (tanpa menyentuh alat sesi kerja).
 

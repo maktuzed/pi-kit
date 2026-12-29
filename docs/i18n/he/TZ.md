@@ -73,7 +73,7 @@ Blood נמצאת בשלב pre-alpha ללא תאימות לאחור לפני 1.0.
 ## 5. מומש (שלב 1, כלי העזר הראשון)
 
 - `blk-read` — חבילת Blood `blk-read/`, בינארי מקומפל `bin/blk-read`.
-  - חוזה: `blk-read <path> [--offset N] [--limit N]`, stdout = טקסט, יציאה 0 = תקין, 2 = ארגומנטים שגויים / קובץ חסר, 1 = שגיאת IO.
+  - חוזה: `blk-read <path|-> [--offset N] [--limit N]`, stdout = טקסט, יציאה 0 = תקין, 2 = ארגומנטים שגויים / קובץ חסר, 1 = שגיאת IO.
   - `blood test` (5 בדיקות), `blood check`, `blood lint` (0 ממצאים), `blood build` — כולם עוברים.
   - אומת ב**סשן נפרד של `pi -p --tools bash --no-extensions`** (מבלי לגעת בכלים של סשן העבודה).
 

@@ -73,7 +73,7 @@ Blood đang ở giai đoạn tiền alpha, không có tương thích ngược tr
 ## 5. Đã triển khai (giai đoạn 1, tiện ích đầu tiên)
 
 - `blk-read` — Gói Blood `blk-read/`, tệp nhị phân đã biên dịch `bin/blk-read`.
-  - Hợp đồng: `blk-read <path> [--offset N] [--limit N]`, stdout = văn bản, exit 0 = ok, 2 = đối số sai / thiếu tệp, 1 = lỗi IO.
+  - Hợp đồng: `blk-read <path|-> [--offset N] [--limit N]`, stdout = văn bản, exit 0 = ok, 2 = đối số sai / thiếu tệp, 1 = lỗi IO.
   - `blood test` (5 bài kiểm thử), `blood check`, `blood lint` (0 phát hiện), `blood build` đều vượt qua.
   - Đã xác minh trong một **phiên `pi -p --tools bash --no-extensions` riêng biệt** (không động đến công cụ của phiên làm việc).
 

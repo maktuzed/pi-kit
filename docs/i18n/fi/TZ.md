@@ -73,7 +73,7 @@ Blood on pre-alpha-vaiheessa, eikä taaksepäin yhteensopivuutta ole ennen versi
 ## 5. Toteutettu (vaihe 1, ensimmäinen apuohjelma)
 
 - `blk-read` — Blood-paketti `blk-read/`, käännetty binääri `bin/blk-read`.
-  - Sopimus: `blk-read <path> [--offset N] [--limit N]`, stdout = teksti, exit 0 = ok, 2 = virheelliset argumentit / puuttuva tiedosto, 1 = IO-virhe.
+  - Sopimus: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teksti, exit 0 = ok, 2 = virheelliset argumentit / puuttuva tiedosto, 1 = IO-virhe.
   - `blood test` (5 testiä), `blood check`, `blood lint` (0 havaintoa), `blood build` menevät kaikki läpi.
   - Varmennettu **erillisessä `pi -p --tools bash --no-extensions` -istunnossa** (ilman että työistunnon työkaluihin kosketaan).
 
