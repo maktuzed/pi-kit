@@ -7,7 +7,7 @@ HARD GATE: the owner is a living person with a very limited attention budget. Th
 
 ## Current state
 
-The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, `docs/audit.md`, `card.json`, `ledger.jsonl`, `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the scripts `todo.py` and `test_todo.py`. The result card is agreed exactly once; done requires an audit. Task triage, stages and exits, the owner-visible top-level plan, working MVP per stage, the ten-step task pipeline with returns, architectural design questions, automatic MA, retrospective, architecture gate, migration and ledger rules are mandatory. The workspace is `TZ.md` = requirements, `TODO.md` = stage/task index, `tasks/NN-slug.md` = task files, `scenarios/*.feature` = Gherkin, `docs/contracts/` = frozen formats. New stages P3+ append dated TZ sections.
+The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, `docs/audit.md`, `card.json`, `ledger.jsonl`, `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the scripts `todo.py` and `test_todo.py`, and the tracker modules `rdd_model.py`, `rdd_validate.py` and `rdd_store.py`. The result card is agreed exactly once; done requires an audit. Task triage, stages and exits, the owner-visible top-level plan, working MVP per stage, the ten-step task pipeline with returns, architectural design questions, automatic MA, retrospective, architecture gate, migration and ledger rules are mandatory. The workspace is `TZ.md` = requirements, `TODO.md` = stage/task index, `tasks/NN-slug.md` = task files, `scenarios/*.feature` = Gherkin, `docs/contracts/` = frozen formats. New stages P3+ append dated TZ sections.
 
 ## Workflow
 
@@ -229,7 +229,7 @@ The gate starts with the architect questions answered from TZ, scenarios and MA 
 
 | Script | Use |
 |---|---|
-| `~/.pi/agent/skills/rdd/scripts/todo.py` | Tracker and validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
+| `~/.pi/agent/skills/rdd/scripts/todo.py` | Thin CLI over `rdd_model.py` (parsers), `rdd_validate.py` (invariants), `rdd_store.py` (mutations): tracker/validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
 | `~/.pi/agent/skills/rdd/scripts/test_todo.py` | Planted bad-artifact tests for every validator rule. Stdlib unittest. |
 
 Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage, stages and the top-level plan ran; every task ran the ten steps with returns and has scenarios, accept/fail, and a card element; retrospectives ran every two tasks and at stage boundaries; two clean passes and review precede done; the audit ran; the report opens with a picture.
