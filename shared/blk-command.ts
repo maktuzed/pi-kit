@@ -22,6 +22,14 @@ const BLK_SHOWING_NOTICE =
 export const REPLACED_OUTPUT_NOTICE =
 	/^(?:\[Output truncated - \d+ tokens|\[Output too large \(\d+ tokens\); full result text saved to [^\n]+\. Read that file if needed\.\]|\[Stale read of [^\n]+ omitted: [^\n]+\])/;
 
+const ESCAPABLE_IN_DOUBLE = new Set(['"', "\\", "$", "`"]);
+
+/**
+ * Lexical splitter for the bash subset used by blk commands: quoting,
+ * backslash escapes, line continuations, separators, and redirections.
+ * It deliberately does not expand variables or command substitutions,
+ * handle subshells/heredocs, or execute anything.
+ */
 function shellTokens(command: string): string[] {
 	const out: string[] = [];
 	let cur = "";
@@ -29,8 +37,22 @@ function shellTokens(command: string): string[] {
 	const push = (): void => { if (cur) { out.push(cur); cur = ""; } };
 	for (let i = 0; i < command.length; i++) {
 		const ch = command[i];
-		if (quote) {
-			if (ch === quote) quote = null;
+		if (quote === "'") {
+			if (ch === "'") quote = null;
+			else cur += ch;
+			continue;
+		}
+		if (ch === "\\") {
+			const next = command[i + 1];
+			if (next === undefined) { cur += ch; continue; }
+			if (next === "\n") { i++; continue; }
+			if (quote === '"' && !ESCAPABLE_IN_DOUBLE.has(next)) { cur += ch + next; i++; continue; }
+			cur += next;
+			i++;
+			continue;
+		}
+		if (quote === '"') {
+			if (ch === '"') quote = null;
 			else cur += ch;
 			continue;
 		}

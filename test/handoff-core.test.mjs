@@ -26,7 +26,8 @@ const noAuth = await runContextHandoff(
 );
 assert.deepEqual(noAuth, { ok: false, reason: "no-auth" });
 
-import { buildHandoffPreparation, cleanForHandoff, retryPolicy } from "../shared/handoff-core.ts";
+import { buildHandoffPreparation, cleanForHandoff } from "../shared/handoff-prep.ts";
+import { retryPolicy } from "../shared/pi-compact.ts";
 
 // Retry policy: missing/throw settings, defaults, and explicit values.
 assert.equal(retryPolicy({ getSettings: () => ({}) }), undefined);
@@ -119,7 +120,7 @@ const prepared = buildHandoffPreparation({
 		{ role: "user", content: "new", timestamp: 1 },
 		{ role: "assistant", content: [], timestamp: 2 },
 	],
-});
+}, () => 1);
 assert.equal(prepared.messages.length, 3);
 assert.ok(prepared.messages.some((m) => m.role === "user" && m.content === "new"));
 assert.ok(!prepared.messages.some((m) => m.role === "system"));
@@ -138,7 +139,7 @@ const hookPrep = buildHandoffPreparation({
 		{ sourceEntry: { id: "u", type: "message" }, messages: [{ role: "user", content: "next" }] },
 	],
 	messages: [{ role: "user", content: "next" }],
-});
+}, () => 1);
 assert.equal(hookPrep.preparation.previousSummary, undefined);
 assert.ok(!hookPrep.preparation.fileOps.read.has("ignored"));
 assert.equal(hookPrep.preparation.firstKeptEntryId, "u");
@@ -146,6 +147,6 @@ assert.equal(hookPrep.preparation.firstKeptEntryId, "u");
 const noCompaction = buildHandoffPreparation({
 	entries: [{ sourceEntry: { id: "x", type: "message" }, messages: [{ role: "user", content: "u" }] }],
 	messages: [{ role: "user", content: "u" }],
-});
+}, () => 1);
 assert.equal(noCompaction.messages.length, 1);
 assert.equal(noCompaction.preparation.firstKeptEntryId, "x");

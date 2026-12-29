@@ -19,9 +19,9 @@ const args = [
 	"--experimental-strip-types",
 	"--experimental-test-coverage",
 	"--test-coverage-exclude=test/**",
-	"--test-coverage-lines=95",
-	"--test-coverage-functions=95",
-	"--test-coverage-branches=90",
+	"--test-coverage-lines=100",
+	"--test-coverage-functions=100",
+	"--test-coverage-branches=98",
 	...files,
 ];
 

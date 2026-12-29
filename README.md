@@ -43,14 +43,14 @@ pi config                     # включить только нужные ре�
 ## Разработка
 
 ```bash
-npm test                      # check-style + test/*.test.mjs (15 модулей) + AST boundary-checker (34 кейса)
-npm run test:coverage         # кросс-платформенный Node runner: line 95 / functions 95 / branches 90
+npm test                      # check-style + node --test test/*.test.mjs + AST/граф boundary-checker
+npm run test:coverage         # кросс-платформенный Node runner: line 100 / functions 100 / branches 98
 npm run check:style           # tabs, LF, финальный newline, trailing whitespace
 npm run check:types           # строгая проверка типов TypeScript
-npm run check:boundaries      # только AST-границы импортов + self-test
+npm run check:boundaries      # AST-границы, циклы импортов, допуск shared + self-test
 npm run roi                   # сводка телеметрии по сессиям
 (cd rdd && python3 scripts/todo.py validate && python3 -m unittest discover -s scripts -p 'test_todo.py')
-python3 scripts/check-i18n.py # проверка ссылок переводов
+python3 scripts/check-i18n.py # ссылки и структурная синхронность переводов
 ```
 
 Архитектура и границы импортов: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Для новых утилит и MCP-серверов: **язык Blood**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.

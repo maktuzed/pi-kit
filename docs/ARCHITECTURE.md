@@ -4,19 +4,21 @@
 
 ## Правило изоляции
 
-- Каталог плагина (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`) может импортировать только свои файлы, `shared/` и `lib/`.
+- Каталог плагина (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`) может импортировать только свои файлы, `shared/`, `lib/`, `node:*` и публичный `@earendil-works/pi-coding-agent`.
 - Ни один плагин не импортирует другой плагин и не знает его имён.
-- `shared/` — доменные модули, общие для нескольких плагинов (`blk-command.ts`, `handoff-core.ts`, `handoff-format.ts`); они могут импортировать только `shared/`, `lib/`, `node:*` и публичный API Pi. Новый модуль попадает сюда только если его используют минимум два плагина или он задаёт общий контракт/формат; иначе код остаётся в плагине.
-- `lib/` — общий инфраструктурный слой без привязки к плагину; он может импортировать только `lib/`, `node:*` и публичный API Pi. Compaction-специфика (`context.ts`, `prune.ts`, `stale-read.ts`) в `lib/` не попадает.
-- Внешние импорты — deny-by-default: разрешены только `@earendil-works/pi-coding-agent` (без подпутей `dist/*`) и встроенные модули `node:*`. `@earendil-works/pi-ai`, `undici` и прочие пакеты статически импортировать нельзя.
-- Правило проверяется автоматически: `node scripts/check-boundaries.mjs` (входит в `npm test`). Скрипт разбирает исходники через TypeScript compiler API (`ts.createSourceFile`) в AST и проверяет `ImportDeclaration`, `ExportDeclaration`, `ImportEqualsDeclaration`, `ImportTypeNode`, динамические `import()` и `require()`. Вычисляемые specifier'ы запрещаются, комментарии и строки не дают ложных срабатываний; allowlist внешних импортов проверяется отдельно. Встроенный self-test — 34 позитивных и негативных кейса, включая `dist/*`, `pi-ai`, `undici`, cross-plugin, выход за репозиторий, правила `shared/`/`lib/`, `import type` и вычисляемый импорт.
+- `shared/` — доменные модули и контракты, общие для нескольких плагинов (`blk-command.ts`, `handoff-prep.ts`, `handoff-core.ts`, `pi-compact.ts`, `handoff-format.ts`); они могут импортировать только `shared/`, `lib/`, `node:*` и публичный API Pi. Новый модуль попадает сюда только если его достижимо используют минимум два разных плагина; это проверяется автоматически по графу импортов.
+- `lib/` — общий инфраструктурный слой без привязки к плагину и без runtime-зависимости от Pi; он может импортировать только `lib/` и `node:*`. Compaction-специфика (`context.ts`, `prune.ts`, `stale-read.ts`) в `lib/` не попадает.
+- Внешние импорты — deny-by-default: в runtime-зонах разрешены только `@earendil-works/pi-coding-agent` (без подпутей `dist/*`) и встроенные модули `node:*`. В `test/`, `scripts/`, `bench/` дополнительно разрешены файлы репозитория и локальный `typescript` (только в `scripts/`). `@earendil-works/pi-ai`, `undici` и прочие пакеты статически импортировать нельзя. `bench/run.mjs` — единственное исключение для вычисляемых динамических импортов: он намеренно загружает внутренности Pi по пути из `getPackageDir()`.
+- Правило проверяется автоматически: `node scripts/check-boundaries.mjs` (входит в `npm test`). Скрипт разбирает исходники через TypeScript compiler API (`ts.createSourceFile`) в AST и проверяет `ImportDeclaration`, `ExportDeclaration`, `ImportEqualsDeclaration`, `ImportTypeNode`, динамические `import()` и `require()`. Вычисляемые specifier'ы запрещаются вне `bench/`, комментарии и строки не дают ложных срабатываний; allowlist внешних импортов проверяется отдельно. Дополнительно по графу относительных импортов проверяются отсутствие циклов (включая `shared/` и `lib/`) и допуск каждого модуля `shared/` минимум из двух плагинных зон. Self-test покрывает позитивные/негативные кейсы границ и графа.
 
 ## Общие слои `shared/` и `lib/`
 
 | Файл | Назначение |
 |---|---|
 | `shared/blk-command.ts` | Разбор `blk-*`/`blk-toolkit.sh` из bash-команд, `textOfContent`, `REPLACED_OUTPUT_NOTICE`, `blkReadRange`, `coversRange`; используется `compaction-plus` и `roi`. |
-| `shared/handoff-core.ts` | Общий handoff: очистка аргументов, подготовка проекции, `createHandoffSignal`, `readSessionId`, `runContextHandoff` и `compact()` с ретраем и обёрткой `StreamFn` для заголовков. Типизирован через публичные типы Pi (`Parameters<typeof compact>`, `SessionProjection`, `ExtensionContext`). |
+| `shared/handoff-prep.ts` | Чистая подготовка handoff: `cleanForHandoff` и `buildHandoffPreparation(projection, countTokens)`; Pi-типы импортируются только как типы, счётчик токенов внедряется вызывающим кодом. |
+| `shared/handoff-core.ts` | Оркестрация handoff: `createHandoffSignal`, `readSessionId`, `runContextHandoff` (авторизация, stream и session id); не содержит логики `compact()`. |
+| `shared/pi-compact.ts` | Единственный адаптер к позиционной сигнатуре `compact()` Pi 1.12: ретрай политики, обёртка `StreamFn` для `null`-заголовков и один повтор при generation token cap. |
 | `shared/handoff-format.ts` | Data-only константы `HANDOFF_FRAMING` и `HANDOFF_FORMAT` для `/handoff` и `compaction-plus`. |
 | `lib/types.ts` | Общие type guards: `isRecord` (не-null, не-массив) и `isEnoent`. |
 | `lib/path.ts` | Канонизация путей инструментов (`~`, `cwd`, `realpath`). |
@@ -27,8 +29,8 @@
 
 | Плагин | Файлы и ответственность | События / команды | Побочные эффекты |
 |---|---|---|---|
-| `compaction-plus` | `index.ts` — только регистрация и lifecycle Map; `handoff.ts` — `session_before_compact` через `createHandoffSignal`/`runContextHandoff`; `hygiene.ts` — захват `tool_result` и `turn_end`-план; `context.ts` — локальные типы, `msgsOf`, `buildCallIndex`, `context_edit`-заметки, защита `SKILL.md`/`skills/`; `prune.ts` и `stale-read.ts` — планировщики. | `session_start`, `session_shutdown`, `tool_result`, `session_before_compact`, `turn_end` | Handoff-компакция и гигиена контекста: вытесняет устаревшие чтения, обрезает старые выводы команд. Хранит ограниченную Map входов на сессию; сбрасывает её на старте/завершении. Диск не пишет. |
-| `handoff` | `index.ts` — команда `/handoff` поверх `shared/handoff-core.ts` и `shared/handoff-format.ts`, использует тот же `createHandoffSignal`/`runContextHandoff`. | команда `/handoff` | Создаёт новую сессию Pi с handoff-сообщением; своих файлов не пишет. |
+| `compaction-plus` | `index.ts` — только регистрация и lifecycle Map; `handoff.ts` — `session_before_compact` через `cleanForHandoff`, `createHandoffSignal`/`runContextHandoff`; `hygiene.ts` — захват `tool_result` и `turn_end`-план; `context.ts` — локальные типы, `msgsOf`, `buildCallIndex`, `context_edit`-заметки, защита `SKILL.md`/`skills/`; `prune.ts` и `stale-read.ts` — планировщики. | `session_start`, `session_shutdown`, `tool_result`, `session_before_compact`, `turn_end` | Handoff-компакция и гигиена контекста: вытесняет устаревшие чтения, обрезает старые выводы команд. Хранит ограниченную Map входов на сессию; сбрасывает её на старте/завершении. Диск не пишет. |
+| `handoff` | `index.ts` — команда `/handoff` поверх `shared/handoff-prep.ts`, `shared/handoff-core.ts` и `shared/handoff-format.ts`, использует тот же `buildHandoffPreparation`/`createHandoffSignal`/`runContextHandoff`. | команда `/handoff` | Создаёт новую сессию Pi с handoff-сообщением; своих файлов не пишет. |
 | `prompt` | `index.ts` — тонкая регистрация событий; `profiles.ts` — `PromptProfile`, `leanProfile`, `applyPromptOptions`, `renderSkill` и константы контрактов. | `before_agent_start`, `resources_discover` | Пишет `<agentDir>/cache/prompt/SKILL.md` только при изменении содержимого. |
 | `connect-timeout` | `index.ts` — тонкий entrypoint; `dispatcher.ts` — type guard `isUndiciModule`, `loadUndici(loader?)`, `installConnectTimeout(pi, undici)` и установка/восстановление dispatcher; `http.ts` — чистые `buildHttpAgentOptions` и разбор `httpIdleTimeoutMs`. | `session_start`, `turn_start`, `session_shutdown` | Ставит undici `EnvHttpProxyAgent` с коротким TCP connect timeout; достаёт `undici` через `getPackageDir()` без приватных импортов Pi; восстанавливает предыдущий dispatcher на `session_shutdown`. |
 | `thinking-levels` | `index.ts` — события, кэш и generation guard; `client.ts` — `buildThinkingLevelMap`, `parseThinkingMaps`, `loadThinkingLevelMap` с внедряемыми `fetchImpl`/`timeoutMs`. | `session_start`, `model_select`, `session_shutdown` | Сетевой GET к `${baseUrl}/models`; кэш в памяти очищается на `session_shutdown`. |
@@ -39,22 +41,22 @@
 ## Архитектурные инварианты
 
 - Тестовые швы живут в отдельных модулях (`connect-timeout/dispatcher.ts`, `thinking-levels/client.ts`), а не реэкспортируются entrypoint'ами.
-- `null`-заголовки `ProviderHeaders` передаются в `compact()` через обёртку `StreamFn` в `shared/handoff-core.ts`, без type-cast.
+- `null`-заголовки `ProviderHeaders` передаются в `compact()` через обёртку `StreamFn` в `shared/pi-compact.ts`, без type-cast; позиционный вызов `compact()` изолирован в этом адаптере.
+- Граф импортов ацикличен; новый модуль в `shared/` допустим только при достижимости из ≥2 плагинных зон.
 - `roi/report.ts` — типизированный CLI в `tsconfig.json`, проверяемый тестами и style gate; агрегаты остаются в `roi/stats.ts`.
 
 ## Тесты
 
-- `test.mjs` — тонкий раннер: последовательно импортирует `test/*.test.mjs`, печатает каждый модуль и итог `ALL TESTS PASSED (15 modules)`.
-- `test/helpers.mjs` — общий harness, `mockCtx`, `VALID_HANDOFF`, `toolPair`.
+- `scripts/run-tests.mjs` — тонкий раннер: собирает `test/*.test.mjs` и запускает встроенный `node --test --experimental-strip-types`; каждый файл получает отдельный процесс.
+- `test/helpers.mjs` — общий harness с mock ExtensionAPI (`mockCtx`, `VALID_HANDOFF`, `toolPair`); это unit-шов для логики, а не подмена публичного контракта.
 - `test/compaction-plus-*.test.mjs` — планировщики и хуки `compaction-plus` напрямую через их модули.
-- `test/blk-command.test.mjs` — разбор bash-команд (`pipes`, redirections, флаги, обёртки), `textOfContent`, `blkReadRange`, `coversRange`; покрытие `shared/blk-command.ts` 100% line/branch/funcs.
-- `test/pi-integration.test.mjs` — контрактный smoke с установленным `@earendil-works/pi-coding-agent@1.12.0`: запускает реальный `pi --mode rpc --offline --no-session --agent-dir <tmp>` со всеми 6 `-e` entrypoint'ами и проверяет `/handoff`, `skill:pi`/`SKILL.md`, статус ROI и `get_state` без сети и API-ключей. Дочерний процесс получает отдельный `NODE_V8_COVERAGE`, чтобы не смешивать замер покрытия.
-- `test/handoff.test.mjs`, `test/handoff-core.test.mjs`, `test/prompt.test.mjs`, `test/connect-timeout.test.mjs`, `test/thinking-levels.test.mjs`, `test/roi.test.mjs`, `test/roi-context-edit.test.mjs`, `test/roi-session.test.mjs`, `test/roi-report.test.mjs` — плагины, общие handoff-хелперы, state machine ROI, `context_edit`-экономия и CLI-отчёт.
+- `test/blk-command.test.mjs` — разбор bash-подмножества для `blk-*` (`pipes`, redirections, escapes, флаги, обёртки), `textOfContent`, `blkReadRange`, `coversRange`.
+- `test/pi-integration.test.mjs` — контрактный smoke с установленным `@earendil-works/pi-coding-agent@1.12.0`: CLI находится через публичное поле `bin` пакета (`getPackageDir()` + `package.json`), запускает `pi --mode rpc --offline --no-session --agent-dir <tmp>` со всеми 6 `-e` entrypoint'ами; проверяет `/handoff`, `skill:pi`/`SKILL.md`, `get_state`, реальное выполнение `/handoff` через RPC `prompt` на пустой сессии (уведомление «нечего переносить»), статус ROI и отсутствие ошибок загрузки расширений без сети и API-ключей. Дочерний процесс получает отдельный `NODE_V8_COVERAGE`, чтобы не смешивать замер покрытия.
+- `test/handoff.test.mjs`, `test/handoff-core.test.mjs`, `test/prompt.test.mjs`, `test/connect-timeout.test.mjs`, `test/thinking-levels.test.mjs`, `test/roi.test.mjs`, `test/roi-context-edit.test.mjs`, `test/roi-session.test.mjs`, `test/roi-report.test.mjs` — плагины, чистые handoff-модули и адаптер, state machine ROI, `context_edit`-экономия и CLI-отчёт.
 - `test/lib.test.mjs` — `lib/config.ts`, `lib/path.ts`, `lib/trace.ts`, `lib/types.ts`.
-- Всего 15 тестовых модулей `test/*.test.mjs`; `test.mjs` печатает каждый модуль и итог `ALL TESTS PASSED (15 modules)`.
-- `npm test` запускает `scripts/check-style.mjs`, раннер модульных тестов и `scripts/check-boundaries.mjs` (с self-test).
-- `npm run check:style` (также входит в `npm test`) проверяет tab-индентацию, LF, финальный newline и отсутствие trailing whitespace; self-test — 6 кейсов, JSDoc-строки `*` разрешены.
-- `npm run test:coverage` запускает кросс-платформенный `scripts/test-coverage.mjs`: Node сам собирает `test/*.test.mjs` (работает в Windows cmd/PowerShell и POSIX), запускает `node --test --experimental-strip-types --experimental-test-coverage --test-coverage-exclude=test/**` с порогами line 95 / functions 95 / branches 90 (текущий замер — 100.00% line / 98.86% branch / 100.00% funcs).
+- `npm test` запускает `scripts/check-style.mjs`, `scripts/run-tests.mjs` (Node test runner, файлы изолированы) и `scripts/check-boundaries.mjs` (self-test + граф).
+- `npm run check:style` проверяет tab-индентацию, LF, финальный newline и отсутствие trailing whitespace; self-test — 6 кейсов, JSDoc-строки `*` разрешены.
+- `npm run test:coverage` запускает кросс-платформенный `scripts/test-coverage.mjs`: Node сам собирает `test/*.test.mjs` (работает в Windows cmd/PowerShell и POSIX), запускает `node --test --experimental-strip-types --experimental-test-coverage --test-coverage-exclude=test/**` с порогами line 100 / functions 100 / branches 98.
 
 ## Конфигурация (env)
 
@@ -85,15 +87,15 @@
 ## Проверка
 
 ```bash
-npm test                                  # check-style + test/*.test.mjs (15 modules) + check-boundaries (34 cases)
-npm run test:coverage                     # test-coverage.mjs: line 95 / functions 95 / branches 90
+npm test                                  # check-style + node --test test/*.test.mjs + AST/граф boundary-checker
+npm run test:coverage                     # test-coverage.mjs: line 100 / functions 100 / branches 98
 npm run check:style                       # tabs/LF/final newline/trailing whitespace + self-test
 npm run check:types                       # tsc --noEmit (strict flags)
-npm run check:boundaries                  # только AST-границы импортов + self-test (34 cases)
-python3 scripts/check-i18n.py             # относительные ссылки в 50 переводах
+npm run check:boundaries                  # AST-границы, циклы, допуск shared + self-test
+python3 scripts/check-i18n.py             # ссылки и структурная синхронность 50 переводов
 rm -rf /tmp/pi-clean-check && mkdir -p /tmp/pi-clean-check
 git archive HEAD | tar -x -C /tmp/pi-clean-check  # после коммита всех новых файлов
 test -x /tmp/pi-clean-check/bin/blk-edit && test -x /tmp/pi-clean-check/bin/blk-read
 ```
 
-Пакетные ресурсы остаются на верхнем уровне: 6 расширений и 5 skills из `package.json` (`pi.extensions`, `pi.skills`).
+Пакетные ресурсы остаются на верхнем уровне: 6 расширений и 5 skills из `package.json` (`pi.extensions`, `pi.skills`). Репозиторий остаётся одним npm-пакетом `pi-kit` с единой версией: независимые npm-пакеты не выделяются, а границы обеспечиваются зонами `shared/`/`lib/` и автоматическими проверками; `files` в `package.json` ограничивает публикацию runtime-ресурсами и документацией.

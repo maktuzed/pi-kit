@@ -73,8 +73,6 @@ function main() {
 		const full = join(root, dir);
 		if (existsSync(full)) files.push(...walk(full));
 	}
-	const rootTest = join(root, "test.mjs");
-	if (existsSync(rootTest)) files.push(rootTest);
 
 	const violations = [];
 	for (const file of files) {

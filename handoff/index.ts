@@ -1,12 +1,12 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { estimateTokens, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { handoffTimeoutMs } from "../lib/config.ts";
 import {
-	buildHandoffPreparation,
 	createHandoffSignal,
 	readSessionId,
 	runContextHandoff,
 } from "../shared/handoff-core.ts";
+import { buildHandoffPreparation } from "../shared/handoff-prep.ts";
 import { HANDOFF_FORMAT, HANDOFF_FRAMING } from "../shared/handoff-format.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
@@ -31,7 +31,7 @@ export default function handoff(pi: ExtensionAPI): void {
 					return;
 				}
 
-				const { messages, preparation } = buildHandoffPreparation(ctx.sessionManager.buildSessionProjection());
+				const { messages, preparation } = buildHandoffPreparation(ctx.sessionManager.buildSessionProjection(), estimateTokens);
 				if (messages.length === 0) {
 					ctx.ui.notify("handoff: нечего переносить — в сессии нет сообщений", "warning");
 					return;

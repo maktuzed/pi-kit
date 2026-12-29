@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,13 @@ import { getPackageDir } from "@earendil-works/pi-coding-agent";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const agentDir = mkdtempSync(join(tmpdir(), "pi-kit-pi-smoke-"));
-const cli = join(getPackageDir(), "dist/bundle/cli.js");
+// Resolve the executable through the installed package manifest (public `bin` field),
+// never through a private dist path.
+const piPackageDir = getPackageDir();
+const piManifest = JSON.parse(readFileSync(join(piPackageDir, "package.json"), "utf8"));
+const binEntry = typeof piManifest.bin === "string" ? piManifest.bin : piManifest.bin?.pi;
+assert.equal(typeof binEntry, "string", "Pi package exposes a pi binary");
+const cli = resolve(piPackageDir, binEntry);
 const extensions = ["compaction-plus", "handoff", "prompt", "connect-timeout", "thinking-levels", "roi"];
 const args = [
 	"--mode", "rpc",
@@ -110,6 +116,21 @@ try {
 	assert.ok(typeof state.data.sessionId === "string" && state.data.sessionId.length > 0);
 	assert.equal(state.data.thinkingLevel, "off");
 	assert.equal(state.data.messageCount, 0);
+
+	// Execute a real extension command through Pi's RPC prompt path: an empty
+	// session must be handled by /handoff without touching auth or the network.
+	const handoffPrompt = await request({ type: "prompt", message: "/handoff" });
+	assert.equal(handoffPrompt.success, true, `prompt /handoff failed: ${JSON.stringify(handoffPrompt)}`);
+	assert.equal(handoffPrompt.data?.disposition, "handled", "Pi dispatches /handoff as an extension command");
+	assert.ok(
+		records.some((record) =>
+			record.type === "extension_ui_request"
+			&& record.method === "notify"
+			&& typeof record.message === "string"
+			&& record.message.includes("нечего переносить")
+		),
+		"/handoff handler runs through Pi and reports an empty session",
+	);
 
 	assert.equal(parseError, null, "Pi RPC stdout is JSONL only");
 	assert.ok(

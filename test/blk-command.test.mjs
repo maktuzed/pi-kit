@@ -33,6 +33,18 @@ assert.deepEqual(brief("sudo blk-read a && env blk-edit b && command blk-grep c"
 	"grep:c:",
 ]);
 
+// Backslash escapes and line continuations for the supported bash subset.
+assert.deepEqual(brief("blk-read my\\ file.txt"), ["read:my file.txt:"]);
+assert.deepEqual(brief('blk-read "a\\"b"'), ['read:a"b:']);
+assert.deepEqual(brief('blk-read "a\\\\b"'), ["read:a\\b:"]);
+assert.deepEqual(brief('blk-read "a\\$b\\`c"'), ["read:a$b`c:"]);
+assert.deepEqual(brief('blk-read "a\\qb"'), ["read:a\\qb:"]);
+assert.deepEqual(brief('blk-read "a\\'), ["read:a\\:"]);
+assert.deepEqual(brief("blk-read 'a\\b'"), ["read:a\\b:"]);
+assert.deepEqual(brief("blk-read a\\\nb"), ["read:ab:"]);
+assert.deepEqual(brief('blk-read "a\\\nb"'), ["read:ab:"]);
+assert.deepEqual(brief("blk-read a\\"), ["read:a\\:"]);
+
 // Wrappers, unknown commands, blk-toolkit subcommands and redirection tokens.
 assert.deepEqual(brief("echo blk-read a && grep blk-edit b"), []);
 assert.deepEqual(brief("blk-toolkit read a --offset 2 && blk-toolkit.sh write b && blk-toolkit nope c"), [
