@@ -109,7 +109,7 @@ export async function runHandoff(pi: ExtensionAPI, event: any, ctx: any): Promis
 			const message = timeout.aborted
 				? `таймаут ${HANDOFF_TIMEOUT_MS / 1000} с`
 				: err instanceof Error ? err.message : String(err);
-			ctx.ui.notify(`compaction-plus: handoff failed (${message}); используется штатная компакция Pi`, "warning");
+			ctx.ui.notify(`compaction-plus: handoff failed (${message}); using default Pi compaction`, "warning");
 		}
 		// Stock Pi compaction runs as fallback. Never cancel or abort.
 	}

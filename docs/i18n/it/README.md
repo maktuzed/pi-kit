@@ -26,7 +26,7 @@ Maggiori dettagli: [`TZ.md`](TZ.md) (obiettivi e requisiti), [`AGENTS.md`](AGENT
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: mappa dei risultati, attività, scenari, tracker `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff minimale completo senza astrazioni superflue. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manuale | Come scrivere skill per Pi: ≥90% script per gli strumenti, 0% per le ricette. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, strumento | Dispatcher per `blk-*` con validazione degli argomenti e codici di uscita; 26 test. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, strumento | Dispatcher per `blk-*` con validazione degli argomenti e codici di uscita; 50 test. |
 | [`blood`](../../../blood/SKILL.md) | skill, riferimento | Linguaggio Blood 0.0.26, pacchetti, errori e trappole; `references/` e `examples/`. |
 
 ## Installazione

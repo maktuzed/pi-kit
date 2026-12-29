@@ -27,23 +27,24 @@ pub struct EditResult {
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 5 { return .None }
-    let parsed = loop (i: u64 = 0, p: Option<str> = .None, old: Option<str> = .None, new: Option<str> = .None, dry: bool = false, js: bool = false) {
-        if i >= n { break (p, old, new, dry, js, true) }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, old: Option<str> = .None, new: Option<str> = .None, dry: bool = false, js: bool = false, literal: bool = false) {
+        if i >= n { break (p, old, new, dry, js, literal, true) }
         let a = args[i]
-        if a == "--dry-run" { continue(i + 1, p, old, new, true, js) }
-        if a == "--json" { continue(i + 1, p, old, new, dry, true) }
-        if a == "--old" || a == "--new" {
-            if i + 1 >= n { break (p, old, new, dry, js, false) }
+        if !literal && a == "--" { continue(i + 1, p, old, new, dry, js, true) }
+        if !literal && a == "--dry-run" { continue(i + 1, p, old, new, true, js, literal) }
+        if !literal && a == "--json" { continue(i + 1, p, old, new, dry, true, literal) }
+        if !literal && (a == "--old" || a == "--new") {
+            if i + 1 >= n { break (p, old, new, dry, js, literal, false) }
             let v = args[i + 1].clone()
-            if a == "--old" { continue(i + 2, p, .Some(v), new, dry, js) }
-            continue(i + 2, p, old, .Some(v), dry, js)
+            if a == "--old" { continue(i + 2, p, .Some(v), new, dry, js, literal) }
+            continue(i + 2, p, old, .Some(v), dry, js, literal)
         }
-        if a.starts_with("--") { break (p, old, new, dry, js, false) }
-        if p is .Some(_) { break (p, old, new, dry, js, false) }
-        continue(i + 1, .Some(a.clone()), old, new, dry, js)
+        if !literal && a.starts_with("--") { break (p, old, new, dry, js, literal, false) }
+        if p is .Some(_) { break (p, old, new, dry, js, literal, false) }
+        continue(i + 1, .Some(a.clone()), old, new, dry, js, literal)
     }
     match parsed {
-        (.Some(fp), .Some(o), .Some(nw), dry, js, true) =>
+        (.Some(fp), .Some(o), .Some(nw), dry, js, _, true) =>
             .Some(Args { path: fp, old: o, new: nw, dry_run: dry, json: js }),
         _ => .None,
     }
@@ -206,4 +207,9 @@ test "expands home" {
 test "json result shape" {
     let r = EditResult { path: "/f", old: "A", new: "B", dry_run: true, occurrences: 1 }
     assert std.json.encode(r).contains("\"dry_run\":true")
+}
+
+test "accepts end-of-options marker" {
+    let a = parse_args(["--old", "A", "--new", "B", "--", "-f.txt"])
+    assert a is .Some(v) && v.path == "-f.txt" && v.old == "A" && v.new == "B"
 }

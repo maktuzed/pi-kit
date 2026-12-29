@@ -18,7 +18,7 @@ case "$cmd" in
       'find <glob> [root] [--type f|d] [--max-depth N] [--hidden]    (sorted output)' \
       'grep <pattern> [root] [-i] [-l] [-n] [--json] [--max-count N] [--hidden]' \
       'exit: 0 ok; 1 grep no-match or runtime/IO failure; 2 bad args / missing or ambiguous target (all grep errors)' \
-      'all paths support ~ expansion; every command supports --help; report stdout, stderr and exit code'
+      'all paths support ~ expansion and --; every command supports --help; report stdout, stderr and exit code'
     exit 0
     ;;
   read|edit|write|find|grep) ;;

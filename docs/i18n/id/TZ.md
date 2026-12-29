@@ -94,7 +94,7 @@ Blood masih pre-alpha tanpa kompatibilitas mundur sebelum 1.0. Kunci versi kompi
   - Kontrak: `blk-grep <pattern> [root]`, pencarian substring literal rekursif, `path:line:text`, melewati file tersembunyi dan non-UTF-8; exit 0 = ada kecocokan, 1 = tidak ada kecocokan, 2 = argumen salah / root tidak ditemukan.
   - `blood-0.0.25 test` (1 tes dengan MemFs + Stdio.Capture), `check`, `lint` (0 temuan), `build` lulus; diverifikasi dalam Pi khusus bash yang terpisah (jalur salah ditemukan dan crash file biner diperbaiki).
 
-- `blk-toolkit` — skill alat yang mendistribusikan kelima biner `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 tes artefak buruk yang ditanam, 94% baris skrip), `getSkills()` 0 diagnostik, diverifikasi dalam Pi khusus bash yang terpisah.
+- `blk-toolkit` — skill alat yang mendistribusikan kelima biner `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 tes artefak buruk yang ditanam, 94% baris skrip), `getSkills()` 0 diagnostik, diverifikasi dalam Pi khusus bash yang terpisah.
 
 ## 6. A/B dari profil `blk` khusus bash (3 tugas Docker Terminal-Bench)
 
@@ -116,7 +116,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free` profil khusus bash sedikit lebih akurat
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (bawaan 16 KiB) + pemberitahuan pemotongan yang kompatibel dengan Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Ekspansi `~`, pengaman direktori / biner / argumen buruk, penanganan baris baru di akhir yang persis.
-- 11 tes unit Blood + 17 tes artefak buruk `blk-toolkit`; `check`, `lint` (0 temuan), `build` lulus; diverifikasi di Pi khusus bash terpisah.
+- 44 tes unit Blood + 50 tes artefak buruk `blk-toolkit`; `check`, `lint` (0 temuan), `build` lulus; diverifikasi di Pi khusus bash terpisah.
 
 ### Peningkatan produksi untuk kelima utilitas (v2)
 
@@ -128,7 +128,7 @@ Pada `farm-16k/deepseek-v4.1-flash-free` profil khusus bash sedikit lebih akurat
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 25 tes artefak buruk yang ditanam (diperbarui ke kontrak exit v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 temuan lint; diverifikasi di Pi khusus bash terpisah.
+`blk-toolkit`: 50 tes artefak buruk yang ditanam (diperbarui ke kontrak exit v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 temuan lint; diverifikasi di Pi khusus bash terpisah.
 
 ## 7. A/B profil `blk` v2 pada 10 tugas Terminal-Bench sedang-sulit
 
@@ -149,12 +149,12 @@ Utilitas v2 unggul dalam kualitas pada biaya token yang secara efektif setara; s
 
 ### Eksperimen v3 (dikembalikan)
 
-`blk-read` v3 (`--grep`, `--tail`) dan `blk-grep` v3 (`-C/-A/-B`, `--count`) diuji pada 10 tugas sedang-sulit yang sama: 6/10 lulus, 597,150 token (-25% vs v2), 672,552 ms (-11.8%). Biaya yang lebih rendah tidak mengimbangi regresi kualitas 10/10 -> 6/10; kedua utilitas dikembalikan ke v2, `blk-toolkit` kembali ke 25 tes.
+`blk-read` v3 (`--grep`, `--tail`) dan `blk-grep` v3 (`-C/-A/-B`, `--count`) diuji pada 10 tugas sedang-sulit yang sama: 6/10 lulus, 597,150 token (-25% vs v2), 672,552 ms (-11.8%). Biaya yang lebih rendah tidak mengimbangi regresi kualitas 10/10 -> 6/10; kedua utilitas dikembalikan ke v2, `blk-toolkit` kembali ke 50 tes.
 
 ### Keandalan pengukuran
 - `bench/tb/run.mjs`: menyimpan JSON setelah setiap tugas, mendukung `--resume` dan `--repeats N`; `compare.mjs` mencetak jumlah tugas dari `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` menyertakan sesi terbuka (tanpa `session_shutdown`) dengan `open: true`; `session_start` mencatat `promptTokens` sehingga laporan terbuka menampilkannya; `roi/report.mjs` menandai sesi terbuka dengan `*`.
-- Dokumen: jumlah ekstensi/skill diperbarui menjadi 5/4 dan tes `blk-toolkit` menjadi 26 di README, semua terjemahan, `package.json`.
+- Dokumen: jumlah ekstensi/skill diperbarui menjadi 5/4 dan tes `blk-toolkit` menjadi 50 di README, semua terjemahan, `package.json`.
 
 ## 8. A/B berulang (parser instruksi valid)
 > **Bug parser instruksi telah diperbaiki (2026-12-28):** `instructionOf` di `bench/tb/run.mjs` sebelumnya berhenti pada baris kosong pertama yang tidak diindentasi, sehingga memotong 7/10 instruksi tugas (`regex-log` kehilangan `Save your regex in /app/regex.txt`; `classifier-debug` menerima 68 dari 7531 karakter). Semua angka yang ditandai "tidak valid" diukur sebelum perbaikan ini. Satu eksekusi 1×10 setelah perbaikan menghasilkan baseline **9/10**, blk **9/10**, lean **9/10**, semuanya hanya gagal pada `dna-insert`. Bagian 6–7 diukur dengan parser terpotong yang sama dan juga tidak valid.

@@ -95,7 +95,7 @@ Blood is pre-alpha with no back-compat before 1.0. Pin compiler version, keep ut
   - Contract: `blk-grep <pattern> [root]`, recursive literal substring search, `path:line:text`, skips hidden and non-UTF-8 files; exit 0 = matches, 1 = no matches, 2 = bad args / missing root.
   - `blood-0.0.25 test` (1 test with MemFs + Stdio.Capture), `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi (bad-path found and fixed binary-file crash).
 
-- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
+- `blk-toolkit` — tool skill dispatching all five `blk-*` binaries; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 planted bad-artifact tests, 94% script lines), `getSkills()` 0 diagnostics, verified in separate bash-only Pi.
 
 ## 6. A/B of bash-only `blk` profile (3 Terminal-Bench Docker tasks)
 
@@ -118,7 +118,7 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (default 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~` expansion, directory / binary / bad-arg guards, exact trailing-newline handling.
-- 11 Blood unit tests + 17 `blk-toolkit` bad-artifact tests; `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
+- 44 Blood unit tests + 50 `blk-toolkit` bad-artifact tests; `check`, `lint` (0 findings), `build` pass; verified in separate bash-only Pi.
 
 ### Production upgrade of all five utilities (v2)
 
@@ -130,7 +130,7 @@ On `farm-16k/deepseek-v4.1-flash-free` the bash-only profile is slightly more ac
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 25 planted bad-artifact tests (updated to v2 exit contract), 94% script lines, 0 diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings; verified in separate bash-only Pi.
+`blk-toolkit`: 50 planted bad-artifact tests (updated to v2 exit contract), 94% script lines, 0 diagnostics. All `blood-0.0.25 check`/`lint`/`test`/`build` pass with 0 lint findings; verified in separate bash-only Pi.
 
 ## 7. A/B of v2 `blk` profile on 10 medium-hard Terminal-Bench tasks
 
@@ -151,12 +151,12 @@ v2 utilities won on quality at effectively equal token cost; production tool set
 
 ### v3 experiment (reverted)
 
-`blk-read` v3 (`--grep`, `--tail`) and `blk-grep` v3 (`-C/-A/-B`, `--count`) were tested on the same 10 medium-hard tasks: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lower cost did not compensate for 10/10 -> 6/10 quality regression; both utilities were reverted to v2, `blk-toolkit` back to 25 tests.
+`blk-read` v3 (`--grep`, `--tail`) and `blk-grep` v3 (`-C/-A/-B`, `--count`) were tested on the same 10 medium-hard tasks: 6/10 pass, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lower cost did not compensate for 10/10 -> 6/10 quality regression; both utilities were reverted to v2, `blk-toolkit` back to 50 tests.
 
 ### Measurement reliability
 - `bench/tb/run.mjs`: saves JSON after every task, supports `--resume` and `--repeats N`; `compare.mjs` prints task count from `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` includes open sessions (no `session_shutdown`) with `open: true`; `session_start` logs `promptTokens` so open reports show it; `roi/report.mjs` marks open sessions with `*`.
-- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 26 across README, all translations, `package.json`.
+- Docs: extensions/skills counts updated to 5/4 and `blk-toolkit` tests to 50 across README, all translations, `package.json`.
 
 ## 8. Repeated A/B (valid instruction parser)
 

@@ -17,33 +17,34 @@ struct Args {
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, kind: str = "a", depth: Option<u64> = .None, hidden: bool = false) {
-        if i >= n { break (pattern, root, kind, depth, hidden, true) }
+    let parsed = loop (i: u64 = 0, pattern: Option<str> = .None, root: Option<str> = .None, kind: str = "a", depth: Option<u64> = .None, hidden: bool = false, literal: bool = false) {
+        if i >= n { break (pattern, root, kind, depth, hidden, literal, true) }
         let a = args[i]
-        if a == "--hidden" { continue(i + 1, pattern, root, kind, depth, true) }
-        if a == "--type" || a == "--max-depth" {
-            if i + 1 >= n { break (pattern, root, kind, depth, hidden, false) }
+        if !literal && a == "--" { continue(i + 1, pattern, root, kind, depth, hidden, true) }
+        if !literal && a == "--hidden" { continue(i + 1, pattern, root, kind, depth, true, literal) }
+        if !literal && (a == "--type" || a == "--max-depth") {
+            if i + 1 >= n { break (pattern, root, kind, depth, hidden, literal, false) }
             let v = args[i + 1].clone()
             if a == "--type" {
-                if v != "f" && v != "d" && v != "a" { break (pattern, root, kind, depth, hidden, false) }
-                continue(i + 2, pattern, root, v, depth, hidden)
+                if v != "f" && v != "d" && v != "a" { break (pattern, root, kind, depth, hidden, literal, false) }
+                continue(i + 2, pattern, root, v, depth, hidden, literal)
             }
             let d = std.num.parse_u64(v) catch {
-                std.Malformed | std.Overflow => break (pattern, root, kind, depth, hidden, false)
+                std.Malformed | std.Overflow => break (pattern, root, kind, depth, hidden, literal, false)
             }
-            continue(i + 2, pattern, root, kind, .Some(d), hidden)
+            continue(i + 2, pattern, root, kind, .Some(d), hidden, literal)
         }
-        if a.starts_with("--") { break (pattern, root, kind, depth, hidden, false) }
+        if !literal && a.starts_with("--") { break (pattern, root, kind, depth, hidden, literal, false) }
         match pattern {
-            .None => continue(i + 1, .Some(a.clone()), root, kind, depth, hidden),
+            .None => continue(i + 1, .Some(a.clone()), root, kind, depth, hidden, literal),
             .Some(_) => match root {
-                .None => continue(i + 1, pattern, .Some(a.clone()), kind, depth, hidden),
-                .Some(_) => break (pattern, root, kind, depth, hidden, false),
+                .None => continue(i + 1, pattern, .Some(a.clone()), kind, depth, hidden, literal),
+                .Some(_) => break (pattern, root, kind, depth, hidden, literal, false),
             },
         }
     }
     match parsed {
-        (.Some(p), r, k, d, h, true) => .Some(Args {
+        (.Some(p), r, k, d, h, _, true) => .Some(Args {
             pattern: p, root: match r { .Some(x) => x, .None => "." },
             kind: k, max_depth: d, hidden: h,
         }),
@@ -165,4 +166,9 @@ test "rejects bad flags" {
 test "expands home" {
     assert expand_home("~/x", .Some("/home/u")) == "/home/u/x"
     assert expand_home("~", .Some("/home/u")) == "/home/u"
+}
+
+test "accepts end-of-options marker" {
+    let a = parse_args(["--", "-*.txt", "/tmp"])
+    assert a is .Some(v) && v.pattern == "-*.txt" && v.root == "/tmp"
 }

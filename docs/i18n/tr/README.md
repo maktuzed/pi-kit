@@ -26,7 +26,7 @@ Daha fazla ayrıntı: [`TZ.md`](TZ.md) (hedefler ve gereksinimler), [`AGENTS.md`
 | [`rdd`](../../../rdd/SKILL.md) | beceri | Sonuç Odaklı Geliştirme: sonuç haritası, görevler, senaryolar, `todo.py` takip aracı. |
 | [`ponytail`](../../../ponytail/SKILL.md) | beceri | Gereksiz soyutlamalar olmadan minimal eksiksiz diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | beceri, kılavuz | Pi becerileri nasıl yazılır: araçlar için ≥90% betik, tarifler için %0. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | beceri, araç | `blk-*` için bağımsız değişken doğrulaması ve çıkış kodlarıyla yönlendirici; 26 test. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | beceri, araç | `blk-*` için bağımsız değişken doğrulaması ve çıkış kodlarıyla yönlendirici; 50 test. |
 | [`blood`](../../../blood/SKILL.md) | beceri, başvuru kaynağı | Blood 0.0.26 dili, paketler, hatalar ve tuzaklar; `references/` ve `examples/`. |
 
 ## Kurulum

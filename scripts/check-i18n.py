@@ -4,6 +4,13 @@ import os
 import re
 import sys
 
+if len(sys.argv) > 1:
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print("usage: scripts/check-i18n.py [--help]\nVerify relative links in README.md and docs/i18n/**/*.md.")
+        raise SystemExit(0)
+    print("usage: scripts/check-i18n.py [--help]", file=sys.stderr)
+    raise SystemExit(2)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = [
     "en", "zh-CN", "es", "ja", "pt-BR", "de", "fr", "ko", "ru", "tr",

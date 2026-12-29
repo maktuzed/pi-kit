@@ -13,17 +13,18 @@ pub struct WriteResult { path: str, bytes: u64, existed: bool, dry_run: bool, ba
 fn parse_args(args: Vec<str>) -> Option<Args> {
     let n = args.len()
     if n < 1 { return .None }
-    let parsed = loop (i: u64 = 0, p: Option<str> = .None, dry: bool = false, js: bool = false, bak: bool = false) {
-        if i >= n { break (p, dry, js, bak, true) }
+    let parsed = loop (i: u64 = 0, p: Option<str> = .None, dry: bool = false, js: bool = false, bak: bool = false, literal: bool = false) {
+        if i >= n { break (p, dry, js, bak, literal, true) }
         let a = args[i]
-        if a == "--dry-run" { continue(i + 1, p, true, js, bak) }
-        if a == "--json" { continue(i + 1, p, dry, true, bak) }
-        if a == "--backup" { continue(i + 1, p, dry, js, true) }
-        if a.starts_with("--") || p is .Some(_) { break (p, dry, js, bak, false) }
-        continue(i + 1, .Some(a.clone()), dry, js, bak)
+        if !literal && a == "--" { continue(i + 1, p, dry, js, bak, true) }
+        if !literal && a == "--dry-run" { continue(i + 1, p, true, js, bak, literal) }
+        if !literal && a == "--json" { continue(i + 1, p, dry, true, bak, literal) }
+        if !literal && a == "--backup" { continue(i + 1, p, dry, js, true, literal) }
+        if (!literal && a.starts_with("--")) || p is .Some(_) { break (p, dry, js, bak, literal, false) }
+        continue(i + 1, .Some(a.clone()), dry, js, bak, literal)
     }
     match parsed {
-        (.Some(fp), dry, js, bak, true) => .Some(Args { path: fp, dry_run: dry, json: js, backup: bak }),
+        (.Some(fp), dry, js, bak, _, true) => .Some(Args { path: fp, dry_run: dry, json: js, backup: bak }),
         _ => .None,
     }
 }
@@ -156,4 +157,11 @@ test "parent of path" {
 
 test "expands home" {
     assert expand_home("~/a.txt", .Some("/home/u")) == "/home/u/a.txt"
+}
+
+test "accepts end-of-options marker" {
+    let a = parse_args(["--", "-out.txt"])
+    assert a is .Some(v) && v.path == "-out.txt"
+    let b = parse_args(["--", "--json"])
+    assert b is .Some(v) && v.path == "--json" && !v.json
 }

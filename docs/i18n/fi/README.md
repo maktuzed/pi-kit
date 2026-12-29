@@ -26,7 +26,7 @@ Lisätietoja: [`TZ.md`](TZ.md) (tavoitteet ja vaatimukset), [`AGENTS.md`](AGENTS
 | [`rdd`](../../../rdd/SKILL.md) | taito | Result-Driven Development: tuloskartta, tehtävät, skenaariot, `todo.py`-seuranta. |
 | [`ponytail`](../../../ponytail/SKILL.md) | taito | Minimaalinen täydellinen diff ilman tarpeettomia abstraktioita. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | taito, käsikirja | Pi-taitojen kirjoittaminen: ≥90 % skriptejä työkaluille, 0 % resepteille. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | taito, työkalu | `blk-*`-dispatcheri argumenttien validoinnilla ja poistumiskoodeilla; 26 testiä. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | taito, työkalu | `blk-*`-dispatcheri argumenttien validoinnilla ja poistumiskoodeilla; 50 testiä. |
 | [`blood`](../../../blood/SKILL.md) | taito, viite | Blood 0.0.26 -kieli, paketit, virheet ja ansat; `references/` ja `examples/`. |
 
 ## Asennus

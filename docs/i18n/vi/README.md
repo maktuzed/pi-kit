@@ -26,7 +26,7 @@ Chi tiết thêm: [`TZ.md`](TZ.md) (mục tiêu và yêu cầu), [`AGENTS.md`](A
 | [`rdd`](../../../rdd/SKILL.md) | skill | Phát triển hướng kết quả (Result-Driven Development): bản đồ kết quả, nhiệm vụ, kịch bản, trình theo dõi `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Diff hoàn chỉnh tối giản không có các trừu tượng không cần thiết. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, manual | Cách viết kỹ năng Pi: ≥90% script cho công cụ, 0% cho công thức. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Bộ điều phối cho `blk-*` với xác thực đối số và mã thoát; 26 bài kiểm thử. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, tool | Bộ điều phối cho `blk-*` với xác thực đối số và mã thoát; 50 bài kiểm thử. |
 | [`blood`](../../../blood/SKILL.md) | skill, reference | Ngôn ngữ Blood 0.0.26, gói, lỗi và bẫy; `references/` và `examples/`. |
 
 ## Cài đặt

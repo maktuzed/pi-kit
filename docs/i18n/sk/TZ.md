@@ -94,7 +94,7 @@ Blood je pre-alpha bez spätnej kompatibility pred verziou 1.0. Zafixujte verziu
   - Kontrakt: `blk-grep <pattern> [root]`, rekurzívne hľadanie doslovného podreťazca, `path:line:text`, preskakuje skryté súbory a súbory, ktoré nie sú v UTF-8; exit 0 = zhody, 1 = žiadne zhody, 2 = zlé argumenty / chýbajúci koreň.
   - `blood-0.0.25 test` (1 test s MemFs + Stdio.Capture), `check`, `lint` (0 nálezov), `build` prechádzajú; overené v samostatnom Pi používajúcom iba bash (pri zlej ceste bola nájdená a opravená chyba pádu binárneho súboru).
 
-- `blk-toolkit` — nástrojová zručnosť obsluhujúca všetkých päť binárnych súborov `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 testov so zasadenými chybnými artefaktmi, 94% riadkov skriptu), `getSkills()` 0 diagnostík, overené v samostatnom Pi používajúcom iba bash.
+- `blk-toolkit` — nástrojová zručnosť obsluhujúca všetkých päť binárnych súborov `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 testov so zasadenými chybnými artefaktmi, 94% riadkov skriptu), `getSkills()` 0 diagnostík, overené v samostatnom Pi používajúcom iba bash.
 
 ## 6. A/B porovnanie profilu `blk` používajúceho iba bash (3 úlohy Terminal-Bench Docker)
 
@@ -116,7 +116,7 @@ On `farm-16k/deepseek-v4.1-flash-free` je profil iba pre bash o niečo presnejš
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (predvolene 16 KiB) + upozornenie na skrátenie kompatibilné s Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Rozširovanie `~`, ochrany pre adresáre / binárne súbory / nesprávne argumenty, presné ošetrenie koncového znaku nového riadku.
-- 11 jednotkových testov Blood + 17 testov chybných artefaktov `blk-toolkit`; `check`, `lint` (0 nálezov), `build` prechádzajú; overené v samostatnom Pi iba pre bash.
+- 44 jednotkových testov Blood + 50 testov chybných artefaktov `blk-toolkit`; `check`, `lint` (0 nálezov), `build` prechádzajú; overené v samostatnom Pi iba pre bash.
 
 ### Produkčná aktualizácia všetkých piatich utility (v2)
 
@@ -128,7 +128,7 @@ On `farm-16k/deepseek-v4.1-flash-free` je profil iba pre bash o niečo presnejš
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 testy |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 testov |
 
-`blk-toolkit`: 25 testov chybných artefaktov so zavedenými chybami (aktualizované na kód ukončenia v2), 94 % riadkov skriptov, 0 diagnostík. Všetky `blood-0.0.25 check`/`lint`/`test`/`build` prechádzajú s 0 nálezmi lintu; overené v samostatnom Pi iba pre bash.
+`blk-toolkit`: 50 testov chybných artefaktov so zavedenými chybami (aktualizované na kód ukončenia v2), 94 % riadkov skriptov, 0 diagnostík. Všetky `blood-0.0.25 check`/`lint`/`test`/`build` prechádzajú s 0 nálezmi lintu; overené v samostatnom Pi iba pre bash.
 
 ## 7. A/B profilu `blk` v2 na 10 stredne náročných úlohách Terminal-Bench
 
@@ -149,12 +149,12 @@ Utility v2 zvíťazili v kvalite pri efektívne rovnakej tokenovej cene; produk�
 
 ### Experiment v3 (vrátený)
 
-`blk-read` v3 (`--grep`, `--tail`) a `blk-grep` v3 (`-C/-A/-B`, `--count`) boli testované na rovnakých 10 stredne náročných úlohách: 6/10 úspešných, 597,150 tokenov (-25 % oproti v2), 672,552 ms (-11,8 %). Nižšia cena nevykompenzovala regresiu kvality z 10/10 -> 6/10; obe utility boli vrátené na v2, `blk-toolkit` späť na 25 testov.
+`blk-read` v3 (`--grep`, `--tail`) a `blk-grep` v3 (`-C/-A/-B`, `--count`) boli testované na rovnakých 10 stredne náročných úlohách: 6/10 úspešných, 597,150 tokenov (-25 % oproti v2), 672,552 ms (-11,8 %). Nižšia cena nevykompenzovala regresiu kvality z 10/10 -> 6/10; obe utility boli vrátené na v2, `blk-toolkit` späť na 50 testov.
 
 ### Spoľahlivosť merania
 - `bench/tb/run.mjs`: ukladá JSON po každej úlohe, podporuje `--resume` a `--repeats N`; `compare.mjs` vypisuje počet úloh z `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` zahŕňa otvorené relácie (bez `session_shutdown`) s `open: true`; `session_start` zaznamenáva `promptTokens`, takže otvorené reporty ho zobrazujú; `roi/report.mjs` označuje otvorené relácie znakom `*`.
-- Dokumentácia: počty rozšírení/zručností aktualizované na 5/4 a testy `blk-toolkit` na 26 v README, všetkých prekladoch, `package.json`.
+- Dokumentácia: počty rozšírení/zručností aktualizované na 5/4 a testy `blk-toolkit` na 50 v README, všetkých prekladoch, `package.json`.
 
 ## 8. Opakované A/B (platný parser inštrukcií)
 > **Chyba parsera inštrukcií opravená (2026-12-28):** `instructionOf` v `bench/tb/run.mjs` sa predtým zastavil na prvom prázdnom riadku bez odsadenia, čím skrátil 7/10 inštrukcií úloh (`regex-log` stratil `Save your regex in /app/regex.txt`; `classifier-debug` dostal 68 z 7531 znakov). Všetky čísla označené ako "invalid" boli namerané pred touto opravou. Jeden beh 1×10 po oprave dal baseline **9/10**, blk **9/10**, lean **9/10**, pričom všetky zlyhali iba na `dna-insert`. Časti 6–7 boli namerané s rovnakým skráteným parserom a sú tiež neplatné.

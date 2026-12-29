@@ -51,6 +51,22 @@ python3 scripts/check-i18n.py # проверка ссылок переводов
 
 Для новых утилит и MCP-серверов: **язык Blood**, `blood test` в inner loop, `blood check` + `blood lint` перед финалом.
 
+```bash
+BLOOD=/path/to/blood-0.0.25 ./scripts/build-blk.sh   # собрать bin/blk-* (по умолчанию ищет blood-0.0.25)
+bash blk-toolkit/scripts/test_blk_toolkit.sh         # 50 контрактных тестов blk-*
+```
+
+`bin/` не коммитится: бинарники собираются локально или в CI (Blood 0.0.25 с проверкой SHA-256; релиз прикладывает Linux x86_64 tarball).
+
+## Переменные окружения
+
+- `PI_PROMPT_CACHE_DIR` — каталог кэша `SKILL.md` для `prompt` (по умолчанию `<agentDir>/cache/prompt`).
+- `PI_ROI_DIR` — каталог JSONL-логов `roi` (по умолчанию `<agentDir>/roi`).
+- `PI_ROI_DISABLED=1` — отключить запись ROI и статус-строку.
+- `PI_THINKING_LEVELS_DISABLE=1` — отключить подмену `thinkingLevelMap`.
+
+Команды `blk-*` поддерживают `--help` и `--` для путей/шаблонов, начинающихся с `-`.
+
 Лицензия — **GPL-3.0-only**. Заимствования и атрибуция — в [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 

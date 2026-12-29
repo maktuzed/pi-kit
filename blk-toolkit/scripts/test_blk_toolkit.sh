@@ -90,6 +90,25 @@ out=$(printf 'one\ntwo' | bash "$SCRIPT" read - 2>"$TMP/stdin.err")
 code=$?
 if [[ "$code" == 0 && "$out" == $'one\ntwo' && ! -s "$TMP/stdin.err" ]]; then pass_check; else fail_check "read - preserves stdin bytes"; fi
 
+# POSIX end-of-options marker: option-like paths and patterns after --
+printf 'dash\n' > "$TMP/-dash.txt"
+out=$(cd "$TMP" && bash "$SCRIPT" read -- -dash.txt 2>"$TMP/dash.err")
+code=$?
+if [[ "$code" == 0 && "$out" == "dash" && ! -s "$TMP/dash.err" ]]; then pass_check; else fail_check "read -- accepts option-like path"; fi
+(cd "$TMP" && bash "$SCRIPT" edit --old dash --new DASH -- -dash.txt)
+code=$?
+if [[ "$code" == 0 && "$(cat "$TMP/-dash.txt")" == "DASH" ]]; then pass_check; else fail_check "edit -- accepts option-like path"; fi
+printf 'written\n' | (cd "$TMP" && bash "$SCRIPT" write -- -dash-out.txt)
+code=$?
+if [[ "$code" == 0 && "$(cat "$TMP/-dash-out.txt")" == "written" ]]; then pass_check; else fail_check "write -- accepts option-like path"; fi
+printf -- '-needle\n' > "$TMP/-pat.txt"
+(cd "$TMP" && bash "$SCRIPT" grep -- -needle -pat.txt >/dev/null)
+code=$?
+if [[ "$code" == 0 ]]; then pass_check; else fail_check "grep -- accepts option-like pattern and root"; fi
+(cd "$TMP" && bash "$SCRIPT" find -- '-dash.txt' >/dev/null)
+code=$?
+if [[ "$code" == 0 ]]; then pass_check; else fail_check "find -- accepts option-like pattern"; fi
+
 # action guard lives in the binaries (atomic writes cannot bypass file mode bits)
 printf 'locked\n' > "$TMP/ro.txt"
 chmod 444 "$TMP/ro.txt"

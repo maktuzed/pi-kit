@@ -94,7 +94,7 @@ Blood er pre-alpha uden bagudkompatibilitet før 1.0. Fastlås compiler-versione
   - Kontrakt: `blk-grep <pattern> [root]`, rekursiv ordret delstrengssøgning, `path:line:text`, springer skjulte og ikke-UTF-8-filer over; exit 0 = match, 1 = ingen match, 2 = ugyldige argumenter / manglende rod.
   - `blood-0.0.25 test` (1 test med MemFs + Stdio.Capture), `check`, `lint` (0 fund), `build` består; verificeret i separat Pi med kun bash (dårlig sti fundet og binærfil-nedbrud rettet).
 
-- `blk-toolkit` — værktøjs-skill, der videresender til alle fem `blk-*`-binærfiler; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 indplantede test med defekte artefakter, 94% scriptlinjer), `getSkills()` 0 diagnostik, verificeret i separat Pi med kun bash.
+- `blk-toolkit` — værktøjs-skill, der videresender til alle fem `blk-*`-binærfiler; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 indplantede test med defekte artefakter, 94% scriptlinjer), `getSkills()` 0 diagnostik, verificeret i separat Pi med kun bash.
 
 ## 6. A/B af `blk`-profil med kun bash (3 Terminal-Bench Docker-opgaver)
 
@@ -116,7 +116,7 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen en smule mere præ
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (standard 16 KiB) + Pi-kompatibel trunkeringsmeddelelse `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - `~`-udvidelse, kontroller for mapper / binærfiler / ugyldige argumenter, præcis håndtering af afsluttende linjeskift.
-- 11 Blood-enhedstests + 17 `blk-toolkit`-tests for ugyldige artefakter; `check`, `lint` (0 fund), `build` består; verificeret i separat bash-only Pi.
+- 44 Blood-enhedstests + 50 `blk-toolkit`-tests for ugyldige artefakter; `check`, `lint` (0 fund), `build` består; verificeret i separat bash-only Pi.
 
 ### Produktionsopgradering af alle fem hjælpeværktøjer (v2)
 
@@ -128,7 +128,7 @@ På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen en smule mere præ
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: 25 plantede tests for ugyldige artefakter (opdateret til v2-exitkontrakten), 94% scriptlinjer, 0 diagnostik. Alle `blood-0.0.25 check`/`lint`/`test`/`build` består med 0 lint-fund; verificeret i separat bash-only Pi.
+`blk-toolkit`: 50 plantede tests for ugyldige artefakter (opdateret til v2-exitkontrakten), 94% scriptlinjer, 0 diagnostik. Alle `blood-0.0.25 check`/`lint`/`test`/`build` består med 0 lint-fund; verificeret i separat bash-only Pi.
 
 ## 7. A/B af v2 `blk`-profilen på 10 medium-svære Terminal-Bench-opgaver
 
@@ -149,12 +149,12 @@ v2-hjælpeværktøjerne vandt på kvalitet ved stort set samme tokenomkostning; 
 
 ### v3-eksperiment (tilbagerullet)
 
-`blk-read` v3 (`--grep`, `--tail`) og `blk-grep` v3 (`-C/-A/-B`, `--count`) blev testet på de samme 10 medium-svære opgaver: 6/10 bestået, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lavere omkostning opvejede ikke kvalitetsregressionen fra 10/10 -> 6/10; begge hjælpeværktøjer blev tilbagerullet til v2, og `blk-toolkit` tilbage til 25 tests.
+`blk-read` v3 (`--grep`, `--tail`) og `blk-grep` v3 (`-C/-A/-B`, `--count`) blev testet på de samme 10 medium-svære opgaver: 6/10 bestået, 597,150 tokens (-25% vs v2), 672,552 ms (-11.8%). Lavere omkostning opvejede ikke kvalitetsregressionen fra 10/10 -> 6/10; begge hjælpeværktøjer blev tilbagerullet til v2, og `blk-toolkit` tilbage til 50 tests.
 
 ### Målingspålidelighed
 - `bench/tb/run.mjs`: gemmer JSON efter hver opgave, understøtter `--resume` og `--repeats N`; `compare.mjs` udskriver antallet af opgaver fra `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` inkluderer åbne sessioner (uden `session_shutdown`) med `open: true`; `session_start` logger `promptTokens`, så åbne rapporter viser det; `roi/report.mjs` markerer åbne sessioner med `*`.
-- Dokumentation: antallet af extensions/skills opdateret til 5/4 og `blk-toolkit`-tests til 26 i README, alle oversættelser, `package.json`.
+- Dokumentation: antallet af extensions/skills opdateret til 5/4 og `blk-toolkit`-tests til 50 i README, alle oversættelser, `package.json`.
 
 ## 8. Gentaget A/B (gyldig instruktionsparser)
 > **Instruction-parser-fejl rettet (2026-12-28):** `instructionOf` i `bench/tb/run.mjs` stoppede tidligere ved den første uindrykkede tomme linje, hvilket afkortede 7/10 opgaveinstruktioner (`regex-log` mistede `Save your regex in /app/regex.txt`; `classifier-debug` modtog 68 af 7531 tegn). Alle tal markeret som "invalid" blev målt før denne rettelse. En enkelt 1×10-kørsel efter rettelsen gav baseline **9/10**, blk **9/10**, lean **9/10**, hvor kun `dna-insert` fejlede. Afsnit 6–7 blev målt med den samme afkortede parser og er også ugyldige.

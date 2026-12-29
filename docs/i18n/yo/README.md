@@ -26,7 +26,7 @@ A ń lọ sí ibi ìhámọ́ra kékeré kan: **irinṣẹ́ kan `bash` + àwọ
 | [`rdd`](../../../rdd/SKILL.md) | skill | Result-Driven Development: máàpù èsì, àwọn iṣẹ́-ṣíṣe, àwọn ìṣẹ̀lẹ̀, olùtọ́pa `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | skill | Ìyàtọ̀ pípé tó kéré jù láìsí àwọn àfojúsùn àìpọn dandan. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | skill, àfọwọ́ṣe | Bí a ṣe lè kọ àwọn skill Pi: ≥90% àwọn ìwé afọwọkọ fún àwọn irinṣẹ́, 0% fún àwọn ìlànà. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, irinṣẹ́ | Olùpínpín fún `blk-*` pẹ̀lú ìfọwọ́sí àríyànjiyàn àti àwọn kóòdù ìjáde; àwọn ìdánwò 26. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | skill, irinṣẹ́ | Olùpínpín fún `blk-*` pẹ̀lú ìfọwọ́sí àríyànjiyàn àti àwọn kóòdù ìjáde; àwọn ìdánwò 50. |
 | [`blood`](../../../blood/SKILL.md) | skill, ìtọ́kasí | Èdè Blood 0.0.26, àwọn àkójọ, àwọn àṣìṣe àti àwọn ìdẹ́kùn; `references/` àti `examples/`. |
 
 ## Fífi sori ẹrọ

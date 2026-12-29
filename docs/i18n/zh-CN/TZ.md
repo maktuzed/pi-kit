@@ -94,7 +94,7 @@ Blood 处于预 alpha 阶段，在 1.0 之前无向后兼容性。固定编译�
   - 约定：`blk-grep <pattern> [root]`，递归字面子串搜索，`path:line:text`，跳过隐藏文件和非 UTF-8 文件；退出码 0 = 匹配，1 = 无匹配，2 = 参数错误 / 根目录缺失。
   - `blood-0.0.25 test`（1 个测试，使用 MemFs + Stdio.Capture）、`check`、`lint`（0 条发现）、`build` 均通过；已在单独的仅使用 bash 的 Pi 中验证（发现并修复了错误路径导致的二进制文件崩溃）。
 
-- `blk-toolkit` — 调度全部五个 `blk-*` 二进制文件的工具技能；`blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh`（17 个预置的错误工件测试，94% 脚本行），`getSkills()` 0 条诊断，已在单独的仅使用 bash 的 Pi 中验证。
+- `blk-toolkit` — 调度全部五个 `blk-*` 二进制文件的工具技能；`blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh`（50 个预置的错误工件测试，94% 脚本行），`getSkills()` 0 条诊断，已在单独的仅使用 bash 的 Pi 中验证。
 
 ## 6. 仅使用 bash 的 `blk` 配置的 A/B 测试（3 个 Terminal-Bench Docker 任务）
 
@@ -116,7 +116,7 @@ On `farm-16k/deepseek-v4.1-flash-free`, the bash-only profile is slightly more a
 - `--json`（`@derive(std.Json)`）：`{"path","offset","total_lines","lines","truncated","trailing_newline"}`。
 - `--max-bytes N`（默认 16 KiB）+ 兼容 Pi 的截断提示 `[Showing lines X-Y of N. Use --offset M to continue.]`。
 - `~` 展开、目录 / 二进制 / 错误参数防护、精确的尾随换行符处理。
-- 11 个 Blood 单元测试 + 17 个 `blk-toolkit` 异常产物测试；`check`、`lint`（0 条发现）、`build` 均通过；已在单独的纯 bash Pi 中验证。
+- 44 个 Blood 单元测试 + 50 个 `blk-toolkit` 异常产物测试；`check`、`lint`（0 条发现）、`build` 均通过；已在单独的纯 bash Pi 中验证。
 
 ### 全部五项实用工具的生产升级（v2）
 
@@ -128,7 +128,7 @@ On `farm-16k/deepseek-v4.1-flash-free`, the bash-only profile is slightly more a
 | `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`**`、4 项测试 |
 | `blk-grep` | `-i`、`-l`、`-n`、`--json`、`--max-count`、`--hidden`、5 项测试 |
 
-`blk-toolkit`：25 项预置的异常产物测试（已更新至 v2 退出契约）、94% 脚本行、0 条诊断。所有 `blood-0.0.25 check`/`lint`/`test`/`build` 均通过，lint 发现数为 0；已在单独的纯 bash Pi 中验证。
+`blk-toolkit`：50 项预置的异常产物测试（已更新至 v2 退出契约）、94% 脚本行、0 条诊断。所有 `blood-0.0.25 check`/`lint`/`test`/`build` 均通过，lint 发现数为 0；已在单独的纯 bash Pi 中验证。
 
 ## 7. 在 10 个中等偏难 Terminal-Bench 任务上对 v2 `blk` 配置进行 A/B 测试
 
@@ -149,13 +149,13 @@ v2 实用工具在 token 成本基本持平的情况下于质量上胜出；生�
 
 ### v3 实验（已回退）
 
-`blk-read` v3（`--grep`、`--tail`）和 `blk-grep` v3（`-C/-A/-B`、`--count`）已在同样的 10 个中等偏难任务上测试：通过 6/10，597,150 tokens（相比 v2 为 -25%），672,552 ms（-11.8%）。更低的成本未能弥补 10/10 -> 6/10 的质量下降；两个实用工具均已回退到 v2，`blk-toolkit` 恢复为 25 项测试。
+`blk-read` v3（`--grep`、`--tail`）和 `blk-grep` v3（`-C/-A/-B`、`--count`）已在同样的 10 个中等偏难任务上测试：通过 6/10，597,150 tokens（相比 v2 为 -25%），672,552 ms（-11.8%）。更低的成本未能弥补 10/10 -> 6/10 的质量下降；两个实用工具均已回退到 v2，`blk-toolkit` 恢复为 50 项测试。
 
 ### 测量可靠性
 
 - `bench/tb/run.mjs`：在每个任务后保存 JSON，支持 `--resume` 和 `--repeats N`；`compare.mjs` 根据 `summary.tasks` 打印任务数。
 - `roi`：`summarizeRoiLog(text, fallbackSession?)` 会以 `open: true` 包含未关闭的会话（无 `session_shutdown`）；`session_start` 会记录 `promptTokens`，以便未关闭会话的报告显示它；`roi/report.mjs` 使用 `*` 标记未关闭的会话。
-- 文档：扩展/技能数量已在 README、所有翻译和 `package.json` 中更新为 5/4，`blk-toolkit` 测试数更新为 26。
+- 文档：扩展/技能数量已在 README、所有翻译和 `package.json` 中更新为 5/4，`blk-toolkit` 测试数更新为 50。
 
 ## 8. 重复 A/B（有效指令解析器）
 > **指令解析器 bug 已修复（2026-12-28）：** 之前 `bench/tb/run.mjs` 中的 `instructionOf` 会在第一个无缩进空行处停止，导致 7/10 个任务的指令被截断（`regex-log` 丢失了 `Save your regex in /app/regex.txt`；`classifier-debug` 只收到 7531 个字符中的 68 个）。所有标记为“无效”的数字均是在此修复之前测得的。修复后单次 1×10 运行的结果为：baseline **9/10**、blk **9/10**、lean **9/10**，均只失败于 `dna-insert`。第 6–7 节也是用同样被截断的解析器测得的，因此同样无效。

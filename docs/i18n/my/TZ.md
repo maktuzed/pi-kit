@@ -103,7 +103,7 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
   - သတ်မှတ်ချက်: `blk-grep <pattern> [root]`, recursive စာလုံးအတိအကျ အပိုင်းအစ ရှာဖွေမှု, `path:line:text`, ဝှက်ထားသော ဖိုင်များနှင့် non-UTF-8 ဖိုင်များကို ကျော်လိုက်သည်; exit 0 = ကိုက်ညီမှုရှိခြင်း, 1 = ကိုက်ညီမှုမရှိခြင်း, 2 = argument မှားယွင်းခြင်း / root မရှိခြင်း။
   - `blood-0.0.25 test` (MemFs + Stdio.Capture ဖြင့် စမ်းသပ်မှု 1 ခု), `check`, `lint` (တွေ့ရှိချက် 0 ခု), `build` အောင်မြင်သည်; သီးခြား bash-only Pi တွင် အတည်ပြုထားသည် (bad-path ကို တွေ့ရှိပြီး binary-file crash ကို ပြင်ဆင်ထားသည်)။
 
-- `blk-toolkit` — `blk-*` binary 5 ခုလုံးကို dispatch လုပ်ပေးသော tool skill; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (စိုက်ထားသော bad-artifact စမ်းသပ်မှု 17 ခု, 94% script စာကြောင်း), `getSkills()` 0 diagnostics, သီးခြား bash-only Pi တွင် အတည်ပြုထားသည်။
+- `blk-toolkit` — `blk-*` binary 5 ခုလုံးကို dispatch လုပ်ပေးသော tool skill; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (စိုက်ထားသော bad-artifact စမ်းသပ်မှု 50 ခု, 94% script စာကြောင်း), `getSkills()` 0 diagnostics, သီးခြား bash-only Pi တွင် အတည်ပြုထားသည်။
 
 ## 6. bash-only `blk` ပရိုဖိုင်၏ A/B နှိုင်းယှဉ်ချက် (3 Terminal-Bench Docker လုပ်ငန်းများ)
 
@@ -125,7 +125,7 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`။
 - `--max-bytes N` (မူလတန်ဖိုး 16 KiB) + Pi-compatible truncation notice `[Showing lines X-Y of N. Use --offset M to continue.]`။
 - `~` ချဲ့ခြင်း၊ directory / binary / bad-arg ကာကွယ်မှုများ၊ trailing-newline ကို တိတိကျကျ ကိုင်တွယ်ခြင်း။
-- Blood unit test 11 ခု + `blk-toolkit` bad-artifact test 17 ခု။ `check`, `lint` (findings 0)၊ `build` အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။
+- Blood unit test 44 ခု + `blk-toolkit` bad-artifact test 50 ခု။ `check`, `lint` (findings 0)၊ `build` အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။
 
 ### utility ငါးခုလုံး၏ production အဆင့်မြှင့်တင်မှု (v2)
 
@@ -137,7 +137,7 @@ Blood သည် pre-alpha အဆင့်တွင် ရှိပြီး 1.0 
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, စမ်းသပ်မှု 4 ခု |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, စမ်းသပ်မှု 5 ခု |
 
-`blk-toolkit`: ရည်ရွယ်တပ်ဆင်ထားသော bad-artifact စမ်းသပ်မှု 25 ခု (v2 exit contract သို့ အပ်ဒိတ်လုပ်ထားသည်)၊ script line 94%၊ diagnostics 0။ `blood-0.0.25 check`/`lint`/`test`/`build` အားလုံး lint findings 0 ဖြင့် အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။
+`blk-toolkit`: ရည်ရွယ်တပ်ဆင်ထားသော bad-artifact စမ်းသပ်မှု 50 ခု (v2 exit contract သို့ အပ်ဒိတ်လုပ်ထားသည်)၊ script line 94%၊ diagnostics 0။ `blood-0.0.25 check`/`lint`/`test`/`build` အားလုံး lint findings 0 ဖြင့် အောင်မြင်သည်။ သီးခြား bash-only Pi တွင် အတည်ပြုစစ်ဆေးခဲ့သည်။
 
 ## 7. medium-hard Terminal-Bench task 10 ခုတွင် v2 `blk` profile ၏ A/B စမ်းသပ်မှု
 
@@ -158,12 +158,12 @@ v2 utilities များသည် token ကုန်ကျစရိတ် အ�
 
 ### v3 စမ်းသပ်မှု (ပြန်ရုပ်သိမ်းခဲ့သည်)
 
-`blk-read` v3 (`--grep`, `--tail`) နှင့် `blk-grep` v3 (`-C/-A/-B`, `--count`) ကို တူညီသော medium-hard task 10 ခုတွင် စမ်းသပ်ခဲ့သည်: 6/10 pass၊ 597,150 tokens (v2 နှင့် နှိုင်းယှဉ် -25%)၊ 672,552 ms (-11.8%)။ ကုန်ကျစရိတ် လျော့ကျမှုသည် 10/10 -> 6/10 အရည်အသွေး ကျဆင်းမှုကို မကာမိခဲ့ပါ။ ထို့ကြောင့် utility နှစ်ခုလုံးကို v2 သို့ ပြန်လည်ရောက်ရှိစေခဲ့ပြီး `blk-toolkit` ကို စမ်းသပ်မှု 25 ခုသို့ ပြန်ထားခဲ့သည်။
+`blk-read` v3 (`--grep`, `--tail`) နှင့် `blk-grep` v3 (`-C/-A/-B`, `--count`) ကို တူညီသော medium-hard task 10 ခုတွင် စမ်းသပ်ခဲ့သည်: 6/10 pass၊ 597,150 tokens (v2 နှင့် နှိုင်းယှဉ် -25%)၊ 672,552 ms (-11.8%)။ ကုန်ကျစရိတ် လျော့ကျမှုသည် 10/10 -> 6/10 အရည်အသွေး ကျဆင်းမှုကို မကာမိခဲ့ပါ။ ထို့ကြောင့် utility နှစ်ခုလုံးကို v2 သို့ ပြန်လည်ရောက်ရှိစေခဲ့ပြီး `blk-toolkit` ကို စမ်းသပ်မှု 50 ခုသို့ ပြန်ထားခဲ့သည်။
 
 ### တိုင်းတာမှု ယုံကြည်စိတ်ချရမှု
 - `bench/tb/run.mjs`: task တစ်ခုစီပြီးတိုင်း JSON ကို သိမ်းဆည်းသည်၊ `--resume` နှင့် `--repeats N` ကို ပံ့ပိုးသည်။ `compare.mjs` သည် `summary.tasks` မှ task အရေအတွက်ကို ထုတ်ပြသည်။
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` သည် ဖွင့်ထားဆဲ session များ (`session_shutdown` မရှိ) ကို `open: true` ဖြင့် ထည့်သွင်းသည်။ `session_start` သည် `promptTokens` ကို log လုပ်သဖြင့် ဖွင့်ထားဆဲ report များတွင် ၎င်းကို ပြသသည်။ `roi/report.mjs` သည် ဖွင့်ထားဆဲ session များကို `*` ဖြင့် အမှတ်အသားပြုသည်။
-- Docs: README၊ ဘာသာပြန်အားလုံး၊ `package.json` တို့တွင် extensions/skills အရေအတွက်ကို 5/4 သို့နှင့် `blk-toolkit` စမ်းသပ်မှုအရေအတွက်ကို 26 သို့ အပ်ဒိတ်လုပ်ခဲ့သည်။
+- Docs: README၊ ဘာသာပြန်အားလုံး၊ `package.json` တို့တွင် extensions/skills အရေအတွက်ကို 5/4 သို့နှင့် `blk-toolkit` စမ်းသပ်မှုအရေအတွက်ကို 50 သို့ အပ်ဒိတ်လုပ်ခဲ့သည်။
 
 ## 8. ထပ်ခါတလဲလဲ A/B (မှန်ကန်သော instruction parser)
 > **Instruction-parser bug ကို ပြုပြင်ပြီးပါပြီ (2026-12-28):** `bench/tb/run.mjs` ထဲက `instructionOf` သည် ယခင်က indented မဟုတ်သော ပထမဆုံး အတန်းအလွတ်ကို ရပ်တန့်သွားခဲ့သဖြင့် task instruction 7/10 ကို ဖြတ်တောက်မိခဲ့သည် (`regex-log` တွင် `Save your regex in /app/regex.txt` ဆုံးရှုံးခဲ့သည်; `classifier-debug` သည် character 7531 အနက် 68 ခုသာ ရရှိခဲ့သည်)။ "invalid" ဟု ခွဲခြားထားသော ကိန်းဂဏန်းအားလုံးကို ဤပြုပြင်ချက် မပြုလုပ်မီ တိုင်းတာထားခြင်း ဖြစ်သည်။ ပြုပြင်ပြီးနောက်ပိုင်း တစ်ကြိမ်တည်း 1×10 run တွင် baseline **9/10**, blk **9/10**, lean **9/10** ရရှိကာ အားလုံးသည် `dna-insert` တွင် သာ မအောင်မြင်ခဲ့ကြသည်။ အခန်း 6–7 ကိုလည်း ဤဖြတ်တောက်ခံရသော parser အတူတူဖြင့် တိုင်းတာထားသဖြင့် ၎င်းတို့ကိုလည်း မမှန်ကန်ကြောင်း သတ်မှတ်သည်။

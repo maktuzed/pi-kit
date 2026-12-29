@@ -19,7 +19,8 @@ function canonicalPath(rawPath: string, cwd: string | undefined): string {
 /**
  * roi — measure what the model actually sees and pays for.
  * Native Pi events only; no prompt changes, no forceSystemPrompt, no abort.
- * One JSONL file per session in <agentDir>/roi/, plus a compact status line.
+ * One JSONL file per session in `<agentDir>/roi/` (override `PI_ROI_DIR`,
+ * disable with `PI_ROI_DISABLED=1`), plus a compact status line.
  */
 type Usage = { input?: number; output?: number; cacheRead?: number; cacheWrite?: number; totalTokens?: number };
 
@@ -118,6 +119,7 @@ export default function roi(pi: ExtensionAPI): void {
 		ctx?: { setStatus?: (key: string, text: string | undefined) => void },
 		final = false,
 	): void => {
+		if (/^(1|true|yes)$/i.test((process.env.PI_ROI_DISABLED ?? "").trim())) return;
 		try { ctx?.setStatus?.("roi", statusLine(stats)); } catch { /* ignore */ }
 		log(event, delta, final);
 	};
@@ -126,13 +128,20 @@ export default function roi(pi: ExtensionAPI): void {
 		try {
 			const id = typeof ctx.sessionManager.getSessionId === "function"
 				? ctx.sessionManager.getSessionId() : "unknown";
+			if (/^(1|true|yes)$/i.test((process.env.PI_ROI_DISABLED ?? "").trim())) {
+				started = false;
+				dir = undefined;
+				stats = emptyStats(id || "unknown");
+				try { ctx.setStatus?.("roi", undefined); } catch { /* ignore */ }
+				return;
+			}
 			if (started && stats.session === (id || "unknown")) { publish("session_start", {}, ctx); return; }
 			started = true;
 			stats = emptyStats(id || "unknown");
 			seenReads = new Map();
 			activeReadPaths.clear();
 			activeBashBlk.clear();
-			dir = join(getAgentDir(), "roi");
+			dir = (process.env.PI_ROI_DIR ?? "").trim() || join(getAgentDir(), "roi");
 			mkdirSync(dir, { recursive: true });
 			const prompt = typeof ctx.getSystemPrompt === "function" ? ctx.getSystemPrompt() : "";
 			stats.promptTokens = prompt ? estimateTokens({ role: "system", content: prompt }) : null;

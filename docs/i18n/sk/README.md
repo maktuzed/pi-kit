@@ -26,7 +26,7 @@ Viac podrobností: [`TZ.md`](TZ.md) (ciele a požiadavky), [`AGENTS.md`](AGENTS.
 | [`rdd`](../../../rdd/SKILL.md) | zručnosť | Vývoj riadený výsledkom: mapa výsledkov, úlohy, scenáre, tracker `todo.py`. |
 | [`ponytail`](../../../ponytail/SKILL.md) | zručnosť | Minimálny kompletný diff bez zbytočných abstrakcií. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | zručnosť, manuál | Ako písať zručnosti Pi: ≥90 % skriptov pre nástroje, 0 % pre recepty. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | zručnosť, nástroj | Dispečer pre `blk-*` s validáciou argumentov a exit kódmi; 26 testov. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | zručnosť, nástroj | Dispečer pre `blk-*` s validáciou argumentov a exit kódmi; 50 testov. |
 | [`blood`](../../../blood/SKILL.md) | zručnosť, referencia | Jazyk Blood 0.0.26, balíky, chyby a pasce; `references/` a `examples/`. |
 
 ## Inštalácia

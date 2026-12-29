@@ -26,7 +26,7 @@
 | [`rdd`](../../../rdd/SKILL.md) | 스킬 | 결과 중심 개발(Result-Driven Development): 결과 맵, 작업, 시나리오, `todo.py` 추적기. |
 | [`ponytail`](../../../ponytail/SKILL.md) | 스킬 | 불필요한 추상화가 없는 최소한의 완전한 diff. |
 | [`write-a-skill`](../../../write-a-skill/SKILL.md) | 스킬, 매뉴얼 | Pi 스킬 작성 방법: 도구에는 ≥90% 스크립트, 레시피에는 0%. |
-| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 스킬, 도구 | 인자 검증 및 종료 코드를 갖춘 `blk-*`용 디스패처; 테스트 26개. |
+| [`blk-toolkit`](../../../blk-toolkit/SKILL.md) | 스킬, 도구 | 인자 검증 및 종료 코드를 갖춘 `blk-*`용 디스패처; 테스트 50개. |
 | [`blood`](../../../blood/SKILL.md) | 스킬, 참고 자료 | Blood 0.0.26 언어, 패키지, 오류 및 트랩; `references/` 및 `examples/`. |
 
 ## 설치

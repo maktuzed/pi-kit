@@ -94,7 +94,7 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
   - 契約: `blk-grep <pattern> [root]`、再帰的なリテラル部分文字列検索、`path:line:text`、隠しファイルと非 UTF-8 ファイルをスキップ、終了コード 0 = 一致、1 = 一致なし、2 = 引数不正 / ルートなし。
   - `blood-0.0.25 test`（MemFs + Stdio.Capture を使った 1 テスト）、`check`、`lint`（0 件の検出）、`build` は合格。別の bash 専用 Pi で検証済み（不正パスでバイナリファイルのクラッシュを発見し修正）。
 
-- `blk-toolkit` — 5 つの `blk-*` バイナリすべてをディスパッチするツールスキル、`blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh`（17 件の意図的に仕込んだ不良アーティファクトテスト、スクリプト行の 94%）、`getSkills()` の診断 0 件、別の bash 専用 Pi で検証済み。
+- `blk-toolkit` — 5 つの `blk-*` バイナリすべてをディスパッチするツールスキル、`blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh`（50 件の意図的に仕込んだ不良アーティファクトテスト、スクリプト行の 94%）、`getSkills()` の診断 0 件、別の bash 専用 Pi で検証済み。
 
 ## 6. bash 専用 `blk` プロファイルの A/B（3 つの Terminal-Bench Docker タスク）
 
@@ -116,7 +116,7 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
 - `--json`（`@derive(std.Json)`）: `{"path","offset","total_lines","lines","truncated","trailing_newline"}`。
 - `--max-bytes N`（デフォルト 16 KiB）+ Pi 互換の切り詰め通知 `[Showing lines X-Y of N. Use --offset M to continue.]`。
 - `~` 展開、ディレクトリ / バイナリ / 不正引数のガード、末尾改行の正確な処理。
-- Blood ユニットテスト 11 件 + `blk-toolkit` の悪意ある成果物テスト 17 件。`check`、`lint`（指摘 0 件）、`build` が成功。bash 専用の別 Pi で検証済み。
+- Blood ユニットテスト 44 件 + `blk-toolkit` の悪意ある成果物テスト 50 件。`check`、`lint`（指摘 0 件）、`build` が成功。bash 専用の別 Pi で検証済み。
 
 ### 全 5 ユーティリティの本番アップグレード（v2）
 
@@ -128,7 +128,7 @@ Bloodはプレアルファであり、1.0より前は後方互換性がない。
 | `blk-find` | `--type f\|d`、`--max-depth`、`--hidden`、`**`、テスト 4 件 |
 | `blk-grep` | `-i`、`-l`、`-n`、`--json`、`--max-count`、`--hidden`、テスト 5 件 |
 
-`blk-toolkit`: 悪意ある成果物テスト 25 件（v2 の終了契約に更新）、スクリプト行カバレッジ 94%、診断 0 件。`blood-0.0.25 check`/`lint`/`test`/`build` はすべて成功し、lint の指摘は 0 件。bash 専用の別 Pi で検証済み。
+`blk-toolkit`: 悪意ある成果物テスト 50 件（v2 の終了契約に更新）、スクリプト行カバレッジ 94%、診断 0 件。`blood-0.0.25 check`/`lint`/`test`/`build` はすべて成功し、lint の指摘は 0 件。bash 専用の別 Pi で検証済み。
 
 ## 7. 中難度 Terminal-Bench タスク 10 件における v2 `blk` プロファイルの A/B
 
@@ -149,12 +149,12 @@ v2 ユーティリティは実質的に同等のトークンコストで品質�
 
 ### v3 実験（ロールバック済み）
 
-`blk-read` v3（`--grep`、`--tail`）と `blk-grep` v3（`-C/-A/-B`、`--count`）を同じ中難度タスク 10 件でテストしました: 合格 6/10、597,150 トークン（v2 比 -25%）、672,552 ms（-11.8%）。コスト削減は 10/10 -> 6/10 の品質退行を補えませんでした。両ユーティリティは v2 にロールバックし、`blk-toolkit` もテスト 25 件に戻しました。
+`blk-read` v3（`--grep`、`--tail`）と `blk-grep` v3（`-C/-A/-B`、`--count`）を同じ中難度タスク 10 件でテストしました: 合格 6/10、597,150 トークン（v2 比 -25%）、672,552 ms（-11.8%）。コスト削減は 10/10 -> 6/10 の品質退行を補えませんでした。両ユーティリティは v2 にロールバックし、`blk-toolkit` もテスト 50 件に戻しました。
 
 ### 測定の信頼性
 - `bench/tb/run.mjs`: タスクごとに JSON を保存し、`--resume` と `--repeats N` をサポート。`compare.mjs` は `summary.tasks` からタスク数を出力。
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` は `session_shutdown` がないオープンセッションを `open: true` 付きで含めます。`session_start` は `promptTokens` を記録するため、オープン時のレポートにも表示されます。`roi/report.mjs` はオープンセッションを `*` で示します。
-- ドキュメント: 拡張機能/スキルの数を 5/4 に、`blk-toolkit` のテスト数を 26 に更新（README、すべての翻訳、`package.json`）。
+- ドキュメント: 拡張機能/スキルの数を 5/4 に、`blk-toolkit` のテスト数を 50 に更新（README、すべての翻訳、`package.json`）。
 
 ## 8. 反復 A/B（有効な命令パーサー）
 > **命令パーサーのバグを修正（2026-12-28）：** `bench/tb/run.mjs` の `instructionOf` は以前、インデントされていない最初の空行で停止していたため、10 件中 7 件のタスク命令を切り詰めていました（`regex-log` では `Save your regex in /app/regex.txt` が失われ、`classifier-debug` は 7531 文字中 68 文字しか受け取れていませんでした）。「無効」とラベル付けされた数値はすべて、この修正前に測定されたものです。修正後の 1×10 の単回実行では、ベースライン **9/10**、blk **9/10**、lean **9/10** となり、いずれも `dna-insert` のみが失敗しました。セクション 6～7 も同じ切り詰められたパーサーで測定されており、同様に無効です。

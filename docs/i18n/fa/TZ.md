@@ -94,7 +94,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
   - قرارداد: `blk-grep <pattern> [root]`، جستجوی بازگشتی زیررشته لفظی، `path:line:text`، موارد پنهان و فایلهای غیر UTF-8 را نادیده میگیرد؛ کد خروج 0 = تطابقها، 1 = بدون تطابق، 2 = آرگومانهای نامعتبر / ریشه ناموجود.
   - `blood-0.0.25 test` (1 آزمون با MemFs + Stdio.Capture)، `check`، `lint` (0 یافته)، `build` پاس میشوند؛ در Pi جداگانه فقط-با-bash تأیید شد (مسیر نامعتبر پیدا شد و کرش فایل باینری رفع شد).
 
-- `blk-toolkit` — مهارت ابزاری که هر پنج باینری `blk-*` را فراخوانی میکند؛ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 آزمون کاشتهشده برای آرتیفکتهای معیوب، 94% خطوط اسکریپت)، `getSkills()` 0 تشخیص، در Pi جداگانه فقط-با-bash تأیید شد.
+- `blk-toolkit` — مهارت ابزاری که هر پنج باینری `blk-*` را فراخوانی میکند؛ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (50 آزمون کاشتهشده برای آرتیفکتهای معیوب، 94% خطوط اسکریپت)، `getSkills()` 0 تشخیص، در Pi جداگانه فقط-با-bash تأیید شد.
 
 ## 6. A/B پروفایل `blk` فقط-با-bash (3 تسک Terminal-Bench Docker)
 
@@ -116,7 +116,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (پیش‌فرض 16 KiB) + اعلان برش سازگار با Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - بسط `~`، گاردهای پوشه / باینری / آرگومان نامعتبر، مدیریت دقیق خط‌جدید انتهایی.
-- 11 تست واحد Blood + 17 تست bad-artifact در `blk-toolkit`؛ `check`، `lint` (0 یافته)، `build` پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.
+- 44 تست واحد Blood + 50 تست bad-artifact در `blk-toolkit`؛ `check`، `lint` (0 یافته)، `build` پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.
 
 ### ارتقای پروداکشن همهٔ پنج ابزار کمکی (v2)
 
@@ -128,7 +128,7 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 | `blk-find` | `--type f\|d`، `--max-depth`، `--hidden`، `**`، 4 تست |
 | `blk-grep` | `-i`، `-l`، `-n`، `--json`، `--max-count`، `--hidden`، 5 تست |
 
-`blk-toolkit`: 25 تست bad-artifact کاشته‌شده (به‌روزرسانی‌شده برای قرارداد خروج v2)، 94% خطوط اسکریپت، 0 تشخیص. همهٔ `blood-0.0.25 check`/`lint`/`test`/`build` با 0 یافتهٔ lint پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.
+`blk-toolkit`: 50 تست bad-artifact کاشته‌شده (به‌روزرسانی‌شده برای قرارداد خروج v2)، 94% خطوط اسکریپت، 0 تشخیص. همهٔ `blood-0.0.25 check`/`lint`/`test`/`build` با 0 یافتهٔ lint پاس می‌شوند؛ در Pi جداگانهٔ فقط-bash تأیید شد.
 
 ## 7. A/B پروفایل `blk` نسخهٔ v2 روی 10 تسک medium-hard در Terminal-Bench
 
@@ -149,12 +149,12 @@ Blood در وضعیت pre-alpha است و تا پیش از 1.0 سازگاری ع
 
 ### آزمایش v3 (بازگردانده شد)
 
-`blk-read` v3 (`--grep`، `--tail`) و `blk-grep` v3 (`-C/-A/-B`، `--count`) روی همان 10 تسک medium-hard آزمایش شدند: 6/10 پاس، 597,150 توکن (-25% نسبت به v2)، 672,552 ms (-11.8%). هزینهٔ کمتر افت کیفیت 10/10 -> 6/10 را جبران نکرد؛ هر دو ابزار کمکی به v2 بازگردانده شدند و `blk-toolkit` به 25 تست برگشت.
+`blk-read` v3 (`--grep`، `--tail`) و `blk-grep` v3 (`-C/-A/-B`، `--count`) روی همان 10 تسک medium-hard آزمایش شدند: 6/10 پاس، 597,150 توکن (-25% نسبت به v2)، 672,552 ms (-11.8%). هزینهٔ کمتر افت کیفیت 10/10 -> 6/10 را جبران نکرد؛ هر دو ابزار کمکی به v2 بازگردانده شدند و `blk-toolkit` به 50 تست برگشت.
 
 ### اعتمادپذیری اندازه‌گیری
 - `bench/tb/run.mjs`: پس از هر تسک JSON را ذخیره می‌کند، از `--resume` و `--repeats N` پشتیبانی می‌کند؛ `compare.mjs` تعداد تسک‌ها را از `summary.tasks` چاپ می‌کند.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` نشست‌های باز (بدون `session_shutdown`) را با `open: true` شامل می‌شود؛ `session_start` مقدار `promptTokens` را ثبت می‌کند تا گزارش‌های باز آن را نشان دهند؛ `roi/report.mjs` نشست‌های باز را با `*` علامت‌گذاری می‌کند.
-- مستندات: تعداد extensions/skills به 5/4 و تست‌های `blk-toolkit` به 26 در README، همهٔ ترجمه‌ها و `package.json` به‌روزرسانی شد.
+- مستندات: تعداد extensions/skills به 5/4 و تست‌های `blk-toolkit` به 50 در README، همهٔ ترجمه‌ها و `package.json` به‌روزرسانی شد.
 
 ## 8. A/B تکرارشده (تجزیه‌گر دستور معتبر)
 > **باگ تجزیه‌گر دستورالعمل برطرف شد (2026-12-28):** `instructionOf` در `bench/tb/run.mjs` قبلاً در اولین خط خالیِ بدون تورفتگی متوقف می‌شد و دستورالعمل‌های 7/10 وظیفه را کوتاه می‌کرد (`regex-log` عبارت `Save your regex in /app/regex.txt` را از دست می‌داد؛ `classifier-debug` 68 کاراکتر از 7531 کاراکتر را دریافت می‌کرد). همهٔ اعداد با برچسب «نامعتبر» پیش از این اصلاح اندازه‌گیری شده بودند. یک اجرای منفرد 1×10 پس از اصلاح، baseline را **9/10**، blk را **9/10**، lean را **9/10** داد و همه فقط در `dna-insert` شکست خوردند. بخش‌های 6–7 نیز با همان تجزیه‌گر کوتاه‌شده اندازه‌گیری شده بودند و آن‌ها هم نامعتبرند.

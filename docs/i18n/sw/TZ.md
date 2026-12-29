@@ -94,7 +94,7 @@ Blood iko katika hatua ya pre-alpha na haina upatanifu wa nyuma kabla ya 1.0. Ba
   - Mkataba: `blk-grep <pattern> [root]`, utafutaji wa kijisehemu cha maandishi halisi kwa kujirudia, `path:line:text`, huruka faili zilizofichwa na zisizo za UTF-8; exit 0 = kuna mechi, 1 = hakuna mechi, 2 = hoja mbovu / root haipo.
   - `blood-0.0.25 test` (jaribio 1 lenye MemFs + Stdio.Capture), `check`, `lint` (matokeo 0), `build` yanapita; imethibitishwa katika Pi tofauti ya bash pekee (njia mbovu ilipatikana na kuanguka kwa faili la binary kulirekebishwa).
 
-- `blk-toolkit` — ujuzi wa zana unaotuma binary zote tano za `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (majaribio 17 ya vitu mabovu yaliyoingizwa kwa makusudi, mistari ya script 94%), `getSkills()` ina utambuzi 0, imethibitishwa katika Pi tofauti ya bash pekee.
+- `blk-toolkit` — ujuzi wa zana unaotuma binary zote tano za `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (majaribio 50 ya vitu mabovu yaliyoingizwa kwa makusudi, mistari ya script 94%), `getSkills()` ina utambuzi 0, imethibitishwa katika Pi tofauti ya bash pekee.
 
 ## 6. A/B ya wasifu wa `blk` wa bash pekee (kazi 3 za Terminal-Bench Docker)
 
@@ -116,7 +116,7 @@ Kwenye `farm-16k/deepseek-v4.1-flash-free`, profaili ya bash pekee ni sahihi zai
 - `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
 - `--max-bytes N` (chaguo-msingi 16 KiB) + ilani ya upunguzaji inayolingana na Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
 - Upanuzi wa `~`, vizuizi vya saraka / binary / hoja mbovu, na utunzaji kamili wa newline ya mwisho.
-- Majaribio 11 ya vitengo vya Blood + majaribio 17 ya `blk-toolkit` ya vitu vilivyoharibika; `check`, `lint` (hitilafu 0), `build` hupita; imethibitishwa katika Pi tofauti ya bash pekee.
+- Majaribio 44 ya vitengo vya Blood + majaribio 50 ya `blk-toolkit` ya vitu vilivyoharibika; `check`, `lint` (hitilafu 0), `build` hupita; imethibitishwa katika Pi tofauti ya bash pekee.
 
 ### Uboreshaji wa uzalishaji wa zana zote tano (v2)
 
@@ -128,7 +128,7 @@ Kwenye `farm-16k/deepseek-v4.1-flash-free`, profaili ya bash pekee ni sahihi zai
 | `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
 | `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
 
-`blk-toolkit`: majaribio 25 ya vitu vilivyoharibika vilivyopandikizwa (yamesasishwa hadi mkataba wa kutoka wa v2), 94% ya mistari ya script, utambuzi 0. Amri zote za `blood-0.0.25 check`/`lint`/`test`/`build` zinapita zikiwa na hitilafu 0 za lint; imethibitishwa katika Pi tofauti ya bash pekee.
+`blk-toolkit`: majaribio 50 ya vitu vilivyoharibika vilivyopandikizwa (yamesasishwa hadi mkataba wa kutoka wa v2), 94% ya mistari ya script, utambuzi 0. Amri zote za `blood-0.0.25 check`/`lint`/`test`/`build` zinapita zikiwa na hitilafu 0 za lint; imethibitishwa katika Pi tofauti ya bash pekee.
 
 ## 7. A/B ya profaili ya `blk` v2 kwenye kazi 10 za Terminal-Bench za kiwango cha kati hadi kigumu
 
@@ -149,12 +149,12 @@ Zana za v2 zilishinda kwa ubora kwa gharama ya token karibu sawa kivitendo; seti
 
 ### Jaribio la v3 (lilirejeshwa)
 
-`blk-read` v3 (`--grep`, `--tail`) na `blk-grep` v3 (`-C/-A/-B`, `--count`) zilijaribiwa kwenye kazi zilezile 10 za kiwango cha kati hadi kigumu: 6/10 zilipita, token 597,150 (-25% ikilinganishwa na v2), 672,552 ms (-11.8%). Gharama ndogo haikufidia kushuka kwa ubora kwa 10/10 -> 6/10; zana zote mbili zilirejeshwa hadi v2, na `blk-toolkit` ikarudi kwenye majaribio 25.
+`blk-read` v3 (`--grep`, `--tail`) na `blk-grep` v3 (`-C/-A/-B`, `--count`) zilijaribiwa kwenye kazi zilezile 10 za kiwango cha kati hadi kigumu: 6/10 zilipita, token 597,150 (-25% ikilinganishwa na v2), 672,552 ms (-11.8%). Gharama ndogo haikufidia kushuka kwa ubora kwa 10/10 -> 6/10; zana zote mbili zilirejeshwa hadi v2, na `blk-toolkit` ikarudi kwenye majaribio 50.
 
 ### Uaminifu wa vipimo
 - `bench/tb/run.mjs`: huhifadhi JSON baada ya kila kazi, inasaidia `--resume` na `--repeats N`; `compare.mjs` huchapisha idadi ya kazi kutoka `summary.tasks`.
 - `roi`: `summarizeRoiLog(text, fallbackSession?)` hujumuisha vipindi vilivyo wazi (bila `session_shutdown`) vyenye `open: true`; `session_start` huandika `promptTokens` ili ripoti za vipindi vilivyo wazi ziionyeshe; `roi/report.mjs` huweka alama ya `*` kwenye vipindi vilivyo wazi.
-- Nyaraka: hesabu za viendelezi/ujuzi zimesasishwa hadi 5/4 na majaribio ya `blk-toolkit` hadi 26 katika README, tafsiri zote, na `package.json`.
+- Nyaraka: hesabu za viendelezi/ujuzi zimesasishwa hadi 5/4 na majaribio ya `blk-toolkit` hadi 50 katika README, tafsiri zote, na `package.json`.
 
 ## 8. A/B iliyorudiwa (kichanganuzi cha maagizo halali)
 > **Hitilafu ya kichanganuzi cha maagizo imerekebishwa (2026-12-28):** `instructionOf` katika `bench/tb/run.mjs` hapo awali ilisimama kwenye mstari tupu wa kwanza ambao haukuwa na ujongezaji, ikikata maagizo ya kazi 7/10 (`regex-log` ilipoteza `Save your regex in /app/regex.txt`; `classifier-debug` ilipokea herufi 68 kati ya 7531). Nambari zote zilizoainishwa kama "invalid" zilipimwa kabla ya marekebisho haya. Jaribio moja la 1×10 baada ya marekebisho lilitoa baseline **9/10**, blk **9/10**, lean **9/10**, zote zikishindwa tu `dna-insert`. Sehemu 6–7 zilipimwa kwa kichanganuzi kile kile kilichokatwa na pia ni batili.
