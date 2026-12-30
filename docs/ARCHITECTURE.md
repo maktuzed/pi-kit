@@ -64,7 +64,7 @@
 
 ## Полиглот-конвейер и упаковка
 
-- `scripts/run-polyglot-tests.mjs [all|rdd]` — единая точка входа (`npm run test:polyglot`): валидация `todo.py validate` и Python unittest скилла RDD. `npm run test:rdd` запускает только RDD-конвейер.
+- `scripts/run-polyglot-tests.mjs` — единая точка входа (`npm run test:polyglot`): валидация `todo.py validate` и Python unittest скилла RDD.
 - Пакет не содержит исполняемых CLI-утилит и собственных бинарников; skills ограничены `rdd`, `ponytail`, `write-a-skill`.
 - `npm run check:package` упаковывает tarball с `--ignore-scripts`, проверяет состав (наличие `CHANGELOG.md`, skills, отсутствие `bin` и Python-кэша) и делает офлайн `pi install`.
 - CI workflows (`.github/workflows/ci.yml`, `release.yml`) ставят Node, `npm ci`, затем запускают typecheck, `npm test`, `npm run check:i18n`, `npm run check:package` и офлайн-bench smoke (`npm run bench:offline -- --task explore-and-answer --out /tmp/bench-offline.json`). Release workflow также прогоняет `npm run check:package` и offline bench до создания GitHub release.

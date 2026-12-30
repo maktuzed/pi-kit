@@ -15,13 +15,12 @@
 
 - อย่าทำซ้ำใน system prompt สิ่งที่โมเดลได้รับอยู่แล้วในสคีมาของเครื่องมือ / คำขอ (เช่น การแสดงรายชื่อเครื่องมือหรือคำอธิบายใน `<tools>`)
 - เก็บพรอมป์ค่าฐานปัจจุบันไว้: 715 โทเค็นพรอมป์, `Tools are declared in the request.`, กฎวิศวกรรมสั้น ๆ 5 ข้อ
-- พรอมป์แคนดิเดตใด ๆ ต้องผ่านการทดสอบ A/B ผ่าน `bench/` หรือ `bench/tb/` ก่อนนำไปใช้กับโปรดักชัน และนำไปใช้ได้เมื่อได้รับอนุมัติอย่างชัดแจ้งเท่านั้น
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## การวัดผล
 
 - ข้อมูลเทเลเมทรี `roi`: เหตุการณ์ Pi แบบเนทีฟ -> JSONL ต่อเซสชันใน `<agentDir>/roi/`, บรรทัดสถานะ, รายงาน `npm run roi`
 - `bench/` — งานพฤติกรรมที่ให้ผลแน่นอน 10 งานใน `AgentSession` ใหม่
-- `bench/tb/` — งาน Terminal-Bench จริงใน Docker พร้อม pytest จาก upstream
 
 ## ประวัติ
 

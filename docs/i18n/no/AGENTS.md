@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix-kontrakt:** ett verktøy gjør én ting; stdin/stdout i klartekst; eksplisitte exit-koder; ingen skjult tilstand; kan komponeres i bash.
 - **Ikke dupliser det modellen allerede ser** i verktøyskjemaer / forespørselen (f.eks. verktøynavn i `<tools>`).
-- **Mål før du endrer produksjonsatferd.** Bruk `bench/` (10 deterministiske oppgaver) eller `bench/tb/` (Terminal-Bench Docker). Iverksett endringer som påvirker prompt/modell kun etter uttrykkelig godkjenning.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Respekter `customPrompt`, ingen `forceSystemPrompt`, ingen `cancel: true`, ingen `ctx.abort()`.**
 - Hold eksisterende utvidelser tilstandsløse og utledet fra øktloggen.
 

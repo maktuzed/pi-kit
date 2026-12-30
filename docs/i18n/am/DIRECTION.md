@@ -15,13 +15,12 @@
 
 - በሲስተም ፕሮምፕት ውስጥ ሞዴሉ ቀድሞውኑ በመሳሪያ ስኪማዎች / በጥያቄው የሚቀበለውን በፍጹም አይድገም (ለምሳሌ የመሳሪያ ስሞችን ወይም መግለጫዎችን በ `<tools>` መዘርዘር).
 - የአሁኑን የመሠረት ፕሮምፕት ይጠብቁ: 715 የፕሮምፕት ቶከኖች, `Tools are declared in the request.`, 5 አጫጭር የምህንድስና ደንቦች.
-- ማንኛውም የፕሮምፕት እጩ ምርትን ከመንካት በፊት በ `bench/` ወይም በ `bench/tb/` በኩል A/B-ፈተና ማለፍ አለበት, እና በግልጽ ፈቃድ ብቻ መተግበር አለበት.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## መለኪያ
 
 - `roi` ቴሌሜትሪ: የPi ተወላጅ ክስተቶች -> በ `<agentDir>/roi/` ውስጥ ለእያንዳንዱ ክፍለ-ጊዜ JSONL, የሁኔታ መስመር, የ `npm run roi` ሪፖርት.
 - `bench/` — በአዳዲስ `AgentSession`s ውስጥ 10 ቋሚ ውጤት ያላቸው የባህሪ ተግባራት.
-- `bench/tb/` — በDocker ውስጥ ከ upstream pytest ጋር ያሉ እውነተኛ Terminal-Bench ተግባራት.
 
 ## ታሪክ
 

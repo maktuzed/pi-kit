@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Kontrak Unix:** satu utilitas melakukan satu hal; stdin/stdout teks biasa; kode keluar eksplisit; tanpa status tersembunyi; dapat dikomposisikan dalam bash.
 - **Jangan duplikasi apa yang sudah dilihat model** dalam skema alat / permintaan (mis. nama alat di `<tools>`).
-- **Ukur sebelum mengubah perilaku produksi.** Gunakan `bench/` (10 tugas deterministik) atau `bench/tb/` (Terminal-Bench Docker). Perubahan pada prompt/model hanya diterapkan atas persetujuan eksplisit.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Hormati `customPrompt`, tanpa `forceSystemPrompt`, tanpa `cancel: true`, tanpa `ctx.abort()`.**
 - Jaga ekstensi yang ada tetap stateless dan diturunkan dari log sesi.
 

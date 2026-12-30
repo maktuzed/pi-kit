@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix ugovor:** jedan uslužni program radi jednu stvar; stdin/stdout običan tekst; eksplicitni izlazni kodovi; bez skrivenog stanja; mogućnost kombiniranja u bashu.
 - **Ne duplicirajte ono što model već vidi** u shemama alata / zahtjevu (npr. nazivi alata u `<tools>`).
-- **Izmjerite prije promjene produkcijskog ponašanja.** Koristite `bench/` (10 determinističkih zadataka) ili `bench/tb/` (Terminal-Bench Docker). Promjene prompta/modelu vidljivih dijelova primjenjujte samo uz eksplicitno odobrenje.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Poštujte `customPrompt`, bez `forceSystemPrompt`, bez `cancel: true`, bez `ctx.abort()`.**
 - Postojeća proširenja održavajte bezstanjima i izvedenima iz zapisnika sesije.
 

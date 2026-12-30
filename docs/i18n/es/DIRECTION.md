@@ -15,13 +15,12 @@ Objetivo: mayor ROI — más rápido, más barato, más inteligente. Menos turno
 
 - Nunca dupliques en el prompt del sistema lo que el modelo ya recibe en los esquemas de herramientas / la solicitud (por ejemplo, enumerar nombres o descripciones de herramientas en `<tools>`).
 - Mantén el prompt de línea base actual: 715 tokens de prompt, `Tools are declared in the request.`, 5 reglas de ingeniería breves.
-- Cualquier candidato a prompt debe someterse a pruebas A/B mediante `bench/` o `bench/tb/` antes de tocar producción, y aplicarse solo con aprobación explícita.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Medición
 
 - Telemetría de `roi`: eventos nativos de Pi -> JSONL por sesión en `<agentDir>/roi/`, línea de estado, informe de `npm run roi`.
 - `bench/` — 10 tareas conductuales deterministas en `AgentSession`s nuevas.
-- `bench/tb/` — tareas reales de Terminal-Bench en Docker con pytest upstream.
 
 ## Historial
 

@@ -32,7 +32,7 @@ export function thinkingProviders(): string[] | undefined {
 }
 
 /** All compaction-plus thresholds live here so its policy is visible in one place. */
-export interface PruneLimits {
+interface PruneLimits {
 	protectTokens: number;
 	minSavingTokens: number;
 	minResultTokens: number;

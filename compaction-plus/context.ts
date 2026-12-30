@@ -9,7 +9,7 @@ import { isRecord } from "../lib/types.ts";
 
 export type AgentMessage = SessionProjection["messages"][number];
 export type ToolResultMessage = Extract<AgentMessage, { role: "toolResult" }>;
-export type EntryLike = ProjectedSessionEntry | SessionEntry | AgentMessage;
+type EntryLike = ProjectedSessionEntry | SessionEntry | AgentMessage;
 export type CallSite = {
 	name?: string | undefined;
 	path?: string | undefined;
@@ -27,7 +27,7 @@ export function msgsOf(entry: EntryLike): AgentMessage[] {
 	return [];
 }
 
-export function toolPath(args: unknown): string | undefined {
+function toolPath(args: unknown): string | undefined {
 	if (!isRecord(args)) return undefined;
 	const path = args.path;
 	return typeof path === "string" && path.trim() ? path : undefined;

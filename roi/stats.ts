@@ -23,7 +23,7 @@ export type Stats = {
 
 export type RoiSummary = Stats & { cacheHitRate: number };
 
-export const NUMERIC_STAT_KEYS = [
+const NUMERIC_STAT_KEYS = [
 	"turns",
 	"llmCalls",
 	"toolCalls",

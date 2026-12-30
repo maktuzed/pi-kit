@@ -15,13 +15,12 @@ Cilj: veći ROI — brže, jeftinije, pametnije. Manje krugova, manje uzaludnih 
 
 - Nikada ne dupliciraj u sustavnom upitu ono što model već dobiva u shemama alata / zahtjevu (npr. navođenje naziva ili opisa alata u `<tools>`).
 - Zadrži trenutačni polazni upit: 715 tokena upita, `Tools are declared in the request.`, 5 kratkih inženjerskih pravila.
-- Svaki kandidat za upit mora se A/B-testirati putem `bench/` ili `bench/tb/` prije izmjene produkcije, a primijeniti samo uz izričito odobrenje.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Mjerenje
 
 - `roi` telemetrija: izvorni Pi događaji -> JSONL po sesiji u `<agentDir>/roi/`, statusna linija, izvještaj `npm run roi`.
 - `bench/` — 10 determinističkih zadataka ponašanja u svježim instancama `AgentSession`.
-- `bench/tb/` — stvarni Terminal-Bench zadaci u okruženju Docker s uzvodnom verzijom pytest.
 
 ## Povijest
 

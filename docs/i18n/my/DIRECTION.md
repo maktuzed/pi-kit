@@ -15,13 +15,12 @@
 
 - မော်ဒယ်အတွက် tool schema များတွင် / request အတွင်းမှာ ရပြီးသား အရာများကို system prompt တွင် ထပ်မံ ထည့်သွင်းခြင်း မပြုလုပ်ပါနewith။ (ဥပမာ — `<tools>` အတွင်း tool အမည်များ သို့မဟုတ် ဖော်ပြချက်များ ဖော်ပြခြင်း။)
 - လက်ရှိ အခြေခံ prompt ကိုသာ ထားရှိမည်: 715 prompt tokens၊ `Tools are declared in the request.`၊ အင်ဂျင်နီယာဆိုင်ရာ ကန့်သတ်ချက် အတို ၅ ခု။
-- production ကို မထိခိုက်မီ မည်သည့် prompt အကြံပြုချက်မဆို `bench/` သို့မဟုတ် `bench/tb/` မှတစ်ဆင့် A/B စမ်းသပ်မှုကို ခံယူရမည်၊ ထိုသို့ပြုလုပ်ပြီးမှသာ အပExplicit အတည်ပြုချက်ဖြင့် အသုံးပြုရမည်။
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## တိုင်းတာမှု
 
 - `roi` telemetry: native Pi event များ -> `<agentDir>/roi/` ထဲရှိ session တစ်ခုချင်းစီအလိုက် JSONL၊ status line၊ `npm run roi` report။
 - `bench/` — အသစ်ပြန်လည် ဖန်တီးထားသည့် `AgentSession`s အတွင်း ရိုးရှင်းစွာ သတ်မှတ်နိုင်သော အပြုအမူ ဝန်ဆောင်မှု အတန်းအရေအတွက် ၁၀ ခု။
-- `bench/tb/` — Docker အတွင်းတွင် upstream pytest ဖြင့် အမှန်တကယ် Terminal-Bench ဝန်ဆောင်မှုများ။
 
 ## မှတ်တမ်း
 

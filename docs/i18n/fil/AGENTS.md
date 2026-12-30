@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix contract:** isang bagay lang ang ginagawa ng isang utility; stdin/stdout plain text; tahasang exit codes; walang nakatagong state; composable sa bash.
 - **Huwag ulitin ang nakikita na ng modelo** sa tool schemas / request (hal. mga pangalan ng tool sa `<tools>`).
-- **Sukatin bago baguhin ang production behavior.** Gamitin ang `bench/` (10 deterministic na gawain) o `bench/tb/` (Terminal-Bench Docker). Maglapat lamang ng mga pagbabagong prompt/model-facing kapag may tahasang pag-apruba.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Igalang ang `customPrompt`, walang `forceSystemPrompt`, walang `cancel: true`, walang `ctx.abort()`.**
 - Panatilihing stateless ang mga kasalukuyang extension at nakabatay sa session log.
 

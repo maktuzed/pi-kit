@@ -32,6 +32,3 @@ jobs:
           node --check bench/run.mjs
           node --check bench/offline-server.mjs
           node --check bench/tasks.mjs
-          node --check bench/compare.mjs
-          node --check bench/tb/run.mjs
-          node --check bench/tb/sync.mjs

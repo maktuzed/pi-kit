@@ -15,13 +15,12 @@
 
 - لا تكرّر أبدًا في مطالبة النظام ما يتلقاه النموذج بالفعل في مخططات الأدوات / الطلب (مثل سرد أسماء الأدوات أو أوصافها في `<tools>`).
 - أبقِ مطالبة خط الأساس الحالية: 715 رمز مطالبة، و`Tools are declared in the request.`، و5 قواعد هندسية قصيرة.
-- يجب أن يخضع أي مرشّح للمطالبة لاختبار A/B عبر `bench/` أو `bench/tb/` قبل المساس بالإنتاج، ولا يُطبّق إلا بموافقة صريحة.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## القياس
 
 - قياسات `roi`: أحداث Pi الأصلية -> JSONL لكل جلسة في `<agentDir>/roi/`، وسطر الحالة، وتقرير `npm run roi`.
 - `bench/` — 10 مهام سلوكية حتمية في جلسات `AgentSession` جديدة.
-- `bench/tb/` — مهام Terminal-Bench حقيقية في Docker مع pytest الأصلي.
 
 ## السجل
 

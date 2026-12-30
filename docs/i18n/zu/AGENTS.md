@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Isivumelwano se-Unix:** insiza eyodwa yenza into eyodwa; i-stdin/stdout umbhalo osobala; amakhodi okuphuma acacile; akukho isimo esifihliwe; kuyahlanganiseka ku-bash.
 - **Ungaphindi lokho imodeli esivele ikubona** kuma-schema amathuluzi / esicelweni (isib. amagama amathuluzi ku-`<tools>`).
-- **Kala ngaphambi kokushintsha ukuziphatha kokukhiqiza.** Sebenzisa `bench/` (imisebenzi engu-10 enomphumela ongaguquki) noma `bench/tb/` (Terminal-Bench Docker). Faka izinguquko ezibhekene ne-prompt/imodeli kuphela ngemvume ecacile.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Hlonipha `customPrompt`, akukho `forceSystemPrompt`, akukho `cancel: true`, akukho `ctx.abort()`.**
 - Gcina izandiso ezikhona zingenasimo futhi zithathwe kulogi yeseshini.
 

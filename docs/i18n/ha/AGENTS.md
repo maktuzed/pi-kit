@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Yarjejeniyar Unix:** kayan amfani guda ɗaya yana yin abu guda ɗaya; stdin/stdout rubutu mai sauƙi; lambobin fita da aka bayyana a fili; babu ɓoyayyen yanayi; ana iya haɗa su a bash.
 - **Kada a maimaita abin da samfurin ya riga ya gani** a cikin tsare-tsaren kayan aiki / buƙata (misali sunayen kayan aiki a cikin `<tools>`).
-- **Auna kafin canza halayen aikin samarwa.** Yi amfani da `bench/` (ayyuka 10 masu ƙayyadadden sakamako) ko `bench/tb/` (Terminal-Bench Docker). A aiwatar da canje-canjen da suka shafi prompt/samfurin ne kawai da amincewa ta fili.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Mutunta `customPrompt`, babu `forceSystemPrompt`, babu `cancel: true`, babu `ctx.abort()`.**
 - A kiyaye karin da ake da su marasa yanayi, kuma a samo su daga rajistan zaman.
 

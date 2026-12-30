@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Hợp đồng Unix:** một tiện ích làm một việc; stdin/stdout văn bản thuần; mã thoát rõ ràng; không có trạng thái ẩn; có thể kết hợp trong bash.
 - **Đừng lặp lại những gì mô hình đã thấy** trong schema công cụ / request (ví dụ: tên công cụ trong `<tools>`).
-- **Đo lường trước khi thay đổi hành vi production.** Dùng `bench/` (10 tác vụ tất định) hoặc `bench/tb/` (Terminal-Bench Docker). Chỉ áp dụng các thay đổi hướng tới prompt/mô hình khi được phê duyệt rõ ràng.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Tôn trọng `customPrompt`, không `forceSystemPrompt`, không `cancel: true`, không `ctx.abort()`.**
 - Giữ các extension hiện có không trạng thái và được suy ra từ nhật ký phiên.
 

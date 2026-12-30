@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix 契約:** 1 つのユーティリティは 1 つのことだけを行う；stdin/stdout はプレーンテキスト；明示的な終了コード；隠れた状態なし；bash で合成可能。
 - **モデルがすでに見ている内容を重複させない**（ツールスキーマ / リクエスト内、例: `<tools>` 内のツール名）。
-- **本番の動作を変更する前に計測する。** `bench/`（10 個の決定論的なタスク）または `bench/tb/`（Terminal-Bench Docker）を使う。プロンプト/モデル向けの変更は明示的な承認がある場合にのみ適用する。
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` を尊重する。`forceSystemPrompt` なし、`cancel: true` なし、`ctx.abort()` なし。**
 - 既存の拡張はステートレスに保ち、セッションログから導出する。
 

@@ -15,13 +15,12 @@
 
 - સિસ્ટમ પ્રોમ્પ્ટમાં એવું ક્યારેય ડુપ્લિકેટ ન કરો જે મોડેલને ટૂલ સ્કીમા / રિક્વેસ્ટમાં પહેલેથી જ મળે છે (દા.ત. `<tools>` માં ટૂલ નામો અથવા વર્ણનોની યાદી).
 - વર્તમાન બેઝલાઇન પ્રોમ્પ્ટ રાખો: 715 પ્રોમ્પ્ટ ટોકન, `Tools are declared in the request.`, 5 ટૂંકા એન્જિનિયરિંગ નિયમો.
-- કોઈપણ પ્રોમ્પ્ટ કેન્ડિડેટને પ્રોડક્શનને સ્પર્શતા પહેલાં `bench/` અથવા `bench/tb/` દ્વારા A/B-ટેસ્ટ કરવો આવશ્યક છે, અને ફક્ત સ્પષ્ટ મંજૂરી પર જ લાગુ કરવો જોઈએ.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## માપન
 
 - `roi` ટેલિમેટ્રી: નેટિવ Pi ઇવેન્ટ્સ -> `<agentDir>/roi/` માં પ્રતિ-સેશન JSONL, સ્ટેટસ લાઇન, `npm run roi` રિપોર્ટ.
 - `bench/` — તાજા `AgentSession`s માં 10 નિર્ધારિત વર્તનલક્ષી કાર્યો.
-- `bench/tb/` — Docker માં અપસ્ટ્રીમ pytest સાથે વાસ્તવિક Terminal-Bench કાર્યો.
 
 ## ઇતિહાસ
 

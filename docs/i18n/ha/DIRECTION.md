@@ -15,13 +15,12 @@ Manufa: ROI mafi girma — sauri, arha, wayo. Ƙarancin juyi, ƙarancin kira da 
 
 - Kada a taɓa maimaita a cikin system prompt abin da samfurin ya riga ya karɓa a cikin tool schemas / buƙatar (misali jera sunayen kayan aiki ko bayanansu a cikin `<tools>`).
 - A kiyaye prompt na asali na yanzu: token 715 na prompt, `Tools are declared in the request.`, ƙa'idodin injiniya 5 gajeru.
-- Duk wani prompt da ake la'akari da shi dole ne a gwada shi ta A/B ta hanyar `bench/` ko `bench/tb/` kafin a taɓa production, kuma a yi amfani da shi ne kawai bayan amincewa bayyananne.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Aunawa
 
 - `roi` telemetry: abubuwan Pi na asali -> JSONL na kowane zama a cikin `<agentDir>/roi/`, layin matsayi, rahoton `npm run roi`.
 - `bench/` — ayyuka 10 na ɗabi'a masu tabbatacce a cikin sabbin `AgentSession`s.
-- `bench/tb/` — ayyukan Terminal-Bench na gaske a cikin Docker tare da pytest na upstream.
 
 ## Tarihi
 

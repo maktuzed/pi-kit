@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix-szerződés:** egy segédprogram egy dolgot csinál; stdin/stdout egyszerű szöveg; explicit exit kódok; nincs rejtett állapot; komponálható bash-ben.
 - **Ne ismételd meg, amit a modell már lát** az eszközsémákban / kérésben (pl. az eszköznevek a `<tools>`-ban).
-- **Mérj, mielőtt a produkciós viselkedést változtatod.** Használd a `bench/`-et (10 determinisztikus feladat) vagy a `bench/tb/`-t (Terminal-Bench Docker). A promptot/modellt érintő változtatásokat csak kifejezett jóváhagyással alkalmazz.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Tiszteld a `customPrompt`-ot, ne használj `forceSystemPrompt`-ot, `cancel: true`-t, `ctx.abort()`-ot.**
 - A meglévő kiterjesztéseket tartsd állapotmentesnek és a munkamenet-naplóból származtatottnak.
 

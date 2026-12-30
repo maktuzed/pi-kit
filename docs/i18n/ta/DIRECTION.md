@@ -15,13 +15,12 @@
 
 - மாதிரி ஏற்கனவே tool schemas / கோரிக்கையில் பெறும் தகவலை system prompt-இல் ஒருபோதும் நகலெடுக்க வேண்டாம் (எ.கா. `<tools>`-இல் tool பெயர்கள் அல்லது விளக்கங்களைப் பட்டியலிடுவது).
 - தற்போதைய அடிப்படை prompt-ஐத் தக்கவைக்கவும்: 715 prompt டோக்கன்கள், `Tools are declared in the request.`, 5 சுருக்கமான பொறியியல் விதிகள்.
-- எந்தவொரு prompt வேட்பாளரும் production-ஐத் தொடுவதற்கு முன் `bench/` அல்லது `bench/tb/` மூலம் A/B சோதிக்கப்பட்டு, வெளிப்படையான ஒப்புதலுடன் மட்டுமே பயன்படுத்தப்பட வேண்டும்.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## அளவீடு
 
 - `roi` டெலிமெட்ரி: native Pi நிகழ்வுகள் -> `<agentDir>/roi/`-இல் ஒரு அமர்வுக்கான JSONL, நிலை வரி, `npm run roi` அறிக்கை.
 - `bench/` — புதிய `AgentSession`s-இல் 10 தீர்மானிக்கக்கூடிய நடத்தைப் பணிகள்.
-- `bench/tb/` — Docker-இல் upstream pytest உடன் உண்மையான Terminal-Bench பணிகள்.
 
 ## வரலாறு
 

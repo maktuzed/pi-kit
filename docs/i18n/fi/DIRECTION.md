@@ -15,13 +15,12 @@ Tavoite: korkeampi ROI — nopeampi, halvempi, älykkäämpi. Vähemmän kierrok
 
 - Älä koskaan toista järjestelmäkehotteessa sitä, mitä malli jo saa työkalujen skeemoissa / pyynnössä (esim. työkalujen nimien tai kuvausten luettelointi `<tools>`-kohdassa).
 - Säilytä nykyinen perustason kehote: 715 kehotetokenia, `Tools are declared in the request.`, 5 lyhyttä teknistä sääntöä.
-- Mikä tahansa kehoteehdokas on A/B-testattava `bench/`- tai `bench/tb/`-hakemistojen kautta ennen tuotantoon koskemista, ja se otetaan käyttöön vain nimenomaisella hyväksynnällä.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Mittaus
 
 - `roi`-telemetria: Pi:n natiivit tapahtumat -> istuntokohtainen JSONL kansiossa `<agentDir>/roi/`, tilapalkki, `npm run roi` -raportti.
 - `bench/` — 10 determinististä käyttäytymistehtävää tuoreissa `AgentSession`-istunnoissa.
-- `bench/tb/` — oikeita Terminal-Bench-tehtäviä Dockerissa upstream pytest -työkalulla.
 
 ## Historia
 

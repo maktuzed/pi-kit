@@ -12,7 +12,7 @@ import type { NumericStatKey, Stats } from "./stats.ts";
 
 export type Delta = Partial<Record<NumericStatKey | "promptTokens", number>> & { toolName?: string };
 
-export function readStringArg(value: unknown, key: string): string | undefined {
+function readStringArg(value: unknown, key: string): string | undefined {
 	if (!isRecord(value)) return undefined;
 	const field = value[key];
 	return typeof field === "string" && field ? field : undefined;

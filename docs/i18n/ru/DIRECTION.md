@@ -15,13 +15,12 @@
 
 - Не дублировать в системном промпте то, что модель уже получает в tool schemas / request'е (например, перечисление инструментов в `<tools>`).
 - Оставить текущий baseline-промпт: 715 токенов, `Tools are declared in the request.`, 5 коротких правил.
-- Любой кандидат в промпт сначала проверять A/B через `bench/` или `bench/tb/`, применять в прод только по явному согласию.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Измерения
 
 - Телеметрия `roi`: нативные события Pi → JSONL на сессию в `<agentDir>/roi/`, строка в статусе, отчёт `npm run roi`.
 - `bench/` — 10 детерминированных поведенческих задач в свежих `AgentSession`.
-- `bench/tb/` — реальные задачи Terminal-Bench в Docker с upstream pytest.
 
 ## История
 

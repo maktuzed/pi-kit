@@ -15,13 +15,12 @@ Cél: magasabb ROI — gyorsabb, olcsóbb, okosabb. Kevesebb kör, kevesebb fele
 
 - Soha ne duplikáld a rendszerpromptban azt, amit a modell már megkap az eszközsémákban / a kérésben (pl. az eszköznevek vagy leírások felsorolása a `<tools>`-ban).
 - Tartsd meg a jelenlegi alap promptot: 715 prompt token, `Tools are declared in the request.`, 5 rövid mérnöki szabály.
-- Minden promptjelöltet A/B-tesztelni kell a `bench/` vagy a `bench/tb/` segítségével, mielőtt a produkcióhoz nyúlnánk, és csak kifejezett jóváhagyással szabad alkalmazni.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Mérés
 
 - `roi` telemetria: natív Pi események -> munkamenetenkénti JSONL a `<agentDir>/roi/` könyvtárban, állapotsor, `npm run roi` jelentés.
 - `bench/` — 10 determinisztikus viselkedési feladat friss `AgentSession`-ökben.
-- `bench/tb/` — valós Terminal-Bench feladatok Dockerben upstream pytesttel.
 
 ## Előzmények
 

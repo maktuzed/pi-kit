@@ -15,13 +15,12 @@ Mục tiêu: ROI cao hơn — nhanh hơn, rẻ hơn, thông minh hơn. Ít lư�
 
 - Không bao giờ lặp lại trong system prompt những gì mô hình đã nhận được trong schema công cụ / yêu cầu (ví dụ: liệt kê tên hoặc mô tả công cụ trong `<tools>`).
 - Giữ nguyên prompt baseline hiện tại: 715 prompt token, `Tools are declared in the request.`, 5 quy tắc kỹ thuật ngắn gọn.
-- Mọi đề xuất prompt đều phải được A/B kiểm thử qua `bench/` hoặc `bench/tb/` trước khi đụng đến production, và chỉ được áp dụng khi có phê duyệt rõ ràng.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Đo lường
 
 - Telemetry `roi`: sự kiện gốc của Pi -> JSONL theo phiên trong `<agentDir>/roi/`, dòng trạng thái, báo cáo `npm run roi`.
 - `bench/` — 10 tác vụ hành vi mang tính xác định trong các `AgentSession` mới.
-- `bench/tb/` — các tác vụ Terminal-Bench thực tế trong Docker với pytest gốc.
 
 ## Lịch sử
 

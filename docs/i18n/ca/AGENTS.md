@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Contracte Unix:** una utilitat fa una cosa; stdin/stdout en text pla; codis de sortida explícits; sense estat ocult; componible en bash.
 - **No dupliquis el que el model ja veu** a l'esquema d'eines / la sol·licitud (p. ex. els noms d'eines a `<tools>`).
-- **Mesura abans de canviar el comportament en producció.** Fes servir `bench/` (10 tasques deterministes) o `bench/tb/` (Terminal-Bench Docker). Aplica canvis en el prompt/dirigits al model només amb aprovació explícita.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Respecta `customPrompt`, sense `forceSystemPrompt`, sense `cancel: true`, sense `ctx.abort()`.**
 - Mantén les extensions existents sense estat i derivades del registre de la sessió.
 

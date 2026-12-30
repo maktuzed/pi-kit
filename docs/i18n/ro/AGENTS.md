@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Contract Unix:** o utilitate face un singur lucru; text simplu pe stdin/stdout; coduri de ieșire explicite; fără stare ascunsă; compozabilă în bash.
 - **Nu duplica ceea ce modelul vede deja** în schemele uneltelor / cerere (de ex. numele uneltelor în `<tools>`).
-- **Măsoară înainte de a schimba comportamentul de producție.** Folosește `bench/` (10 sarcini deterministe) sau `bench/tb/` (Terminal-Bench Docker). Aplică modificările care afectează promptul/modelul doar cu aprobare explicită.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Respectă `customPrompt`, fără `forceSystemPrompt`, fără `cancel: true`, fără `ctx.abort()` .**
 - Menține extensiile existente fără stare și derivate din logul sesiunii.
 

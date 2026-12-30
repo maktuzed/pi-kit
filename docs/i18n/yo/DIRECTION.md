@@ -15,13 +15,12 @@ A ń mu ohun tí àwòṣe náà ń rí gan-an àti ohun tí ó ń sanwó fún d
 
 - Má ṣe darúkọ ohun tí àwòṣe ti ń gba nínú tool schemas / request nínú system prompt (bíi, ṣíṣe àkójọ àwọn ọkọ tool tàbí àlàyé wọn nínú `<tools>`).
 - Dáàbáà baseline prompt lọ́wọ́lọ́wọ́: 715 prompt tokens, `Tools are declared in the request.`, àti ìlànà engineering kukuru márùn-ún.
-- Kọǹgbà ọ̀pọ̀lọpọ̀ prompt candidate gbọdọ̀ jẹ́ A/B-tested nípa `bench/` tàbí `bench/tb/` kí ó tó kan production, a ó sì ń lo án nìkan nígbà tí a fọwọ́ síí pàtó.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Ìwọ̀n
 
 - `roi` telemetry: àwọn iṣẹ́lẹ̀ Pi abínibí -> JSONL fún kọ̀ọ̀kan session nínú `<agentDir>/roi/`, status line, `npm run roi` report.
 - `bench/` — 10 iṣẹ́ ìwà tí ó le mọ̀ nínú `AgentSession` tuntun.
-- `bench/tb/` — àwọn iṣẹ́ Terminal-Bench gangan nínú Docker pẹ̀lú pytest ti upstream.
 
 ## Ìtàn
 

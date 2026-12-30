@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Συμβόλαιο Unix:** ένα βοήθημα κάνει ένα πράγμα· stdin/stdout απλό κείμενο· ρητοί κωδικοί εξόδου· καμία κρυφή κατάσταση· συνθέσιμο σε bash.
 - **Μην επαναλαμβάνετε ό,τι βλέπει ήδη το μοντέλο** στα σχήματα εργαλείων / αίτημα (π.χ. ονόματα εργαλείων στο `<tools>`).
-- **Μετρήστε πριν αλλάξετε τη συμπεριφορά παραγωγής.** Χρησιμοποιήστε `bench/` (10 ντετερμινιστικές εργασίες) ή `bench/tb/` (Terminal-Bench Docker). Εφαρμόστε αλλαγές που αφορούν το prompt/το μοντέλο μόνο με ρητή έγκριση.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Σεβαστείτε το `customPrompt`, χωρίς `forceSystemPrompt`, χωρίς `cancel: true`, χωρίς `ctx.abort()`.** Διατηρήστε τις υπάρχουσες επεκτάσεις χωρίς κατάσταση και παράγωγες από το αρχείο καταγραφής συνεδρίας.
 
 - **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.

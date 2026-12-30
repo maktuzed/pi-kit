@@ -15,13 +15,12 @@ Amaç: daha yüksek ROI — daha hızlı, daha ucuz, daha akıllı. Daha az tur,
 
 - Modelin araç şemalarında / istekte zaten aldığı şeyleri sistem isteminde asla tekrarlamayın (ör. `<tools>` içinde araç adlarını veya açıklamalarını listeleme).
 - Mevcut temel istemi koruyun: 715 istem token'ı, `Tools are declared in the request.`, 5 kısa mühendislik kuralı.
-- Herhangi bir istem adayı, üretime dokunmadan önce `bench/` veya `bench/tb/` aracılığıyla A/B testinden geçirilmeli ve yalnızca açık onayla uygulanmalıdır.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Ölçüm
 
 - `roi` telemetrisi: yerel Pi olayları -> `<agentDir>/roi/` içinde oturum başına JSONL, durum satırı, `npm run roi` raporu.
 - `bench/` — yeni `AgentSession` örneklerinde 10 deterministik davranışsal görev.
-- `bench/tb/` — Docker'da upstream pytest ile gerçek Terminal-Bench görevleri.
 
 ## Geçmiş
 

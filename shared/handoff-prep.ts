@@ -2,7 +2,7 @@
 import type { FileOperations, SessionProjection } from "@earendil-works/pi-coding-agent";
 import { isRecord } from "../lib/types.ts";
 
-export type HandoffCompactionSettings = {
+type HandoffCompactionSettings = {
 	enabled: boolean;
 	reserveTokens: number;
 	keepRecentTokens: number;

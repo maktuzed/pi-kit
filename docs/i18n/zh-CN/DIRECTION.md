@@ -15,13 +15,12 @@
 
 - 绝不在系统提示词中重复模型已经通过工具 schema / 请求收到内容（例如在 `<tools>` 中列出工具名称或描述）。
 - 保持当前基线提示词：715 个提示词 token、`Tools are declared in the request.`、5 条简短的工程规则。
-- 任何提示词候选方案在进入生产之前，都必须通过 `bench/` 或 `bench/tb/` 进行 A/B 测试，并且只有在明确批准后才会应用。
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## 测量
 
 - `roi` 遥测：原生 Pi 事件 -> 每个会话的 JSONL 存入 `<agentDir>/roi/`、状态行、`npm run roi` 报告。
 - `bench/` —— 10 个确定性的行为任务，在全新的 `AgentSession` 中运行。
-- `bench/tb/` —— 在 Docker 中运行的真实 Terminal-Bench 任务，使用上游 pytest。
 
 ## 历史
 

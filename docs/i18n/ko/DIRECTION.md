@@ -15,13 +15,12 @@
 
 - 모델이 도구 스키마 / 요청에서 이미 받는 내용을 시스템 프롬프트에 중복하지 않는다(예: `<tools>`에 도구 이름이나 설명을 나열).
 - 현재 기준 프롬프트를 유지한다: 프롬프트 토큰 715개, `Tools are declared in the request.`, 짧은 엔지니어링 규칙 5개.
-- 모든 프롬프트 후보는 프로덕션에 반영하기 전에 `bench/` 또는 `bench/tb/`를 통해 A/B 테스트를 거쳐야 하며, 명시적인 승인이 있을 때만 적용한다.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## 측정
 
 - `roi` 텔레메트리: 네이티브 Pi 이벤트 -> `<agentDir>/roi/`의 세션별 JSONL, 상태 표시줄, `npm run roi` 보고서.
 - `bench/` — 새 `AgentSession`에서 실행하는 결정론적 행동 과제 10개.
-- `bench/tb/` — 업스트림 pytest와 함께 Docker에서 실행되는 실제 Terminal-Bench 과제.
 
 ## 이력
 

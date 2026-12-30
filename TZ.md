@@ -33,7 +33,7 @@ Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill
 ## 3. Non-functional requirements
 
 ### NFR-1 — Measurable ROI
-Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
+Any change to the model-facing surface is A/B-tested via `bench/` and kept or reverted by measured numbers.
 
 ### NFR-2 — Cache stability
 History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.

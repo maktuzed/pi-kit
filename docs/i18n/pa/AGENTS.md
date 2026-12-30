@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix ਕੰਟਰੈਕਟ:** ਇੱਕ ਯੂਟਿਲਿਟੀ ਇੱਕ ਕੰਮ ਕਰਦੀ ਹੈ; stdin/stdout ਸਾਦਾ ਟੈਕਸਟ; ਸਪਸ਼ਟ ਐਗਜ਼ਿਟ ਕੋਡ; ਕੋਈ ਲੁਕਵੀਂ ਸਥਿਤੀ ਨਹੀਂ; bash ਵਿੱਚ ਕੰਪੋਜ਼ ਕਰਨ ਯੋਗ।
 - **ਜੋ ਮਾਡਲ ਪਹਿਲਾਂ ਹੀ ਦੇਖਦਾ ਹੈ, ਉਸਨੂੰ ਦੁਹਰਾਓ ਨਾ** ਟੂਲ ਸਕੀਮਾਵਾਂ / ਬੇਨਤੀ ਵਿੱਚ (ਜਿਵੇਂ ਕਿ `<tools>` ਵਿੱਚ ਟੂਲ ਨਾਮ)।
-- **ਪ੍ਰੋਡਕਸ਼ਨ ਵਿਵਹਾਰ ਬਦਲਣ ਤੋਂ ਪਹਿਲਾਂ ਮਾਪੋ।** `bench/` (10 ਨਿਰਧਾਰਤ ਕਾਰਜ) ਜਾਂ `bench/tb/` (Terminal-Bench Docker) ਵਰਤੋ। ਪ੍ਰੋਂਪਟ/ਮਾਡਲ-ਸਾਹਮਣੇ ਵਾਲੀਆਂ ਤਬਦੀਲੀਆਂ ਸਿਰਫ਼ ਸਪਸ਼ਟ ਮਨਜ਼ੂਰੀ ਨਾਲ ਲਾਗੂ ਕਰੋ।
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` ਦਾ ਆਦਰ ਕਰੋ, `forceSystemPrompt` ਨਹੀਂ, `cancel: true` ਨਹੀਂ, `ctx.abort()` ਨਹੀਂ।**
 - ਮੌਜੂਦਾ ਐਕਸਟੈਂਸ਼ਨਾਂ ਨੂੰ ਸਟੇਟਲੈੱਸ ਰੱਖੋ ਅਤੇ ਸੈਸ਼ਨ ਲੌਗ ਤੋਂ ਵਿਉਤਪੰਨ ਰੱਖੋ।
 

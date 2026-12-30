@@ -15,13 +15,12 @@ Cieľ: vyššie ROI — rýchlejšie, lacnejšie, inteligentnejšie. Menej kôl,
 
 - Nikdy neduplikujte v systémovom prompte to, čo model už dostáva v schémach nástrojov / požiadavke (napr. uvádzanie názvov alebo popisov nástrojov v `<tools>`).
 - Zachovajte aktuálny východiskový prompt: 715 tokenov promptu, `Tools are declared in the request.`, 5 krátkych inžinierskych pravidiel.
-- Akýkoľvek kandidát na prompt musí byť pred zásahom do produkcie otestovaný A/B cez `bench/` alebo `bench/tb/` a použitý iba po výslovnom schválení.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Meranie
 
 - Telemetria `roi`: natívne udalosti Pi -> JSONL pre každú reláciu v `<agentDir>/roi/`, stavový riadok, report z `npm run roi`.
 - `bench/` — 10 deterministických behaviorálnych úloh v nových reláciách `AgentSession`.
-- `bench/tb/` — skutočné úlohy Terminal-Bench v Dockeri s upstream pytest.
 
 ## História
 

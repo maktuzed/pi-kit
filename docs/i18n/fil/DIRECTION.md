@@ -15,13 +15,12 @@ Layunin: mas mataas na ROI — mas mabilis, mas mura, mas matalino. Mas kaunting
 
 - Huwag kailanman ulitin sa system prompt ang natatanggap na ng modelo sa tool schemas / request (hal. paglilista ng mga pangalan o paglalarawan ng tool sa `<tools>`).
 - Panatilihin ang kasalukuyang baseline prompt: 715 prompt token, `Tools are declared in the request.`, 5 maikling panuntunan sa engineering.
-- Ang anumang kandidatong prompt ay dapat sumailalim sa A/B test gamit ang `bench/` o `bench/tb/` bago baguhin ang production, at ilalapat lamang kapag may tahasang pag-apruba.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Pagsukat
 
 - `roi` telemetry: mga native na Pi event -> JSONL bawat session sa `<agentDir>/roi/`, status line, ulat ng `npm run roi`.
 - `bench/` — 10 deterministikong behavioral na gawain sa mga bagong `AgentSession`.
-- `bench/tb/` — mga totoong gawain ng Terminal-Bench sa Docker gamit ang upstream pytest.
 
 ## Kasaysayan
 

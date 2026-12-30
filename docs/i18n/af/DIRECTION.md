@@ -15,13 +15,12 @@ Doelwit: hoër ROI — vinniger, goedkoper, slimmer. Minder beurte, minder vermo
 
 - Moet nooit in die stelselprompt dupliseer wat die model reeds in tool-skemas / die versoek ontvang nie (bv. om tool-name of beskrywings in `<tools>` te lys).
 - Behou die huidige basislynprompt: 715 prompt-tokens, `Tools are declared in the request.`, 5 kort ingenieursreëls.
-- Enige promptkandidaat moet via `bench/` of `bench/tb/` A/B-getoets word voordat produksie geraak word, en slegs met uitdruklike goedkeuring toegepas word.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Meting
 
 - `roi`-telemetrie: inheemse Pi-gebeure -> per-sessie JSONL in `<agentDir>/roi/`, statuslyn, `npm run roi`-verslag.
 - `bench/` — 10 deterministiese gedragstake in vars `AgentSession`'s.
-- `bench/tb/` — regte Terminal-Bench-take in Docker met stroomop-pytest.
 
 ## Geskiedenis
 

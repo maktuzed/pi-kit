@@ -87,7 +87,7 @@ function externalAllowedLabel(zone, relFile = "") {
 	return "@earendil-works/pi-coding-agent, node:*";
 }
 
-export function externalSpecifierAllowed(spec, zone = "roi", relFile = "") {
+function externalSpecifierAllowed(spec, zone = "roi", relFile = "") {
 	if (spec.startsWith(ALLOWED_NODE_PREFIX)) return spec.length > ALLOWED_NODE_PREFIX.length;
 	if (zone === "lib") return false;
 	if (TOOLING_ZONES.has(zone)) return DECLARED_DEPENDENCIES.has(spec);
@@ -139,11 +139,7 @@ function analyzeSource(relFile, source) {
 	return { specs, computedLines: [...computedLines] };
 }
 
-export function extractSpecifiers(source) {
-	return analyzeSource("source.ts", source).specs;
-}
-
-export function checkSource(relFile, source) {
+function checkSource(relFile, source) {
 	const zone = normalizeRel(relFile).split("/")[0];
 	const isSharedZone = zone === "shared";
 	const isTooling = TOOLING_ZONES.has(zone);
@@ -192,7 +188,7 @@ export function checkSource(relFile, source) {
  * - cycles: back-edge cycles (including plugin/shared/lib)
  * - sharedIssues: shared/ modules reachable from fewer than two plugin zones
  */
-export function analyzeGraph(entries) {
+function analyzeGraph(entries) {
 	const fileZones = new Map(entries.map(({ relFile }) => [normalizeRel(relFile), normalizeRel(relFile).split("/")[0]]));
 	const edges = new Map();
 	for (const { relFile, source } of entries) {

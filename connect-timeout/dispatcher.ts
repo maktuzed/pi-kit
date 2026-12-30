@@ -10,7 +10,7 @@ import {
 	parseHttpIdleTimeoutMs,
 } from "./http.ts";
 
-export type UndiciModule = {
+type UndiciModule = {
 	Client: new (origin: unknown, opts: unknown) => EventEmitter;
 	Pool: new (origin: unknown, opts: unknown) => EventEmitter;
 	EnvHttpProxyAgent: new (opts: unknown) => EventEmitter;

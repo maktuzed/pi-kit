@@ -15,13 +15,12 @@
 
 - Ποτέ μην αντιγράφεις στο system prompt ό,τι λαμβάνει ήδη το μοντέλο στα tool schemas / το request (π.χ. απαρίθμηση ονομάτων ή περιγραφών εργαλείων στο `<tools>`).
 - Διατήρησε το τρέχον baseline prompt: 715 prompt tokens, `Tools are declared in the request.`, 5 σύντομοι κανόνες μηχανικής.
-- Κάθε υποψήφιο prompt πρέπει να υποβάλλεται σε A/B testing μέσω `bench/` ή `bench/tb/` πριν αγγίξει την παραγωγή και να εφαρμόζεται μόνο με ρητή έγκριση.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Μέτρηση
 
 - `roi` τηλεμετρία: native Pi events -> ανά συνεδρία JSONL στο `<agentDir>/roi/`, status line, αναφορά `npm run roi`.
 - `bench/` — 10 ντετερμινιστικές συμπεριφορικές εργασίες σε νέες `AgentSession`s.
-- `bench/tb/` — πραγματικές εργασίες Terminal-Bench σε Docker με upstream pytest.
 
 ## Ιστορικό
 

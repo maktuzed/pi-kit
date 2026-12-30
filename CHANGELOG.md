@@ -6,6 +6,7 @@
 - Removed `/minimal` and lean single/two-tool prompt profiles; `prompt` now keeps the baseline prompt and the four-tool default.
 - Made `compaction-plus` and `roi` native-tool only; shared generic output helpers live in `shared/tool-output.ts`.
 - Updated package contents, docs, i18n checks, CI and offline benchmark smoke to match the lean package.
+- Removed the unused Terminal-Bench runner, manual benchmark compare helper, dead export surfaces, and duplicate RDD test alias.
 
 ## [0.3.2] - 2026-12-29
 

@@ -26,7 +26,7 @@ function walk(dir) {
 	return files;
 }
 
-export function checkStyle(relFile, source) {
+function checkStyle(relFile, source) {
 	const violations = [];
 	if (source.includes("\r")) violations.push(`${relFile}: CRLF line endings (use LF)`);
 	if (!source.endsWith("\n")) violations.push(`${relFile}: missing final newline`);

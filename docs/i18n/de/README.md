@@ -51,7 +51,6 @@ npm run check:types
 npm run check:style
 npm run check:boundaries
 npm run test:polyglot
-npm run test:rdd
 npm run check:i18n
 npm run check:package
 npm run bench:offline

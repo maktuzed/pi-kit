@@ -15,13 +15,12 @@
 
 - ਸਿਸਟਮ ਪ੍ਰੋਂਪਟ ਵਿੱਚ ਉਹ ਦੁਹਰਾਓ ਨਾ ਜੋ ਮਾਡਲ ਨੂੰ ਟੂਲ ਸਕੀਮਾ / ਬੇਨਤੀ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਮਿਲਦਾ ਹੈ (ਜਿਵੇਂ `<tools>` ਵਿੱਚ ਟੂਲ ਨਾਮ ਜਾਂ ਵਰਣਨ ਸੂਚੀਬੱਧ ਕਰਨਾ)।
 - ਮੌਜੂਦਾ ਬੇਸਲਾਈਨ ਪ੍ਰੋਂਪਟ ਰੱਖੋ: 715 ਪ੍ਰੋਂਪਟ ਟੋਕਨ, `Tools are declared in the request.`, 5 ਛੋਟੇ ਇੰਜੀਨੀਅਰਿੰਗ ਨਿਯਮ।
-- ਕੋਈ ਵੀ ਪ੍ਰੋਂਪਟ ਉਮੀਦਵਾਰ ਪ੍ਰੋਡਕਸ਼ਨ ਨੂੰ ਛੂਹਣ ਤੋਂ ਪਹਿਲਾਂ `bench/` ਜਾਂ `bench/tb/` ਰਾਹੀਂ A/B-ਟੈਸਟ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ, ਅਤੇ ਸਿਰਫ਼ ਸਪੱਸ਼ਟ ਮਨਜ਼ੂਰੀ ਮਿਲਣ 'ਤੇ ਹੀ ਲਾਗੂ ਕੀਤਾ ਜਾਵੇ।
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## ਮਾਪ
 
 - `roi` ਟੈਲੀਮੀਟਰੀ: native Pi ਇਵੈਂਟ -> `<agentDir>/roi/` ਵਿੱਚ ਪ੍ਰਤੀ-ਸੈਸ਼ਨ JSONL, ਸਥਿਤੀ ਲਾਈਨ, `npm run roi` ਰਿਪੋਰਟ।
 - `bench/` — ਤਾਜ਼ਾ `AgentSession`s ਵਿੱਚ 10 ਨਿਰਧਾਰਤ ਵਿਵਹਾਰਕ ਕਾਰਜ।
-- `bench/tb/` — Docker ਵਿੱਚ ਅਸਲ Terminal-Bench ਕਾਰਜ, ਅਪਸਟ੍ਰੀਮ pytest ਨਾਲ।
 
 ## ਇਤਿਹਾਸ
 

@@ -15,13 +15,12 @@ Matlamat: ROI lebih tinggi — lebih pantas, lebih murah, lebih pintar. Kurang p
 
 - Jangan sekali-kali menduplikasi dalam prompt sistem apa yang model sudah terima dalam skema alat / permintaan (cth. menyenaraikan nama atau penerangan alat dalam `<tools>`).
 - Kekalkan prompt garis dasar semasa: 715 token prompt, `Tools are declared in the request.`, 5 peraturan kejuruteraan pendek.
-- Mana-mana calon prompt mesti diuji A/B melalui `bench/` atau `bench/tb/` sebelum menyentuh produksi, dan digunakan hanya dengan kelulusan jelas.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Pengukuran
 
 - `roi` telemetri: peristiwa Pi asli -> JSONL setiap sesi dalam `<agentDir>/roi/`, baris status, laporan `npm run roi`.
 - `bench/` — 10 tugas tingkah laku deterministik dalam `AgentSession`s baharu.
-- `bench/tb/` — tugas Terminal-Bench sebenar dalam Docker dengan pytest upstream.
 
 ## Sejarah
 

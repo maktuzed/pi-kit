@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix 계약:** 하나의 유틸리티는 한 가지 일만; stdin/stdout 평문 텍스트; 명시적 종료 코드; 숨겨진 상태 없음; bash에서 조합 가능.
 - 도구 스키마 / 요청에서 **모델이 이미 보는 내용을 중복하지 마세요** (예: `<tools>`의 도구 이름).
-- **프로덕션 동작을 변경하기 전에 측정하세요.** `bench/`(10개의 결정적 작업) 또는 `bench/tb/`(Terminal-Bench Docker)를 사용하세요. 프롬프트/모델 대상 변경은 명시적 승인이 있을 때만 적용하세요.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt`를 존중하고, `forceSystemPrompt` 없음, `cancel: true` 없음, `ctx.abort()` 없음.**
 - 기존 확장은 상태를 저장하지 않고 세션 로그에서 파생되도록 유지하세요.
 

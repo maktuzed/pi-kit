@@ -15,13 +15,12 @@
 
 - मॉडेलला टूल स्कीमाज / विनंतीमध्ये आधीच जे मिळते, त्याची सिस्टम प्रॉम्प्टमध्ये पुनरावृत्ती कधीही करू नका (उदा. `<tools>` मध्ये टूल नावे किंवा वर्णने सूचीबद्ध करणे).
 - सध्याचा बेसलाइन प्रॉम्प्ट ठेवा: 715 प्रॉम्प्ट टोकन, `Tools are declared in the request.`, 5 लहान अभियांत्रिकी नियम.
-- कोणताही प्रॉम्प्ट उमेदवार प्रोडक्शनला स्पर्श करण्यापूर्वी `bench/` किंवा `bench/tb/` मार्फत A/B-चाचणी केलेला असावा, आणि स्पष्ट मंजुरीनेच लागू केला जावा.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## मापन
 
 - `roi` टेलिमेट्री: नेटिव्ह Pi इव्हेंट्स -> प्रति-सेशन JSONL `<agentDir>/roi/` मध्ये, स्टेटस लाइन, `npm run roi` रिपोर्ट.
 - `bench/` — नवीन `AgentSession`s मध्ये 10 निर्धारक वर्तणूक कार्ये.
-- `bench/tb/` — Docker मध्ये upstream pytest सह वास्तविक Terminal-Bench टास्क.
 
 ## इतिहास
 

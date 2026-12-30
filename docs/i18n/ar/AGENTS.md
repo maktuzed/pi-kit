@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **عقد Unix:** الأداة الواحدة تؤدي وظيفة واحدة؛ stdin/stdout نص عادي؛ رموز خروج صريحة؛ لا حالة مخفية؛ قابلة للتركيب في bash.
 - **لا تكرر ما يراه النموذج بالفعل** في مخططات الأدوات / الطلب (مثل أسماء الأدوات في `<tools>`).
-- **قِس قبل تغيير سلوك الإنتاج.** استخدم `bench/` (10 مهام حتمية) أو `bench/tb/` (Terminal-Bench Docker). لا تطبّق التغييرات الموجّهة إلى المطالبة/النموذج إلا بموافقة صريحة.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **احترم `customPrompt`، ولا تستخدم `forceSystemPrompt`، ولا `cancel: true`، ولا `ctx.abort()`.**
 
 - **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.

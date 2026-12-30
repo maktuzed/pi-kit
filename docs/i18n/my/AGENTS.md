@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix contract:** utility တစ်ခုသည် အလုပ်တစ်ခုသာ လုပ်သည်; stdin/stdout သည် plain text ဖြစ်သည်; exit code များကို ရှင်းလင်းစွာ သတ်မှတ်သည်; ဝှက်ထားသော state မရှိပါ; bash တွင် ပေါင်းစပ်၍ အသုံးပြုနိုင်သည်။
 - **model က မြင်နေပြီးသား အရာကို ထပ်မထည့်ပါနှင့်** tool schemas / request တွင် (ဥပမာ `<tools>` ထဲရှိ tool အမည်များ)။
-- **ထုတ်လုပ်မှု အပြုအမူကို မပြောင်းမီ တိုင်းတာပါ။** `bench/` (ရလဒ်တည်ငြိမ်သော အလုပ် 10 ခု) သို့မဟုတ် `bench/tb/` (Terminal-Bench Docker) ကို သုံးပါ။ prompt/model ကို တိုက်ရိုက် ထိခိုက်စေသော ပြောင်းလဲမှုများကို အတိအလင်း ခွင့်ပြုချက်ရှိမှသာ လုပ်ဆောင်ပါ။
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` ကို လိုက်နာပါ, `forceSystemPrompt` မသုံးပါ, `cancel: true` မသုံးပါ, `ctx.abort()` မခေါ်ပါ။**
 - ရှိပြီးသား extensions များကို state မသိမ်းဆည်းဘဲ session log မှ ဆင်းသက်ရယူထားအောင် ထားပါ။
 

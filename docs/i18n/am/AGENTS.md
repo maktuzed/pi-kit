@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **የ Unix ውል፡** አንድ መገልገያ አንድ ነገር ያደርጋል፤ stdin/stdout ግልጽ ጽሑፍ፤ ግልጽ የመውጫ ኮዶች፤ የተደበቀ ሁኔታ የለም፤ በ bash ውስጥ ሊጣመር የሚችል።
 - **ሞዴሉ ቀድሞውኑ የሚያየውን አትድገሙ** በመሣሪያ schemas / ጥያቄ ውስጥ (ለምሳሌ በ `<tools>` ውስጥ ያሉ የመሣሪያ ስሞች)።
-- **የ production ባህሪን ከመቀየርዎ በፊት ይለኩ።** `bench/` (10 ቆራጥ ተግባራት) ወይም `bench/tb/` (Terminal-Bench Docker) ይጠቀሙ። በ prompt/ሞዴል ፊት ላይ የሚታዩ ለውጦችን በግልጽ ፈቃድ ብቻ ይተግብሩ።
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt`ን ያክብሩ፣ `forceSystemPrompt` የለም፣ `cancel: true` የለም፣ `ctx.abort()` የለም።**
 - ነባር ቅጥያዎችን ሁኔታ የማይይዙ (stateless) እና ከ session log የተገኙ አድርገው ያቆዩ።
 

@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Mkataba wa Unix:** zana moja hufanya jambo moja; stdin/stdout maandishi tupu; misimbo ya kutoka iliyo wazi; hakuna hali iliyofichwa; inaweza kuunganishwa katika bash.
 - **Usirudie kile modeli tayari inaona** katika schemas za zana / ombi (k.m. majina ya zana katika `<tools>`).
-- **Pima kabla ya kubadilisha tabia ya uzalishaji.** Tumia `bench/` (kazi 10 za kuamua) au `bench/tb/` (Terminal-Bench Docker). Tumia mabadiliko ya prompt/modeli yanayoonekana tu kwa idhini ya wazi.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Heshimu `customPrompt`, hakuna `forceSystemPrompt`, hakuna `cancel: true`, hakuna `ctx.abort()`.**
 - Weka viendelezi vilivyopo bila hali na vinavyotokana na kumbukumbu ya kipindi.
 

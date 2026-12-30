@@ -15,13 +15,12 @@ Inhloso: i-ROI ephezulu — ishesha, ibiza kancane, ihlakaniphile. Izozungeziso 
 
 - Ungaze waphindise ku-prompt yesistimu lokho imodeli seluyithola kuma-schema amathuluzi / esicelweni (isb. ukudweba amagama amathuluzi noma izincazelo ku-`<tools>`).
 - Gcina i-baseline prompt yamanje: ama-token e-prompt ayi-715, `Tools are declared in the request.`, imiseco emi-5 emfushane yobunjineli.
-- Noma iyiphi i-candidate ye-prompt kufanele yenziwe uvivinyo lwe-A/B nge-`bench/` noma nge-`bench/tb/` ngaphambi kokuthinta i-production, futhi isetshenziswe kuphela ngemvume esobala.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Ukukala
 
 - I-telemetry ye-`roi`: izenzakalo ze-Pi zendabuko -> i-JSONL ngeseshini ku-`<agentDir>/roi/`, umugqa wesimo, umbiko we-`npm run roi`.
 - `bench/` — imisebenzi eyi-10 yesimo esizinzile semikhuba ku-`AgentSession`s ezintsha.
-- `bench/tb/` — imisebenzi yangempela ye-Terminal-Bench ku-Docker nge-upstream pytest.
 
 ## Umlando
 

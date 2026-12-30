@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix ஒப்பந்தம்:** ஒரு பயன்பாடு ஒரே ஒரு வேலையைச் செய்கிறது; stdin/stdout எளிய உரை; வெளிப்படையான வெளியேறும் குறியீடுகள்; மறைமுக நிலை இல்லை; bash இல் இணைக்கக்கூடியது.
 - கருவி ஸ்கீமாக்கள் / கோரிக்கையில் **மாதிரி ஏற்கனவே பார்க்கும் விஷயங்களை நகலெடுக்க வேண்டாம்** (எ.கா. `<tools>` இல் உள்ள கருவிப் பெயர்கள்).
-- **உற்பத்தி நடத்தையை மாற்றுவதற்கு முன் அளவீடு செய்யவும்.** `bench/` (10 தீர்மானிக்கத்தக்க பணிகள்) அல்லது `bench/tb/` (Terminal-Bench Docker) ஐப் பயன்படுத்தவும். கேள்வி/மாதிரி-எதிர்நோக்கிய மாற்றங்களை வெளிப்படையான ஒப்புதலின் பேரிலேயே பயன்படுத்தவும்.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` ஐ மதிக்கவும், `forceSystemPrompt` இல்லை, `cancel: true` இல்லை, `ctx.abort()` இல்லை.**
 - இருக்கும் நீட்டிப்புகளை நிலையற்றதாகவும் அமர்வுப் பதிவிலிருந்து பெறப்பட்டதாகவும் வைக்கவும்.
 

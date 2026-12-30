@@ -5,7 +5,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const mode = process.argv[2] ?? "all";
 
 function run(command, args, options = {}) {
 	console.log(`+ ${command} ${args.join(" ")}`.trim());
@@ -18,11 +17,6 @@ function run(command, args, options = {}) {
 		console.error(`polyglot: step failed (${result.status}): ${command} ${args.join(" ")}`);
 		process.exit(result.status ?? 1);
 	}
-}
-
-if (mode !== "all" && mode !== "rdd") {
-	console.error(`polyglot: unknown mode ${mode} (expected all|rdd)`);
-	process.exit(2);
 }
 
 run("python3", ["scripts/todo.py", "validate"], { cwd: join(root, "rdd") });

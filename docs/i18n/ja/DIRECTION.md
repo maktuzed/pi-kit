@@ -15,13 +15,12 @@
 
 - モデルがすでにツールスキーマ / リクエストで受け取っている内容を、システムプロンプトで重複させない（例: `<tools>` にツール名や説明を列挙すること）。
 - 現在のベースラインプロンプトを維持する: 715 プロンプトトークン、`Tools are declared in the request.`、5 つの短いエンジニアリングルール。
-- プロンプトの候補は、本番に手を付ける前に `bench/` または `bench/tb/` で A/B テストする必要があり、明示的な承認がある場合にのみ適用する。
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## 計測
 
 - `roi` テレメトリー: ネイティブ Pi イベント -> `<agentDir>/roi/` 内のセッションごとの JSONL、ステータスライン、`npm run roi` レポート。
 - `bench/` — 新しい `AgentSession` 内で実行する 10 個の決定論的な行動タスク。
-- `bench/tb/` — 上流の pytest を使用する、Docker 内での実際の Terminal-Bench タスク。
 
 ## 履歴
 

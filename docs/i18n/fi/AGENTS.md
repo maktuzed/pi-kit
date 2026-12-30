@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix-sopimus:** yksi apuohjelma tekee yhtä asiaa; stdin/stdout pelkkää tekstiä; eksplisiittiset poistumiskoodit; ei piilotettua tilaa; yhdisteltävissä bashissa.
 - **Älä toista sitä, mitä malli jo näkee** työkaluskeemoissa / pyynnössä (esim. työkalujen nimet kohdassa `<tools>`).
-- **Mittaa ennen tuotantokäyttäytymisen muuttamista.** Käytä `bench/` (10 determinististä tehtävää) tai `bench/tb/` (Terminal-Bench Docker). Tee kehotteeseen tai malliin kohdistuvat muutokset vain nimenomaisella hyväksynnällä.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Kunnioita `customPrompt`-asetusta, ei `forceSystemPrompt`-asetusta, ei `cancel: true` -asetusta, ei `ctx.abort()`-kutsua.**
 - Pidä olemassa olevat laajennukset tilattomina ja istuntolokista johdettuina.
 

@@ -4,7 +4,7 @@ import { connectTimeoutMs } from "../lib/config.ts";
 export const CONNECT_TIMEOUT_MS = connectTimeoutMs();
 export const DEFAULT_HTTP_IDLE_TIMEOUT_MS = 300_000;
 
-export interface HttpAgentOptions {
+interface HttpAgentOptions {
 	allowH2: false;
 	proxyTunnel: true;
 	bodyTimeout: number;

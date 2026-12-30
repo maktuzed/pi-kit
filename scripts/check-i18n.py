@@ -35,7 +35,7 @@ SEMANTIC_MARKERS = {
         "read", "bash", "edit", "write", "npm test", "npm run test:coverage",
         "check:package", "bench:offline", "docs/ARCHITECTURE.md",
     ],
-    "DIRECTION.md": ["roi", "npm run roi", "bench/", "bench/tb/", "715", "10"],
+    "DIRECTION.md": ["roi", "npm run roi", "bench/", "715", "10"],
     "AGENTS.md": [
         "npm test", "customPrompt", "forceSystemPrompt", "cancel: true", "ctx.abort()",
         "bench/", "docs/ARCHITECTURE.md", "check:package", "bench:offline",

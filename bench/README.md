@@ -7,7 +7,6 @@ Runs 10 behavioral tasks in fresh `AgentSession` instances with real Pi tools an
 ```bash
 node bench/run.mjs --variant baseline --repeats 3 --out /tmp/a.json
 node bench/run.mjs --variant file:/tmp/my-system-prompt.txt --repeats 3 --out /tmp/b.json
-node bench/compare.mjs /tmp/a.json /tmp/b.json
 node bench/run.mjs --offline --task explore-and-answer --out /tmp/offline.json
 ```
 

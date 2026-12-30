@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix अनुबंध:** एक उपयोगिता एक ही काम करती है; stdin/stdout सादा पाठ; स्पष्ट exit कोड; कोई छिपी स्थिति नहीं; bash में संयोजन-योग्य।
 - **मॉडल पहले से जो देखता है उसे दोहराएँ नहीं** टूल स्कीमा / अनुरोध में (जैसे `<tools>` में टूल नाम)।
-- **प्रोडक्शन व्यवहार बदलने से पहले मापें।** `bench/` (10 नियतात्मक कार्य) या `bench/tb/` (Terminal-Bench Docker) का उपयोग करें। प्रॉम्प्ट/मॉडल-सम्मुख परिवर्तन केवल स्पष्ट स्वीकृति पर लागू करें।
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` का सम्मान करें, `forceSystemPrompt` नहीं, `cancel: true` नहीं, `ctx.abort()` नहीं।**
 - मौजूदा एक्सटेंशन्स को स्टेटलेस रखें और सत्र लॉग से व्युत्पन्न रखें।
 

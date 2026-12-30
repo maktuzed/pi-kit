@@ -15,13 +15,12 @@
 
 - সিস্টেম প্রম্পটে মডেল ইতিমধ্যেই যা টুল স্কিমা / রিকোয়েস্টে পায় তা কখনো ডুপ্লিকেট করবেন না (যেমন `<tools>`-এ টুলের নাম বা বর্ণনা তালিকাভুক্ত করা)।
 - বর্তমান বেসলাইন প্রম্পট রাখুন: 715 প্রম্পট টোকেন, `Tools are declared in the request.`, 5টি সংক্ষিপ্ত ইঞ্জিনিয়ারিং নিয়ম।
-- যেকোনো প্রম্পট প্রার্থীকে প্রোডাকশনে হাত দেওয়ার আগে `bench/` বা `bench/tb/`-এর মাধ্যমে A/B-পরীক্ষা করতে হবে, এবং কেবল স্পষ্ট অনুমোদনের ভিত্তিতে প্রয়োগ করতে হবে।
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## পরিমাপ
 
 - `roi` টেলিমেট্রি: নেটিভ Pi ইভেন্ট -> `<agentDir>/roi/`-এ প্রতি-সেশনের JSONL, স্ট্যাটাস লাইন, `npm run roi` রিপোর্ট।
 - `bench/` — নতুন `AgentSession`-গুলোতে 10টি নির্ধারক আচরণগত কাজ।
-- `bench/tb/` — Docker-এ আপস্ট্রিম pytest-সহ আসল Terminal-Bench কাজ।
 
 ## ইতিহাস
 

@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix కాంట్రాక్ట్:** ఒక యుటిలిటీ ఒకే పని చేస్తుంది; stdin/stdout సాధారణ టెక్స్ట్; స్పష్టమైన ఎగ్జిట్ కోడ్‌లు; దాచిన స్థితి లేదు; bashలో కంపోజ్ చేయదగినది.
 - **మోడల్ ఇప్పటికే టూల్ స్కీమాలు / రిక్వెస్ట్‌లో చూస్తున్నదాన్ని డూప్లికేట్ చేయవద్దు** (ఉదా. `<tools>`లోని టూల్ పేర్లు).
-- **ప్రొడక్షన్ ప్రవర్తనను మార్చే ముందు కొలవండి.** `bench/` (10 డిటర్మినిస్టిక్ టాస్క్‌లు) లేదా `bench/tb/` (Terminal-Bench Docker) ఉపయోగించండి. ప్రాంప్ట్/మోడల్-ఫేసింగ్ మార్పులను స్పష్టమైన ఆమోదంతో మాత్రమే వర్తింపజేయండి.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt`ను గౌరవించండి, `forceSystemPrompt` వద్దు, `cancel: true` వద్దు, `ctx.abort()` వద్దు.**
 - ఇప్పటికే ఉన్న ఎక్స్‌టెన్షన్‌లను స్టేట్‌లెస్‌గా మరియు సెషన్ లాగ్ నుండి ఉత్పన్నమయ్యేలా ఉంచండి.
 

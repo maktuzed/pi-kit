@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Àdéhùn Unix:** ohun èlò kan ṣe nǹkan kan; stdin/stdout jẹ́ ọ̀rọ̀ lásán; àwọn kóòdù ìjáde tí ó hàn gbangba; kò sí ipò tí a fi pamọ́; ó lè papọ̀ ní bash.
 - **Má ṣe tún ohun tí àwòṣe náà ti rí tẹ́lẹ̀ ṣe** nínú àwọn schema irinṣẹ́ / ìbéèrè (f.a. àwọn orúkọ irinṣẹ́ nínú `<tools>`).
-- **Wọn kí o tó yí ìhùwàsí iṣelọpọ padà.** Lo `bench/` (àwọn iṣẹ́-ṣíṣe 10 tí a lè pinnu) tàbí `bench/tb/` (Terminal-Bench Docker). Lo àwọn ìyípadà tí ó kan ìtọ́ni/àwòṣe nígbà tí a bá fọwọ́sí rẹ̀ kedere nìkan.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Bọ̀wọ̀ fún `customPrompt`, kò sí `forceSystemPrompt`, kò sí `cancel: true`, kò sí `ctx.abort()`.**
 - Jẹ́ kí àwọn àfikún tó wà tẹ́lẹ̀ máa wà láìní ipò kí wọ́n sì jẹ́ èyí tí a mú jáde látinú àkọsílẹ̀ ìgbà.
 

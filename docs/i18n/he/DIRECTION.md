@@ -15,13 +15,12 @@
 
 - אין לשכפל בפרומפט המערכתי את מה שהמודל כבר מקבל בסכימות הכלים / בבקשה (למשל, רישום שמות כלים או תיאורים בתוך `<tools>`).
 - יש לשמור על פרומפט הבסיס הנוכחי: 715 טוקני פרומפט, `Tools are declared in the request.`, 5 כללי הנדסה קצרים.
-- כל מועמד לפרומפט חייב להיבדק ב-A/B דרך `bench/` או `bench/tb/` לפני נגיעה בסביבת הייצור, וייושם רק באישור מפורש.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## מדידה
 
 - טלמטריית `roi`: אירועי Pi מקוריים -> JSONL לכל סשן ב-`<agentDir>/roi/`, שורת סטטוס, דוח `npm run roi`.
 - `bench/` — 10 משימות התנהגותיות דטרמיניסטיות ב-`AgentSession`s טריים.
-- `bench/tb/` — משימות Terminal-Bench אמיתיות ב-Docker עם pytest מהמעלה הזרם.
 
 ## היסטוריה
 

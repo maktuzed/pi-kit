@@ -15,13 +15,12 @@ Mål: højere ROI — hurtigere, billigere, smartere. Færre omgange, færre spi
 
 - Dupliker aldrig i systemprompten det, modellen allerede modtager i værktøjsskemaer / forespørgslen (f.eks. ved at liste værktøjsnavne eller -beskrivelser i `<tools>`).
 - Behold den nuværende baseline-prompt: 715 prompt-tokens, `Tools are declared in the request.`, 5 korte ingeniørregler.
-- Enhver promptkandidat skal A/B-testes via `bench/` eller `bench/tb/`, før der ændres noget i produktion, og anvendes kun efter udtrykkelig godkendelse.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Måling
 
 - `roi`-telemetri: native Pi-hændelser -> JSONL pr. session i `<agentDir>/roi/`, statuslinje, `npm run roi`-rapport.
 - `bench/` — 10 deterministiske adfærdsopgaver i friske forekomster af `AgentSession`.
-- `bench/tb/` — rigtige Terminal-Bench-opgaver i Docker med upstream pytest.
 
 ## Historik
 

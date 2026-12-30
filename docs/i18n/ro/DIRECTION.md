@@ -15,13 +15,12 @@ Scop: ROI mai mare — mai rapid, mai ieftin, mai inteligent. Mai puține tururi
 
 - Nu duplica niciodată în promptul de sistem ceea ce modelul primește deja în schemele uneltelor / cerere (de ex. enumerarea numelor sau descrierilor uneltelor în `<tools>`).
 - Păstrează promptul de bază actual: 715 tokeni de prompt, `Tools are declared in the request.`, 5 reguli scurte de inginerie.
-- Orice variantă candidată de prompt trebuie testată A/B prin `bench/` sau `bench/tb/` înainte de a modifica producția și aplicată doar cu aprobare explicită.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Măsurare
 
 - Telemetrie `roi`: evenimente native Pi -> JSONL per sesiune în `<agentDir>/roi/`, linie de stare, raport `npm run roi`.
 - `bench/` — 10 sarcini comportamentale deterministe în sesiuni `AgentSession` noi.
-- `bench/tb/` — sarcini Terminal-Bench reale în Docker cu pytest upstream.
 
 ## Istoric
 

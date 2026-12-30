@@ -15,13 +15,12 @@ Lengo: ROI kubwa zaidi — kwa kasi zaidi, kwa gharama nafuu, kwa busara zaidi. 
 
 - Usirudie kamwe ndani ya kidokezo cha mfumo kile ambacho modeli tayari hukipokea katika skema za zana / ombi (k.m. kuorodhesha majina ya zana au maelezo katika `<tools>`).
 - Weka kidokezo cha msingi cha sasa: tokeni 715 za kidokezo, `Tools are declared in the request.`, sheria 5 fupi za uhandisi.
-- Kidokezo chochote mbadala lazima kijaribiwe kwa A/B kupitia `bench/` au `bench/tb/` kabla ya kugusa mazingira ya uzalishaji, na kitekelezwe tu kwa idhini ya wazi.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Upimaji
 
 - `roi` telemetria: matukio asilia ya Pi -> JSONL ya kila kipindi katika `<agentDir>/roi/`, mstari wa hali, ripoti ya `npm run roi`.
 - `bench/` — kazi 10 za tabia zinazotabirika katika `AgentSession`s mpya.
-- `bench/tb/` — kazi halisi za Terminal-Bench ndani ya Docker zenye pytest ya upstream.
 
 ## Historia
 

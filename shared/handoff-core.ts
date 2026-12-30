@@ -18,7 +18,7 @@ export function readSessionId(sessionManager: { getSessionId?: () => string }): 
 	return typeof sessionManager.getSessionId === "function" ? sessionManager.getSessionId() : undefined;
 }
 
-export type ContextHandoffResult =
+type ContextHandoffResult =
 	| { ok: true; result: CompactionResult }
 	| { ok: false; reason: "no-auth" };
 

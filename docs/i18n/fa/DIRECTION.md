@@ -15,13 +15,12 @@
 
 - هرگز آنچه را که مدل از قبل در شمای ابزارها / درخواست دریافت می‌کند، در پرامپت سیستمی تکرار نکنید (مثلاً فهرست‌کردن نام یا توضیحات ابزارها در `<tools>`).
 - پرامپت پایهٔ فعلی را نگه دارید: 715 توکن پرامپت، `Tools are declared in the request.`، 5 قانون مهندسی کوتاه.
-- هر کاندید پرامپت باید پیش از دست‌زدن به پروداکشن از طریق `bench/` یا `bench/tb/` آزمون A/B شود و فقط با تأیید صریح اعمال شود.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## اندازه‌گیری
 
 - تله‌متری `roi`: رویدادهای بومی Pi -> JSONL به‌ازای هر نشست در `<agentDir>/roi/`، خط وضعیت، گزارش `npm run roi`.
 - `bench/` — 10 وظیفهٔ رفتاری قطعی در `AgentSession`های تازه.
-- `bench/tb/` — وظایف واقعی Terminal-Bench در Docker با pytest بالادستی.
 
 ## تاریخچه
 

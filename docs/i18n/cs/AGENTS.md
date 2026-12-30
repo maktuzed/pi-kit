@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unixový kontrakt:** jeden nástroj dělá jednu věc; stdin/stdout prostý text; explicitní návratové kódy; žádný skrytý stav; skládatelné v bash.
 - **Neduplikujte to, co model již vidí** ve schématech nástrojů / požadavku (např. názvy nástrojů v `<tools>`).
-- **Měřte před změnou produkčního chování.** Použijte `bench/` (10 deterministických úloh) nebo `bench/tb/` (Terminal-Bench Docker). Změny promptu nebo změny viditelné modelu aplikujte pouze na výslovné schválení.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **Respektujte `customPrompt`, žádný `forceSystemPrompt`, žádné `cancel: true`, žádné `ctx.abort()`.** 
 - Stávající rozšíření udržujte bezstavová a odvozená z logu relace.
 

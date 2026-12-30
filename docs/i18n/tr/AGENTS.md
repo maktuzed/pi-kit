@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix sözleşmesi:** bir yardımcı tek bir iş yapar; stdin/stdout düz metin; açık çıkış kodları; gizli durum yok; bash içinde birleştirilebilir.
 - **Modelin zaten gördüklerini tekrarlamayın** araç şemalarında / istekte (ör. `<tools>` içindeki araç adları).
-- **Üretim davranışını değiştirmeden önce ölçün.** `bench/` (10 deterministik görev) veya `bench/tb/` (Terminal-Bench Docker) kullanın. İstem/modele yönelik değişiklikleri yalnızca açık onayla uygulayın.
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **`customPrompt` değerine uyun; `forceSystemPrompt` yok, `cancel: true` yok, `ctx.abort()` yok.**
 - Mevcut uzantıları durumsuz tutun ve oturum günlüğünden türetin.
 

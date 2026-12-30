@@ -15,13 +15,12 @@ Ziel: höherer ROI — schneller, günstiger, intelligenter. Weniger Runden, wen
 
 - Im System-Prompt niemals duplizieren, was das Modell bereits in Tool-Schemas / der Anfrage erhält (z. B. Auflisten von Tool-Namen oder -Beschreibungen in `<tools>`).
 - Den aktuellen Baseline-Prompt beibehalten: 715 Prompt-Tokens, `Tools are declared in the request.`, 5 kurze Engineering-Regeln.
-- Jeder Prompt-Kandidat muss vor einem Eingriff in die Produktion über `bench/` oder `bench/tb/` per A/B-Test geprüft und nur nach ausdrücklicher Genehmigung übernommen werden.
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## Messung
 
 - `roi`-Telemetrie: native Pi-Ereignisse -> JSONL pro Sitzung in `<agentDir>/roi/`, Statuszeile, `npm run roi`-Bericht.
 - `bench/` — 10 deterministische Verhaltensaufgaben in frischen `AgentSession`s.
-- `bench/tb/` — echte Terminal-Bench-Aufgaben in Docker mit Upstream-pytest.
 
 ## Verlauf
 

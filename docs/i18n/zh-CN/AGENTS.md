@@ -17,7 +17,7 @@ Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `wr
 
 - **Unix 契约：** 一个实用工具只做一件事；stdin/stdout 均为纯文本；显式退出码；无隐藏状态；可在 bash 中组合。
 - **不要重复模型已经看到的内容**，即工具 schema / 请求中的内容（例如 `<tools>` 中的工具名称）。
-- **更改生产行为前先测量。** 使用 `bench/`（10 个确定性任务）或 `bench/tb/`（Terminal-Bench Docker）。仅在获得明确批准后，才应用面向提示词/模型的更改。
+- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
 - **尊重 `customPrompt`，不使用 `forceSystemPrompt`，不设置 `cancel: true`，不调用 `ctx.abort()`。**
 - 保持现有扩展无状态，并使其派生自会话日志。
 

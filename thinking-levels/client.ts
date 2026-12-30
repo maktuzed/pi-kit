@@ -3,7 +3,7 @@ import { thinkingFetchTimeoutMs } from "../lib/config.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 import { isRecord } from "../lib/types.ts";
 
-export type ThinkingLevelMap = Record<string, string | null>;
+type ThinkingLevelMap = Record<string, string | null>;
 export type ProviderThinkingMaps = Map<string, ThinkingLevelMap>;
 
 const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;

@@ -15,13 +15,12 @@
 
 - سسٹم پرامپٹ میں وہ کچھ کبھی نہ دہرائیں جو ماڈل کو پہلے ہی ٹول اسکیما / درخواست میں مل جاتا ہے (مثلاً `<tools>` میں ٹول کے نام یا تفصیلات کی فہرست دینا)۔
 - موجودہ بیس لائن پرامپٹ برقرار رکھیں: 715 پرامپٹ ٹوکنز، `Tools are declared in the request.`، 5 مختصر انجینئرنگ اصول۔
-- پروڈکشن کو چھونے سے پہلے کسی بھی پرامپٹ امیدوار کا `bench/` یا `bench/tb/` کے ذریعے A/B ٹیسٹ لازمی ہے، اور اسے صرف واضح منظوری پر لاگو کیا جائے۔
+- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
 
 ## پیمائش
 
 - `roi` ٹیلی میٹری: مقامی Pi ایونٹس -> فی سیشن JSONL `<agentDir>/roi/` میں، اسٹیٹس لائن، `npm run roi` رپورٹ۔
 - `bench/` — تازہ `AgentSession`s میں 10 ڈیٹرمینسٹک رویہ جاتی ٹاسکس۔
-- `bench/tb/` — Docker میں upstream pytest کے ساتھ حقیقی Terminal-Bench ٹاسکس۔
 
 ## تاریخ
 
