@@ -26,5 +26,3 @@ Cilj: veći ROI — brže, jeftinije, pametnije. Manje krugova, manje uzaludnih 
 ## Povijest
 
 - A/B-test na 10 zadataka (`farm-16k/deepseek-v4.1-flash-free`): polazna verzija 5/10, 99 poziva, 2,469,978 tokena, 74% pogodaka u predmemoriji; kandidat 4/10, 96 poziva, 1,625,734 tokena (-34.2%), 65% pogodaka u predmemoriji. Kandidat je vraćen na zahtjev korisnika; `prompt/index.ts` ostaje na polaznoj verziji.
-
-- [x] 10 srednje teških Terminal-Bench zadataka (v2 `blk` alati, bez isteka vremena): polazna verzija 7/10, 799,695 tokena, 51% pogodaka u predmemoriji naspram `blk` 10/10, 796,047 tokena (-0.5%), 62% pogodaka u predmemoriji, 186 naspram 299 tokena upita. Produkcijski skup alata nepromijenjen do odobrenja vlasnika.

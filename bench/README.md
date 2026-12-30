@@ -8,11 +8,14 @@ Runs 10 behavioral tasks in fresh `AgentSession` instances with real Pi tools an
 node bench/run.mjs --variant baseline --repeats 3 --out /tmp/a.json
 node bench/run.mjs --variant file:/tmp/my-system-prompt.txt --repeats 3 --out /tmp/b.json
 node bench/compare.mjs /tmp/a.json /tmp/b.json
+node bench/run.mjs --offline --task explore-and-answer --out /tmp/offline.json
 ```
 
 Variants: `baseline` (current production prompt), `file:<path>` (exact system prompt text).
 
-Default provider: `farm-16k/deepseek-v4.1-flash-free` (`BENCH_MODEL`, `BENCH_PROVIDER`, `BENCH_BASE_URL` override). Reads `~/.pi/agent/models.json` for provider auth.
+Default provider: `farm-16k/deepseek-v4.1-flash-free` (`BENCH_MODEL`, `BENCH_PROVIDER`, `BENCH_BASE_URL` override). The runner creates a temporary `agentDir` with its own `auth.json` and `models.json`; it does not read `~/.pi/agent/models.json`.
+
+Offline mode (`--offline` or `npm run bench:offline`) starts a deterministic local OpenAI-compatible mock server on loopback and uses provider `offline` / model `mock-model`, so no network or credentials are needed. The canned mock only answers the `explore-and-answer` task correctly (1/10 pass) and is a plumbing/check smoke test, not a model quality measurement. Use `--task <id[,id]>` to run selected tasks. Invalid repeats or unknown task IDs fail fast with exit code 2.
 
 Tasks in `bench/tasks.mjs`:
 1. `refactor-multi-file` — find root cause across two files, fix without touching the check script.

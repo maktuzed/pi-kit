@@ -11,16 +11,17 @@
 
 ## இலக்கு
 
-குறைந்தபட்ச Pi harness ஒன்றை உருவாக்கவும்: **ஒரு கருவி (`bash`) + எங்கள் சொந்த சிறிய CLI/MCP பயன்பாடுகள் மற்றும் ஸ்கிரிப்ட்-இயக்கும் திறன்கள், [Blood](https://github.com/anomalyco/blood) இல் எழுதப்பட்டவை**. ஒரு சுருக்கமான கேள்வி; மாதிரி சோதிக்கப்பட்ட பயன்பாடுகள் வழியாக எளிய உரை ஒப்பந்தத்துடன் செயல்படுகிறது.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## விதிகள்
 
-- **புதிய பயன்பாடுகளுக்கான மொழி: Blood.** இந்தத் திட்டத்திற்கு `blood-0.0.25` ஐப் பயன்படுத்தவும் (மற்ற மென்பொருள்களுக்கு கணினியின் `blood` 0.0.23 ஆகவே இருக்கும்). உள் சுழற்சியில் `blood-0.0.25 test`; முடிவு வாயிலாக `blood-0.0.25 check` + `blood-0.0.25 lint`; `blood-0.0.25 build` -> `bin/blk-*`. `.blood` குறியீட்டை எழுதுவதற்கு முன் `blood/SKILL.md` (மேல்நிலை `skills/blood` இன் ஸ்னாப்ஷாட்) ஐப் படிக்கவும் (pre-alpha, 1.0 க்கு முன்னர் பின்னோக்கு இணக்கத்தன்மை இல்லை).
 - **Unix ஒப்பந்தம்:** ஒரு பயன்பாடு ஒரே ஒரு வேலையைச் செய்கிறது; stdin/stdout எளிய உரை; வெளிப்படையான வெளியேறும் குறியீடுகள்; மறைமுக நிலை இல்லை; bash இல் இணைக்கக்கூடியது.
 - கருவி ஸ்கீமாக்கள் / கோரிக்கையில் **மாதிரி ஏற்கனவே பார்க்கும் விஷயங்களை நகலெடுக்க வேண்டாம்** (எ.கா. `<tools>` இல் உள்ள கருவிப் பெயர்கள்).
 - **உற்பத்தி நடத்தையை மாற்றுவதற்கு முன் அளவீடு செய்யவும்.** `bench/` (10 தீர்மானிக்கத்தக்க பணிகள்) அல்லது `bench/tb/` (Terminal-Bench Docker) ஐப் பயன்படுத்தவும். கேள்வி/மாதிரி-எதிர்நோக்கிய மாற்றங்களை வெளிப்படையான ஒப்புதலின் பேரிலேயே பயன்படுத்தவும்.
 - **`customPrompt` ஐ மதிக்கவும், `forceSystemPrompt` இல்லை, `cancel: true` இல்லை, `ctx.abort()` இல்லை.**
 - இருக்கும் நீட்டிப்புகளை நிலையற்றதாகவும் அமர்வுப் பதிவிலிருந்து பெறப்பட்டதாகவும் வைக்கவும்.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## சரிபார்ப்பு
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

@@ -11,16 +11,17 @@ Contexte toujours actif pour ce dépôt. Faites court ; les détails vont dans `
 
 ## Objectif
 
-Construire un harnais Pi minimal : **un outil (`bash`) + nos propres petites utilités CLI/MCP et compétences pilotées par scripts, écrites en [Blood](https://github.com/anomalyco/blood)**. Un prompt court ; le modèle travaille via des utilités testées avec un contrat en texte brut.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Règles
 
-- **Langage pour les nouvelles utilités : Blood.** Utiliser `blood-0.0.25` pour ce projet (le `blood` système reste en 0.0.23 pour les autres logiciels). `blood-0.0.25 test` dans la boucle interne ; `blood-0.0.25 check` + `blood-0.0.25 lint` comme porte de sortie ; `blood-0.0.25 build` -> `bin/blk-*`. Lire `blood/SKILL.md` (instantané du `skills/blood` upstream) avant d'écrire du code `.blood` (pré-alpha, pas de rétrocompatibilité avant 1.0).
 - **Contrat Unix :** une utilité fait une seule chose ; stdin/stdout en texte brut ; codes de sortie explicites ; aucun état caché ; composable en bash.
 - **Ne pas dupliquer ce que le modèle voit déjà** dans les schémas d'outils / la requête (par ex. les noms d'outils dans `<tools>`).
 - **Mesurer avant de modifier le comportement de production.** Utiliser `bench/` (10 tâches déterministes) ou `bench/tb/` (Terminal-Bench Docker). N'appliquer les changements orientés prompt/modèle qu'avec approbation explicite.
 - **Respecter `customPrompt`, pas de `forceSystemPrompt`, pas de `cancel: true`, pas de `ctx.abort()`.**
 - Garder les extensions existantes sans état et dérivées du journal de session.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Vérification
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

@@ -7,9 +7,10 @@ import { errorMessage, trace } from "../lib/trace.ts";
 import { applyPromptOptions, renderSkill } from "./profiles.ts";
 
 /**
- * prompt — thin Pi event wiring around prompt profiles and the on-demand docs
- * skill. Profile rules live in prompt/profiles.ts; this entrypoint only applies
- * them to before_agent_start and maintains the cached SKILL.md write.
+ * prompt — thin Pi event wiring around the baseline prompt rules and the
+ * on-demand docs skill. Prompt shaping lives in prompt/profiles.ts; this
+ * entrypoint only applies it to before_agent_start and maintains the cached
+ * SKILL.md write.
  */
 export default function prompt(pi: ExtensionAPI): void {
 	pi.on("before_agent_start", (event) => {

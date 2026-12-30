@@ -8,6 +8,31 @@ export type HandoffCompactionSettings = {
 	keepRecentTokens: number;
 };
 
+function tokenSetting(value: unknown): number | undefined {
+	return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+}
+
+/** Resolve effective compaction settings, including per-model overrides, for `/handoff`. */
+export function resolveHandoffCompactionSettings(
+	settings: unknown,
+	model: { provider?: string; id?: string } | undefined,
+	defaults: HandoffCompactionSettings,
+): HandoffCompactionSettings {
+	const root = isRecord(settings) ? settings : {};
+	const compaction = isRecord(root.compaction) ? root.compaction : {};
+	const overrides = isRecord(compaction.modelOverrides) ? compaction.modelOverrides : {};
+	const key = model && typeof model.provider === "string" && typeof model.id === "string"
+		? `${model.provider}/${model.id}`
+		: undefined;
+	const rawOverride = key ? overrides[key] : undefined;
+	const override = isRecord(rawOverride) ? rawOverride : {};
+	return {
+		enabled: typeof compaction.enabled === "boolean" ? compaction.enabled : defaults.enabled,
+		reserveTokens: tokenSetting(override.reserveTokens) ?? tokenSetting(compaction.reserveTokens) ?? defaults.reserveTokens,
+		keepRecentTokens: tokenSetting(override.keepRecentTokens) ?? tokenSetting(compaction.keepRecentTokens) ?? defaults.keepRecentTokens,
+	};
+}
+
 /** Pi-free shape of a handoff preparation; public Pi types keep it structurally compatible with compact(). */
 export type HandoffPreparation = {
 	messagesToSummarize: AgentMessage[];

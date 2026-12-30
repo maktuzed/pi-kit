@@ -26,5 +26,3 @@ Tujuan: ROI lebih tinggi — lebih cepat, lebih murah, lebih cerdas. Lebih sedik
 ## Riwayat
 
 - 10 tugas A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 panggilan, 2,469,978 token, 74% cache; kandidat 4/10, 96 panggilan, 1,625,734 token (-34.2%), 65% cache. Kandidat dikembalikan atas permintaan pengguna; `prompt/index.ts` tetap pada baseline.
-
-- [x] 10 tugas Terminal-Bench tingkat menengah-sulit (utilitas `blk` v2, tanpa timeout): baseline 7/10, 799,695 token, 51% cache vs `blk` 10/10, 796,047 token (-0.5%), 62% cache, 186 vs 299 token prompt. Kumpulan tool produksi tidak berubah menunggu persetujuan pemilik.

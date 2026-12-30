@@ -26,5 +26,3 @@ Mål: högre ROI — snabbare, billigare, smartare. Färre turer, färre bortkas
 ## Historik
 
 - A/B-test med 10 uppgifter (`farm-16k/deepseek-v4.1-flash-free`): baslinje 5/10, 99 anrop, 2,469,978 tokens, 74% cache; kandidat 4/10, 96 anrop, 1,625,734 tokens (-34.2%), 65% cache. Kandidaten återställdes på användarens begäran; `prompt/index.ts` ligger kvar på baslinjen.
-
-- [x] 10 medelsvåra Terminal-Bench-uppgifter (v2 `blk`-verktyg, inga tidsgränser): baslinje 7/10, 799,695 tokens, 51% cache mot `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 mot 299 prompt-tokens. Verktygsuppsättningen i produktion är oförändrad i väntan på ägarens godkännande.

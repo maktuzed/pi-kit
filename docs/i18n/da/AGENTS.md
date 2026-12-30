@@ -11,16 +11,17 @@ Altid aktiv kontekst for dette repository. Hold den kort; detaljer hører til i 
 
 ## Mål
 
-Byg en minimal Pi-harness: **ét værktøj (`bash`) + vores egne små CLI/MCP-værktøjer og scriptdrevne skills, skrevet i [Blood](https://github.com/anomalyco/blood)**. En kort prompt; modellen arbejder gennem testede værktøjer med en ren tekstkontrakt.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Regler
 
-- **Sprog for nye værktøjer: Blood.** Brug `blood-0.0.25` til dette projekt (systemets `blood` forbliver 0.0.23 til anden software). `blood-0.0.25 test` i den indre løkke; `blood-0.0.25 check` + `blood-0.0.25 lint` som den afsluttende gate; `blood-0.0.25 build` -> `bin/blk-*`. Læs `blood/SKILL.md` (snapshot af upstream `skills/blood`) før du skriver `.blood`-kode (præ-alfa, ingen bagudkompatibilitet før 1.0).
 - **Unix-kontrakt:** ét værktøj gør én ting; stdin/stdout ren tekst; eksplicitte exitkoder; ingen skjult tilstand; kan sammensættes i bash.
 - **Duplicér ikke det, modellen allerede ser** i værktøjsskemaer / forespørgsel (f.eks. værktøjsnavne i `<tools>`).
 - **Mål før du ændrer produktionsadfærd.** Brug `bench/` (10 deterministiske opgaver) eller `bench/tb/` (Terminal-Bench Docker). Anvend kun prompt-/modellrettede ændringer ved udtrykkelig godkendelse.
 - **Respekter `customPrompt`, ingen `forceSystemPrompt`, ingen `cancel: true`, ingen `ctx.abort()`.**
 - Hold eksisterende udvidelser tilstandsløse og afledt af sessionsloggen.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Verifikation
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

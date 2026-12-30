@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { roiDir } from "../lib/config.ts";
+import { runReport } from "./report-core.ts";
 import { RoiSession } from "./session.ts";
 
 /**
@@ -8,6 +10,13 @@ import { RoiSession } from "./session.ts";
  */
 export default function roi(pi: ExtensionAPI): void {
 	const session = new RoiSession();
+	pi.registerCommand("roi", {
+		description: "Показать ROI-сводку по записанным сессиям: /roi [каталог]",
+		handler: async (args, ctx) => {
+			const target = typeof args === "string" && args.trim() ? args.trim() : roiDir(getAgentDir());
+			ctx.ui.notify(runReport(target), "info");
+		},
+	});
 	pi.on("session_start", (event, ctx) => session.sessionStart(event, ctx));
 	pi.on("message_end", (event, ctx) => session.messageEnd(event, ctx));
 	pi.on("tool_execution_start", (event) => session.toolStart(event));

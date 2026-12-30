@@ -11,16 +11,17 @@
 
 ## Góòlù
 
-Kọ́ Pi harness kékeré kan: **irinṣẹ́ kan ṣoṣo (`bash`) + àwọn ohun èlò CLI/MCP kéékèèké tiwa àti àwọn ọgbọ́n tí a ń darí pẹ̀lú ìwé afọwọkọ, tí a kọ ní [Blood](https://github.com/anomalyco/blood)**. Ìtọ́ni kúkúrú kan; àwòṣe náà ń ṣiṣẹ́ nípasẹ̀ àwọn ohun èlò tí a ti dánwò pẹ̀lú àdéhùn ọ̀rọ̀ lásán.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Àwọn òfin
 
-- **Èdè fún àwọn ohun èlò tuntun: Blood.** Lo `blood-0.0.25` fún iṣẹ́ akanṣe yìí (`blood` ti ètò ń dúró ní 0.0.23 fún sọ́fítíwẹ̀à míì). `blood-0.0.25 test` nínú yíyipo inú; `blood-0.0.25 check` + `blood-0.0.25 lint` gẹ́gẹ́ bí ẹnu-ọ̀nà ìparí; `blood-0.0.25 build` -> `bin/blk-*`. Ka `blood/SKILL.md` (àwòrán ìgbà náà ti upstream `skills/blood`) kí o tó kọ kóòdù `.blood` (pre-alpha, kò sí ìbámu ẹ̀yìn ṣáájú 1.0).
 - **Àdéhùn Unix:** ohun èlò kan ṣe nǹkan kan; stdin/stdout jẹ́ ọ̀rọ̀ lásán; àwọn kóòdù ìjáde tí ó hàn gbangba; kò sí ipò tí a fi pamọ́; ó lè papọ̀ ní bash.
 - **Má ṣe tún ohun tí àwòṣe náà ti rí tẹ́lẹ̀ ṣe** nínú àwọn schema irinṣẹ́ / ìbéèrè (f.a. àwọn orúkọ irinṣẹ́ nínú `<tools>`).
 - **Wọn kí o tó yí ìhùwàsí iṣelọpọ padà.** Lo `bench/` (àwọn iṣẹ́-ṣíṣe 10 tí a lè pinnu) tàbí `bench/tb/` (Terminal-Bench Docker). Lo àwọn ìyípadà tí ó kan ìtọ́ni/àwòṣe nígbà tí a bá fọwọ́sí rẹ̀ kedere nìkan.
 - **Bọ̀wọ̀ fún `customPrompt`, kò sí `forceSystemPrompt`, kò sí `cancel: true`, kò sí `ctx.abort()`.**
 - Jẹ́ kí àwọn àfikún tó wà tẹ́lẹ̀ máa wà láìní ipò kí wọ́n sì jẹ́ èyí tí a mú jáde látinú àkọsílẹ̀ ìgbà.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Ìjẹ́rìísí
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

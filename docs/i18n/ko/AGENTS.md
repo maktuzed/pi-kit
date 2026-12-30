@@ -11,16 +11,17 @@
 
 ## 목표
 
-최소한의 Pi 하네스 구축: **[Blood](https://github.com/anomalyco/blood)로 작성된 하나의 도구(`bash`) + 자체 소형 CLI/MCP 유틸리티 및 스크립트 기반 스킬**. 짧은 프롬프트이며, 모델은 평문 계약을 통해 테스트된 유틸리티로 작업합니다.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## 규칙
 
-- **새 유틸리티의 언어: Blood.** 이 프로젝트에는 `blood-0.0.25`를 사용하세요 (시스템 `blood`는 다른 소프트웨어용으로 0.0.23 유지). 내부 루프에서는 `blood-0.0.25 test`; 마무리 게이트로는 `blood-0.0.25 check` + `blood-0.0.25 lint`; `blood-0.0.25 build` -> `bin/blk-*`. `.blood` 코드를 작성하기 전에 `blood/SKILL.md`(업스트림 `skills/blood`의 스냅샷)를 읽으세요 (pre-alpha, 1.0 이전의 이전 버전 호환성 없음).
 - **Unix 계약:** 하나의 유틸리티는 한 가지 일만; stdin/stdout 평문 텍스트; 명시적 종료 코드; 숨겨진 상태 없음; bash에서 조합 가능.
 - 도구 스키마 / 요청에서 **모델이 이미 보는 내용을 중복하지 마세요** (예: `<tools>`의 도구 이름).
 - **프로덕션 동작을 변경하기 전에 측정하세요.** `bench/`(10개의 결정적 작업) 또는 `bench/tb/`(Terminal-Bench Docker)를 사용하세요. 프롬프트/모델 대상 변경은 명시적 승인이 있을 때만 적용하세요.
 - **`customPrompt`를 존중하고, `forceSystemPrompt` 없음, `cancel: true` 없음, `ctx.abort()` 없음.**
 - 기존 확장은 상태를 저장하지 않고 세션 로그에서 파생되도록 유지하세요.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## 검증
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

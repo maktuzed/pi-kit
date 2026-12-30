@@ -34,29 +34,28 @@ Handoff-компакция и гигиена живого контекста в 
 Работает только на ходах с `outcome === "completed"`. Цели уже заменённые в логе и во входящих черновиках `event.entries`
 не трогаются; одна цель получает максимум один драфт за ход.
 
-### Вытеснение устаревших `read` и `blk-read`
+### Stale read eviction
 
 Старый результат чтения заменяется короткой пометкой с конкретной причиной, если:
 - файл позже успешно изменили `edit` или `write` (`modified`, включая вложенные вызовы в `nestedCalls`);
 - его перечитали позже с диапазоном, покрывающим старый (`reread`; частичный `read` полный не вытесняет);
 - файл на диске изменился позже чтения по `mtime` или удалён (`modifiedOnDisk` — проверка только для оставшихся активными чтений).
 
-В bash-only режиме те же правила работают для команд `blk-read`, `blk-edit`, `blk-write` и `blk-toolkit.sh read|edit|write` внутри `bash`: парсер извлекает путь и `--offset`, а диапазон берётся из `--json`, пометки `[Showing lines ... Use --offset ...]` или числа строк. Пути приводятся к каноническому `realpath` от `cwd` (относительные пути, `~`, симлинки). Диапазоны учитывают усечение вывода Pi.
 
 ### Обрезка старых выводов команд
 
-- `read` и успешные `blk-read` сюда **не попадают** — ими управляет только вытеснение выше. Окно защиты — **~40 000** токенов выводов с конца лога.
+- `read` results are owned only by stale-read eviction and never cut by prune. The protected window is **~40 000** tokens of tool output from the end of the log.
 - Старые выводы ≥ **50** токенов заменяются на пометку `[Output truncated - N tokens; command: "..."]` и **последние ~800 символов** текста.
   Для `bash` в хвосте остаются итоги тестов, строка `Command exited with code N` и путь `Full output: <файл>` (его Pi добавляет при большом выводе).
 - Порядок правок — по **чистой экономии токенов** (`исходник − замена`), замены без экономии пропускаются. Пакет коммитится при суммарной
   чистой экономии ≥ **20 000** токенов и не больше **120** правок за ход.
-- Защищены вызовы `skill`, пути `SKILL.md` / `skills/*` (включая вложенные вызовы и пути из `blk-read`/`blk-edit`), тексты со `<skill ...>` и уже заменённые пометки.
+- Protected: `skill` calls, `SKILL.md` / `skills/*` paths (including nested calls), text with `<skill ...>`, and already-replaced notices.
 
 ## Состояние и безопасность
 
 История правок выводится из лога сессии на каждом ходе (stateless). В памяти одна Map `capturedInputs` (FIFO, максимум 2048 записей)
 с эффективным `input` вызовов `read`/`edit`/`write`/`skill`/`bash` — на случай, когда Pi опускает крупные аргументы в `nestedCalls` или хук
-`tool_call` меняет `input` до выполнения; для `bash` там же сохраняется разобранный список `blk-*`-операций. После `/reload` Map пуста и снова наполняется по мере вызовов инструментов.
+Edit history is derived from the session log on every turn (stateless). One in-memory Map `capturedInputs` (FIFO, max 2048) holds effective `input` for `read`/`edit`/`write`/`skill`/`bash` — for when Pi omits large nested arguments or a `tool_call` hook mutates `input`. The Map is cleared on `session_start`/`session_shutdown` and refills as tools execute.
 
 Никогда не возвращает `cancel: true`, не вызывает `ctx.abort()` и не пишет служебных маркеров; внутренние ошибки перехватываются и не мешают ходу.
 

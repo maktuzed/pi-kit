@@ -16,61 +16,9 @@ const RULES = [
 	"Stay in scope and match conventions; propose extras, don't start them.",
 ];
 
-const BLK_COMMANDS = [
-	"blk-read <path|-> [--offset N --limit N --max-bytes N --json] (stdin with -; stdout=data; notice on stderr)",
-	"blk-edit <path> --old <text> --new <text> [--dry-run] [--json]",
-	"blk-write <path> (stdin; --backup)",
-	"blk-find <glob> [root] [--type f|d] [--hidden] (sorted)",
-	"blk-grep <pattern> [root] [-i -l -n --json --max-count N --hidden]",
-	"`blk-toolkit.sh help` lists all flags; commands accept --help. Exit: 0 ok, 1 no match or runtime/IO error, 2 bad args/missing or ambiguous target (all grep errors).",
-	"Work efficiently; report the result and its path.",
-];
-
-const BLK_CONTRACT = [
-	"Only one tool: bash. Run the blk-* utilities in PATH from it; never call read/edit/write/grep/find tools.",
-	...BLK_COMMANDS,
-].join("\n");
-
-const BLK_READ_CONTRACT = [
-	"Two tools: bash and read. Run the blk-* utilities in PATH from bash for all text file work; never call read/edit/write/grep/find tools, and never use read for text files. Use read only for image files.",
-	...BLK_COMMANDS,
-].join("\n");
-
-const BASH_RULES = [
-	"- Use bash for everything; blk-* replace cat/sed/rg/edit/write.",
-	"- Verify with observed output; blk-read before blk-edit; batch independent calls.",
-	"- Follow the task literally: write every requested file to its stated path and verify it.",
-	"- After two failures, diagnose the root cause; stay in scope, propose extras.",
-].join("\n");
-
-const BASH_READ_RULES = [
-	"- Use bash for everything except images: read only shows image files, never text; blk-* replace cat/sed/rg/edit/write.",
-	"- Verify with observed output; blk-read before blk-edit; batch independent calls.",
-	"- Follow the task literally: write every requested file to its stated path and verify it.",
-	"- After two failures, diagnose the root cause; stay in scope, propose extras.",
-].join("\n");
-
-export type PromptProfile = "bash" | "bash-read";
-
-export function leanProfile(o: { selectedTools?: string[]; hiddenTools?: string[] }): PromptProfile | undefined {
-	const hidden = new Set(o.hiddenTools ?? []);
-	const declared = (o.selectedTools ?? []).filter((name) => !hidden.has(name));
-	if (declared.length === 1 && declared[0] === "bash") return "bash";
-	if (declared.length === 2 && declared.includes("bash") && declared.includes("read")) return "bash-read";
-	return undefined;
-}
-
-/** Mutate Pi's structured prompt options for the selected profile. */
+/** Mutate Pi's structured prompt options for the default tool set. */
 export function applyPromptOptions(o: PromptOptions): void {
 	if (o.customPrompt) return;
-	const lean = leanProfile(o);
-	if (lean) {
-		o.sections.tools = lean === "bash-read" ? BLK_READ_CONTRACT : BLK_CONTRACT;
-		o.sections.rules = lean === "bash-read" ? BASH_READ_RULES : BASH_RULES;
-		o.sections.docs = `Pi docs: ${getDocsPath()} (read only for harness questions).`;
-		o.skills = [];
-		return;
-	}
 	o.sections.tools = "Tools are declared in the request.";
 	o.sections.docs = 'Pi docs: use the "pi" skill before working on Pi itself.';
 	delete o.toolGuidelines.edit;

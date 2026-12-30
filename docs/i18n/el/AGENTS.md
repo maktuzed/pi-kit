@@ -11,15 +11,16 @@
 
 ## Στόχος
 
-Δημιουργήστε ένα ελάχιστο harness Pi: **ένα εργαλείο (`bash`) + τα δικά μας μικρά βοηθήματα CLI/MCP και δεξιότητες οδηγούμενες από σενάρια, γραμμένα σε [Blood](https://github.com/anomalyco/blood)**. Ένα σύντομο prompt· το μοντέλο εργάζεται μέσω δοκιμασμένων βοηθημάτων με συμβόλαιο απλού κειμένου.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Κανόνες
 
-- **Γλώσσα για τα νέα βοηθήματα: Blood.** Χρησιμοποιήστε `blood-0.0.25` για αυτό το έργο (το `blood` του συστήματος παραμένει 0.0.23 για άλλο λογισμικό). `blood-0.0.25 test` στον εσωτερικό κύκλο· `blood-0.0.25 check` + `blood-0.0.25 lint` ως πύλη ολοκλήρωσης· `blood-0.0.25 build` -> `bin/blk-*`. Διαβάστε το `blood/SKILL.md` (στιγμιότυπο του upstream `skills/blood`) πριν γράψετε κώδικα `.blood` (pre-alpha, χωρίς συμβατότητα προς τα πίσω πριν από την 1.0).
 - **Συμβόλαιο Unix:** ένα βοήθημα κάνει ένα πράγμα· stdin/stdout απλό κείμενο· ρητοί κωδικοί εξόδου· καμία κρυφή κατάσταση· συνθέσιμο σε bash.
 - **Μην επαναλαμβάνετε ό,τι βλέπει ήδη το μοντέλο** στα σχήματα εργαλείων / αίτημα (π.χ. ονόματα εργαλείων στο `<tools>`).
 - **Μετρήστε πριν αλλάξετε τη συμπεριφορά παραγωγής.** Χρησιμοποιήστε `bench/` (10 ντετερμινιστικές εργασίες) ή `bench/tb/` (Terminal-Bench Docker). Εφαρμόστε αλλαγές που αφορούν το prompt/το μοντέλο μόνο με ρητή έγκριση.
 - **Σεβαστείτε το `customPrompt`, χωρίς `forceSystemPrompt`, χωρίς `cancel: true`, χωρίς `ctx.abort()`.** Διατηρήστε τις υπάρχουσες επεκτάσεις χωρίς κατάσταση και παράγωγες από το αρχείο καταγραφής συνεδρίας.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Επαλήθευση
 
@@ -31,6 +32,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

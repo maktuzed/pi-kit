@@ -26,5 +26,3 @@ Obiettivo: ROI più alto — più veloce, più economico, più intelligente. Men
 ## Cronologia
 
 - A/B su 10 attività (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 chiamate, 2.469.978 token, 74% cache; candidato 4/10, 96 chiamate, 1.625.734 token (-34,2%), 65% cache. Candidato ripristinato su richiesta dell'utente; `prompt/index.ts` resta alla baseline.
-
-- [x] 10 attività medio-difficili di Terminal-Bench (utility `blk` v2, senza timeout): baseline 7/10, 799.695 token, 51% cache vs `blk` 10/10, 796.047 token (-0,5%), 62% cache, 186 vs 299 token di prompt. Set di strumenti di produzione invariato in attesa di approvazione del proprietario.

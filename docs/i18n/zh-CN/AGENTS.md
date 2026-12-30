@@ -11,16 +11,17 @@
 
 ## 目标
 
-构建一个最小化的 Pi 运行框架：**一个工具（`bash`）+ 我们自己的小型 CLI/MCP 实用工具和脚本驱动的技能，用 [Blood](https://github.com/anomalyco/blood) 编写**。使用简短的提示词；模型依据纯文本约定，通过经过测试的实用工具来工作。
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## 规则
 
-- **新实用工具的编写语言：Blood。** 本项目使用 `blood-0.0.25`（系统的 `blood` 保持为 0.0.23，供其他软件使用）。内循环中使用 `blood-0.0.25 test`；将 `blood-0.0.25 check` + `blood-0.0.25 lint` 作为完成门槛；`blood-0.0.25 build` -> `bin/blk-*`。在编写 `.blood` 代码之前，先阅读 `blood/SKILL.md`（上游 `skills/blood` 的快照）（预 alpha，1.0 前不向后兼容）。
 - **Unix 契约：** 一个实用工具只做一件事；stdin/stdout 均为纯文本；显式退出码；无隐藏状态；可在 bash 中组合。
 - **不要重复模型已经看到的内容**，即工具 schema / 请求中的内容（例如 `<tools>` 中的工具名称）。
 - **更改生产行为前先测量。** 使用 `bench/`（10 个确定性任务）或 `bench/tb/`（Terminal-Bench Docker）。仅在获得明确批准后，才应用面向提示词/模型的更改。
 - **尊重 `customPrompt`，不使用 `forceSystemPrompt`，不设置 `cancel: true`，不调用 `ctx.abort()`。**
 - 保持现有扩展无状态，并使其派生自会话日志。
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## 验证
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

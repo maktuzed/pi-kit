@@ -9,204 +9,76 @@
 
 ይህ ፋይል ግቦችን እና መስፈርቶችን ብቻ ይገልጻል። ምንም ተግባራት፣ ታሪኮች ወይም የማረጋገጫ ዝርዝሮች የሉም (እነዚያ አንድ ደረጃ ስንከፍት በ `TODO.md` ውስጥ ይኖራሉ)።
 
-## 1. ዓላማ
+## 1. Purpose
 
-ሰፊ የአብሮ-ገነብ መሳሪያ ስብስብን እና ረጅም መመሪያን በአነስተኛ harness መተካት፦
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **ለሞዴሉ አንድ መሳሪያ፡ `bash`** (+ በግልጽ የምናነቃቸው MCP አገልጋዮች)።
-- **የፋይል ክወናዎችን፣ ፍለጋን፣ ማረጋገጫን፣ ቴሌሜትሪን እና የጎራ የስራ ፍሰቶችን የሚተገብሩ የራሳችን መገልገያዎች፣ MCP አገልጋዮች እና ክህሎቶች**።
-- **የትግበራ ቋንቋ፡ [Blood](https://github.com/anomalyco/blood)** ለሁሉም አዲስ መገልገያዎች እና MCP አገልጋዮች።
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. ተግባራዊ መስፈርቶች
+## 2. Functional requirements
 
-### FR-1 — የመገልገያ ውል
-እያንዳንዱ መገልገያ የሚከተሉት ያሉት ራሱን የቻለ ሊፈጸም የሚችል ፋይል ነው፦
-- አንድ ኃላፊነት፤
-- ግልጽ ጽሑፍ stdin/stdout፣ የተዋቀረ ውጤት በግልጽ ሲጠየቅ ብቻ (`--json`)፤
-- የተመዘገቡ የመውጫ ኮዶች (0 = ስኬት፣ 2 = መጥፎ ግብዓት፣ 1 = የአሂድ ጊዜ አለመሳካት)፤
-- ቆራጥ ባህሪ — ተመሳሳይ ግብዓት ተመሳሳይ ውጤት ይሰጣል፤
-- ምንም የተደበቀ ሁኔታ የለም፤ ሁሉም ሁኔታ በፋይሎች ወይም በክፍለ-ጊዜ ምዝግብ ማስታወሻ ውስጥ ነው።
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — የሚያስፈልግ የመገልገያ ስብስብ (ደረጃ 1)
-አብሮ-የተገነቡ `read` / `edit` / `write` / ፍለጋን መተካት፦
-- `blk-read <path> [offset] [limit]` — በግልጽ ክልል እና የመቆረጥ ማስታወሻ ጋር ማንበብ፤
-- `blk-edit <path> --old <text> --new <text>` — ትክክለኛ፣ ልዩ መተካት (ግልጽ ባልሆነ ጊዜ መውጫ 2)፤
-- `blk-write <path>` — ከ stdin መፍጠር ወይም መተካት፤
-- `blk-find` / `blk-grep` — ቀጭን፣ የተመዘገቡ መጠቅለያዎች በ `rg`/`find` ላይ።
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — ክህሎቶች
-አዲስ ክህሎቶች የመሳሪያ/የምግብ አሰራር ክፍፍልን ይከተላሉ፦
-- **የመሳሪያ ክህሎቶች፡** ≥90% የመስመሮቹ ሊፈጸሙ የሚችሉ ስክሪፕቶች (የ Blood ሁለትዮሽ ፋይሎች ወይም ስክሪፕቶች)፣ ከፈተናዎች እና ከተተከሉ መጥፎ-ውጤት ፈተናዎች ጋር፤
-- **የምግብ አሰራር ክህሎቶች፡** አጭር እና ቀስቅሴ-መጀመሪያ ከሆኑ 0% ስክሪፕቶች ይፈቀዳሉ።
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP አገልጋዮች
-MCP አገልጋዮች በ Blood መገልገያዎች ላይ የተመሰረቱ ቀጭን አስማሚዎች ናቸው፣ ትይዩ ትግበራዎች አይደሉም። አንድ አገልጋይ ከ CLI ተጓዳኙ ጋር ተመሳሳይ ውል ያጋልጣል። በእውነት የሚያስፈልጉ አገልጋዮችን ብቻ ያንቁ፤ ትልቅ የመሳሪያ schema ገጽታ እንደገና አታስገቡ።
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — መመሪያ
-የስርዓት መመሪያው የሚከተሉትን ብቻ ይይዛል፦
-- የአሂድ ጊዜ መግለጫ (አጭር፣ ~130 ቃላት)፤
-- የሚገኙ መገልገያዎች/MCP ችሎታዎች ዝርዝር፤
-- የመለኪያ መስመር (ከነቃ)።
-የመሳሪያ schemaዎች፣ መመሪያዎች እና ደንቦች በመመሪያው ውስጥ አይደገሙም።
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. ተግባራዊ ያልሆኑ መስፈርቶች
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — ሊለካ የሚችል ROI
-ለሞዴሉ የሚታይ ገጽታ ላይ የሚደረግ ማንኛውም ለውጥ በ `bench/` ወይም `bench/tb/` በኩል A/B ይሞከራል፦
-- የ LLM ጥሪዎች፣ የመሳሪያ ጥሪዎች፣ ስህተቶች፣ ጠቅላላ ቶከኖች፣ የ cache hit መጠን፣ የማለፊያ መጠን፤
-- በተለኩ ቁጥሮች ይጠብቁ ወይም ይመለሱ፣ በስሜት አይደለም።
+## 3. Non-functional requirements
 
-### NFR-2 — የ Cache መረጋጋት
-ታሪክ ሁልጊዜ የሚጨመር-ብቻ ይቆያል፤ የ prompt cache የሚሰብር በቦታው የ transcript እንደገና መጻፍ የለም። የአውድ ንጽህና ከክፍለ-ጊዜ ምዝግብ ማስታወሻ ይመነጫል።
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — ተኳሃኝነት
-ነባር ቅጥያዎች (`compaction-plus`፣ `connect-timeout`፣ `thinking-levels`፣ `roi`) እና ክህሎቶች (`rdd`፣ `ponytail`፣ `write-a-skill`) መስራታቸውን ይቀጥላሉ፤ የ bash-ብቻ መገለጫ እስኪረጋገጥ ድረስ በምርጫ ነው።
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — የ Blood ቅድመ-አልፋ ግንዛቤ
-Blood ከ 1.0 በፊት የኋላ ተኳሃኝነት የሌለው ቅድመ-አልፋ ነው። የኮምፓይለር ስሪትን ይሰኩ፣ መገልገያዎችን ትንሽ እና በደንብ የተሞከሩ ያድርጉ፣ እና የ upstream ምስጋናን በ `THIRD_PARTY_NOTICES.md` መሠረት ይስጡ።
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. ቋንቋ እና የመሳሪያ ሰንሰለት
-- አዲስ መሣሪያዎች እና MCP አገልጋዮች፦ **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`)። የሥርዓቱ `blood` 0.0.23 ለሌሎች ሶፍትዌሮች ሳይነካ ቀርቷል።
-- ነባር የማስኬጃ/ሙከራ ማዕቀፍ፦ TypeScript/Node (`npm test`) — እስኪተካ ድረስ ሳይለወጥ።
-- ሰነዶች፦ `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`።
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. የተተገበረ (ደረጃ 1፣ የመጀመሪያ መሣሪያ)
+## 4. Verification
 
-- `blk-read` — የ Blood ጥቅል `blk-read/`፣ የተጠረቀ ሁካሽ `bin/blk-read`።
-  - ውል፦ `blk-read <path|-> [--offset N] [--limit N]`፣ stdout = ጽሑፍ፣ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ ፋይል፣ 1 = IO ስህተት።
-  - `blood test` (5 ሙከራዎች)፣ `blood check`፣ `blood lint` (0 ግኝቶች)፣ `blood build` ሁሉም አልፈዋል።
-  - በ**የተለየ `pi -p --tools bash --no-extensions` ክፍለ ጊዜ** ተረጋግጧል (የሥራ ክፍለ ጊዜውን መሣሪያዎች ሳይነካ)።
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — የ Blood 0.0.25 ጥቅል `blk-edit/`፣ የተጠረቀ ሁካሽ `bin/blk-edit`።
-  - ውል፦ `blk-edit <path> --old <text> --new <text>`፣ ትክክለኛ ልዩ ምትክ፤ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ ፋይል / የቀድሞ ጽሑፍ ልዩ አለመሆኑ ወይም አለመገኘቱ፣ 1 = IO ስህተት።
-  - `blood-0.0.25 test` (6 ሙከራዎች)፣ `check`፣ `lint` (0 ግኝቶች)፣ `build` ሁሉም አልፈዋል።
-  - በየተለየ `pi -p --tools bash --no-extensions` ክፍለ ጊዜ ተረጋግጧል።
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — የ Blood 0.0.25 ጥቅል `blk-write/`፣ የተጠረቀ ሁካሽ `bin/blk-write`።
-  - ውል፦ `blk-write <path>` ከ stdin በቃል ያነባል እና ፋይሉን ይፈጥራል/ይጽፋል፤ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች፣ 1 = IO / የተሳሳተ UTF-8 ስህተት።
-  - `blood-0.0.25 test` (4 ሙከራዎች)፣ `check`፣ `lint` (0 ግኝቶች)፣ `build` ሁሉም አልፈዋል።
-  - በየተለየ `pi -p --tools bash --no-extensions` ክፍለ ጊዜ ተረጋግጧል።
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — የ Blood 0.0.25 ጥቅል `blk-find/`፣ ሁካሽ `bin/blk-find`።
-  - ውል፦ `blk-find <glob> [root]` (`*`፣ `prefix*`፣ `*suffix`)፣ ተደጋጋሚ፣ የተደበቁ ይተዋል፤ exit 0 = ጥሩ፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ root፣ 1 = IO ስህተት።
-  - `blood-0.0.25 test` (2 ሙከራዎች)፣ `check`፣ `lint` (0 ግኝቶች)፣ `build` አልፈዋል፤ በየተለየ bash-only Pi ተረጋግጧል።
-- `blk-grep` — የ Blood 0.0.25 ጥቅል `blk-grep/`፣ ሁካሽ `bin/blk-grep`።
-  - ውል፦ `blk-grep <pattern> [root]`፣ ተደጋጋሚ ቀጥተኛ ንዑስ ጽሑፍ ፍለጋ፣ `path:line:text`፣ የተደበቁ እና UTF-8 ያልሆኑ ፋይሎች ይተዋሉ፤ exit 0 = ተመሳሳይ ተገኝቷል፣ 1 = ምንም አልተገኘም፣ 2 = የተሳሳቱ ክርክሮች / የጎደለ root።
-  - `blood-0.0.25 test` (1 ሙከራ ከ MemFs + Stdio.Capture ጋር)፣ `check`፣ `lint` (0 ግኝቶች)፣ `build` አልፈዋል፤ በየተለየ bash-only Pi ተረጋግጧል (የተሳሳተ መንገድ ተገኝቶ የሁለትዮሽ ፋይል ብልሽት ተስተካክሏል)።
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — አምስቱንም የ`blk-*` ሁካሾችን የሚያሰናብት የመሣሪያ ክህሎት፤ `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 የተተከሉ መጥፎ-ቅርስ ሙከራዎች፣ 94% የስክሪፕት መስመሮች)፣ `getSkills()` 0 ምርመራዎች፣ በየተለየ bash-only Pi ተረጋግጧል።
+## 5. Architecture
 
-## 6. የ bash-only `blk` መገለጫ A/B (3 የ Terminal-Bench Docker ተግባራት)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (የ86 ቃላት ጥያቄ፣ `--tools bash`፣ `blk-*` በ PATH) ከ `baseline` ጋር፦
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| መለኪያ | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-በ`farm-16k/deepseek-v4.1-flash-free` ላይ bash-only መገለጫው ጥቂት ትክክለኛ የሆነ ቢሆንም ወደ 40% ይበልጣል; ምንም የምርት መሣሪያ ስብስብ ለውጥ አልተፈጸመም።
+### Shared helpers
 
-### blk-read v2 (የምርት ኮንትራት)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (ነባሪ 16 KiB) + ከ Pi ጋር የሚዋሃድ የመቁረጥ ማሳሰቢያ `[Showing lines X-Y of N. Use --offset M to continue.]`።
-- የ`~` መስፋፋት፣ የሂደት ፋይል / ባይነሪ / የተሳሳተ ምርጫ ጠባቂዎች፣ ትክክለኛ የመጨረሻ አዲስ መስመር አያያዝ።
-- 11 Blood ክፍል ምርመራዎች + 17 የ`blk-toolkit` ጎዳና አርማ ምርመራዎች; `check`፣ `lint` (0 ግኝቶች)፣ `build` ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
+### Configuration
 
-### የአምስቱም መሣሪያዎች የምርት ማሻሻል (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Utility | Added |
-|---|---|
-| `blk-read` | `--json`፣ `--max-bytes` (16 KiB)፣ ከ Pi ጋር የሚዋሃድ የመቁረጥ ማሳሰቢያ፣ `~`፣ 11 ምርመራዎች |
-| `blk-edit` | `--dry-run`፣ `--json`፣ exit 2 = አልተገኘም / ብቸኛ አይደለም፣ `~`፣ 11 ምርመራዎች |
-| `blk-write` | `--dry-run`፣ `--json`፣ `--backup`፣ የወላጅ-ዶሴ ጠባቂ፣ `~`፣ 5 ምርመራዎች |
-| `blk-find` | `--type f\|d`፣ `--max-depth`፣ `--hidden`፣ `**`፣ 4 ምርመራዎች |
-| `blk-grep` | `-i`፣ `-l`፣ `-n`፣ `--json`፣ `--max-count`፣ `--hidden`፣ 5 ምርመራዎች |
+## 6. Historical note
 
-`blk-toolkit`: 25 የተተከሉ ጎዳና አርማ ምርመራዎች (ወደ v2 የመውጣት ኮንትራት ተዘምነዋል)፣ 94% የስክሪፕት መስመሮች፣ 0 የመራቀቅ ምላሽ። ሁሉም `blood-0.0.25 check`/`lint`/`test`/`build` በ0 የlint ግኝቶች ይሳካሉ; በተናጠለ bash-only Pi ተረጋግጧል።
-
-## 7. በ10 መካከለኛ-ከባድ Terminal-Bench ተግባራት ላይ የv2 `blk` መገለጫ A/B
-
-`bench/tb/` (10 ተግባራት፣ ሁሉም ORACLE OK፣ ምንም የጊዜ አጋዥ አይገኝም፣ ሙሉ መጨረሻ)፣ `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-የv2 መሣሪያዎች በጥራት አሸንፈዋል በእውነተኛ ተመሳሳይ የቶከን ወጪ; የምርት መሣሪያ ስብስብ የባለቤቱን ውሳኔ በመጠባበቅ ላይ ያልተቀየረ ነው።
-
-### የv3 ሙከራ (ተመላሷል)
-
-`blk-read` v3 (`--grep`፣ `--tail`) እና `blk-grep` v3 (`-C/-A/-B`፣ `--count`) በተመሳሳዩ 10 መካከለኛ-ከባድ ተግባራት ላይ ተፈትነዋል: 6/10 pass፣ 597,150 ቶከኖች (-25% ከv2 ጋር ባወዳድር)፣ 672,552 ms (-11.8%)። ቀላል ወጪ 10/10 -> 6/10 የጥራት እርግፋትን አልተካካነም; ሁለቱም መሣሪያዎች ወደ v2 ተመልሰዋል፣ `blk-toolkit` ወደ 25 ምርመራዎች ተመልሷል።
-
-### የመለኪያ ታማኝነት
-- `bench/tb/run.mjs`: በእያንዳንዱ ተግባር ጨርሶ JSON ያስቀምጣል፣ `--resume` እና `--repeats N` ይደግፋል; `compare.mjs` የተግባር ብዛትን ከ`summary.tasks` ያትማል።
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` ክፍት ክፍለ-ጊዜዎችን (የማይኖራቸው `session_shutdown`) በ`open: true` ያካትታል; `session_start` የ`promptTokens` ሪኮርድ ያደርጋል ስለዚህ ክፍት ሪፖርቶች ያሳያሉ; `roi/report.ts` ክፍት ክፍለ-ጊዜዎችን በ`*` ይመልክታል።
-- ሰነዶች: የማራዘሚያ/ክህሎት ብዛቶች ወደ 5/4 እና የ`blk-toolkit` ምርመራዎች በREADME፣ በሁሉም ትርጉሞች፣ በ`package.json` ወደ 26 ተዘምነዋል።
-
-## 8. የተደገመ A/B (ትክክለኛ የመመሪያ አንጋፋ)
-> **የመመሪያ-ተንታኝ ስህተት ተስተካክሏል (2026-12-28):** `instructionOf` በ `bench/tb/run.mjs` ውስጥ ቀደም ሲል በመጀመሪያው ያልተገባ ባዶ መስመር ላይ ይቆም ነበር፣ ይህም ከ7/10 የተግባር መመሪያዎችን አሳጥሯል (`regex-log` `Save your regex in /app/regex.txt` አጥቷል፤ `classifier-debug` ከ7531 ቁምፊዎች 68 ብቻ ተቀብሏል)። "ልክ ያልሆኑ" ተብለው የተሰየሙ ሁሉም ቁጥሮች ከዚህ ጥገና በፊት የተለኩ ናቸው። ከጥገናው በኋላ አንድ 1×10 ሩጫ baseline **9/10**፣ blk **9/10**፣ lean **9/10** ሰጥቷል፣ ሁሉም ያልተሳኩት `dna-insert` ላይ ብቻ ነው። ክፍል 6–7 በተመሳሳይ የተቆረጠ ተንታኝ የተለኩ ስለሆኑ እነሱም ልክ ያልሆኑ ናቸው።
-
-ከተንታኙ ጥገና በኋላ የተረጋገጠ የተደጋጋሚ ሩጫ፡ ተመሳሳይ 10 መካከለኛ-ከባድ ተግባራት፣ እያንዳንዳቸው ሁለት ድግግሞሾች (`--repeats 2`)፣ `farm-16k/deepseek-v4.1-flash-free`፡
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = የአሁኑ የምርት lean bash-only prompt (`prompt/index.ts`፣ ለቤንችማርኩ የተገለሉ ተለዋዋጭ `<model>`/`<cwd>` ክፍሎች፡ `/tmp/prod-lean-prompt-bench.txt`፣ 1,196 ቁምፊዎች) ከ `--tools bash` እና `blk-*` በ PATH ውስጥ። `promptTokens` 351 ለ `prod-lean` ከ 299 ለአነስተኛው በጠንካራ ኮድ የተጻፈ የቤንችማርክ baseline ጋር ሲነፃፀር፣ ምክንያቱም lean ውል `blk-*` ባንዲራዎችን ስለሚዘረዝር ነው፤ ከቀድሞው ከ skills ጋር የነበረው የምርት prompt (~973–1114 ቶከኖች) ጋር ሲነፃፀር ~65% ያነሰ ነው። ሁለቱም ልዩነቶች ከአንድ `dna-insert` ድግግሞሽ በስተቀር ሁሉንም ተግባራት አልፈዋል (baseline `#1`፣ prod-lean `#2`፣ ሁለቱም በ primer Tm ያልተሳኩ)፤ ሌሎቹ ሁሉ የተግባር ድግግሞሾች ለሁለቱም 2/2 ነበሩ።
-
-### ልክ ያልሆነ 2×10 ሩጫ (የተቆረጡ መመሪያዎች)
-
-ተመሳሳይ 10 መካከለኛ-ከባድ ተግባራት፣ እያንዳንዳቸው ሁለት ድግግሞሾች (`--repeats 2`)፣ `farm-16k/deepseek-v4.1-flash-free`፡
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-በተግባር የማለፊያ ውጤት (baseline ከ blk ጋር)፡ `dna-insert` 0/2 ከ 2/2፣ `log-summary-date-ranges` 0/2 ከ 2/2፣ `classifier-debug` 1/2 ከ 2/2፣ `regex-log` 0/2 ከ 1/2፤ ሌሎቹ ሁሉ ለሁለቱም 2/2። `blk` በጥራት ያሸንፋል በ11.5% ያነሱ ቶከኖች፤ ልውውጡ ግን +20.8% የግድግዳ ሰዓት ነው። በግልጽ የባለቤት ፍቃድ ወደ ዋናው Pi ተተግብሯል፡ `~/.pi/agent/settings.json` አሁን `defaultTools: ["bash"]` አለው (ምትኬ በ `settings.json.bak`)፤ በተመሳሳይ ውቅር በተገለለ ክፍለ-ጊዜ ተረጋግጧል፡ ንቁ መሳሪያዎች `["bash"]`፣ 5 ቅጥያዎች / 0 ስህተቶች፣ 4 ክህሎቶች / 0 ምርመራዎች፣ `blk-toolkit` ይታያል።
-
-### Lean bash-only prompt እና የ ROI prompt መለኪያ
-- `prompt/index.ts` አሁን የተገለጸው የመሳሪያ ስብስብ በትክክል `["bash"]` ሲሆን ወደ ቀላል የ-bash-ብቻ ውል ይቀይራል፡ የአንድ-መሳሪያ ውል፣ `blk-*` አጠቃቀም/flags፣ 4 ደንቦች፣ የሰነዶች መንገድ፣ የክህሎት ዝርዝር የለም። ባለብዙ-መሳሪያ ክፍለ-ጊዜዎች እና `customPrompt` ያለውን መመሪያ ይጠብቃሉ። የተሰራው መመሪያ፡ 1,296 ቁምፊዎች (~324 ቶከኖች) ከቀድሞው መደበኛ መመሪያ ከ5 ክህሎቶች ጋር ~877 ቶከኖች ጋር ሲነፃፀር።
-- በተጫነው ጥቅል ላይ የተደረገ ገለልተኛ ምርመራ ንቁ መሳሪያዎች `["bash"]` እና ቀላል ክፍሎችን አረጋግጧል፤ መቀየሪያው ከ`/reload` + `/new` በኋላ ተግባራዊ ይሆናል (reload ብቻ አስቀድሞ ንቁ የሆኑትን `read/edit/write` ያቆያል)።
-- `roi/index.ts` ከextension hooks በኋላ በ`message_end` ላይ `promptTokens`ን ከ`ctx.getSystemPrompt()` ያድሳል፣ ስለዚህ ቀላል ክፍለ-ጊዜዎች ከhook በፊት ከነበረው መሰረታዊ መመሪያ (~1114) ይልቅ ተግባራዊውን መመሪያ ያሳውቃሉ። በ`summarizeRoiLog` ውስጥ የቅርብ ጊዜው `promptTokens` ያሸንፋል።
-
-### የROI መሳሪያ ባህሪ መመደብ
-- `roi/index.ts` በእያንዳንዱ የመሳሪያ ጥሪ `toolName`ን ይመዘግባል፣ ከbash ትዕዛዞች የ`blk-*`/`blk-toolkit.sh` አጠቃቀምን ይቆጥራል (`blkCounts`)፣ እና የተደጋጋሚ ንባቦችን ከቤተኛ `read` ጎን እንደ `wastedReads` ይቆጥራል። የ`blk-*` ተንታኝ ከ`compaction-plus` (`shared/blk-command.ts`) ጋር ይጋራል፤ መንገዶች ከ`cwd` ጋር ተመሳሳይ ይደረጋሉ እና የተደጋጋሚ ንባቦች ክልል-አውቀው ናቸው (ከቀድሞ ከተነበበው ክልል ውጭ ያለ `blk-read --offset` እንደ ባክኗል አይቆጠርም)።
-- `roi/report.ts` በእያንዳንዱ ክፍለ-ጊዜ እና ጠቅላላ የመሳሪያ ድብልቅን ያትማል (`tools: bash:3 | blk: read:2 grep:1`)።
-- `summarizeRoiLog` ተመሳሳዩን የክፍለ-ጊዜ ፋይል እንደገና የሚከፍቱ የሂደት ዳግም ማስጀመሮችን ያስተናግዳል፡ የመጨረሻው የህይወት ዑደት ክስተት ብቻ `open`ን ይወስናል፣ እና አሮጌ በፋይል መሃል ያለ `session_shutdown` አዲሱን ተግባራዊ `promptTokens` ከእንግዲህ አይሽርም።
-- ሙከራዎች ቤተኛ read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`፣ በእያንዳንዱ bash ትዕዛዝ ብዙ `blk-*` ክወናዎች፣ ቀኖናዊ ተለዋጭ ስሞች፣ ክልል-አውቀው ድግግሞሾች፣ ክፍት ክፍለ-ጊዜዎች፣ እንደገና የተጀመሩ ክፍለ-ጊዜዎች፣ እና የflag-ዋጋ ትንተናን ይሸፍናሉ።
-
-### የRead+bash ቀላል መገለጫ እና ተንቀሳቃሽ የስክሪፕት መንገዶች (2026-12-28)
-- `~/.pi/agent/settings.json` `defaultTools: ["read", "bash"]`ን ያቆያል ስለዚህ የተለጠፉ ምስሎች ለሞዴሉ ታይተው ይቆያሉ። ቀላሉ ውል አሁን በተገለጸው `["read", "bash"]` ስብስብ ላይም ይተገበራል፡ የሁለት-መሳሪያ ውል፣ `read` ለምስል ፋይሎች ብቻ፣ ሁሉም የጽሑፍ ስራ በbash + `blk-*` በኩል፤ የተደበቀ `read` ወደ bash-ብቻ ውል ይመለሳል። ባለብዙ-መሳሪያ ስብስቦች እና `customPrompt` መደበኛውን መመሪያ ይጠብቃሉ።
-- `scripts/build-blk.sh`፣ `blk-toolkit/scripts/blk-toolkit.sh` እና `blk-toolkit/scripts/test_blk_toolkit.sh` `/home/anonymous/Projects/pi-plugins`ን ከመቀናበር ይልቅ የማከማቻውን ሥር ከ`BASH_SOURCE` ይፈታሉ፤ የ`blk-toolkit` ሙከራዎች ከማንኛውም የስራ ማውጫ ያልፋሉ።
-- ሙከራዎች ቀላል `["bash"]`፣ ቀላል `["read", "bash"]`፣ የተደበቀ `read`፣ ቀላል ያልሆነ `["bash", "edit"]` እና ቀላል ያልሆነ `["read"]`ን ይሸፍናሉ።
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

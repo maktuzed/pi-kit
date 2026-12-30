@@ -11,16 +11,17 @@ Contexto siempre activo para este repositorio. Mantenlo breve; los detalles pert
 
 ## Objetivo
 
-Construir un arnés Pi mínimo: **una herramienta (`bash`) + nuestras propias utilidades pequeñas de CLI/MCP y habilidades basadas en scripts, escritas en [Blood](https://github.com/anomalyco/blood)**. Un prompt breve; el modelo trabaja mediante utilidades probadas con un contrato de texto plano.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Reglas
 
-- **Idioma para las nuevas utilidades: Blood.** Usa `blood-0.0.25` para este proyecto (el `blood` del sistema permanece en 0.0.23 para otro software). `blood-0.0.25 test` en el bucle interno; `blood-0.0.25 check` + `blood-0.0.25 lint` como la puerta de finalización; `blood-0.0.25 build` -> `bin/blk-*`. Lee `blood/SKILL.md` (instantánea del `skills/blood` upstream) antes de escribir código `.blood` (prealfa, sin compatibilidad retroactiva antes de la 1.0).
 - **Contrato Unix:** una utilidad hace una sola cosa; stdin/stdout en texto plano; códigos de salida explícitos; sin estado oculto; componible en bash.
 - **No dupliques lo que el modelo ya ve** en los esquemas de herramientas / la solicitud (p. ej., nombres de herramientas en `<tools>`).
 - **Mide antes de cambiar el comportamiento de producción.** Usa `bench/` (10 tareas deterministas) o `bench/tb/` (Terminal-Bench Docker). Aplica cambios en el prompt u orientados al modelo solo con aprobación explícita.
 - **Respeta `customPrompt`, nada de `forceSystemPrompt`, nada de `cancel: true`, nada de `ctx.abort()`.** 
 - Mantén las extensiones existentes sin estado y derivadas del registro de la sesión.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Verificación
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

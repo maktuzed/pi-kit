@@ -26,5 +26,3 @@ Layunin: mas mataas na ROI — mas mabilis, mas mura, mas matalino. Mas kaunting
 ## Kasaysayan
 
 - 10 gawaing A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 call, 2,469,978 token, 74% cache; kandidato 4/10, 96 call, 1,625,734 token (-34.2%), 65% cache. Ibinalik ang kandidato ayon sa kahilingan ng user; nananatili sa baseline ang `prompt/index.ts`.
-
-- [x] 10 katamtaman hanggang mahirap na gawain ng Terminal-Bench (v2 `blk` utilities, walang timeout): baseline 7/10, 799,695 token, 51% cache kumpara sa `blk` 10/10, 796,047 token (-0.5%), 62% cache, 186 kumpara sa 299 prompt token. Nananatiling hindi binago ang production tool set habang nakabinbin ang pag-apruba ng owner.

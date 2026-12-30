@@ -26,5 +26,3 @@ Ziel: höherer ROI — schneller, günstiger, intelligenter. Weniger Runden, wen
 ## Verlauf
 
 - A/B-Test mit 10 Aufgaben (`farm-16k/deepseek-v4.1-flash-free`): Baseline 5/10, 99 Aufrufe, 2,469,978 Tokens, 74% Cache; Kandidat 4/10, 96 Aufrufe, 1,625,734 Tokens (-34.2%), 65% Cache. Kandidat auf Wunsch des Nutzers zurückgenommen; `prompt/index.ts` bleibt auf dem Baseline-Stand.
-
-- [x] 10 mittelschwere bis schwere Terminal-Bench-Aufgaben (v2-`blk`-Utilities, keine Timeouts): Baseline 7/10, 799,695 Tokens, 51% Cache vs `blk` 10/10, 796,047 Tokens (-0.5%), 62% Cache, 186 vs 299 Prompt-Tokens. Produktions-Toolset unverändert bis zur Genehmigung durch den Eigentümer.

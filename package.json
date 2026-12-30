@@ -1,9 +1,12 @@
 {
   "name": "pi-kit",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
-  "description": "Personal Pi package: 6 extensions and 5 skills, docs in 50 languages.",
+  "description": "Personal Pi package: 6 extensions and 3 skills, docs in 50 languages.",
   "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "AGENTS.md",
     "DIRECTION.md",
@@ -11,6 +14,7 @@
     "README.md",
     "TZ.md",
     "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
     "LICENSE",
     "compaction-plus",
     "handoff",
@@ -20,17 +24,11 @@
     "roi",
     "shared",
     "lib",
-    "bin",
     "rdd",
+    "!rdd/scripts/__pycache__/**",
+    "!**/*.pyc",
     "ponytail",
     "write-a-skill",
-    "blk-toolkit",
-    "blood",
-    "blk-edit",
-    "blk-find",
-    "blk-grep",
-    "blk-read",
-    "blk-write",
     "docs"
   ],
   "keywords": [
@@ -54,9 +52,7 @@
     "skills": [
       "./rdd",
       "./ponytail",
-      "./write-a-skill",
-      "./blk-toolkit",
-      "./blood"
+      "./write-a-skill"
     ]
   },
   "scripts": {
@@ -66,13 +62,11 @@
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "bench": "node bench/run.mjs",
     "roi": "node --experimental-strip-types roi/report.ts",
+    "bench:offline": "node bench/run.mjs --offline",
+    "check:package": "node scripts/check-package.mjs",
     "check:style": "node scripts/check-style.mjs",
     "test:polyglot": "node scripts/run-polyglot-tests.mjs",
-    "test:blood": "node scripts/run-polyglot-tests.mjs blood",
-    "test:blk": "node scripts/run-polyglot-tests.mjs blk",
     "test:rdd": "node scripts/run-polyglot-tests.mjs rdd",
-    "build:blk": "bash scripts/build-blk.sh",
-    "prepack": "bash scripts/build-blk.sh",
     "check:i18n": "python3 scripts/check-i18n.py"
   },
   "devDependencies": {

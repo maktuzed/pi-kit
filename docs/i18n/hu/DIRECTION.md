@@ -26,5 +26,3 @@ Cél: magasabb ROI — gyorsabb, olcsóbb, okosabb. Kevesebb kör, kevesebb fele
 ## Előzmények
 
 - 10 feladatos A/B (`farm-16k/deepseek-v4.1-flash-free`): alap 5/10, 99 hívás, 2,469,978 token, 74% cache; jelölt 4/10, 96 hívás, 1,625,734 token (-34.2%), 65% cache. A jelöltet a felhasználó kérésére visszavontuk; a `prompt/index.ts` az alapállapotban marad.
-
-- [x] 10 közepesen nehéz Terminal-Bench feladat (v2 `blk` segédprogramok, időkorlátok nélkül): alap 7/10, 799,695 token, 51% cache vs `blk` 10/10, 796,047 token (-0.5%), 62% cache, 186 vs 299 prompt token. A produkciós eszközkészlet változatlan a tulajdonos jóváhagyásáig.

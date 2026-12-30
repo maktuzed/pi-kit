@@ -11,15 +11,16 @@
 
 ## الهدف
 
-بناء إطار عمل Pi بسيط: **أداة واحدة (`bash`) + أدوات CLI/MCP صغيرة خاصة بنا ومهارات مبنية على السكربتات، مكتوبة بلغة [Blood](https://github.com/anomalyco/blood)**. مطالبة قصيرة؛ يعمل النموذج عبر أدوات مُختبَرة بعقد نصّي عادي.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## القواعد
 
-- **لغة الأدوات الجديدة: Blood.** استخدم `blood-0.0.25` لهذا المشروع (يبقى `blood` في النظام بنسخة 0.0.23 لبرمجيات أخرى). `blood-0.0.25 test` في الحلقة الداخلية؛ `blood-0.0.25 check` + `blood-0.0.25 lint` كبوابة الإنهاء؛ `blood-0.0.25 build` -> `bin/blk-*`. اقرأ `blood/SKILL.md` (لقطة من `skills/blood` في المنبع) قبل كتابة شيفرة `.blood` (ما قبل ألفا، بلا توافق خلفي قبل 1.0).
 - **عقد Unix:** الأداة الواحدة تؤدي وظيفة واحدة؛ stdin/stdout نص عادي؛ رموز خروج صريحة؛ لا حالة مخفية؛ قابلة للتركيب في bash.
 - **لا تكرر ما يراه النموذج بالفعل** في مخططات الأدوات / الطلب (مثل أسماء الأدوات في `<tools>`).
 - **قِس قبل تغيير سلوك الإنتاج.** استخدم `bench/` (10 مهام حتمية) أو `bench/tb/` (Terminal-Bench Docker). لا تطبّق التغييرات الموجّهة إلى المطالبة/النموذج إلا بموافقة صريحة.
 - **احترم `customPrompt`، ولا تستخدم `forceSystemPrompt`، ولا `cancel: true`، ولا `ctx.abort()`.**
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## التحقق
 
@@ -31,6 +32,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

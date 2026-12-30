@@ -26,5 +26,3 @@ Cel: wyższy ROI — szybciej, taniej, mądrzej. Mniej tur, mniej zmarnowanych w
 ## Historia
 
 - A/B na 10 zadaniach (`farm-16k/deepseek-v4.1-flash-free`): bazowy 5/10, 99 wywołań, 2,469,978 tokenów, 74% cache; kandydat 4/10, 96 wywołań, 1,625,734 tokenów (-34.2%), 65% cache. Kandydat wycofany na prośbę użytkownika; `prompt/index.ts` pozostaje na poziomie bazowym.
-
-- [x] 10 średnio trudnych zadań Terminal-Bench (narzędzia `blk` v2, bez limitów czasu): bazowy 7/10, 799,695 tokenów, 51% cache vs `blk` 10/10, 796,047 tokenów (-0.5%), 62% cache, 186 vs 299 tokenów promptu. Zestaw narzędzi produkcyjnych bez zmian, w oczekiwaniu na zgodę właściciela.

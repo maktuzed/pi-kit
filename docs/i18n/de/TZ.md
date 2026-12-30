@@ -9,204 +9,76 @@
 
 Diese Datei legt nur Ziele und Anforderungen fest. Keine Aufgaben, Stories oder Checklisten (diese stehen in `TODO.md`, sobald wir eine Phase eröffnen).
 
-## 1. Zweck
+## 1. Purpose
 
-Ein breites integriertes Werkzeugset und einen langen Prompt durch einen minimalen Harness ersetzen:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Ein Werkzeug für das Modell: `bash`** (+ MCP-Server, die wir explizit aktivieren).
-- **Unsere eigenen Dienstprogramme, MCP-Server und Skills**, die Dateioperationen, Suche, Validierung, Telemetrie und Domänen-Workflows implementieren.
-- **Implementierungssprache: [Blood](https://github.com/anomalyco/blood)** für alle neuen Dienstprogramme und MCP-Server.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. Funktionale Anforderungen
+## 2. Functional requirements
 
-### FR-1 — Vertrag für Dienstprogramme
-Jedes Dienstprogramm ist eine eigenständige ausführbare Datei mit:
-- genau einer Zuständigkeit;
-- Klartext-stdin/stdout, strukturierte Ausgabe nur auf ausdrückliche Anforderung (`--json`);
-- dokumentierten Exit-Codes (0 = Erfolg, 2 = ungültige Eingabe, 1 = Laufzeitfehler);
-- deterministischem Verhalten — identische Eingabe liefert identische Ausgabe;
-- keinem versteckten Zustand; der gesamte Zustand liegt in Dateien oder im Sitzungsprotokoll.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Erforderliches Dienstprogramm-Set (Phase 1)
-Ersetzung der integrierten `read` / `edit` / `write` / Suche:
-- `blk-read <path> [offset] [limit]` — Lesen mit explizitem Bereich und Kürzungshinweis;
-- `blk-edit <path> --old <text> --new <text>` — exakte, eindeutige Ersetzung (Exit 2 bei Mehrdeutigkeit);
-- `blk-write <path>` — aus stdin erstellen oder überschreiben;
-- `blk-find` / `blk-grep` — dünne, dokumentierte Wrapper um `rg`/`find`.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Skills
-Neue Skills folgen der Werkzeug-/Rezept-Aufteilung:
-- **Werkzeug-Skills:** ≥90% der Zeilen sind ausführbare Skripte (Blood-Binärdateien oder -Skripte), plus Tests und Tests mit eingeschleusten fehlerhaften Artefakten;
-- **Rezept-Skills:** 0% Skripte erlaubt, wenn kurz und trigger-first.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP-Server
-MCP-Server sind dünne Adapter über Blood-Dienstprogrammen, keine parallelen Implementierungen. Ein Server stellt denselben Vertrag bereit wie sein CLI-Gegenstück. Aktivieren Sie nur Server, die tatsächlich benötigt werden; führen Sie keine große Werkzeugschema-Oberfläche wieder ein.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — Prompt
-Der System-Prompt enthält nur:
-- die Laufzeitbeschreibung (kurz, ~130 Wörter);
-- die Liste der verfügbaren Dienstprogramme/MCP-Funktionen;
-- die Meter-Zeile (falls aktiviert).
-Werkzeugschemata, Richtlinien und Regeln werden im Prompt nicht dupliziert.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. Nichtfunktionale Anforderungen
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — Messbarer ROI
-Jede Änderung an der modellzugewandten Oberfläche wird per A/B-Test über `bench/` oder `bench/tb/` geprüft:
-- LLM-Aufrufe, Werkzeugaufrufe, Fehler, Gesamttokens, Cache-Trefferquote, Bestehensquote;
-- anhand gemessener Zahlen behalten oder zurücknehmen, nicht nach Gefühl.
+## 3. Non-functional requirements
 
-### NFR-2 — Cache-Stabilität
-Der Verlauf bleibt nur-anhängend (append-only); kein direktes Umschreiben des Transkripts, das den Prompt-Cache bricht. Kontext-Hygiene wird aus dem Sitzungsprotokoll abgeleitet.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Kompatibilität
-Bestehende Erweiterungen (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) und Skills (`rdd`, `ponytail`, `write-a-skill`) funktionieren weiter; ein Bash-only-Profil ist Opt-in, bis es verifiziert ist.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — Beachtung des Blood-Prä-Alpha-Status
-Blood ist Pre-Alpha und hat vor 1.0 keine Abwärtskompatibilität. Compiler-Version pinnen, Dienstprogramme klein und gut getestet halten und Upstream gemäß `THIRD_PARTY_NOTICES.md` attributieren.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Sprache und Toolchain
-- Neue Utilities und MCP-Server: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). System-`blood` 0.0.23 bleibt für andere Software unangetastet.
-- Bestehende Extension-/Test-Harness: TypeScript/Node (`npm test`) — unverändert, bis sie ersetzt wird.
-- Dokumentation: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Implementiert (Phase 1, erstes Utility)
+## 4. Verification
 
-- `blk-read` — Blood-Paket `blk-read/`, kompilierte Binärdatei `bin/blk-read`.
-  - Vertrag: `blk-read <path|-> [--offset N] [--limit N]`, stdout = Text, Exit 0 = ok, 2 = ungültige Argumente / fehlende Datei, 1 = IO-Fehler.
-  - `blood test` (5 Tests), `blood check`, `blood lint` (0 Befunde), `blood build` bestehen alle.
-  - Verifiziert in einer **separaten `pi -p --tools bash --no-extensions`-Sitzung** (ohne die Werkzeuge der Arbeitssitzung zu berühren).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Blood-0.0.25-Paket `blk-edit/`, kompilierte Binärdatei `bin/blk-edit`.
-  - Vertrag: `blk-edit <path> --old <text> --new <text>`, exakte eindeutige Ersetzung; Exit 0 = ok, 2 = ungültige Argumente / fehlende Datei / alter Text nicht eindeutig oder fehlend, 1 = IO-Fehler.
-  - `blood-0.0.25 test` (6 Tests), `check`, `lint` (0 Befunde), `build` bestehen alle.
-  - Verifiziert in einer separaten `pi -p --tools bash --no-extensions`-Sitzung.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Blood-0.0.25-Paket `blk-write/`, kompilierte Binärdatei `bin/blk-write`.
-  - Vertrag: `blk-write <path>` liest stdin unverändert und erstellt/überschreibt die Datei; Exit 0 = ok, 2 = ungültige Argumente, 1 = IO-Fehler / fehlerhaftes UTF-8.
-  - `blood-0.0.25 test` (4 Tests), `check`, `lint` (0 Befunde), `build` bestehen alle.
-  - Verifiziert in einer separaten `pi -p --tools bash --no-extensions`-Sitzung.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Blood-0.0.25-Paket `blk-find/`, Binärdatei `bin/blk-find`.
-  - Vertrag: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), rekursiv, überspringt versteckte Einträge; Exit 0 = ok, 2 = ungültige Argumente / fehlender Root, 1 = IO-Fehler.
-  - `blood-0.0.25 test` (2 Tests), `check`, `lint` (0 Befunde), `build` bestehen; verifiziert in einem separaten Pi nur mit Bash.
-- `blk-grep` — Blood-0.0.25-Paket `blk-grep/`, Binärdatei `bin/blk-grep`.
-  - Vertrag: `blk-grep <pattern> [root]`, rekursive literale Teilstringsuche, `path:line:text`, überspringt versteckte und Nicht-UTF-8-Dateien; Exit 0 = Treffer, 1 = keine Treffer, 2 = ungültige Argumente / fehlender Root.
-  - `blood-0.0.25 test` (1 Test mit MemFs + Stdio.Capture), `check`, `lint` (0 Befunde), `build` bestehen; verifiziert in einem separaten Pi nur mit Bash (Bad-Path-Test fand und behob einen Absturz bei Binärdateien).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — Tool-Skill, der an alle fünf `blk-*`-Binärdateien weiterleitet; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 eingepflanzte Bad-Artifact-Tests, 94% Skriptzeilen), `getSkills()` 0 Diagnosen, verifiziert in einem separaten Pi nur mit Bash.
+## 5. Architecture
 
-## 6. A/B des Bash-only-`blk`-Profils (3 Terminal-Bench-Docker-Aufgaben)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (Prompt mit 86 Wörtern, `--tools bash`, `blk-*` in PATH) vs. `baseline`:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| metric | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-Auf `farm-16k/deepseek-v4.1-flash-free` ist das Bash-only-Profil etwas genauer, aber ~40% teurer; am Produktions-Toolset wurde keine Änderung vorgenommen.
+### Shared helpers
 
-### blk-read v2 (Produktionsvertrag)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (Standard: 16 KiB) + Pi-kompatibler Kürzungshinweis `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~`-Expansion, Absicherungen für Verzeichnisse / Binärdateien / ungültige Argumente, exakte Behandlung abschließender Zeilenumbrüche.
-- 11 Blood-Unit-Tests + 17 `blk-toolkit`-Tests für fehlerhafte Artefakte; `check`, `lint` (0 Befunde), `build` bestehen; in einem separaten Bash-only-Pi verifiziert.
+### Configuration
 
-### Produktions-Upgrade aller fünf Dienstprogramme (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Utility | Added |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
+## 6. Historical note
 
-`blk-toolkit`: 25 eingeschleuste Tests für fehlerhafte Artefakte (auf den v2-Exit-Vertrag aktualisiert), 94% Skriptzeilen, 0 Diagnosen. Alle `blood-0.0.25 check`/`lint`/`test`/`build` bestehen mit 0 Lint-Befunden; in einem separaten Bash-only-Pi verifiziert.
-
-## 7. A/B-Vergleich des v2-`blk`-Profils bei 10 mittelschweren Terminal-Bench-Aufgaben
-
-`bench/tb/` (10 Aufgaben, alle ORACLE OK, keine Timeouts, vollständig beendet), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-Die v2-Dienstprogramme lagen qualitativ vorn bei praktisch gleichen Token-Kosten; das Produktions-Toolset bleibt bis zur Entscheidung des Eigentümers unverändert.
-
-### v3-Experiment (zurückgenommen)
-
-`blk-read` v3 (`--grep`, `--tail`) und `blk-grep` v3 (`-C/-A/-B`, `--count`) wurden auf denselben 10 mittelschweren Aufgaben getestet: 6/10 bestanden, 597,150 Tokens (-25% vs v2), 672,552 ms (-11.8%). Die geringeren Kosten glichen die Qualitätsregression von 10/10 -> 6/10 nicht aus; beide Dienstprogramme wurden auf v2 zurückgesetzt, `blk-toolkit` zurück auf 25 Tests.
-
-### Messzuverlässigkeit
-- `bench/tb/run.mjs`: speichert JSON nach jeder Aufgabe, unterstützt `--resume` und `--repeats N`; `compare.mjs` gibt die Aufgabenanzahl aus `summary.tasks` aus.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` schließt offene Sitzungen (ohne `session_shutdown`) mit `open: true` ein; `session_start` protokolliert `promptTokens`, sodass offene Berichte diesen Wert anzeigen; `roi/report.ts` markiert offene Sitzungen mit `*`.
-- Dokumentation: Anzahl der Extensions/Skills auf 5/4 und `blk-toolkit`-Tests auf 26 in README, allen Übersetzungen und `package.json` aktualisiert.
-
-## 8. Wiederholter A/B-Vergleich (gültiger Instruktionsparser)
-> **Bug im Instruction-Parser behoben (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` stoppte zuvor an der ersten nicht eingerückten Leerzeile und schnitt dadurch 7/10 Aufgabenanweisungen ab (`regex-log` verlor `Save your regex in /app/regex.txt`; `classifier-debug` erhielt 68 von 7531 Zeichen). Alle als "invalid" gekennzeichneten Zahlen wurden vor dieser Korrektur gemessen. Ein einzelner 1×10-Lauf nach der Korrektur ergab für die Baseline **9/10**, blk **9/10**, lean **9/10**, wobei jeweils nur `dna-insert` fehlschlug. Die Abschnitte 6–7 wurden mit demselben abgeschnittenen Parser gemessen und sind ebenfalls ungültig.
-
-Gültiger Wiederholungslauf nach der Parser-Korrektur: dieselben 10 mittelschweren bis schweren Aufgaben, jeweils zwei Wiederholungen (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = aktueller produktiver schlanker Bash-only-Prompt (`prompt/index.ts`, für den Benchmark von dynamischen `<model>`/`<cwd>`-Abschnitten befreit: `/tmp/prod-lean-prompt-bench.txt`, 1,196 Zeichen) mit `--tools bash` und `blk-*` in PATH. `promptTokens` 351 für `prod-lean` gegenüber 299 für die minimale fest codierte Benchmark-Baseline, weil der Lean-Vertrag die `blk-*`-Flags auflistet; verglichen mit dem vorherigen produktiven Prompt mit Skills (~973–1114 Tokens) ist er ~65% kleiner. Beide Varianten bestanden jede Aufgabe außer jeweils einer `dna-insert`-Wiederholung (Baseline `#1`, prod-lean `#2`, beide scheiterten an Primer-Tm); alle anderen Aufgabenwiederholungen waren 2/2 für beide.
-
-### Ungültig erklärter 2×10-Lauf (abgeschnittene Anweisungen)
-
-Dieselben 10 mittelschweren bis schweren Aufgaben, jeweils zwei Wiederholungen (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Bestanden pro Aufgabe (Baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; alle übrigen 2/2 für beide. `blk` gewinnt bei der Qualität mit 11.5% weniger Tokens; der Kompromiss ist +20.8% Wandzeit. Nach ausdrücklicher Freigabe durch den Eigentümer auf main Pi angewendet: `~/.pi/agent/settings.json` hat jetzt `defaultTools: ["bash"]` (Backup unter `settings.json.bak`); in einer isolierten Sitzung mit derselben Konfiguration verifiziert: aktive Tools `["bash"]`, 5 Erweiterungen / 0 Fehler, 4 Skills / 0 Diagnosen, `blk-toolkit` sichtbar.
-
-### Schlanker Bash-only-Prompt und ROI-Prompt-Messung
-- `prompt/index.ts` wechselt jetzt auf einen schlanken, reinen Bash-Vertrag, wenn die deklarierte Tool-Menge genau `["bash"]` entspricht: Ein-Tool-Vertrag, `blk-*`-Verwendung/Flags, 4 Regeln, Dokupfad, keine Skill-Liste. Multi-Tool-Sitzungen und `customPrompt` behalten den bestehenden Prompt. Gerenderter Prompt: 1.296 Zeichen (~324 Tokens) gegenüber ~877 Tokens für den vorherigen normalen Prompt mit 5 Skills.
-- Isolierte Prüfung gegen das installierte Paket bestätigte aktive Tools `["bash"]` und schlanke Abschnitte; der Wechsel greift nach `/reload` + `/new` (`reload` allein behält bereits aktives `read/edit/write`).
-- `roi/index.ts` aktualisiert `promptTokens` bei `message_end` aus `ctx.getSystemPrompt()` nach den Extension-Hooks, sodass schlanke Sitzungen den effektiven Prompt statt des Basis-Prompts vor den Hooks (~1114) melden. Das neueste `promptTokens` gewinnt in `summarizeRoiLog`.
-
-### ROI-Tool-Zuordnung
-- `roi/index.ts` zeichnet `toolName` pro Tool-Aufruf auf, zählt `blk-*`/`blk-toolkit.sh`-Verwendung aus Bash-Befehlen (`blkCounts`) und zählt wiederholte Reads als `wastedReads` neben nativem `read`. Der `blk-*`-Parser wird mit `compaction-plus` geteilt (`shared/blk-command.ts`); Pfade werden gegen `cwd` kanonisiert und wiederholte Reads sind bereichsbewusst (ein `blk-read --offset` außerhalb eines zuvor gelesenen Bereichs ist nicht verschwendet).
-- `roi/report.ts` gibt pro Sitzung und für TOTAL den Tool-Mix aus (`tools: bash:3 | blk: read:2 grep:1`).
-- `summarizeRoiLog` behandelt Prozessneustarts, die dieselbe Sitzungsdatei wieder öffnen: Nur das letzte Lifecycle-Ereignis bestimmt `open`, und ein altes `session_shutdown` mitten in der Datei überschreibt nicht mehr die neueren effektiven `promptTokens`.
-- Tests decken nativ `read` + Bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, mehrere `blk-*`-Operationen pro Bash-Befehl, kanonische Aliase, bereichsbewusste Wiederholungen, offene Sitzungen, neu gestartete Sitzungen und Flag-Wert-Parsing ab.
-
-### Schlankes Read+bash-Profil und portable Skriptpfade (2026-12-28)
-- `~/.pi/agent/settings.json` behält `defaultTools: ["read", "bash"]`, damit eingefügte Bilder für das Modell sichtbar bleiben. Der schlanke Vertrag gilt jetzt auch für eine deklarierte `["read", "bash"]`-Menge: Zwei-Tool-Vertrag, `read` nur für Bilddateien, alle Textarbeit über Bash + `blk-*`; ein ausgeblendetes `read` fällt auf den reinen Bash-Vertrag zurück. Multi-Tool-Mengen und `customPrompt` behalten den normalen Prompt.
-- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` und `blk-toolkit/scripts/test_blk_toolkit.sh` ermitteln das Repository-Stammverzeichnis aus `BASH_SOURCE` statt `/home/anonymous/Projects/pi-plugins` fest zu codieren; `blk-toolkit`-Tests bestehen aus jedem Arbeitsverzeichnis.
-- Tests decken schlankes `["bash"]`, schlankes `["read", "bash"]`, ausgeblendetes `read`, nicht-schlankes `["bash", "edit"]` und nicht-schlankes `["read"]` ab.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

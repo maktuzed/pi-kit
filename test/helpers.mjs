@@ -8,6 +8,7 @@ export const model = { provider: "farm-16k", id: "m1", contextWindow: 200000, ma
 export function harness(extensionFactory, settings, extraCtx) {
 	const handlers = {};
 	const commands = {};
+	const state = { activeTools: [] };
 	const pi = {
 		on: (name, fn) => {
 			(handlers[name] ??= []).push(fn);
@@ -15,12 +16,16 @@ export function harness(extensionFactory, settings, extraCtx) {
 		registerCommand: (name, definition) => {
 			commands[name] = definition;
 		},
+		setActiveTools: (tools) => {
+			state.activeTools = [...tools];
+		},
 		getSettings: () => (settings ? settings() : { retry: { enabled: true, maxRetries: 1, baseDelayMs: 1 } }),
 	};
 	extensionFactory(pi);
 	return {
 		handlers,
 		commands,
+		state,
 		emit: async (name, event, ctx) => {
 			let result;
 			for (const fn of handlers[name] ?? []) result = (await fn(event, { ...ctx, ...extraCtx })) ?? result;

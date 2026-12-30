@@ -11,16 +11,17 @@ Kontekst koji je uvek aktivan za ovaj repozitorijum. Držite ga kratkim; detalji
 
 ## Cilj
 
-Izgraditi minimalni Pi harness: **jedan alat (`bash`) + naši sopstveni mali CLI/MCP utilitiji i veštine vođene skriptama, napisane u [Blood](https://github.com/anomalyco/blood)**. Kratki prompt; model radi kroz testirane utilitije sa ugovorom u običnom tekstu.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Pravila
 
-- **Jezik za nove utilitije: Blood.** Koristite `blood-0.0.25` za ovaj projekat (sistemski `blood` ostaje 0.0.23 za drugi softver). `blood-0.0.25 test` u unutrašnjoj petlji; `blood-0.0.25 check` + `blood-0.0.25 lint` kao završna kontrola; `blood-0.0.25 build` -> `bin/blk-*`. Pročitajte `blood/SKILL.md` (snimak upstream `skills/blood`) pre pisanja `.blood` koda (pre-alpha, nema kompatibilnosti unazad pre 1.0).
 - **Unix ugovor:** jedan utilitij radi jednu stvar; stdin/stdout običan tekst; eksplicitni izlazni kodovi; nema skrivenog stanja; mogućnost kombinovanja u bashu.
 - **Ne duplirajte ono što model već vidi** u šemama alata / zahtevu (npr. imena alata u `<tools>`).
 - **Merite pre menjanja produkcijskog ponašanja.** Koristite `bench/` (10 determinističkih zadataka) ili `bench/tb/` (Terminal-Bench Docker). Promene prompta/modela primenjujte samo uz eksplicitno odobrenje.
 - **Poštujte `customPrompt`, bez `forceSystemPrompt`, bez `cancel: true`, bez `ctx.abort()`.**
 - Održavajte postojeća proširenja bez stanja i izvedena iz dnevnika sesije.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Verifikacija
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

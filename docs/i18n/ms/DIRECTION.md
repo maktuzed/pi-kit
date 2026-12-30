@@ -26,5 +26,3 @@ Matlamat: ROI lebih tinggi — lebih pantas, lebih murah, lebih pintar. Kurang p
 ## Sejarah
 
 - 10 tugas A/B (`farm-16k/deepseek-v4.1-flash-free`): garis dasar 5/10, 99 panggilan, 2,469,978 token, 74% cache; calon 4/10, 96 panggilan, 1,625,734 token (-34.2%), 65% cache. Calon dikembalikan atas permintaan pengguna; `prompt/index.ts` kekal pada garis dasar.
-
-- [x] 10 tugas Terminal-Bench sederhana sukar (utiliti `blk` v2, tiada tamat masa): garis dasar 7/10, 799,695 token, 51% cache vs `blk` 10/10, 796,047 token (-0.5%), 62% cache, 186 vs 299 token prompt. Set alat produksi tidak berubah sambil menunggu kelulusan pemilik.

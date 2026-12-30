@@ -19,7 +19,6 @@ export type Stats = {
 	promptTokens: number | null;
 	open: boolean;
 	toolCounts: Record<string, number>;
-	blkCounts: Record<string, number>;
 };
 
 export type RoiSummary = Stats & { cacheHitRate: number };
@@ -59,7 +58,6 @@ export function emptyStats(session: string): Stats {
 		promptTokens: null,
 		open: false,
 		toolCounts: {},
-		blkCounts: {},
 	};
 }
 
@@ -95,8 +93,12 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): RoiSumm
 		.split("\n")
 		.filter(Boolean)
 		.map((line) => {
-			const parsed: unknown = JSON.parse(line);
-			return isRecord(parsed) ? parsed : {};
+			try {
+				const parsed: unknown = JSON.parse(line);
+				return isRecord(parsed) ? parsed : {};
+			} catch {
+				return {};
+			}
 		});
 	if (lines.length === 0) return undefined;
 
@@ -117,18 +119,9 @@ export function summarizeRoiLog(text: string, fallbackSession?: string): RoiSumm
 		if (typeof line.toolName === "string" && line.toolName) {
 			stats.toolCounts[line.toolName] = (stats.toolCounts[line.toolName] ?? 0) + 1;
 		}
-		if (typeof line.blkTool === "string" && line.blkTool) {
-			stats.blkCounts[line.blkTool] = (stats.blkCounts[line.blkTool] ?? 0) + 1;
-		}
-		if (typeof line.blkTools === "string" && line.blkTools) {
-			for (const tool of line.blkTools.split(",")) {
-				if (tool) stats.blkCounts[tool] = (stats.blkCounts[tool] ?? 0) + 1;
-			}
-		}
 	}
 	if (stats.promptTokens === null && typeof final?.promptTokens === "number") stats.promptTokens = final.promptTokens;
 	if (final && Object.keys(stats.toolCounts).length === 0) stats.toolCounts = readCountMap(final.toolCounts);
-	if (final && Object.keys(stats.blkCounts).length === 0) stats.blkCounts = readCountMap(final.blkCounts);
 	stats.open = lastLifecycle?.event !== "session_shutdown";
 	return { ...stats, cacheHitRate: cacheHitRate(stats) };
 }

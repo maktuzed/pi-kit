@@ -26,5 +26,3 @@ Mål: højere ROI — hurtigere, billigere, smartere. Færre omgange, færre spi
 ## Historik
 
 - 10 opgaver A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 kald, 2,469,978 tokens, 74% cache; kandidat 4/10, 96 kald, 1,625,734 tokens (-34.2%), 65% cache. Kandidaten blev rullet tilbage på brugerens anmodning; `prompt/index.ts` forbliver på baseline.
-
-- [x] 10 middelsvære Terminal-Bench-opgaver (v2 `blk`-værktøjer, ingen timeouts): baseline 7/10, 799,695 tokens, 51% cache vs `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 vs 299 prompt-tokens. Produktionsværktøjssættet er uændret, indtil ejeren godkender det.

@@ -99,22 +99,6 @@ test("planPrune protects skill paths and leaves native reads to stale-read", () 
 	assert.deepEqual(planPrune(readEntry, new Map([["c-read", { name: "read", path: "/repo/src/app.ts" }]])).edits, []);
 });
 
-test("planPrune leaves bash blk-read outputs to stale-read and protects bash SKILL.md", () => {
-	// bash blk-read results are owned by stale-read too; bash SKILL.md paths are protected from prune.
-	const bashCall = (id, command) => ({ message: { role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] } });
-	{
-		const oldBlkRead = [entry("old-blk-read", "r".repeat(120000), { toolName: "bash", toolCallId: "c-blk-read" }), entry("recent-big2", "x".repeat(180000))];
-		const calls = buildCallIndex([bashCall("c-blk-read", "blk-read /repo/src/app.ts")], new Map());
-		assert.deepEqual(planPrune(oldBlkRead, calls).edits, []);
-		const oldBlkSkill = [entry("old-blk-skill", "s".repeat(120000), { toolName: "bash", toolCallId: "c-blk-skill" }), entry("recent-big3", "x".repeat(180000))];
-		const skillCalls = buildCallIndex([bashCall("c-blk-skill", "blk-read /repo/skills/foo/SKILL.md")], new Map());
-		assert.deepEqual(planPrune(oldBlkSkill, skillCalls).edits, []);
-		const oldBlkBash = [entry("old-blk-bash", "b".repeat(120000), { toolName: "bash", toolCallId: "c-blk-bash" }), entry("recent-big4", "x".repeat(180000))];
-		const bashCalls = buildCallIndex([bashCall("c-blk-bash", "blk-edit /repo/src/app.ts --old a --new b")], new Map());
-		assert.deepEqual(planPrune(oldBlkBash, bashCalls).edits.map(e => e.targetId), ["old-blk-bash"]);
-	}
-});
-
 test("planPrune protects nested skill reads and resolves omitted arguments via captures", () => {
 	// Nested skill protection and omitted arguments (pre-resolved into calls map).
 	const nestedSkill = entry("old-nested", "z".repeat(120000), { toolName: "codemode", nestedCalls: { calls: [{ id: "n/1", name: "read", status: "ok", arguments: { path: "/repo/.pi/skills/foo/SKILL.md" } }] } });
@@ -260,23 +244,6 @@ test("planPrune covers protected calls, short tails, sorting limits, and duplica
 					recentFor("recent-skill"),
 				],
 				skillCall,
-			).edits,
-			[],
-		);
-		const makeBashCall = (id, command) => ({
-			message: { role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] },
-		});
-		const protectedBlkCalls = buildCallIndex(
-			[makeBashCall("c-blk-prot", "blk-edit /repo/skills/foo/SKILL.md --old a --new b")],
-			new Map(),
-		);
-		assert.deepEqual(
-			planPrune(
-				[
-					entry("blk-protected", "z".repeat(120000), { toolName: "bash", toolCallId: "c-blk-prot" }),
-					recentFor("recent-blk-prot"),
-				],
-				protectedBlkCalls,
 			).edits,
 			[],
 		);

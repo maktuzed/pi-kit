@@ -11,16 +11,17 @@
 
 ## ዓላማ
 
-አነስተኛ የ Pi harness ይገንቡ፡ **አንድ መሣሪያ (`bash`) + በ [Blood](https://github.com/anomalyco/blood) የተጻፉ የራሳችን ትናንሽ CLI/MCP መገልገያዎች እና በስክሪፕት የሚመሩ ክህሎቶች**። አጭር መመሪያ (prompt)፤ ሞዴሉ በግልጽ ጽሑፍ ውል በተሞከሩ መገልገያዎች ይሰራል።
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## ደንቦች
 
-- **ለአዳዲስ መገልገያዎች ቋንቋ፡ Blood።** ለዚህ ፕሮጀክት `blood-0.0.25` ይጠቀሙ (የስርዓቱ `blood` ለሌላ ሶፍትዌር 0.0.23 ሆኖ ይቆያል)። በውስጣዊው ዑደት ውስጥ `blood-0.0.25 test`፤ እንደ መጨረሻ በር `blood-0.0.25 check` + `blood-0.0.25 lint`፤ `blood-0.0.25 build` -> `bin/blk-*`። `.blood` ኮድ ከመጻፍዎ በፊት `blood/SKILL.md` (የ upstream `skills/blood` ቅጽበታዊ ገለባ) ያንብቡ (pre-alpha፣ ከ 1.0 በፊት ወደ ኋላ ተኳሃኝነት የለም)።
 - **የ Unix ውል፡** አንድ መገልገያ አንድ ነገር ያደርጋል፤ stdin/stdout ግልጽ ጽሑፍ፤ ግልጽ የመውጫ ኮዶች፤ የተደበቀ ሁኔታ የለም፤ በ bash ውስጥ ሊጣመር የሚችል።
 - **ሞዴሉ ቀድሞውኑ የሚያየውን አትድገሙ** በመሣሪያ schemas / ጥያቄ ውስጥ (ለምሳሌ በ `<tools>` ውስጥ ያሉ የመሣሪያ ስሞች)።
 - **የ production ባህሪን ከመቀየርዎ በፊት ይለኩ።** `bench/` (10 ቆራጥ ተግባራት) ወይም `bench/tb/` (Terminal-Bench Docker) ይጠቀሙ። በ prompt/ሞዴል ፊት ላይ የሚታዩ ለውጦችን በግልጽ ፈቃድ ብቻ ይተግብሩ።
 - **`customPrompt`ን ያክብሩ፣ `forceSystemPrompt` የለም፣ `cancel: true` የለም፣ `ctx.abort()` የለም።**
 - ነባር ቅጥያዎችን ሁኔታ የማይይዙ (stateless) እና ከ session log የተገኙ አድርገው ያቆዩ።
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## ማረጋገጫ
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

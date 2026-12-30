@@ -1,5 +1,0 @@
-Package {
-    name: "blk_find"
-    version: "0.1.0"
-    entry: "blk_find.main"
-}

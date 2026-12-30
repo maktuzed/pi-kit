@@ -11,16 +11,17 @@
 
 ## उद्दिष्ट
 
-एक किमान Pi हार्नेस तयार करा: **एक साधन (`bash`) + आमच्या स्वतःच्या लहान CLI/MCP युटिलिटी आणि स्क्रिप्ट-चालित स्किल्स, [Blood](https://github.com/anomalyco/blood) मध्ये लिहिलेल्या**. एक संक्षिप्त प्रॉम्प्ट; मॉडेल प्लेन-टेक्स्ट करारानुसार चाचणी केलेल्या युटिलिटींद्वारे काम करते.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## नियम
 
-- **नवीन युटिलिटींसाठी भाषा: Blood.** या प्रकल्पासाठी `blood-0.0.25` वापरा (इतर सॉफ्टवेअरसाठी सिस्टममधील `blood` 0.0.23 राहते). आंतरिक लूपमध्ये `blood-0.0.25 test`; समाप्ती गेट म्हणून `blood-0.0.25 check` + `blood-0.0.25 lint`; `blood-0.0.25 build` -> `bin/blk-*`. `.blood` कोड लिहिण्यापूर्वी `blood/SKILL.md` वाचा (अपस्ट्रीम `skills/blood` चा स्नॅपशॉट) (प्री-अल्फा, 1.0 पूर्वी बॅकवर्ड-सुसंगतता नाही).
 - **Unix करार:** एक युटिलिटी एकच काम करते; stdin/stdout प्लेन टेक्स्ट; स्पष्ट एक्झिट कोड; लपलेली स्थिती नाही; bash मध्ये एकत्र करून वापरण्यायोग्य.
 - **मॉडेल आधीच पाहत असलेल्या गोष्टींची नक्कल करू नका** टूल स्कीमा / विनंत्यामध्ये (उदा. `<tools>` मधील टूल नावे).
 - **प्रोडक्शन वर्तन बदलण्यापूर्वी मोजमाप करा.** `bench/` (10 निर्धारक कार्ये) किंवा `bench/tb/` (Terminal-Bench Docker) वापरा. प्रॉम्प्ट किंवा मॉडेलला दिसणारे बदल केवळ स्पष्ट मंजुरीनंतरच लागू करा.
 - **`customPrompt` चा आदर करा; `forceSystemPrompt` वापरू नका; `cancel: true` वापरू नका; `ctx.abort()` वापरू नका.**
 - विद्यमान एक्स्टेंशन्स स्टेटलेस ठेवा आणि सेशन लॉगमधून व्युत्पन्न करा.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## पडताळणी
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

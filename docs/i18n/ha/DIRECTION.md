@@ -26,5 +26,3 @@ Manufa: ROI mafi girma — sauri, arha, wayo. Ƙarancin juyi, ƙarancin kira da 
 ## Tarihi
 
 - A/B na ayyuka 10 (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, kira 99, token 2,469,978, cache 74%; candidate 4/10, kira 96, token 1,625,734 (-34.2%), cache 65%. An mayar da candidate bisa buƙatar mai amfani; `prompt/index.ts` ya kasance a baseline.
-
-- [x] Ayyukan Terminal-Bench 10 masu matsakaicin wahala (kayan aikin `blk` na v2, babu timeouts): baseline 7/10, token 799,695, cache 51% vs `blk` 10/10, token 796,047 (-0.5%), cache 62%, token 186 vs 299 na prompt. Saitin kayan aikin production bai canza ba har sai an sami amincewar mai shi.

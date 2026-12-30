@@ -11,16 +11,17 @@
 
 ## Цель
 
-Создайте минимальный харнесс Pi: **один инструмент (`bash`) + наши собственные небольшие утилиты CLI/MCP и управляемые скриптами навыки, написанные на [Blood](https://github.com/anomalyco/blood)**. Короткий промпт; модель работает через протестированные утилиты с контрактом в виде простого текста.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Правила
 
-- **Язык для новых утилит: Blood.** Используйте `blood-0.0.25` для этого проекта (системный `blood` остаётся версии 0.0.23 для другого ПО). `blood-0.0.25 test` во внутреннем цикле; `blood-0.0.25 check` + `blood-0.0.25 lint` как финальная проверка; `blood-0.0.25 build` -> `bin/blk-*`. Прочитайте `blood/SKILL.md` (снимок `skills/blood` из upstream) перед написанием кода `.blood` (pre-alpha, без обратной совместимости до 1.0).
 - **Контракт Unix:** одна утилита делает одну вещь; stdin/stdout — простой текст; явные коды выхода; никакого скрытого состояния; компонуемость в bash.
 - **Не дублируйте то, что модель уже видит** в схемах инструментов / запросе (например, имена инструментов в `<tools>`).
 - **Измеряйте перед изменением поведения в продакшене.** Используйте `bench/` (10 детерминированных задач) или `bench/tb/` (Terminal-Bench Docker). Применяйте изменения, влияющие на промпт/модель, только после явного одобрения.
 - **Соблюдайте `customPrompt`, не используйте `forceSystemPrompt`, `cancel: true` и `ctx.abort()`.** 
 - Оставляйте существующие расширения без состояния и производными от журнала сессии.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Проверка
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

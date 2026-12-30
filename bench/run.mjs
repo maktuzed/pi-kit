@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /* SPDX-License-Identifier: GPL-3.0-only
  * Deterministic A/B runner: real AgentSession + real tools + configurable system prompt loadout.
- * Usage: node bench/run.mjs --out /tmp/bench-baseline.json [--variant baseline|file:<path>] [--model id] [--repeats N]
+ * Usage: node bench/run.mjs --out /tmp/bench-baseline.json [--variant baseline|file:<path>] [--model id] [--repeats N] [--task id] [--offline]
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import {
 	createAgentSession,
 	DefaultResourceLoader,
 	estimateTokens,
 	SettingsManager,
 } from "@earendil-works/pi-coding-agent";
+import { startOfflineServer } from "./offline-server.mjs";
 import { TASKS } from "./tasks.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) =>
@@ -21,22 +21,27 @@ const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) =>
 
 const out = args.out ?? "bench/last.json";
 const variant = args.variant ?? "baseline";
-const repeats = Math.max(1, Number(args.repeats ?? 1));
-const modelId = args.model ?? process.env.BENCH_MODEL ?? "deepseek-v4.1-flash-free";
-const provider = args.provider ?? process.env.BENCH_PROVIDER ?? "farm-16k";
-const baseUrl = args.baseUrl ?? process.env.BENCH_BASE_URL ?? "http://127.0.0.1:16000/v1";
-const root = fileURLToPath(new URL("..", import.meta.url));
-
-const agentDir = mkdtemp(join(tmpdir(), "pi-bench-agent-"));
-const workspace = mkdtemp(join(tmpdir(), "pi-bench-work-"));
-const MODEL = {
-	provider, id: modelId, api: "openai-completions", baseUrl, reasoning: true,
-	input: ["text"], contextWindow: 200000, maxTokens: 4096,
-	cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-};
-process.env.PI_CODING_AGENT_DIR = agentDir;
-writeFileSync(join(agentDir, "auth.json"), JSON.stringify({ [provider]: { type: "api_key", key: "***" } }));
-writeFileSync(join(agentDir, "models.json"), readFileSync(join(process.env.HOME, ".pi/agent/models.json")));
+const repeats = Number(args.repeats ?? 1);
+if (!Number.isInteger(repeats) || repeats < 1) {
+	console.error(`--repeats must be a positive integer, got ${JSON.stringify(args.repeats)}`);
+	process.exit(2);
+}
+const offline = args.offline === true;
+const requestedTasks = typeof args.task === "string" ? args.task.split(",").map((id) => id.trim()).filter(Boolean) : [];
+const tasks = requestedTasks.length > 0 ? TASKS.filter((task) => requestedTasks.includes(task.id)) : TASKS;
+const unknownTasks = requestedTasks.filter((id) => !TASKS.some((task) => task.id === id));
+if (unknownTasks.length > 0) {
+	console.error(`unknown --task: ${unknownTasks.join(", ")}`);
+	process.exit(2);
+}
+const modelId = args.model ?? (offline ? "mock-model" : process.env.BENCH_MODEL ?? "deepseek-v4.1-flash-free");
+const provider = offline ? "offline" : args.provider ?? process.env.BENCH_PROVIDER ?? "farm-16k";
+let baseUrl = args.baseUrl ?? process.env.BENCH_BASE_URL ?? "http://127.0.0.1:16000/v1";
+const customPrompt = variantPrompt(variant);
+let offlineServer;
+let agentDir;
+let workspace;
+let rows = [];
 
 function mkdtemp(prefix) {
 	const dir = join(tmpdir(), `${prefix.split("/").pop()}-${Math.random().toString(36).slice(2)}`);
@@ -50,20 +55,42 @@ function variantPrompt(name) {
 	throw new Error(`unknown variant: ${name}`);
 }
 
-const customPrompt = variantPrompt(variant);
-const settings = await SettingsManager.create(workspace, agentDir);
-const loader = new DefaultResourceLoader({
-	cwd: workspace,
-	agentDir,
-	settingsManager: settings,
-	...(customPrompt !== undefined ? { systemPrompt: customPrompt } : {}),
-});
-await loader.reload();
-const rows = [];
-
 try {
+	if (offline) {
+		offlineServer = await startOfflineServer();
+		baseUrl = offlineServer.baseUrl;
+	}
+	agentDir = mkdtemp(join(tmpdir(), "pi-bench-agent-"));
+	workspace = mkdtemp(join(tmpdir(), "pi-bench-work-"));
+	const MODEL = {
+		provider, id: modelId, api: "openai-completions", baseUrl, reasoning: true,
+		input: ["text"], contextWindow: 200000, maxTokens: 4096,
+		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+	};
+	process.env.PI_CODING_AGENT_DIR = agentDir;
+	writeFileSync(join(agentDir, "auth.json"), JSON.stringify({ [provider]: { type: "api_key", key: "bench-key" } }));
+	writeFileSync(join(agentDir, "models.json"), JSON.stringify({
+		providers: {
+			[provider]: {
+				baseUrl,
+				api: "openai-completions",
+				apiKey: "bench-key",
+				models: [{ ...MODEL, name: modelId }],
+			},
+		},
+	}));
+
+	const settings = await SettingsManager.create(workspace, agentDir);
+	const loader = new DefaultResourceLoader({
+		cwd: workspace,
+		agentDir,
+		settingsManager: settings,
+		...(customPrompt !== undefined ? { systemPrompt: customPrompt } : {}),
+	});
+	await loader.reload();
+
 	for (let rep = 0; rep < repeats; rep++) {
-		for (const task of TASKS) {
+		for (const task of tasks) {
 			for (const [name, content] of Object.entries(task.setup())) {
 				const full = join(workspace, name);
 				mkdirSync(join(full, ".."), { recursive: true });
@@ -127,13 +154,14 @@ try {
 		}
 	}
 } finally {
-	rmSync(agentDir, { recursive: true, force: true });
-	rmSync(workspace, { recursive: true, force: true });
+	await offlineServer?.close();
+	if (agentDir) rmSync(agentDir, { recursive: true, force: true });
+	if (workspace) rmSync(workspace, { recursive: true, force: true });
 }
 
 const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
 const report = {
-	variant, provider, model: modelId, repeats, generatedAt: new Date().toISOString(),
+	variant, provider, model: modelId, repeats, offline, generatedAt: new Date().toISOString(),
 	summary: {
 		passed: rows.filter((r) => r.pass).length, total: rows.length,
 		promptTokens: rows[0]?.promptTokens ?? 0,
@@ -145,7 +173,7 @@ const report = {
 	},
 	rows,
 };
-mkdirSync(join(root, "bench"), { recursive: true });
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
 console.log("\nSUMMARY", report.summary);
 console.log("Saved", out);

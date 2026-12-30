@@ -17,14 +17,14 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm ci
-      - name: Install Blood 0.0.25
-        run: |
-          bash scripts/install-blood-ci.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Typecheck
         run: npm run check:types
       - name: Tests
         run: npm test
+      - name: Package smoke and offline bench
+        run: |
+          npm run check:package
+          npm run bench:offline -- --task explore-and-answer --out /tmp/bench-offline.json
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

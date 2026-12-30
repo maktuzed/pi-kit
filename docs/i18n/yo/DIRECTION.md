@@ -26,5 +26,3 @@ A ń mu ohun tí àwòṣe náà ń rí gan-an àti ohun tí ó ń sanwó fún d
 ## Ìtàn
 
 - 10 task A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 calls, 2,469,978 tokens, 74% cache; candidate 4/10, 96 calls, 1,625,734 tokens (-34.2%), 65% cache. A dá candidate padà níbẹẹ̀ ẹ̀bẹ̀ oníṣe; `prompt/index.ts` dúró ní baseline.
-
-- [x] 10 iṣẹ́ Terminal-Bench tí iwá ọ̀nà díẹ̀-sí-mí kò kún àkókò díẹ̀ (v2 `blk` utilities, kò sí timeouts): baseline 7/10, 799,695 tokens, 51% cache vs `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 vs 299 prompt tokens. Àkójọ tool production kò yí padà nígbà tí a ń dúró fún ìfọwọ́sí oníṣe.

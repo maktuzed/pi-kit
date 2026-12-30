@@ -3,7 +3,7 @@ import { after, test } from "node:test";
 import { mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseBlkOps, blkReadRange } from "../shared/blk-command.ts";
+import { REPLACED_OUTPUT_NOTICE, coversRange, textOfContent } from "../shared/tool-output.ts";
 import { buildCallIndex, msgsOf } from "../compaction-plus/context.ts";
 import { planStaleReads, readRange } from "../compaction-plus/stale-read.ts";
 import { toolPair } from "./helpers.mjs";
@@ -125,55 +125,23 @@ test("7. editedTargets skips already replaced entries and compaction boundaries.
 	assert.deepEqual(run(entries, new Set(["r1"])).map(e => e.targetId), []);
 });
 
-// 8. bash-embedded blk-* operations: parser, stale eviction, ranges and spill.
-test("8. bash-embedded blk-* operations: parser, stale eviction, ranges and spill.", async () => {
-	const ops = parseBlkOps("cd /x && blk-read 'a b.txt' --offset 10 --limit 5 && blk-edit a.txt --old 'blk-read nope' --new x ; blk-toolkit.sh write /tmp/out");
-	assert.deepEqual(ops, [
-		{ kind: "read", path: "a b.txt", offset: 10 },
-		{ kind: "edit", path: "a.txt" },
-		{ kind: "write", path: "/tmp/out" },
-	]);
-	assert.deepEqual(parseBlkOps("blk-read /x --offset=7 --json").map(op => op.kind + ":" + op.path + ":" + (op.offset ?? "")), ["read:/x:7"]);
-	assert.deepEqual(parseBlkOps("echo 'blk-edit nope' && grep blk-read /tmp"), []);
-	assert.deepEqual(blkReadRange({ content: [{ type: "text", text: "line\n" + "[Showing lines 1-4 of 100. Use --offset 5 to continue.]" }] }), { start: 1, end: 4 });
-	assert.deepEqual(blkReadRange({ content: [{ type: "text", text: JSON.stringify({ offset: 5, lines: ["a", "b"], total_lines: 20 }) }] }), { start: 5, end: 6 });
+// 8. generic tool-output helpers, range coverage, and bash spill reads.
+test("8. generic tool-output helpers, range coverage, and bash spill reads.", async () => {
+	assert.equal(textOfContent("raw"), "raw");
+	assert.equal(textOfContent([{ type: "text", text: "a" }, { type: "image" }, { type: "text", text: "b" }]), "a\nb");
+	assert.equal(textOfContent({}), "");
+	assert.ok(REPLACED_OUTPUT_NOTICE.test("[Output truncated - 3 tokens]"));
+	assert.ok(REPLACED_OUTPUT_NOTICE.test("[Output too large (3 tokens); full result text saved to /tmp/x. Read that file if needed.]"));
+	assert.ok(REPLACED_OUTPUT_NOTICE.test("[Stale read of x omitted: file was modified later; re-read before editing]"));
+	assert.equal(coversRange({ start: 2, end: null }, { start: 1, end: null }), false);
+	assert.equal(coversRange({ start: 1, end: null }, { start: 1, end: 2 }), true);
+	assert.equal(coversRange({ start: 1, end: 2 }, { start: 1, end: null }), false);
+	assert.equal(coversRange({ start: 1, end: 3 }, { start: 1, end: 2 }), true);
+	assert.equal(coversRange({ start: 1, end: 1 }, { start: 1, end: 2 }), false);
 
-	const fBlk = join(tmp, "blk.txt");
-	writeFileSync(fBlk, "one\ntwo\nthree\n");
-	const evEdit = run([
-		...toolPair("br1", "bc1", "bash", { command: `blk-read ${fBlk}` }, "one\ntwo\nthree\n", t),
-		...toolPair("be1", "bc2", "bash", { command: `blk-edit ${fBlk} --old one --new 1` }, "ok", t + 10),
-	]);
-	assert.deepEqual(evEdit.map(e => e.targetId), ["br1"]);
-	assert.match(evEdit[0].replacement.content[0].text, /file was modified later/);
-
-	const evWrite = run([
-		...toolPair("bw1", "bcw1", "bash", { command: `blk-toolkit.sh read ${fBlk}` }, "one\ntwo\nthree\n", t),
-		...toolPair("bw2", "bcw2", "bash", { command: `blk-toolkit.sh write ${fBlk}` }, "ok", t + 10),
-	]);
-	assert.deepEqual(evWrite.map(e => e.targetId), ["bw1"]);
-
-	const partialText = "a\nb\nc\nd\n\n[Showing lines 1-4 of 100. Use --offset 5 to continue.]";
-	const fullText = Array.from({ length: 60 }, (_, i) => "line " + i).join("\n");
-	assert.equal(run([
-		...toolPair("bf", "bcf", "bash", { command: `blk-read ${fBlk}` }, fullText, t),
-		...toolPair("bp", "bcp", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t + 10),
-	]).length, 0, "partial blk-read does not evict full blk-read");
-	const evCover = run([
-		...toolPair("bp1", "bcp1", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t),
-		...toolPair("bf1", "bcf1", "bash", { command: `blk-read ${fBlk}` }, fullText, t + 10),
-	]);
-	assert.deepEqual(evCover.map(e => e.targetId), ["bp1"]);
-	assert.match(evCover[0].replacement.content[0].text, /read again later/);
-	const evReread = run([
-		...toolPair("bp2", "bcp2", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t),
-		...toolPair("bp3", "bcp3", "bash", { command: `blk-read ${fBlk} --max-bytes 100` }, partialText, t + 10),
-	]);
-	assert.deepEqual(evReread.map(e => e.targetId), ["bp2"]);
-
-	const spillPath = "/tmp/pi-bash-spill-blk.log";
+	const spillPath = "/tmp/pi-bash-spill.log";
 	const spillOut = toolPair("bspill", "cbspill", "bash", { command: "pytest" }, `[Showing lines 1-100 of 999. Full output: ${spillPath}]`, t);
-	const spillRead = toolPair("bsr", "cbsr", "bash", { command: `blk-read ${spillPath}` }, "z".repeat(1000), t + 10);
+	const spillRead = toolPair("bsr", "cbsr", "read", { path: spillPath }, "z".repeat(1000), t + 10);
 	const evSpill = run([...spillRead, ...spillOut]);
 	assert.deepEqual(evSpill.map(e => e.targetId), ["bsr"]);
 	assert.match(evSpill[0].replacement.content[0].text, /bash spill log.*re-read that path/);

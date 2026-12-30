@@ -9,16 +9,15 @@ import { harness } from "./helpers.mjs";
 
 
 
-test("stats helpers compute cache hit rate, status line, and legacy blk counts", () => {
+test("stats helpers compute cache hit rate, status line, and final tool-count fallback", () => {
 	assert.equal(cacheHitRate(emptyStats("s")), 0);
 	const s = emptyStats("s");
 	s.input = 40; s.cacheRead = 60;
 	assert.equal(cacheHitRate(s), 60);
 	assert.match(statusLine(s), /0t · 0k tok · 60% cache/);
-	const legacyBlk = summarizeRoiLog(
-		[1, 2].map((ts) => JSON.stringify({ ts, event: "tool_execution_end", blkTool: "read" })).join("\n") + "\n",
-	);
-	assert.equal(legacyBlk.blkCounts.read, 2);
+	const finalCounts = summarizeRoiLog(JSON.stringify({ ts: 1, event: "session_shutdown", toolCounts: { read: 2, bad: true } }) + "\n");
+	assert.equal(finalCounts.toolCounts.read, 2);
+	assert.equal(finalCounts.toolCounts.bad, undefined);
 });
 
 const agentDir = mkdtempSync(join(tmpdir(), "roi-test-"));
@@ -97,7 +96,7 @@ test("summarizeRoiLog keeps reopened sessions open and uses latest segment promp
 	assert.equal(reopenedSummary.promptTokens, 333, "latest segment prompt wins after restart");
 });
 
-test("roi tracks blk-* commands in bash and prompt tokens for a second session", async () => {
+test("roi tracks bash tool counts and prompt tokens for a second session", async () => {
 	const ctx2 = {
 		cwd: "/tmp",
 		sessionManager: { getSessionId: () => "sess-2" },
@@ -106,7 +105,7 @@ test("roi tracks blk-* commands in bash and prompt tokens for a second session",
 	};
 	const h2 = harness(roi, () => ({}), ctx2);
 	await h2.emit("session_start", { type: "session_start", reason: "startup" }, {});
-	for (const [id, command] of [["b1", "blk-read /a.ts --json"], ["b2", "blk-toolkit.sh read /a.ts"], ["b3", "blk-grep foo /tmp --json"]]) {
+	for (const [id, command] of [["b1", "echo one"], ["b2", "echo two"], ["b3", "echo three"]]) {
 		await h2.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: id, toolName: "bash", args: { command } }, {});
 		await h2.emit("tool_execution_end", { type: "tool_execution_end", toolCallId: id, toolName: "bash", isError: false, durationMs: 4 }, {});
 	}
@@ -115,13 +114,11 @@ test("roi tracks blk-* commands in bash and prompt tokens for a second session",
 	assert.equal(open2.open, true);
 	assert.equal(open2.session, "sess-2");
 	assert.equal(open2.toolCounts.bash, 3);
-	assert.equal(open2.blkCounts.read, 2);
-	assert.equal(open2.blkCounts.grep, 1);
-	assert.equal(open2.wastedReads, 1);
+	assert.equal(open2.wastedReads, 0);
 	assert.equal(open2.promptTokens, 20);
 });
 
-test("roi deduplicates range-aware blk-read calls with canonical paths", async () => {
+test("roi deduplicates repeated native reads with canonical paths", async () => {
 	const ctx3 = {
 		cwd: join(agentDir, "work"),
 		sessionManager: { getSessionId: () => "sess-3", getBranch: () => [] },
@@ -130,29 +127,37 @@ test("roi deduplicates range-aware blk-read calls with canonical paths", async (
 	};
 	const h3 = harness(roi, () => ({}), ctx3);
 	await h3.emit("session_start", { type: "session_start", reason: "startup" }, {});
-	const runs = [
-		["r1", "blk-read foo.txt --max-bytes 10", "1-4"],
-		["r2", "blk-read foo.txt --offset 5 --max-bytes 10", "5-8"],
-		["r3", "blk-read foo.txt --offset 5 --max-bytes 10", "5-8"],
-		["r4", "blk-read ./foo.txt --max-bytes 10", "1-4"],
-		["r5", "blk-read foo.txt --offset 20 --max-bytes 10 && blk-edit foo.txt --old a --new b", "20-23"],
-	];
-	for (const [id, command, span] of runs) {
-		await h3.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: id, toolName: "bash", args: { command } }, {});
+	for (const [id, path] of [["r1", "foo.txt"], ["r2", "./foo.txt"], ["r3", "bar.txt"]]) {
+		await h3.emit("tool_execution_start", { type: "tool_execution_start", toolCallId: id, toolName: "read", args: { path } }, {});
 		await h3.emit("tool_execution_end", {
 			type: "tool_execution_end",
 			toolCallId: id,
-			toolName: "bash",
+			toolName: "read",
 			isError: false,
 			durationMs: 2,
-			result: { content: [{ type: "text", text: `[Showing lines ${span} of 100. Use --offset 24 to continue.]` }] },
+			result: { content: [{ type: "text", text: "body" }] },
 		}, {});
 	}
 	await h3.emit("session_shutdown", { type: "session_shutdown", reason: "quit" }, {});
 	const closed3 = summarizeRoiLog(readFileSync(join(agentDir, "roi", "sess-3.jsonl"), "utf8"));
-	assert.equal(closed3.wastedReads, 2, "range-aware blk-read dedup with canonical paths");
-	assert.equal(closed3.blkCounts.read, 5);
-	assert.equal(closed3.blkCounts.edit, 1);
+	assert.equal(closed3.wastedReads, 1, "repeated native read with canonical path is deduplicated");
+	assert.equal(closed3.toolCounts.read, 3);
+});
+
+test("roi registers /roi and reports sessions, missing directories, and custom paths", async () => {
+	const notices = [];
+	const h = harness(roi, () => ({}), {});
+	const ctx = { ui: { notify: (message, level) => notices.push({ message, level }) } };
+	await h.commands.roi.handler(undefined, ctx);
+	assert.match(notices.at(-1).message, /^session\s+turns/m);
+	assert.match(notices.at(-1).message, /^sess-1/m, "defaults to <agentDir>/roi");
+	assert.equal(notices.at(-1).level, "info");
+
+	await h.commands.roi.handler("   ", ctx);
+	assert.match(notices.at(-1).message, /^session\s+turns/m);
+
+	await h.commands.roi.handler("  /nonexistent/roi-dir  ", ctx);
+	assert.equal(notices.at(-1).message, "no roi sessions\n");
 });
 
 test("summarizeRoiLog skips non-record JSONL lines and falls back to unknown session", async () => {
@@ -161,15 +166,13 @@ test("summarizeRoiLog skips non-record JSONL lines and falls back to unknown ses
 		[
 			"null",
 			"[]",
-			JSON.stringify({ ts: 1, event: "tool_execution_end", toolName: "read", blkTool: "grep", blkTools: "read,,edit" }),
-			JSON.stringify({ ts: 2, event: "session_shutdown", toolCounts: "not-a-record", blkCounts: null }),
+			"{not valid json",
+			JSON.stringify({ ts: 1, event: "tool_execution_end", toolName: "read" }),
+			JSON.stringify({ ts: 2, event: "session_shutdown", toolCounts: "not-a-record" }),
 		].join("\n"),
 	);
 	assert.equal(oddLog.session, "unknown");
 	assert.equal(oddLog.toolCounts.read, 1);
-	assert.equal(oddLog.blkCounts.grep, 1);
-	assert.equal(oddLog.blkCounts.read, 1);
-	assert.equal(oddLog.blkCounts.edit, 1);
 	assert.equal(oddLog.open, false);
 	assert.equal(oddLog.promptTokens, null);
 });

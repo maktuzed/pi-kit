@@ -26,5 +26,3 @@ Objectiu: un ROI més alt — més ràpid, més barat i més intel·ligent. Meny
 ## Historial
 
 - A/B de 10 tasques (`farm-16k/deepseek-v4.1-flash-free`): base 5/10, 99 crides, 2.469.978 tokens, 74 % de memòria cau; candidat 4/10, 96 crides, 1.625.734 tokens (-34,2 %), 65 % de memòria cau. Candidat revertit a petició de l'usuari; `prompt/index.ts` es manté al valor base.
-
-- [x] 10 tasques de dificultat mitjana-alta de Terminal-Bench (utilitats `blk` de v2, sense terminis): base 7/10, 799.695 tokens, 51 % de memòria cau davant `blk` 10/10, 796.047 tokens (-0,5 %), 62 % de memòria cau, 186 davant 299 tokens de prompt. Conjunt d'eines de producció sense canvis a l'espera de l'aprovació del responsable.

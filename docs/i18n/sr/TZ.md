@@ -9,204 +9,76 @@
 
 Ova datoteka navodi samo ciljeve i zahteve. Bez zadataka, priča ili kontrolnih lista (oni se nalaze u `TODO.md` kada otvorimo fazu).
 
-## 1. Svrha
+## 1. Purpose
 
-Zameniti širok skup ugrađenih alata i dugačak prompt minimalnim okruženjem za izvršavanje:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Jedan alat za model: `bash`** (+ MCP serveri koje eksplicitno omogućimo).
-- **Naši sopstveni alati, MCP serveri i veštine** koji implementiraju operacije nad datotekama, pretragu, validaciju, telemetriju i domenske tokove rada.
-- **Jezik implementacije: [Blood](https://github.com/anomalyco/blood)** za sve nove alate i MCP servere.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. Funkcionalni zahtevi
+## 2. Functional requirements
 
-### FR-1 — Ugovor alata
-Svaki alat je samostalna izvršna datoteka sa:
-- jednom odgovornošću;
-- običnim tekstom na stdin/stdout, strukturiranim izlazom samo kada se eksplicitno zatraži (`--json`);
-- dokumentovanim izlaznim kodovima (0 = uspeh, 2 = loš unos, 1 = greška pri izvršavanju);
-- determinističkim ponašanjem — identičan ulaz daje identičan izlaz;
-- bez skrivenog stanja; svo stanje je u datotekama ili u logu sesije.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Obavezan skup alata (faza 1)
-Zamena za ugrađene `read` / `edit` / `write` / pretragu:
-- `blk-read <path> [offset] [limit]` — čitanje sa eksplicitnim opsegom i napomenom o skraćivanju;
-- `blk-edit <path> --old <text> --new <text>` — tačna, jedinstvena zamena (izlazni kod 2 kod višeznačnosti);
-- `blk-write <path>` — kreiranje ili prepisivanje iz stdin;
-- `blk-find` / `blk-grep` — tanki, dokumentovani omotači oko `rg`/`find`.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Veštine
-Nove veštine prate podelu alat/recept:
-- **veštine alata:** ≥90% linija su izvršne skripte (Blood binarni fajlovi ili skripte), plus testovi i namenski ubačeni testovi loših artefakata;
-- **veštine recepti:** 0% skripti je dozvoljeno ako su kratke i sa okidačem na prvom mestu.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP serveri
-MCP serveri su tanki adapteri preko Blood alata, a ne paralelne implementacije. Server izlaže isti ugovor kao svoj CLI pandan. Omogućiti samo servere koji su zaista potrebni; ne uvoditi ponovo veliku površinu šeme alata.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — Prompt
-Sistemski prompt sadrži samo:
-- opis runtime okruženja (kratak, ~130 reči);
-- listu dostupnih alata/MCP mogućnosti;
-- liniju merača (ako je omogućena).
-Šeme alata, smernice i pravila se ne dupliraju u promptu.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. Nefunkcionalni zahtevi
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — Merljiv ROI
-Svaka promena površine okrenute modelu se A/B testira preko `bench/` ili `bench/tb/`:
-- LLM pozivi, pozivi alata, greške, ukupan broj tokena, stopa pogodaka keša, stopa prolaza;
-- zadržati ili vratiti na osnovu izmerenih brojeva, ne po osećaju.
+## 3. Non-functional requirements
 
-### NFR-2 — Stabilnost keša
-Istorija ostaje samo za dopisivanje; bez prepisivanja transkripta na licu mesta koje bi pokvarilo keš prompta. Higijena konteksta proizilazi iz loga sesije.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Kompatibilnost
-Postojeće ekstenzije (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) i veštine (`rdd`, `ponytail`, `write-a-skill`) nastavljaju da rade; profil samo sa bash-om je opcioni dok se ne verifikuje.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — Svest o pre-alpha fazi Blood
-Blood je u pre-alpha fazi bez kompatibilnosti unazad pre verzije 1.0. Fiksirati verziju kompajlera, držati alate malim i dobro testiranim, i navesti atribuciju za upstream prema `THIRD_PARTY_NOTICES.md`.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Jezik i alatni lanac
-- Нови алати и MCP сервери: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). Системски `blood` 0.0.23 остаје нетакнут за други софтвер.
-- Постојећи extension/test harness: TypeScript/Node (`npm test`) — непромењен док не буде замењен.
-- Документација: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Имплементирано (фаза 1, први алат)
+## 4. Verification
 
-- `blk-read` — Blood пакет `blk-read/`, компајлирани бинарни фајл `bin/blk-read`.
-  - Уговор: `blk-read <path|-> [--offset N] [--limit N]`, stdout = текст, exit 0 = ok, 2 = лоши аргументи / недостаје фајл, 1 = IO грешка.
-  - `blood test` (5 тестова), `blood check`, `blood lint` (0 налаза), `blood build` сви пролазе.
-  - Верификовано у **засебној `pi -p --tools bash --no-extensions` сесији** (без додиривања алата активне сесије).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Blood 0.0.25 пакет `blk-edit/`, компајлирани бинарни фајл `bin/blk-edit`.
-  - Уговор: `blk-edit <path> --old <text> --new <text>`, тачна јединствена замена; exit 0 = ok, 2 = лоши аргументи / недостаје фајл / стари текст није јединствен или недостаје, 1 = IO грешка.
-  - `blood-0.0.25 test` (6 тестова), `check`, `lint` (0 налаза), `build` сви пролазе.
-  - Верификовано у засебној `pi -p --tools bash --no-extensions` сесији.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Blood 0.0.25 пакет `blk-write/`, компајлирани бинарни фајл `bin/blk-write`.
-  - Уговор: `blk-write <path>` чита stdin дословно и креира/преписује фајл; exit 0 = ok, 2 = лоши аргументи, 1 = IO / неисправан UTF-8 грешка.
-  - `blood-0.0.25 test` (4 теста), `check`, `lint` (0 налаза), `build` сви пролазе.
-  - Верификовано у засебној `pi -p --tools bash --no-extensions` сесији.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Blood 0.0.25 пакет `blk-find/`, бинарни фајл `bin/blk-find`.
-  - Уговор: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), рекурзивно, прескаче скривене; exit 0 = ok, 2 = лоши аргументи / недостаје root, 1 = IO грешка.
-  - `blood-0.0.25 test` (2 теста), `check`, `lint` (0 налаза), `build` пролазе; верификовано у засебном Pi-ју само са bash-ом.
-- `blk-grep` — Blood 0.0.25 пакет `blk-grep/`, бинарни фајл `bin/blk-grep`.
-  - Уговор: `blk-grep <pattern> [root]`, рекурзивна претрага дословног подниза, `path:line:text`, прескаче скривене и не-UTF-8 фајлове; exit 0 = има подударања, 1 = нема подударања, 2 = лоши аргументи / недостаје root.
-  - `blood-0.0.25 test` (1 тест са MemFs + Stdio.Capture), `check`, `lint` (0 налаза), `build` пролазе; верификовано у засебном Pi-ју само са bash-ом (пронађен лош пут и исправљен пад на бинарном фајлу).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — skill за алате који диспечује свих пет `blk-*` бинарних фајлова; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 усађених тестова за лоше артефакте, 94% линија скрипте), `getSkills()` 0 дијагностика, верификовано у засебном Pi-ју само са bash-ом.
+## 5. Architecture
 
-## 6. A/B bash-only `blk` профила (3 Terminal-Bench Docker задатка)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (упутство од 86 речи, `--tools bash`, `blk-*` у PATH) у односу на `baseline`:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| метрика | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-На `farm-16k/deepseek-v4.1-flash-free` профил само са bash је нешто тачнији али ~40% скупљи; није примењена промена производног скупа алата.
+### Shared helpers
 
-### blk-read v2 (производни уговор)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (подразумевано 16 KiB) + обавештење о скраћивању компатибилно са Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~` експанзија, провере за директоријум / бинарни фајл / неисправан аргумент, прецизно руковање завршним знаком за нови ред.
-- 11 Blood јединичних тестова + 17 `blk-toolkit` тестова за неисправне артефакте; `check`, `lint` (0 налаза), `build` пролазе; проверено у одвојеном Pi само са bash.
+### Configuration
 
-### Производна надоградња свих пет алатки (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Алатка | Додато |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), обавештење о скраћивању компатибилно са Pi, `~`, 11 тестова |
-| `blk-edit` | `--dry-run`, `--json`, излазни код 3 = није пронађено / 4 = није јединствено, `~`, 11 тестова |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, провера родитељског директоријума, `~`, 5 тестова |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 тестова |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 тестова |
+## 6. Historical note
 
-`blk-toolkit`: 25 усађених тестова за неисправне артефакте (ажурирани на v2 уговор о излазним кодовима), 94% линија скрипте, 0 дијагностика. Сви `blood-0.0.25 check`/`lint`/`test`/`build` пролазе са 0 налаза линтера; проверено у одвојеном Pi само са bash.
-
-## 7. A/B профила v2 `blk` на 10 средње тешких задатака Terminal-Bench
-
-`bench/tb/` (10 задатака, сви ORACLE OK, без истека времена, потпуно завршени), `farm-16k/deepseek-v4.1-flash-free`:
-
-| метрика | основна линија | blk (v2) | разлика |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-v2 алатке су победиле по квалитету при практично једнаком трошку токена; производни скуп алата остаје непромењен до одлуке власника.
-
-### v3 експеримент (поништен)
-
-`blk-read` v3 (`--grep`, `--tail`) и `blk-grep` v3 (`-C/-A/-B`, `--count`) тестирани су на истих 10 средње тешких задатака: 6/10 pass, 597,150 токена (-25% у односу на v2), 672,552 ms (-11.8%). Нижи трошак није надокнадио регресију квалитета са 10/10 -> 6/10; обе алатке су враћене на v2, `blk-toolkit` на 25 тестова.
-
-### Поузданост мерења
-- `bench/tb/run.mjs`: чува JSON после сваког задатка, подржава `--resume` и `--repeats N`; `compare.mjs` исписује број задатака из `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` укључује отворене сесије (без `session_shutdown`) са `open: true`; `session_start` бележи `promptTokens` тако да отворени извештаји то приказују; `roi/report.ts` означава отворене сесије са `*`.
-- Документација: бројеви extensions/skills ажурирани на 5/4 и тестови за `blk-toolkit` на 26 у README, свим преводима, `package.json`.
-
-## 8. Поновљени A/B (исправан парсер инструкција)
-> **Исправљена грешка парсера упутстава (2026-12-28):** `instructionOf` у `bench/tb/run.mjs` је раније стајао на првом празном реду без увлачења, скраћујући упутства 7/10 задатака (`regex-log` је изгубио `Save your regex in /app/regex.txt`; `classifier-debug` је примио 68 од 7531 знака). Сви бројеви означени као „неважећи“ измерени су пре ове исправке. Један једноструки 1×10 пробег након исправке дао је baseline **9/10**, blk **9/10**, lean **9/10**, при чему су сви падали само на `dna-insert`. Секције 6–7 су измерене са истим скраћеним парсером и такође су неважеће.
-
-Важећи поновљени пробег након исправке парсера: истих 10 средње-тешких задатака, по два понављања (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = тренутни продукциони lean bash-only prompt (`prompt/index.ts`, осишћен динамичких `<model>`/`<cwd>` секција за бенчмарк: `/tmp/prod-lean-prompt-bench.txt`, 1,196 знака) са `--tools bash` и `blk-*` у PATH. `promptTokens` 351 за `prod-lean` наспрам 299 за минимални хардкодовани бенчмарк baseline, јер lean уговор наводи `blk-*` флагове; у поређењу са претходним продукционим prompt-ом са skills (~973–1114 токена) он је ~65% мањи. Обе варијанте су прошле све задатке осим по једног понављања `dna-insert` (baseline `#1`, prod-lean `#2`, оба падају на primer Tm); сва остала понављања задатака су била 2/2 за обе.
-
-### Поништен 2×10 пробег (скраћена упутства)
-
-Истих 10 средње-тешких задатака, по два понављања (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Пролазност по задацима (baseline наспрам blk): `dna-insert` 0/2 наспрам 2/2, `log-summary-date-ranges` 0/2 наспрам 2/2, `classifier-debug` 1/2 наспрам 2/2, `regex-log` 0/2 наспрам 1/2; сви остали 2/2 за оба. `blk` побеђује у квалитету са 11.5% мање токена; компромис је +20.8% дужег трајања. Примењено на главни Pi након изричитог одобрења власника: `~/.pi/agent/settings.json` сада има `defaultTools: ["bash"]` (резервна копија у `settings.json.bak`); верификовано у изолованој сесији са истом конфигурацијом: активни алати `["bash"]`, 5 екстензија / 0 грешака, 4 вештине / 0 дијагностика, `blk-toolkit` видљив.
-
-### Lean bash-only prompt и мерење ROI prompt-а
-- `prompt/index.ts` сада прелази на огољени уговор само за bash када је декларисани скуп алата тачно `["bash"]`: уговор за један алат, употреба/заставице за `blk-*`, 4 правила, путања до документације, без листе вештина. Сесије са више алата и `customPrompt` задржавају постојећи промпт. Рендеровани промпт: 1.296 знакова (~324 токена) наспрам ~877 токена за претходни нормални промпт са 5 вештина.
-- Изолована провера у односу на инсталирани пакет потврдила је активне алате `["bash"]` и огољене секције; прелаз ступа на снагу након `/reload` + `/new` (само reload задржава већ активне `read/edit/write`).
-- `roi/index.ts` освежава `promptTokens` при `message_end` из `ctx.getSystemPrompt()` након hook-ова екстензије, тако да огољене сесије пријављују ефективни промпт уместо основног промпта пре hook-ова (~1114). Последњи `promptTokens` побеђује у `summarizeRoiLog`.
-
-### ROI атрибуција алата
-- `roi/index.ts` бележи `toolName` по позиву алата, броји употребу `blk-*`/`blk-toolkit.sh` из bash команди (`blkCounts`) и броји поновљена читања као `wastedReads` поред нативног `read`. `blk-*` парсер се дели са `compaction-plus` (`shared/blk-command.ts`); путање се канонизирају у односу на `cwd`, а поновљена читања су свесна опсега (`blk-read --offset` ван претходно прочитаног опсега се не сматра узалудним).
-- `roi/report.ts` исписује мешавину алата по сесији и TOTAL (`tools: bash:3 | blk: read:2 grep:1`).
-- `summarizeRoiLog` обрађује поновна покретања процеса која поново отварају исти фајл сесије: само последњи догађај животног циклуса одређује `open`, а стари `session_shutdown` у средини фајла више не преглашава новији ефективни `promptTokens`.
-- Тестови покривају нативни read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, више `blk-*` операција по bash команди, канонске алијасе, понављања свесна опсега, отворене сесије, поново покренуте сесије и парсирање вредности заставица.
-
-### Огољени read+bash профил и преносиве путање скрипти (2026-12-28)
-- `~/.pi/agent/settings.json` задржава `defaultTools: ["read", "bash"]` тако да налепљене слике остану видљиве моделу. Огољени уговор сада важи и за декларисани скуп `["read", "bash"]`: уговор за два алата, `read` само за фајлове слика, сав текстуални рад кроз bash + `blk-*`; скривени `read` се враћа на уговор само за bash. Скупови са више алата и `customPrompt` задржавају нормални промпт.
-- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` и `blk-toolkit/scripts/test_blk_toolkit.sh` разрешавају корен репозиторијума из `BASH_SOURCE` уместо хардкодовања `/home/anonymous/Projects/pi-plugins`; тестови `blk-toolkit` пролазе из било ког радног директоријума.
-- Тестови покривају огољени `["bash"]`, огољени `["read", "bash"]`, скривени `read`, не-огољени `["bash", "edit"]` и не-огољени `["read"]`.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

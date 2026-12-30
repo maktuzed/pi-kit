@@ -37,7 +37,7 @@ const resume = args.resume === true || (typeof args.resume === "string" && args.
 const variant = args.variant ?? "baseline";
 const promptFile = typeof args["prompt-file"] === "string" ? args["prompt-file"] : null;
 const logDir = typeof args["log-dir"] === "string" ? args["log-dir"] : null;
-const bashOnly = args["bash-only"] === true || variant === "blk";
+const bashOnly = args["bash-only"] === true;
 const model = args.model ?? process.env.BENCH_MODEL ?? "farm-16k/deepseek-v4.1-flash-free";
 const piBin = args["pi-bin"] ?? process.env.BENCH_PI_BIN ?? "/nix/store/lnb025c9cw3w19b185gga4yk4n0cix4y-pi-1.12.0/bin/pi";
 const nixStore = join(piBin, "..", "..", "..");
@@ -96,7 +96,6 @@ function instructionOf(taskDir) {
 function systemPromptFor() {
 	if (promptFile) return readFileSync(promptFile, "utf8").trim();
 	if (variant === "baseline") return BASE_PROMPT;
-	if (variant === "blk") return readFileSync(join(repoRoot, "bench", "blk-prompt.txt"), "utf8").trim();
 	if (variant.startsWith("file:")) return readFileSync(variant.slice(5), "utf8");
 	throw new Error(`unknown variant: ${variant}`);
 }
@@ -173,7 +172,6 @@ for (const task of tasks) {
 		// Keep the container alive with the task's own environment; /tests holds upstream pytest tests.
 		sh("docker", ["run", "-d", "--name", container, "--network=host",
 			"-v", `${nixStore}:/nix/store:ro`,
-			"-v", `${join(repoRoot, "bin")}:/opt/blk-bin:ro`,
 			"-v", `${join(homedir(), ".pi/agent/models.json")}:/root/.pi/agent/models.json:ro`,
 			"-e", "PI_CODING_AGENT_DIR=/root/.pi/agent",
 			image, "sh", "-c", "sleep infinity"], { stdio: "pipe" });
@@ -188,9 +186,7 @@ for (const task of tasks) {
 		try {
 			const sys = systemPromptFor();
 			const tools = bashOnly ? ["--tools", "bash"] : [];
-			const env = bashOnly
-				? ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent", "-e", "PATH=/opt/blk-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
-				: ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent"];
+			const env = ["-e", "PI_CODING_AGENT_DIR=/root/.pi/agent"];
 			piLog = sh("docker", ["exec", "-w", "/app", ...env, container,
 				piBin, "-p", "--mode", "json", "--no-extensions", ...tools,
 				"--model", model, "--thinking", "off", ...(sys ? ["--system-prompt", sys] : []),

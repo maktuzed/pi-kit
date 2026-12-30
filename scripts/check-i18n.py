@@ -25,18 +25,21 @@ for lang in LANGS:
 # fail loudly instead of silently drifting from the docs.
 SEMANTIC_MARKERS = {
     "README.md": [
-        "6", "5", "1.12", "0.0.25", "pi install git:github.com/maktuzed/pi-kit",
+        "6", "3", "1.12", "pi install git:github.com/maktuzed/pi-kit",
         "compaction-plus", "handoff", "connect-timeout", "thinking-levels", "roi",
-        "rdd", "ponytail", "write-a-skill", "blk-toolkit", "docs/ARCHITECTURE.md",
+        "rdd", "ponytail", "write-a-skill", "docs/ARCHITECTURE.md",
+        "read", "bash", "edit", "write", "/roi", "PI_ROI_DIR", "PI_THINKING_PROVIDERS",
+        "check:package", "bench:offline", "CHANGELOG.md",
     ],
     "TZ.md": [
-        "blood-0.0.25", "blk-read", "blk-edit", "blk-write", "blk-find", "blk-grep",
-        "npm test", "scripts/build-blk.sh", "blk-toolkit/scripts/blk-toolkit.sh",
+        "read", "bash", "edit", "write", "npm test", "npm run test:coverage",
+        "check:package", "bench:offline", "docs/ARCHITECTURE.md",
     ],
     "DIRECTION.md": ["roi", "npm run roi", "bench/", "bench/tb/", "715", "10"],
     "AGENTS.md": [
-        "blood-0.0.25", "npm test", "customPrompt", "forceSystemPrompt",
-        "cancel: true", "ctx.abort()", "blood/SKILL.md", "bench/", "docs/ARCHITECTURE.md",
+        "npm test", "customPrompt", "forceSystemPrompt", "cancel: true", "ctx.abort()",
+        "bench/", "docs/ARCHITECTURE.md", "check:package", "bench:offline",
+        "read", "bash", "edit", "write",
     ],
     "compaction-plus/README.md": [
         "compact()", "session_before_compact", "turn_end", "2000", "2048", "SKILL.md",
@@ -49,7 +52,7 @@ assert len(LANGS) == len(set(LANGS)) == 50, f"expected 50 languages, got {len(LA
 
 package = json.load(open(os.path.join(ROOT, "package.json"), encoding="utf8"))
 PACKAGE_COUNTERS = (str(len(package["pi"]["extensions"])), str(len(package["pi"]["skills"])))
-assert PACKAGE_COUNTERS == ("6", "5"), f"unexpected package counters: {PACKAGE_COUNTERS}"
+assert PACKAGE_COUNTERS == ("6", "3"), f"unexpected package counters: {PACKAGE_COUNTERS}"
 
 
 def norm_digits(text: str) -> str:

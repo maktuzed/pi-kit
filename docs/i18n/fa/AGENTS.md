@@ -11,16 +11,17 @@
 
 ## هدف
 
-یک هارنس حداقلی Pi بسازید: **یک ابزار (`bash`) + ابزارهای کوچک CLI/MCP خودمان و مهارت‌های اسکریپت‌محور، نوشته‌شده به [Blood](https://github.com/anomalyco/blood)**. یک پرامپت کوتاه؛ مدل از طریق ابزارهای آزموده‌شده و با یک قرارداد متن ساده کار می‌کند.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## قوانین
 
-- **زبان برای ابزارهای جدید: Blood.** برای این پروژه از `blood-0.0.25` استفاده کنید (`blood` سیستمی برای سایر نرم‌افزارها روی 0.0.23 می‌ماند). `blood-0.0.25 test` در حلقه درونی؛ `blood-0.0.25 check` + `blood-0.0.25 lint` به‌عنوان دروازه پایانی؛ `blood-0.0.25 build` -> `bin/blk-*`. `blood/SKILL.md` را بخوانید (اسنپ‌شاتِ `skills/blood` بالادستی) پیش از نوشتن کد `.blood` (پیش‌آلفا، بدون سازگاری عقب‌رو پیش از 1.0).
 - **قرارداد Unix:** هر ابزار یک کار انجام می‌دهد؛ stdin/stdout متن ساده؛ کدهای خروج صریح؛ بدون وضعیت پنهان؛ قابل ترکیب در bash.
 - **آنچه مدل از قبل می‌بیند را تکرار نکنید** در طرح‌واره‌های ابزار / درخواست (مثلاً نام ابزارها در `<tools>`).
 - **پیش از تغییر رفتار تولید، اندازه‌گیری کنید.** از `bench/` (10 وظیفه قطعی) یا `bench/tb/` (Terminal-Bench Docker) استفاده کنید. تغییرات مربوط به پرامپت/مدل را فقط با تأیید صریح اعمال کنید.
 - **به `customPrompt` احترام بگذارید، بدون `forceSystemPrompt`، بدون `cancel: true`، بدون `ctx.abort()` .**
 - افزونه‌های موجود را بی‌حالت و برگرفته از لاگ نشست نگه دارید.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## راستی‌آزمایی
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

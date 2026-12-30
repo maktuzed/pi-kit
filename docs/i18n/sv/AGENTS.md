@@ -11,16 +11,17 @@ Alltid aktiv kontext för det här kodförrådet. Håll den kort; detaljer hör 
 
 ## Mål
 
-Bygg en minimal Pi-harness: **ett verktyg (`bash`) + våra egna små CLI-/MCP-verktyg och skriptdrivna färdigheter, skrivna i [Blood](https://github.com/anomalyco/blood)**. En kort prompt; modellen arbetar genom testade verktyg med ett klartextkontrakt.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Regler
 
-- **Språk för nya verktyg: Blood.** Använd `blood-0.0.25` för det här projektet (systemets `blood` stannar på 0.0.23 för annan programvara). `blood-0.0.25 test` i den inre loopen; `blood-0.0.25 check` + `blood-0.0.25 lint` som slutgrind; `blood-0.0.25 build` -> `bin/blk-*`. Läs `blood/SKILL.md` (ögonblicksbild av uppströms `skills/blood`) innan du skriver `.blood`-kod (pre-alpha, ingen bakåtkompatibilitet före 1.0).
 - **Unix-kontrakt:** ett verktyg gör en sak; stdin/stdout i klartext; explicita exitkoder; inget dolt tillstånd; komponerbart i bash.
 - **Duplicera inte det modellen redan ser** i verktygsscheman / förfrågan (t.ex. verktygsnamn i `<tools>`).
 - **Mät innan du ändrar produktionsbeteende.** Använd `bench/` (10 deterministiska uppgifter) eller `bench/tb/` (Terminal-Bench Docker). Verkställ endast ändringar riktade mot prompten/modellen efter uttryckligt godkännande.
 - **Respektera `customPrompt`, använd inte `forceSystemPrompt`, `cancel: true` eller `ctx.abort()`.** 
 - Håll befintliga tillägg tillståndslösa och härledda från sessionsloggen.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Verifiering
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

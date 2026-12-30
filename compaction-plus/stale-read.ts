@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: GPL-3.0-only */
 import { statSync } from "node:fs";
 import type { ContextEditEntryDraft, ProjectedSessionEntry } from "@earendil-works/pi-coding-agent";
-import { REPLACED_OUTPUT_NOTICE, blkReadRange, coversRange, textOfContent } from "../shared/blk-command.ts";
+import { REPLACED_OUTPUT_NOTICE, coversRange, textOfContent } from "../shared/tool-output.ts";
 import { canonicalPath } from "../lib/path.ts";
 import { isEnoent, isRecord } from "../lib/types.ts";
 import {
@@ -112,13 +112,6 @@ export function planStaleReads(
 			if (msg.isError === true) continue;
 			const c = calls.get(msg.toolCallId);
 			const name = c?.name ?? msg.toolName;
-			if (name === "bash" && c?.blkOps?.length) {
-				for (const op of c.blkOps) {
-					if (op.kind === "edit" || op.kind === "write") evictPath(op.path, "modified");
-					else if (op.kind === "read") rememberRead(op.path, blkReadRange(msg, op.offset), source.id, msg.timestamp);
-				}
-				continue;
-			}
 			if (!c?.path) continue;
 
 			if (name === "edit" || name === "write") {

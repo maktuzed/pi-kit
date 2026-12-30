@@ -250,6 +250,19 @@ test("Non-string args (runtime callers) and session manager without getSessionFi
 	assert.equal("parentSession" in ctx.state.newSessions[0].options, false);
 });
 
+// Settings read failure falls back to default compaction settings without blocking handoff.
+test("Settings read failure falls back to default compaction settings.", async () => {
+	let settingsCalls = 0;
+	const h = harness(handoffExtension, () => {
+		settingsCalls++;
+		throw new Error("settings unavailable");
+	});
+	const ctx = baseCtx();
+	await h.commands.handoff.handler("", ctx);
+	assert.ok(settingsCalls >= 1, "settings read is attempted");
+	assert.equal(ctx.state.newSessions.length, 1);
+});
+
 // Timeout path: timeout abort is reported as таймаут, not generic error.
 test("Timeout path: timeout abort is reported as таймаут, not generic error.", async () => {
 	const prev = process.env.PI_HANDOFF_TIMEOUT_MS;

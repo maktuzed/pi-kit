@@ -20,4 +20,5 @@ Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, 
 
 - 10 task A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 calls, 2,469,978 tokens, 74% cache; candidate 4/10, 96 calls, 1,625,734 tokens (-34.2%), 65% cache. Candidate reverted at user request; `prompt/index.ts` stays at baseline.
 
-- [x] 10 medium-hard Terminal-Bench tasks (v2 `blk` utilities, no timeouts): baseline 7/10, 799,695 tokens, 51% cache vs `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 vs 299 prompt tokens. Production tool set unchanged pending owner approval.
+
+- Returned to Pi's four built-in tools (`read`, `bash`, `edit`, `write`); experimental standalone CLI toolkits and lean prompt profiles were removed at owner request.

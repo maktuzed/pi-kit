@@ -11,16 +11,17 @@
 
 ## เป้าหมาย
 
-สร้าง Pi harness แบบมินิมัล: **เครื่องมือหนึ่งตัว (`bash`) + ยูทิลิตี้ CLI/MCP ขนาดเล็กของเราเอง และสกิลที่ขับเคลื่อนด้วยสคริปต์ เขียนด้วย [Blood](https://github.com/anomalyco/blood)** พรอมต์สั้น; โมเดลทำงานผ่านยูทิลิตี้ที่ผ่านการทดสอบด้วยสัญญาแบบข้อความธรรมดา
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## กฎ
 
-- **ภาษาสำหรับยูทิลิตี้ใหม่: Blood.** ใช้ `blood-0.0.25` สำหรับโปรเจกต์นี้ (ระบบ `blood` ยังคงเป็น 0.0.23 สำหรับซอฟต์แวร์อื่น) `blood-0.0.25 test` ในลูปภายใน; `blood-0.0.25 check` + `blood-0.0.25 lint` เป็นเกตตอนจบ; `blood-0.0.25 build` -> `bin/blk-*` อ่าน `blood/SKILL.md` (สแนปช็อตของ upstream `skills/blood`) ก่อนเขียนโค้ด `.blood` (pre-alpha ไม่มี back-compat ก่อน 1.0)
 - **สัญญา Unix:** ยูทิลิตี้หนึ่งตัวทำสิ่งเดียว; stdin/stdout เป็นข้อความธรรมดา; exit code ชัดเจน; ไม่มีสถานะที่ซ่อนอยู่; ประกอบกันได้ใน bash
 - **อย่าทำซ้ำสิ่งที่โมเดลเห็นอยู่แล้ว** ในสคีมาเครื่องมือ / คำขอ (เช่น ชื่อเครื่องมือใน `<tools>`)
 - **วัดก่อนเปลี่ยนพฤติกรรมโปรดักชัน.** ใช้ `bench/` (10 งานที่ให้ผลแน่นอน) หรือ `bench/tb/` (Terminal-Bench Docker) ใช้การเปลี่ยนแปลงที่หันหน้าเข้าหาพรอมต์/โมเดลเฉพาะเมื่อได้รับการอนุมัติชัดเจนเท่านั้น
 - **เคารพ `customPrompt`, ไม่ใช้ `forceSystemPrompt`, ไม่ใช้ `cancel: true`, ไม่ใช้ `ctx.abort()`**
 - คงส่วนขยายที่มีอยู่ให้ไร้สถานะและได้มาจากบันทึกเซสชัน
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## การตรวจสอบ
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

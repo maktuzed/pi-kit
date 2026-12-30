@@ -9,204 +9,76 @@
 
 Bu dosya yalnızca hedefleri ve gereksinimleri belirtir. Görev, hikâye veya kontrol listesi içermez (bunlar bir aşamayı açtığımızda `TODO.md` içinde yer alır).
 
-## 1. Amaç
+## 1. Purpose
 
-Geniş bir yerleşik araç kümesini ve uzun bir istemi asgari bir çalıştırma düzeneğiyle değiştirin:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Model için tek araç: `bash`** (+ açıkça etkinleştirdiğimiz MCP sunucuları).
-- **Kendi yardımcı programlarımız, MCP sunucularımız ve becerilerimiz** dosya işlemlerini, aramayı, doğrulamayı, telemetriyi ve alan iş akışlarını uygular.
-- **Uygulama dili: [Blood](https://github.com/anomalyco/blood)** tüm yeni yardımcı programlar ve MCP sunucuları için kullanılır.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. İşlevsel gereksinimler
+## 2. Functional requirements
 
-### FR-1 — Yardımcı program sözleşmesi
-Her yardımcı program, aşağıdaki özelliklere sahip bağımsız bir çalıştırılabilir dosyadır:
-- tek bir sorumluluk;
-- düz metin stdin/stdout; yapılandırılmış çıktı yalnızca açıkça istendiğinde (`--json`);
-- belgelenmiş çıkış kodları (0 = başarı, 2 = hatalı girdi, 1 = çalışma zamanı hatası);
-- deterministik davranış — aynı girdi aynı çıktıyı üretir;
-- gizli durum yoktur; tüm durum dosyalarda veya oturum günlüğündedir.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Gerekli yardımcı program kümesi (1. aşama)
-Yerleşik `read` / `edit` / `write` / aramanın yerine:
-- `blk-read <path> [offset] [limit]` — açık aralık ve kısaltma notuyla okur;
-- `blk-edit <path> --old <text> --new <text>` — tam, benzersiz değiştirme (belirsizlikte çıkış 2);
-- `blk-write <path>` — stdin'den oluşturur veya üzerine yazar;
-- `blk-find` / `blk-grep` — `rg`/`find` üzerinde belgelenmiş ince sarmalayıcılar.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Beceriler
-Yeni beceriler araç/tarif ayrımını izler:
-- **araç becerileri:** satırların ≥%90'ı çalıştırılabilir betiklerdir (Blood ikili dosyaları veya betikleri), ayrıca testler ve yerleştirilmiş hatalı artefakt testleri;
-- **tarif becerileri:** kısa ve tetikleyici-öncelikliyse %0 betiğe izin verilir.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP sunucuları
-MCP sunucuları, paralel uygulamalar değil, Blood yardımcı programları üzerinde ince bağdaştırıcılardır. Bir sunucu, CLI karşılığıyla aynı sözleşmeyi sunar. Yalnızca gerçekten gerekli olan sunucuları etkinleştirin; geniş bir araç şeması yüzeyini yeniden getirmeyin.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — İstem
-Sistem istemi yalnızca şunları içerir:
-- çalışma zamanı açıklaması (kısa, ~130 kelime);
-- kullanılabilir yardımcı programların/MCP yeteneklerinin listesi;
-- sayaç satırı (etkinse).
-Araç şemaları, yönergeler ve kurallar istemde yinelenmez.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. İşlevsel olmayan gereksinimler
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — Ölçülebilir ROI
-Modele dönük yüzeydeki her değişiklik `bench/` veya `bench/tb/` aracılığıyla A/B testinden geçirilir:
-- LLM çağrıları, araç çağrıları, hatalar, toplam token, önbellek isabet oranı, geçme oranı;
-- hislere göre değil, ölçülen sayılara göre tutun veya geri alın.
+## 3. Non-functional requirements
 
-### NFR-2 — Önbellek kararlılığı
-Geçmiş yalnızca sona eklemeli kalır; istem önbelleğini bozan yerinde transkript yeniden yazımı yoktur. Bağlam hijyeni oturum günlüğünden türetilir.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Uyumluluk
-Mevcut uzantılar (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) ve beceriler (`rdd`, `ponytail`, `write-a-skill`) çalışmaya devam eder; yalnızca bash profili doğrulanana kadar isteğe bağlıdır.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — Blood pre-alpha farkındalığı
-Blood, 1.0 öncesinde geriye dönük uyumluluğu olmayan pre-alpha aşamasındadır. Derleyici sürümünü sabitleyin, yardımcı programları küçük ve iyi test edilmiş tutun ve `THIRD_PARTY_NOTICES.md` uyarınca üst kaynağa atıf yapın.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Dil ve araç zinciri
-- Yeni yardımcı programlar ve MCP sunucuları: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). Sistemdeki `blood` 0.0.23, diğer yazılımlar için dokunulmadan bırakıldı.
-- Mevcut uzantı/test düzeneği: TypeScript/Node (`npm test`) — değiştirilene kadar aynı.
-- Belgeler: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Uygulandı (1. aşama, ilk yardımcı program)
+## 4. Verification
 
-- `blk-read` — Blood paketi `blk-read/`, derlenmiş ikili dosya `bin/blk-read`.
-  - Sözleşme: `blk-read <path|-> [--offset N] [--limit N]`, stdout = metin, çıkış 0 = tamam, 2 = hatalı argümanlar / eksik dosya, 1 = IO hatası.
-  - `blood test` (5 test), `blood check`, `blood lint` (0 bulgu), `blood build` tümü geçer.
-  - **Ayrı bir `pi -p --tools bash --no-extensions` oturumunda** doğrulandı (çalışma oturumunun araçlarına dokunmadan).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Blood 0.0.25 paketi `blk-edit/`, derlenmiş ikili dosya `bin/blk-edit`.
-  - Sözleşme: `blk-edit <path> --old <text> --new <text>`, tam ve benzersiz değiştirme; çıkış 0 = tamam, 2 = hatalı argümanlar / eksik dosya / eski metin benzersiz değil veya eksik, 1 = IO hatası.
-  - `blood-0.0.25 test` (6 test), `check`, `lint` (0 bulgu), `build` tümü geçer.
-  - Ayrı bir `pi -p --tools bash --no-extensions` oturumunda doğrulandı.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Blood 0.0.25 paketi `blk-write/`, derlenmiş ikili dosya `bin/blk-write`.
-  - Sözleşme: `blk-write <path>` stdin'i olduğu gibi okur ve dosyayı oluşturur/üzerine yazar; çıkış 0 = tamam, 2 = hatalı argümanlar, 1 = IO / geçersiz UTF-8 hatası.
-  - `blood-0.0.25 test` (4 test), `check`, `lint` (0 bulgu), `build` tümü geçer.
-  - Ayrı bir `pi -p --tools bash --no-extensions` oturumunda doğrulandı.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Blood 0.0.25 paketi `blk-find/`, ikili dosya `bin/blk-find`.
-  - Sözleşme: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), özyinelemeli, gizli öğeleri atlar; çıkış 0 = tamam, 2 = hatalı argümanlar / eksik kök dizin, 1 = IO hatası.
-  - `blood-0.0.25 test` (2 test), `check`, `lint` (0 bulgu), `build` geçer; ayrı, yalnızca bash kullanan Pi'de doğrulandı.
-- `blk-grep` — Blood 0.0.25 paketi `blk-grep/`, ikili dosya `bin/blk-grep`.
-  - Sözleşme: `blk-grep <pattern> [root]`, özyinelemeli birebir alt dize araması, `path:line:text`, gizli ve UTF-8 olmayan dosyaları atlar; çıkış 0 = eşleşmeler, 1 = eşleşme yok, 2 = hatalı argümanlar / eksik kök dizin.
-  - `blood-0.0.25 test` (MemFs + Stdio.Capture ile 1 test), `check`, `lint` (0 bulgu), `build` geçer; ayrı, yalnızca bash kullanan Pi'de doğrulandı (hatalı yol bulundu ve ikili dosya çökmesi düzeltildi).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — beş `blk-*` ikili dosyasının tümünü yönlendiren araç becerisi; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 yerleştirilmiş hatalı artefakt testi, 94% betik satırı), `getSkills()` 0 tanılama, ayrı, yalnızca bash kullanan Pi'de doğrulandı.
+## 5. Architecture
 
-## 6. Yalnızca bash kullanan `blk` profilinin A/B'si (3 Terminal-Bench Docker görevi)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (86 kelimelik istem, `--tools bash`, PATH'te `blk-*`) ile `baseline` karşılaştırması:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| metric | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-`farm-16k/deepseek-v4.1-flash-free` üzerinde yalnızca bash profili biraz daha doğru ancak yaklaşık %40 daha pahalı; üretim araç seti değişikliği uygulanmadı.
+### Shared helpers
 
-### blk-read v2 (üretim sözleşmesi)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (varsayılan 16 KiB) + Pi uyumlu kesme bildirimi `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~` genişletme, dizin / ikili dosya / hatalı argüman korumaları, sondaki satır sonunun tam olarak işlenmesi.
-- 11 Blood birim testi + 17 `blk-toolkit` hatalı yapıt testi; `check`, `lint` (0 bulgu), `build` geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
+### Configuration
 
-### Beş yardımcı programın tamamının üretim yükseltmesi (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Yardımcı program | Eklenen |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi uyumlu kesme bildirimi, `~`, 11 test |
-| `blk-edit` | `--dry-run`, `--json`, çıkış 3 = bulunamadı / 4 = benzersiz değil, `~`, 11 test |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, üst dizin koruması, `~`, 5 test |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 test |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 test |
+## 6. Historical note
 
-`blk-toolkit`: 25 yerleştirilmiş hatalı yapıt testi (v2 çıkış sözleşmesine güncellendi), %94 betik satırı, 0 tanılama. Tüm `blood-0.0.25 check`/`lint`/`test`/`build` komutları 0 lint bulgusuyla geçer; ayrı bir yalnızca bash Pi ortamında doğrulandı.
-
-## 7. 10 orta zorlukta Terminal-Bench görevi üzerinde v2 `blk` profilinin A/B testi
-
-`bench/tb/` (10 görev, tümü ORACLE OK, zaman aşımı yok, eksiksiz tamamlama), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metrik | temel | blk (v2) | fark |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-v2 yardımcı programları, fiilen eşit token maliyetinde kalite açısından kazandı; üretim araç seti, sahip kararı beklenirken değiştirilmedi.
-
-### v3 deneyi (geri alındı)
-
-`blk-read` v3 (`--grep`, `--tail`) ve `blk-grep` v3 (`-C/-A/-B`, `--count`), aynı 10 orta zorlukta görev üzerinde test edildi: 6/10 geçti, 597,150 token (v2'ye kıyasla -%25), 672,552 ms (-%11.8). Daha düşük maliyet, 10/10 -> 6/10 kalite gerilemesini telafi etmedi; her iki yardımcı program da v2'ye geri alındı, `blk-toolkit` 25 teste geri döndürüldü.
-
-### Ölçüm güvenilirliği
-- `bench/tb/run.mjs`: her görevden sonra JSON kaydeder, `--resume` ve `--repeats N` seçeneklerini destekler; `compare.mjs`, görev sayısını `summary.tasks` üzerinden yazdırır.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)`, açık oturumları (`session_shutdown` yok) `open: true` ile içerir; `session_start`, `promptTokens` bilgisini günlüğe kaydeder, böylece açık raporlar bunu gösterir; `roi/report.ts`, açık oturumları `*` ile işaretler.
-- Belgeler: README, tüm çeviriler ve `package.json` genelinde uzantı/beceri sayıları 5/4'e ve `blk-toolkit` testleri 26'ya güncellendi.
-
-## 8. Tekrarlanan A/B (geçerli talimat ayrıştırıcı)
-> **Talimat ayrıştırıcısı hatası düzeltildi (2026-12-28):** `instructionOf` in `bench/tb/run.mjs` daha önce ilk girintisiz boş satırda duruyor ve 7/10 görev talimatını kesiyordu (`regex-log`, `Save your regex in /app/regex.txt` kısmını kaybetti; `classifier-debug` 7531 karakterin 68'ini aldı). "geçersiz" olarak etiketlenen tüm sayılar bu düzeltmeden önce ölçüldü. Düzeltmeden sonra tek bir 1×10 çalıştırma temel için **9/10**, blk için **9/10**, lean için **9/10** sonucunu verdi; hepsi yalnızca `dna-insert` görevinde başarısız oldu. Bölüm 6–7 de aynı kesilmiş ayrıştırıcıyla ölçüldü ve onlar da geçersiz.
-
-Ayrıştırıcı düzeltmesinden sonra geçerli tekrarlı çalıştırma: aynı 10 orta-zor görev, her biri iki tekrar (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = mevcut üretimdeki yalın, yalnızca bash kullanan istem (`prompt/index.ts`, kıyaslama için dinamik `<model>`/`<cwd>` bölümlerinden arındırılmış: `/tmp/prod-lean-prompt-bench.txt`, 1,196 karakter), `--tools bash` ve PATH'ta `blk-*` ile. `promptTokens` `prod-lean` için 351, minimum düzeyde sabit kodlanmış kıyaslama temeli için 299; çünkü yalın sözleşme `blk-*` bayraklarını listeliyor. Beceriler içeren önceki üretim istemiyle (~973–1114 token) karşılaştırıldığında ~%65 daha küçüktür. Her iki varyant da, her birinde birer `dna-insert` tekrarı dışında (temel `#1`, prod-lean `#2`, ikisi de primer Tm'de başarısız) tüm görevleri geçti; diğer tüm görev tekrarları ikisi için de 2/2 oldu.
-
-### Geçersiz kılınan 2×10 çalıştırma (kesilmiş talimatlar)
-
-Aynı 10 orta-zor görev, her biri iki tekrar (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Görev başına başarı (temel vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; diğerlerinin tümü ikisi için de 2/2. `blk`, %11.5 daha az token ile kalitede kazanıyor; ödünleşim +%20.8 duvar saati süresi. Sahibinin açık onayından sonra ana Pi'ye uygulandı: `~/.pi/agent/settings.json` artık `defaultTools: ["bash"]` içeriyor (yedek `settings.json.bak` konumunda); aynı yapılandırmayla izole bir oturumda doğrulandı: etkin araçlar `["bash"]`, 5 uzantı / 0 hata, 4 beceri / 0 tanılama, `blk-toolkit` görünür.
-
-### Yalın, yalnızca bash kullanan istem ve ROI istemi ölçümü
-- `prompt/index.ts`, bildirilen araç kümesi tam olarak `["bash"]` olduğunda artık yalın, yalnızca bash sözleşmesine geçiyor: tek araçlı sözleşme, `blk-*` kullanımı/bayrakları, 4 kural, belge yolu, beceri listesi yok. Çok araçlı oturumlar ve `customPrompt` mevcut istemi korur. Oluşturulan istem: 1,296 karakter (~324 token), 5 becerili önceki normal istemin ~877 token'ına karşı.
-- Kurulu pakete karşı yapılan izole kontrol, etkin araçların `["bash"]` ve yalın bölümlerin olduğunu doğruladı; geçiş `/reload` + `/new` işleminden sonra etkili olur (yalnızca yeniden yükleme, hâlihazırda etkin olan `read/edit/write` araçlarını korur).
-- `roi/index.ts`, `promptTokens` değerini `message_end` sırasında uzantı kancalarından sonra `ctx.getSystemPrompt()` üzerinden yeniler; böylece yalın oturumlar, kanca öncesi temel istem (~1114) yerine etkin istemi bildirir. `summarizeRoiLog` içinde en son `promptTokens` kazanır.
-
-### ROI araç atfı
-- `roi/index.ts`, her araç çağrısı için `toolName` kaydeder, bash komutlarından `blk-*`/`blk-toolkit.sh` kullanımını (`blkCounts`) sayar ve yinelenen okumaları yerleşik `read` ile birlikte `wastedReads` olarak sayar. `blk-*` ayrıştırıcısı `compaction-plus` (`shared/blk-command.ts`) ile paylaşılır; yollar `cwd` değerine göre kanonikleştirilir ve yinelenen okumalar aralık duyarlıdır (daha önce okunmuş bir aralığın dışındaki bir `blk-read --offset` israf sayılmaz).
-- `roi/report.ts`, oturum başına ve TOPLAM araç karışımını (`tools: bash:3 | blk: read:2 grep:1`) yazdırır.
-- `summarizeRoiLog`, aynı oturum dosyasını yeniden açan süreç yeniden başlatmalarını işler: `open` durumunu yalnızca son yaşam döngüsü olayı belirler ve dosyanın ortasındaki eski bir `session_shutdown`, artık daha yeni etkin `promptTokens` değerinin üzerine yazmaz.
-- Testler yerleşik read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, bash komutu başına birden fazla `blk-*` işlemi, kanonik diğer adlar, aralık duyarlı tekrarlar, açık oturumlar, yeniden başlatılmış oturumlar ve bayrak değeri ayrıştırmayı kapsar.
-
-### Read+bash yalın profili ve taşınabilir betik yolları (2026-12-28)
-- `~/.pi/agent/settings.json`, yapıştırılan görsellerin model tarafından görünür kalması için `defaultTools: ["read", "bash"]` değerini korur. Yalın sözleşme artık bildirilen bir `["read", "bash"]` kümesine de uygulanır: iki araçlı sözleşme, `read` yalnızca görsel dosyalar için, tüm metin işleri bash + `blk-*` üzerinden; gizli bir `read`, yalnızca bash sözleşmesine geri döner. Çok araçlı kümeler ve `customPrompt` normal istemi korur.
-- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` ve `blk-toolkit/scripts/test_blk_toolkit.sh`, `/home/anonymous/Projects/pi-plugins` yolunu sabit kodlamak yerine depo kökünü `BASH_SOURCE` üzerinden çözer; `blk-toolkit` testleri herhangi bir çalışma dizininden geçer.
-- Testler yalın `["bash"]`, yalın `["read", "bash"]`, gizli `read`, yalın olmayan `["bash", "edit"]` ve yalın olmayan `["read"]` durumlarını kapsar.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

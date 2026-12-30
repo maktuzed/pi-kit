@@ -2,7 +2,4 @@ node_modules/
 *.tgz
 __pycache__/
 *.pyc
-blk-read/blk_read
-blk-read/.blood/
 bench/tb/data/
-bin/

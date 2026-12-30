@@ -6,7 +6,7 @@ import {
 	readSessionId,
 	runContextHandoff,
 } from "../shared/handoff-core.ts";
-import { buildHandoffPreparation } from "../shared/handoff-prep.ts";
+import { buildHandoffPreparation, resolveHandoffCompactionSettings } from "../shared/handoff-prep.ts";
 import { HANDOFF_FORMAT, HANDOFF_FRAMING } from "../shared/handoff-format.ts";
 import { errorMessage, trace } from "../lib/trace.ts";
 
@@ -31,10 +31,16 @@ export default function handoff(pi: ExtensionAPI): void {
 					return;
 				}
 
+				let compactionSettings = DEFAULT_COMPACTION_SETTINGS;
+				try {
+					compactionSettings = resolveHandoffCompactionSettings(pi.getSettings(), model, DEFAULT_COMPACTION_SETTINGS);
+				} catch (error) {
+					trace("handoff", `settings unavailable: ${errorMessage(error)}`);
+				}
 				const { messages, preparation } = buildHandoffPreparation(
 					ctx.sessionManager.buildSessionProjection(),
 					estimateTokens,
-					DEFAULT_COMPACTION_SETTINGS,
+					compactionSettings,
 				);
 				if (messages.length === 0) {
 					ctx.ui.notify("handoff: нечего переносить — в сессии нет сообщений", "warning");

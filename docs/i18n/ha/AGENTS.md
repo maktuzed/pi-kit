@@ -11,16 +11,17 @@ Mahallin da ke a kunne koyaushe don wannan ma'ajiyar lambar. A kiyaye shi gajere
 
 ## Manufa
 
-Gina ƙaramin tsarin gudanarwa na Pi: **kayan aiki guda ɗaya (`bash`) + ƙananan kayan amfaninmu na CLI/MCP da ƙwarewoyin da ake tafiyar da su ta hanyar rubutu, da aka rubuta da [Blood](https://github.com/anomalyco/blood)**. Gajeren prompt; samfurin yana aiki ta hanyar kayan amfani da aka gwada tare da yarjejeniyar rubutu mai sauƙi.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Dokoki
 
-- **Harshen sabbin kayan amfani: Blood.** Yi amfani da `blood-0.0.25` don wannan aikin (`blood` na tsarin ya ci gaba da kasancewa 0.0.23 don sauran manhajoji). `blood-0.0.25 test` a cikin madauki na ciki; `blood-0.0.25 check` + `blood-0.0.25 lint` a matsayin ƙofar kammalawa; `blood-0.0.25 build` -> `bin/blk-*`. Karanta `blood/SKILL.md` (kwafin `skills/blood` daga tushen sama) kafin rubuta lambar `.blood` (pre-alpha, babu jituwa ta baya kafin 1.0).
 - **Yarjejeniyar Unix:** kayan amfani guda ɗaya yana yin abu guda ɗaya; stdin/stdout rubutu mai sauƙi; lambobin fita da aka bayyana a fili; babu ɓoyayyen yanayi; ana iya haɗa su a bash.
 - **Kada a maimaita abin da samfurin ya riga ya gani** a cikin tsare-tsaren kayan aiki / buƙata (misali sunayen kayan aiki a cikin `<tools>`).
 - **Auna kafin canza halayen aikin samarwa.** Yi amfani da `bench/` (ayyuka 10 masu ƙayyadadden sakamako) ko `bench/tb/` (Terminal-Bench Docker). A aiwatar da canje-canjen da suka shafi prompt/samfurin ne kawai da amincewa ta fili.
 - **Mutunta `customPrompt`, babu `forceSystemPrompt`, babu `cancel: true`, babu `ctx.abort()`.**
 - A kiyaye karin da ake da su marasa yanayi, kuma a samo su daga rajistan zaman.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Tabbatarwa
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

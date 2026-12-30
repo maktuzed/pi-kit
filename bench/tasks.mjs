@@ -8,16 +8,16 @@ import { fileURLToPath } from "node:url";
 
 const PROBES = fileURLToPath(new URL("probes/", import.meta.url));
 
-function runProbe(workspace, probeName) {
-	return runNode(workspace, readFileSync(join(PROBES, probeName), "utf8"));
+function runProbe(workspace, probeName, timeout = 15000) {
+	return runNode(workspace, readFileSync(join(PROBES, probeName), "utf8"), timeout);
 }
 
-function runNode(workspace, code) {
+function runNode(workspace, code, timeout = 15000) {
 	const probe = join(workspace, "__bench_probe.mjs");
 	writeFileSync(probe, code);
 	try {
 		return { ok: true, stdout: execFileSync("node", ["--experimental-strip-types", probe],
-			{ cwd: workspace, encoding: "utf8", timeout: 15000, stdio: ["ignore", "pipe", "pipe"] }) };
+			{ cwd: workspace, encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"] }) };
 	} catch (err) {
 		return { ok: false, stdout: `${err.stdout ?? ""}${err.stderr ?? ""}` };
 	}
@@ -133,7 +133,7 @@ export const TASKS = [
 		}),
 		prompt: "fib(45) is too slow with plain recursion. Rewrite fib.ts to make fib(45) instant (memoization or iteration) while keeping the exact same exported signature and results for n=0..45. Verify with `node --experimental-strip-types -e \"import('./fib.ts').then(m => console.log(m.fib(45)))\"`.",
 		check: (_files, _text, _results, workspace) => {
-			const r = runProbe(workspace, "fib.mjs");
+			const r = runProbe(workspace, "fib.mjs", 1500);
 			return { ok: r.ok, reason: r.ok ? null : `fib contract failed: ${r.stdout.slice(0, 160)}` };
 		},
 	},

@@ -11,16 +11,17 @@ Umongo ohlala ukhona wale repository. Gcina kumfushane; imininingwane ingeyaku-`
 
 ## Umgomo
 
-Yakha i-harness encane ye-Pi: **ithuluzi elilodwa (`bash`) + izinsiza zethu ezincane ze-CLI/MCP namakhono aqhutshwa yiskripthi, abhalwe nge-[Blood](https://github.com/anomalyco/blood)**. I-prompt emfushane; imodeli isebenza ngezinsiza ezihloliwe ngesivumelwano sombhalo osobala.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Imithetho
 
-- **Ulimi lwezinsiza ezintsha: Blood.** Sebenzisa `blood-0.0.25` kule phrojekthi (u-`blood` wesistimu uhlala ku-0.0.23 kwenye isofthiwe). `blood-0.0.25 test` kuluphu yangaphakathi; `blood-0.0.25 check` + `blood-0.0.25 lint` njengesango lokuqeda; `blood-0.0.25 build` -> `bin/blk-*`. Funda `blood/SKILL.md` (isithombe se-upstream `skills/blood`) ngaphambi kokubhala ikhodi ye-`.blood` (pre-alpha, akukho ukuhambisana emuva ngaphambi kuka-1.0).
 - **Isivumelwano se-Unix:** insiza eyodwa yenza into eyodwa; i-stdin/stdout umbhalo osobala; amakhodi okuphuma acacile; akukho isimo esifihliwe; kuyahlanganiseka ku-bash.
 - **Ungaphindi lokho imodeli esivele ikubona** kuma-schema amathuluzi / esicelweni (isib. amagama amathuluzi ku-`<tools>`).
 - **Kala ngaphambi kokushintsha ukuziphatha kokukhiqiza.** Sebenzisa `bench/` (imisebenzi engu-10 enomphumela ongaguquki) noma `bench/tb/` (Terminal-Bench Docker). Faka izinguquko ezibhekene ne-prompt/imodeli kuphela ngemvume ecacile.
 - **Hlonipha `customPrompt`, akukho `forceSystemPrompt`, akukho `cancel: true`, akukho `ctx.abort()`.**
 - Gcina izandiso ezikhona zingenasimo futhi zithathwe kulogi yeseshini.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Ukuqinisekisa
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

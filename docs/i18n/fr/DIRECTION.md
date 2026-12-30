@@ -26,5 +26,3 @@ Objectif : un meilleur ROI — plus rapide, moins cher, plus intelligent. Moins 
 ## Historique
 
 - A/B sur 10 tâches (`farm-16k/deepseek-v4.1-flash-free`) : référence 5/10, 99 appels, 2 469 978 tokens, 74 % de cache ; candidat 4/10, 96 appels, 1 625 734 tokens (-34,2 %), 65 % de cache. Candidat annulé à la demande de l'utilisateur ; `prompt/index.ts` reste à la référence.
-
-- [x] 10 tâches Terminal-Bench moyennement difficiles (utilitaires `blk` v2, sans timeouts) : référence 7/10, 799 695 tokens, 51 % de cache contre `blk` 10/10, 796 047 tokens (-0,5 %), 62 % de cache, 186 contre 299 tokens de prompt. Ensemble d'outils de production inchangé en attendant l'approbation du propriétaire.

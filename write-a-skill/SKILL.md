@@ -8,7 +8,7 @@ disable-model-invocation: true
 ## HARD GATE
 1. Confirm the real pain: what failed or repeated without this skill. No skill "just in case".
 2. Read live `docs/skills.md` (path from the `pi` skill) and the sources of any API used. Never invent from memory.
-3. Check `~/.pi/agent/skills/` and `<repo>/.pi/skills/` first — improve rather than duplicate.
+3. Check `~/.pi/agent/skills/`, `~/.agents/skills/`, installed package skill directories, and `<repo>/.pi/skills/` first — improve rather than duplicate.
 4. Verify every path and command in the installed Pi. Never copy `~/.omp`, `manage_skill` or `skill://`.
 
 ## Class

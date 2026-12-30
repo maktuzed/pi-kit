@@ -11,16 +11,17 @@
 
 ## مقصد
 
-ایک کم سے کم Pi ہارنس بنائیں: **ایک ٹول (`bash`) + ہماری اپنی چھوٹی CLI/MCP یوٹیلیٹیز اور اسکرپٹ سے چلنے والی اسکلز، جو [Blood](https://github.com/anomalyco/blood) میں لکھی گئی ہیں**۔ ایک مختصر پرامپٹ؛ ماڈل آزمودہ یوٹیلیٹیز کے ذریعے سادہ متن کے معاہدے کے ساتھ کام کرتا ہے۔
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## اصول
 
-- **نئی یوٹیلیٹیز کے لیے زبان: Blood۔** اس پروجیکٹ کے لیے `blood-0.0.25` استعمال کریں (سسٹم کا `blood` دیگر سافٹ ویئر کے لیے 0.0.23 ہی رہتا ہے)۔ اندرونی لوپ میں `blood-0.0.25 test`؛ اختتامی گیٹ کے طور پر `blood-0.0.25 check` + `blood-0.0.25 lint`؛ `blood-0.0.25 build` -> `bin/blk-*`۔ `.blood` کوڈ لکھنے سے پہلے `blood/SKILL.md` پڑھیں (اپ اسٹریم `skills/blood` کا اسنیپ شاٹ) (پری-الفا، 1.0 سے پہلے کوئی پسماندہ مطابقت نہیں)۔
 - **Unix معاہدہ:** ایک یوٹیلیٹی ایک ہی کام کرتی ہے؛ stdin/stdout سادہ متن؛ واضح exit codes؛ کوئی پوشیدہ حالت نہیں؛ bash میں قابلِ ترکیب۔
 - **جو ماڈل پہلے ہی دیکھتا ہے اسے دہرائیں نہیں** ٹول اسکیما / درخواست میں (مثلاً `<tools>` میں ٹول کے نام)۔
 - **پروڈکشن رویے کو تبدیل کرنے سے پہلے پیمائش کریں۔** `bench/` (10 متعین ٹاسک) یا `bench/tb/` (Terminal-Bench Docker) استعمال کریں۔ پرامپٹ/ماڈل سے متعلق تبدیلیاں صرف واضح منظوری پر لاگو کریں۔
 - **`customPrompt` کا احترام کریں، کوئی `forceSystemPrompt` نہیں، کوئی `cancel: true` نہیں، کوئی `ctx.abort()` نہیں۔**
 - موجودہ ایکسٹینشنز کو اسٹیٹ لیس رکھیں اور سیشن لاگ سے ماخوذ رکھیں۔
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## تصدیق
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

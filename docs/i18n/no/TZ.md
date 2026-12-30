@@ -9,204 +9,76 @@
 
 Denne filen angir bare mål og krav. Ingen oppgaver, historier eller sjekklister (de ligger i `TODO.md` når vi åpner en fase).
 
-## 1. Formål
+## 1. Purpose
 
-Erstatt et bredt innebygd verktøysett og en lang prompt med et minimalt rammeverk:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Ett verktøy for modellen: `bash`** (+ MCP-servere vi eksplisitt aktiverer).
-- **Våre egne verktøy, MCP-servere og ferdigheter** som implementerer filoperasjoner, søk, validering, telemetri og domenearbeidsflyter.
-- **Implementasjonsspråk: [Blood](https://github.com/anomalyco/blood)** for alle nye verktøy og MCP-servere.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. Funksjonelle krav
+## 2. Functional requirements
 
-### FR-1 — Verktøykontrakt
-Hvert verktøy er en frittstående kjørbar fil med:
-- ett ansvar;
-- ren tekst på stdin/stdout, strukturert utdata bare når det eksplisitt bes om (`--json`);
-- dokumenterte returkoder (0 = suksess, 2 = ugyldig inndata, 1 = kjørefeil);
-- deterministisk oppførsel — identisk inndata gir identisk utdata;
-- ingen skjult tilstand; all tilstand ligger i filer eller øktloggen.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Nødvendig verktøysett (fase 1)
-Erstatning for innebygd `read` / `edit` / `write` / søk:
-- `blk-read <path> [offset] [limit]` — les med eksplisitt område og avkortingsmerknad;
-- `blk-edit <path> --old <text> --new <text>` — eksakt, entydig erstatning (avslutt med kode 2 ved tvetydighet);
-- `blk-write <path>` — opprett eller overskriv fra stdin;
-- `blk-find` / `blk-grep` — tynne, dokumenterte omslag over `rg`/`find`.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Ferdigheter
-Nye ferdigheter følger delingen verktøy/oppskrift:
-- **verktøyferdigheter:** ≥90 % av linjene er kjørbare skript (Blood-binære eller skript), pluss tester og innplantede tester for dårlige artefakter;
-- **oppskriftsferdigheter:** 0 % skript tillatt hvis korte og trigger-først.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP-servere
-MCP-servere er tynne adaptere over Blood-verktøy, ikke parallelle implementasjoner. En server eksponerer samme kontrakt som sin CLI-motpart. Aktiver bare servere som faktisk trengs; ikke gjeninnfør en stor overflate av verktøyskjemaer.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — Prompt
-Systemprompten inneholder bare:
-- kjøretidsbeskrivelsen (kort, ~130 ord);
-- listen over tilgjengelige verktøy/MCP-funksjoner;
-- målerlinjen (hvis aktivert).
-Verktøyskjemaer, retningslinjer og regler dupliseres ikke i prompten.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. Ikke-funksjonelle krav
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — Målbar avkastning
-Enhver endring av modellvendt overflate A/B-testes via `bench/` eller `bench/tb/`:
-- LLM-kall, verktøykall, feil, totale tokens, treffrate for hurtigbuffer, beståttrate;
-- behold eller tilbakestill etter målte tall, ikke etter følelse.
+## 3. Non-functional requirements
 
-### NFR-2 — Hurtigbufferstabilitet
-Historikken forblir kun-tillegg; ingen omskriving av transkripsjon på stedet som ødelegger prompt-hurtigbufferen. Konteksthygiene utledes fra øktloggen.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Kompatibilitet
-Eksisterende utvidelser (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) og ferdigheter (`rdd`, `ponytail`, `write-a-skill`) fortsetter å fungere; en bash-only-profil må aktiveres eksplisitt til den er verifisert.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — Bevissthet om Blood pre-alpha
-Blood er pre-alpha uten bakoverkompatibilitet før 1.0. Lås kompilatorversjonen, hold verktøyene små og godt testede, og oppgi opphav i henhold til `THIRD_PARTY_NOTICES.md`.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Språk og verktøykjede
-- Nye verktøy og MCP-servere: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). Systemets `blood` 0.0.23 forblir urørt for annen programvare.
-- Eksisterende utvidelses-/testrammeverk: TypeScript/Node (`npm test`) — uendret til det erstattes.
-- Dokumentasjon: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Implementert (fase 1, første verktøy)
+## 4. Verification
 
-- `blk-read` — Blood-pakke `blk-read/`, kompilert binærfil `bin/blk-read`.
-  - Kontrakt: `blk-read <path|-> [--offset N] [--limit N]`, stdout = tekst, avslutningskode 0 = ok, 2 = ugyldige argumenter / manglende fil, 1 = IO-feil.
-  - `blood test` (5 tester), `blood check`, `blood lint` (0 funn), `blood build` passerer alle.
-  - Verifisert i en **separat `pi -p --tools bash --no-extensions`-økt** (uten å berøre arbeidsøktens verktøy).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Blood 0.0.25-pakke `blk-edit/`, kompilert binærfil `bin/blk-edit`.
-  - Kontrakt: `blk-edit <path> --old <text> --new <text>`, eksakt unik erstatning; avslutningskode 0 = ok, 2 = ugyldige argumenter / manglende fil / gammel tekst er ikke unik eller mangler, 1 = IO-feil.
-  - `blood-0.0.25 test` (6 tester), `check`, `lint` (0 funn), `build` passerer alle.
-  - Verifisert i en separat `pi -p --tools bash --no-extensions`-økt.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Blood 0.0.25-pakke `blk-write/`, kompilert binærfil `bin/blk-write`.
-  - Kontrakt: `blk-write <path>` leser stdin ordrett og oppretter/overskriver filen; avslutningskode 0 = ok, 2 = ugyldige argumenter, 1 = IO-feil / feil ved feilformet UTF-8.
-  - `blood-0.0.25 test` (4 tester), `check`, `lint` (0 funn), `build` passerer alle.
-  - Verifisert i en separat `pi -p --tools bash --no-extensions`-økt.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Blood 0.0.25-pakke `blk-find/`, binærfil `bin/blk-find`.
-  - Kontrakt: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), rekursiv, hopper over skjulte; avslutningskode 0 = ok, 2 = ugyldige argumenter / manglende rot, 1 = IO-feil.
-  - `blood-0.0.25 test` (2 tester), `check`, `lint` (0 funn), `build` passerer; verifisert i separat bash-bare Pi.
-- `blk-grep` — Blood 0.0.25-pakke `blk-grep/`, binærfil `bin/blk-grep`.
-  - Kontrakt: `blk-grep <pattern> [root]`, rekursivt bokstavelig delstrengsøk, `path:line:text`, hopper over skjulte filer og filer som ikke er UTF-8; avslutningskode 0 = treff, 1 = ingen treff, 2 = ugyldige argumenter / manglende rot.
-  - `blood-0.0.25 test` (1 test med MemFs + Stdio.Capture), `check`, `lint` (0 funn), `build` passerer; verifisert i separat bash-bare Pi (ugyldig sti funnet og krasj på binærfil rettet).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — verktøyferdighet som sender alle fem `blk-*`-binærene; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 innplantede tester for dårlige artefakter, 94 % skriptlinjer), `getSkills()` 0 diagnostiske funn, verifisert i separat bash-bare Pi.
+## 5. Architecture
 
-## 6. A/B av bash-bare `blk`-profil (3 Terminal-Bench Docker-oppgaver)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (ledetekst på 86 ord, `--tools bash`, `blk-*` i PATH) mot `baseline`:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| metric | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-På `farm-16k/deepseek-v4.1-flash-free` er bash-only-profilen litt mer nøyaktig, men ~40% dyrere; det ble ikke gjort noen endring i produksjonsverktøysettet.
+### Shared helpers
 
-### blk-read v2 (produksjonskontrakt)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (standardverdi 16 KiB) + Pi-kompatibel avkortingsmelding `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~`-utvidelse, kontroller for katalog / binær / ugyldig argument, eksakt håndtering av avsluttende linjeskift.
-- 11 Blood-enhetstester + 17 `blk-toolkit`-tester for defekte artefakter; `check`, `lint` (0 funn), `build` består; verifisert i en separat bash-only Pi.
+### Configuration
 
-### Produksjonsoppgradering av alle fem verktøyene (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Utility | Added |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-compatible truncation notice, `~`, 11 tests |
-| `blk-edit` | `--dry-run`, `--json`, exit 2 = not found / not unique, `~`, 11 tests |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, parent-dir guard, `~`, 5 tests |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 tests |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 tests |
+## 6. Historical note
 
-`blk-toolkit`: 25 plantede tester for defekte artefakter (oppdatert til v2-avslutningskontrakten), 94% skriptlinjer, 0 diagnostikkmeldinger. Alle `blood-0.0.25 check`/`lint`/`test`/`build` består med 0 lint-funn; verifisert i en separat bash-only Pi.
-
-## 7. A/B av v2-`blk`-profilen på 10 middels vanskelige Terminal-Bench-oppgaver
-
-`bench/tb/` (10 oppgaver, alle ORACLE OK, ingen tidsavbrudd, fullført fullt ut), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-v2-verktøyene vant på kvalitet til tilnærmet lik token-kostnad; produksjonsverktøysettet er uendret i påvente av eierens beslutning.
-
-### v3-eksperiment (tilbakestilt)
-
-`blk-read` v3 (`--grep`, `--tail`) og `blk-grep` v3 (`-C/-A/-B`, `--count`) ble testet på de samme 10 middels vanskelige oppgavene: 6/10 bestått, 597,150 tokens (-25% mot v2), 672,552 ms (-11.8%). Lavere kostnad kompenserte ikke for kvalitetsregresjonen fra 10/10 -> 6/10; begge verktøyene ble tilbakestilt til v2, og `blk-toolkit` tilbake til 25 tester.
-
-### Målingspålitelighet
-- `bench/tb/run.mjs`: lagrer JSON etter hver oppgave, støtter `--resume` og `--repeats N`; `compare.mjs` skriver ut antall oppgaver fra `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` inkluderer åpne økter (uten `session_shutdown`) med `open: true`; `session_start` logger `promptTokens`, slik at åpne rapporter viser den; `roi/report.ts` merker åpne økter med `*`.
-- Dokumentasjon: antall extensions/skills er oppdatert til 5/4 og `blk-toolkit`-testene til 26 på tvers av README, alle oversettelser og `package.json`.
-
-## 8. Gjentatt A/B (gyldig instruksjonsparser)
-> **Instruksjonsparser-feil rettet (2026-12-28):** `instructionOf` i `bench/tb/run.mjs` stoppet tidligere ved første tomme linje uten innrykk, og avkortet 7/10 oppgaveinstruksjoner (`regex-log` mistet `Save your regex in /app/regex.txt`; `classifier-debug` mottok 68 av 7531 tegn). Alle tall merket "invalid" ble målt før denne rettelsen. Én enkelt 1×10-kjøring etter rettelsen ga baseline **9/10**, blk **9/10**, lean **9/10**, og alle feilet bare på `dna-insert`. Delene 6–7 ble målt med samme avkortede parser og er også ugyldige.
-
-Gyldig gjentatt kjøring etter parserrettelsen: samme 10 middels vanskelige oppgaver, to gjentakelser hver (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = gjeldende lean bash-only-ledetekst i produksjon (`prompt/index.ts`, uten de dynamiske `<model>`/`<cwd>`-delene for benchmarken: `/tmp/prod-lean-prompt-bench.txt`, 1,196 tegn) med `--tools bash` og `blk-*` i PATH. `promptTokens` 351 for `prod-lean` mot 299 for den minimale hardkodede benchmarkbaselineen, fordi lean-kontrakten lister opp `blk-*`-flagg; sammenlignet med den forrige produksjonsledeteksten med skills (~973–1114 tokens) er den ~65% mindre. Begge variantene besto hver oppgave bortsett fra én `dna-insert`-gjentakelse hver (baseline `#1`, prod-lean `#2`, begge feilet på primer-Tm); alle andre oppgavegjentakelser var 2/2 for begge.
-
-### Ugyldiggjort 2×10-kjøring (avkortede instruksjoner)
-
-Samme 10 middels vanskelige oppgaver, to gjentakelser hver (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Bestått per oppgave (baseline mot blk): `dna-insert` 0/2 mot 2/2, `log-summary-date-ranges` 0/2 mot 2/2, `classifier-debug` 1/2 mot 2/2, `regex-log` 0/2 mot 1/2; alle andre 2/2 for begge. `blk` vinner på kvalitet med 11.5% færre tokens; avveiningen er +20.8% veggklokketid. Tatt i bruk på hoved-Pi etter uttrykkelig godkjenning fra eieren: `~/.pi/agent/settings.json` har nå `defaultTools: ["bash"]` (sikkerhetskopi på `settings.json.bak`); verifisert i en isolert økt med samme konfigurasjon: aktive verktøy `["bash"]`, 5 utvidelser / 0 feil, 4 skills / 0 diagnoser, `blk-toolkit` synlig.
-
-### Lean bash-only-ledetekst og ROI-måling av ledetekst
-- `prompt/index.ts` bytter nå til en slank kontrakt som bare bruker bash når det deklarerte verktøysettet er nøyaktig `["bash"]`: kontrakt for ett verktøy, bruk/flagg for `blk-*`, 4 regler, dokumentasjonssti, ingen ferdighetsliste. Sesjoner med flere verktøy og `customPrompt` beholder den eksisterende prompten. Gjengitt prompt: 1 296 tegn (~324 tokens) mot ~877 tokens for den forrige vanlige prompten med 5 ferdigheter.
-- En isolert sjekk mot den installerte pakken bekreftet aktive verktøy `["bash"]` og slanke seksjoner; byttet trer i kraft etter `/reload` + `/new` (bare `/reload` beholder allerede aktive `read/edit/write`).
-- `roi/index.ts` oppdaterer `promptTokens` ved `message_end` fra `ctx.getSystemPrompt()` etter utvidelseskroker, slik at slanke sesjoner rapporterer den effektive prompten i stedet for baseprompten før kroken (~1114). Den nyeste `promptTokens` vinner i `summarizeRoiLog`.
-
-### ROI-verktøyattribusjon
-- `roi/index.ts` registrerer `toolName` per verktøykall, teller bruk av `blk-*`/`blk-toolkit.sh` fra bash-kommandoer (`blkCounts`), og teller gjentatte lesinger som `wastedReads` sammen med innebygd `read`. Parseren for `blk-*` deles med `compaction-plus` (`shared/blk-command.ts`); stier kanonaliseres mot `cwd`, og gjentatte lesinger tar hensyn til områder (en `blk-read --offset` utenfor et tidligere lest område er ikke bortkastet).
-- `roi/report.ts` skriver ut verktøymiksen per sesjon og TOTALT (`tools: bash:3 | blk: read:2 grep:1`).
-- `summarizeRoiLog` håndterer prosessomstarter som åpner samme sesjonsfil på nytt: bare den siste livssyklushendelsen avgjør `open`, og en gammel `session_shutdown` midt i filen overstyrer ikke lenger den nyere effektive `promptTokens`.
-- Testene dekker innebygd read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, flere `blk-*`-operasjoner per bash-kommando, kanoniske aliaser, områdebevisste gjentakelser, åpne sesjoner, omstartede sesjoner og tolking av flaggverdier.
-
-### Slank profil for Read+bash og flyttbare skriptstier (2026-12-28)
-- `~/.pi/agent/settings.json` beholder `defaultTools: ["read", "bash"]`, slik at innlimte bilder forblir synlige for modellen. Den slanke kontrakten gjelder nå også for et deklarert sett med `["read", "bash"]`: kontrakt for to verktøy, `read` bare for bildefiler, alt tekstarbeid gjennom bash + `blk-*`; en skjult `read` faller tilbake til kontrakten som bare bruker bash. Verktøysett med flere verktøy og `customPrompt` beholder den vanlige prompten.
-- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` og `blk-toolkit/scripts/test_blk_toolkit.sh` finner repo-roten fra `BASH_SOURCE` i stedet for å hardkode `/home/anonymous/Projects/pi-plugins`; testene for `blk-toolkit` passerer fra enhver arbeidskatalog.
-- Testene dekker slank `["bash"]`, slank `["read", "bash"]`, skjult `read`, ikke-slank `["bash", "edit"]` og ikke-slank `["read"]`.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

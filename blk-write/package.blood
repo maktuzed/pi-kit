@@ -1,5 +1,0 @@
-Package {
-    name: "blk_write"
-    version: "0.1.0"
-    entry: "blk_write.main"
-}

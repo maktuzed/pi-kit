@@ -26,5 +26,3 @@ Mục tiêu: ROI cao hơn — nhanh hơn, rẻ hơn, thông minh hơn. Ít lư�
 ## Lịch sử
 
 - A/B 10 tác vụ (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 lệnh gọi, 2,469,978 token, 74% cache; ứng viên 4/10, 96 lệnh gọi, 1,625,734 token (-34.2%), 65% cache. Ứng viên đã được hoàn tác theo yêu cầu của người dùng; `prompt/index.ts` giữ nguyên ở baseline.
-
-- [x] 10 tác vụ Terminal-Bench mức trung bình-khó (tiện ích `blk` v2, không timeout): baseline 7/10, 799,695 token, 51% cache so với `blk` 10/10, 796,047 token (-0.5%), 62% cache, 186 so với 299 prompt token. Bộ công cụ production giữ nguyên, chờ phê duyệt từ chủ sở hữu.

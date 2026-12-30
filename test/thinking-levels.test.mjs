@@ -122,16 +122,24 @@ test("thinkingLevels hook fetches, caches, and clears provider maps", async () =
 		assert.ok(modelAfterReset.thinkingLevelMap);
 		assert.equal(requests, 2, "shutdown clears provider cache");
 
-		// Early exits: no model, unsupported provider, existing thinking map.
+		// Early exits: no model, no baseUrl, existing thinking map, or an explicit provider exclusion.
 		let authCalls = 0;
 		const countingRegistry = {
 			getApiKeyAndHeaders: async () => { authCalls++; return { ok: true, apiKey: "secret" }; },
 		};
 		const early = harness(thinkingLevels, () => ({}), { modelRegistry: countingRegistry });
 		await early.emit("session_start", {}, { model: undefined });
-		await early.emit("session_start", {}, { model: { provider: "openai", id: "x", baseUrl } });
+		await early.emit("session_start", {}, { model: { provider: "openai", id: "x" } });
 		const alreadyMapped = { provider: "openai-compatible", id: "test-model", baseUrl, thinkingLevelMap: { high: "high" } };
 		await early.emit("session_start", {}, { model: alreadyMapped });
+		const prevProviders = process.env.PI_THINKING_PROVIDERS;
+		process.env.PI_THINKING_PROVIDERS = "farm-16k";
+		try {
+			await early.emit("session_start", {}, { model: { provider: "openai-compatible", id: "excluded", baseUrl } });
+		} finally {
+			if (prevProviders === undefined) delete process.env.PI_THINKING_PROVIDERS;
+			else process.env.PI_THINKING_PROVIDERS = prevProviders;
+		}
 		assert.equal(authCalls, 0);
 		assert.deepEqual(alreadyMapped.thinkingLevelMap, { high: "high" });
 
@@ -167,15 +175,56 @@ test("thinkingLevels hook fetches, caches, and clears provider maps", async () =
 		assert.equal(throwModel.thinkingLevelMap, undefined, "registry errors are contained");
 });
 
-test("thinkingLevels hook skips no-model, unsupported-provider, and pre-mapped models", async () => {
+test("thinkingLevels hook skips no-model, no-baseUrl, excluded-provider, and pre-mapped models", async () => {
 	const early = harness(thinkingLevels, () => ({}), {
 		modelRegistry: { getApiKeyAndHeaders: async () => { assert.fail("auth must not be called"); } },
 	});
 	await early.emit("session_start", {}, { model: undefined });
-	await early.emit("session_start", {}, { model: { provider: "openai", id: "x", baseUrl } });
+	await early.emit("session_start", {}, { model: { provider: "openai", id: "x" } });
 	const alreadyMapped = { provider: "openai-compatible", id: "test-model", baseUrl, thinkingLevelMap: { high: "high" } };
 	await early.emit("session_start", {}, { model: alreadyMapped });
+	const prevProviders = process.env.PI_THINKING_PROVIDERS;
+	process.env.PI_THINKING_PROVIDERS = "farm-16k";
+	try {
+		await early.emit("session_start", {}, { model: { provider: "openai-compatible", id: "excluded", baseUrl } });
+	} finally {
+		if (prevProviders === undefined) delete process.env.PI_THINKING_PROVIDERS;
+		else process.env.PI_THINKING_PROVIDERS = prevProviders;
+	}
 	assert.deepEqual(alreadyMapped.thinkingLevelMap, { high: "high" });
+});
+
+test("thinkingLevels hook works for any provider with a baseUrl and honors PI_THINKING_PROVIDERS", async () => {
+	let authCalls = 0;
+	const countingRegistry = {
+		getApiKeyAndHeaders: async () => { authCalls++; return { ok: true, apiKey: "secret" }; },
+	};
+	const h = harness(thinkingLevels, () => ({}), { modelRegistry: countingRegistry });
+	const customModel = { provider: "my-custom-provider", id: "test-model", baseUrl };
+	await h.emit("session_start", {}, { model: customModel });
+	assert.ok(customModel.thinkingLevelMap, "non-openai-compatible provider fetches its map");
+	assert.deepEqual(customModel.thinkingLevelMap, buildThinkingLevelMap(["none", "high"]));
+	assert.equal(authCalls, 1);
+
+	const prevProviders = process.env.PI_THINKING_PROVIDERS;
+	process.env.PI_THINKING_PROVIDERS = "farm-16k,openai";
+	try {
+		const excluded = harness(thinkingLevels, () => ({}), { modelRegistry: countingRegistry });
+		const excludedModel = { provider: "my-custom-provider", id: "test-model", baseUrl };
+		await excluded.emit("session_start", {}, { model: excludedModel });
+		assert.equal(excludedModel.thinkingLevelMap, undefined);
+		assert.equal(authCalls, 1, "excluded provider does not call auth");
+
+		process.env.PI_THINKING_PROVIDERS = "openai,my-custom-provider";
+		const included = harness(thinkingLevels, () => ({}), { modelRegistry: countingRegistry });
+		const includedModel = { provider: "my-custom-provider", id: "test-model", baseUrl };
+		await included.emit("session_start", {}, { model: includedModel });
+		assert.ok(includedModel.thinkingLevelMap);
+		assert.equal(authCalls, 2, "included provider fetches its map");
+	} finally {
+		if (prevProviders === undefined) delete process.env.PI_THINKING_PROVIDERS;
+		else process.env.PI_THINKING_PROVIDERS = prevProviders;
+	}
 });
 
 test("thinkingLevels hook keeps defaults on auth, baseUrl, model-id, and registry errors", async () => {

@@ -26,5 +26,3 @@ Tavoite: korkeampi ROI — nopeampi, halvempi, älykkäämpi. Vähemmän kierrok
 ## Historia
 
 - 10 tehtävän A/B (`farm-16k/deepseek-v4.1-flash-free`): perustaso 5/10, 99 kutsua, 2,469,978 tokenia, 74% välimuistin osumatarkkuus; ehdokas 4/10, 96 kutsua, 1,625,734 tokenia (-34.2%), 65% välimuistin osumatarkkuus. Ehdokas palautettiin käyttäjän pyynnöstä; `prompt/index.ts` pysyy perustasolla.
-
-- [x] 10 keskivaikeaa Terminal-Bench-tehtävää (v2 `blk`-apuohjelmat, ilman aikakatkaisuja): perustaso 7/10, 799,695 tokenia, 51% välimuistin osumatarkkuus vs `blk` 10/10, 796,047 tokenia (-0.5%), 62% välimuistin osumatarkkuus, 186 vs 299 kehotetokenia. Tuotannon työkalusarja on ennallaan omistajan hyväksyntää odottaen.

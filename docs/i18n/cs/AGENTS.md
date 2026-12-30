@@ -11,16 +11,17 @@ Vždy aktivní kontext pro tento repozitář. Udržujte ho krátký; podrobnosti
 
 ## Cíl
 
-Vytvořte minimální Pi harness: **jeden nástroj (`bash`) + naše vlastní malé nástroje CLI/MCP a dovednosti řízené skripty napsané v [Blood](https://github.com/anomalyco/blood)**. Krátký prompt; model pracuje prostřednictvím otestovaných nástrojů s kontraktem v prostém textu.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Pravidla
 
-- **Jazyk pro nové nástroje: Blood.** Pro tento projekt používejte `blood-0.0.25` (systémový `blood` zůstává 0.0.23 pro ostatní software). `blood-0.0.25 test` ve vnitřní smyčce; `blood-0.0.25 check` + `blood-0.0.25 lint` jako závěrečná brána; `blood-0.0.25 build` -> `bin/blk-*`. Před psaním kódu `.blood` si přečtěte `blood/SKILL.md` (snímek upstream `skills/blood`) (pre-alpha, žádná zpětná kompatibilita před 1.0).
 - **Unixový kontrakt:** jeden nástroj dělá jednu věc; stdin/stdout prostý text; explicitní návratové kódy; žádný skrytý stav; skládatelné v bash.
 - **Neduplikujte to, co model již vidí** ve schématech nástrojů / požadavku (např. názvy nástrojů v `<tools>`).
 - **Měřte před změnou produkčního chování.** Použijte `bench/` (10 deterministických úloh) nebo `bench/tb/` (Terminal-Bench Docker). Změny promptu nebo změny viditelné modelu aplikujte pouze na výslovné schválení.
 - **Respektujte `customPrompt`, žádný `forceSystemPrompt`, žádné `cancel: true`, žádné `ctx.abort()`.** 
 - Stávající rozšíření udržujte bezstavová a odvozená z logu relace.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Ověření
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

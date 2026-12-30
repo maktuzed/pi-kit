@@ -26,5 +26,3 @@ Cíl: vyšší ROI — rychleji, levněji, chytřeji. Méně tahů, méně zbyte
 ## Historie
 
 - A/B test na 10 úlohách (`farm-16k/deepseek-v4.1-flash-free`): základ 5/10, 99 volání, 2 469 978 tokenů, 74% cache; kandidát 4/10, 96 volání, 1 625 734 tokenů (-34,2 %), 65% cache. Kandidát byl na žádost uživatele vrácen; `prompt/index.ts` zůstává na základní variantě.
-
-- [x] 10 středně těžkých úloh Terminal-Bench (v2 utility `blk`, bez timeoutů): základ 7/10, 799 695 tokenů, 51% cache vs `blk` 10/10, 796 047 tokenů (-0,5 %), 62% cache, 186 vs 299 tokenů promptu. Produkční sada nástrojů beze změny, dokud ji neschválí vlastník.

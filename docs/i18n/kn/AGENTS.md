@@ -11,16 +11,17 @@
 
 ## ಗುರಿ
 
-ಕನಿಷ್ಠ Pi harness ಅನ್ನು ನಿರ್ಮಿಸಿ: **ಒಂದು tool (`bash`) + ನಮ್ಮದೇ ಸಣ್ಣ CLI/MCP utilities ಮತ್ತು script-ಚಾಲಿತ skills, [Blood](https://github.com/anomalyco/blood) ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ**. ಚಿಕ್ಕ prompt; model ಸರಳ-ಪಠ್ಯ contract ಹೊಂದಿರುವ ಪರೀಕ್ಷಿತ utilities ಮೂಲಕ ಕೆಲಸ ಮಾಡುತ್ತದೆ.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## ನಿಯಮಗಳು
 
-- **ಹೊಸ utilities ಗಾಗಿ ಭಾಷೆ: Blood.** ಈ ಯೋಜನೆಗಾಗಿ `blood-0.0.25` ಬಳಸಿ (ಇತರ software ಗಾಗಿ system `blood` 0.0.23 ಆಗಿಯೇ ಇರುತ್ತದೆ). inner loop ನಲ್ಲಿ `blood-0.0.25 test`; finish gate ಆಗಿ `blood-0.0.25 check` + `blood-0.0.25 lint`; `blood-0.0.25 build` -> `bin/blk-*`. `.blood` code ಬರೆಯುವ ಮೊದಲು `blood/SKILL.md` (upstream `skills/blood` ನ snapshot) ಓದಿ (pre-alpha, 1.0 ಕ್ಕಿಂತ ಮೊದಲು back-compat ಇಲ್ಲ).
 - **Unix contract:** ಒಂದು utility ಒಂದು ಕೆಲಸವನ್ನು ಮಾಡುತ್ತದೆ; stdin/stdout ಸರಳ ಪಠ್ಯ; ಸ್ಪಷ್ಟ exit codes; ಯಾವುದೇ ಗುಪ್ತ state ಇಲ್ಲ; bash ನಲ್ಲಿ ಸಂಯೋಜಿಸಬಹುದಾದದು.
 - **model ಈಗಾಗಲೇ ನೋಡುವುದನ್ನು ನಕಲು ಮಾಡಬೇಡಿ** tool schemas / request ನಲ್ಲಿ (ಉದಾ. `<tools>` ನಲ್ಲಿನ tool ಹೆಸರುಗಳು).
 - **production behavior ಬದಲಾಯಿಸುವ ಮೊದಲು ಅಳೆಯಿರಿ.** `bench/` (10 deterministic tasks) ಅಥವಾ `bench/tb/` (Terminal-Bench Docker) ಬಳಸಿ. prompt/model-facing ಬದಲಾವಣೆಗಳನ್ನು ಸ್ಪಷ್ಟ ಅನುಮೋದನೆಯ ಮೇಲೆ ಮಾತ್ರ ಅನ್ವಯಿಸಿ.
 - **`customPrompt` ಅನ್ನು ಗೌರವಿಸಿ, `forceSystemPrompt` ಇಲ್ಲ, `cancel: true` ಇಲ್ಲ, `ctx.abort()` ಇಲ್ಲ.**
 - ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ extensions ಅನ್ನು stateless ಆಗಿ ಇರಿಸಿ ಮತ್ತು session log ನಿಂದ derived ಆಗಿರಲಿ.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## ಪರಿಶೀಲನೆ
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

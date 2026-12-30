@@ -26,5 +26,3 @@ Lengo: ROI kubwa zaidi — kwa kasi zaidi, kwa gharama nafuu, kwa busara zaidi. 
 ## Historia
 
 - A/B ya kazi 10 (`farm-16k/deepseek-v4.1-flash-free`): msingi 5/10, miito 99, tokeni 2,469,978, kache 74%; mbadala 4/10, miito 96, tokeni 1,625,734 (-34.2%), kache 65%. Mbadala ulirudishwa kwa ombi la mtumiaji; `prompt/index.ts` inasalia kwenye msingi.
-
-- [x] kazi 10 za Terminal-Bench zenye ugumu wa wastani hadi mkubwa (zana za `blk` za v2, bila mipaka ya muda): msingi 7/10, tokeni 799,695, kache 51% dhidi ya `blk` 10/10, tokeni 796,047 (-0.5%), kache 62%, tokeni 186 dhidi ya 299 za kidokezo. Seti ya zana za uzalishaji haijabadilika ikisubiri idhini ya mmiliki.

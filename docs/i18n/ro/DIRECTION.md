@@ -26,5 +26,3 @@ Scop: ROI mai mare — mai rapid, mai ieftin, mai inteligent. Mai puține tururi
 ## Istoric
 
 - A/B pe 10 sarcini (`farm-16k/deepseek-v4.1-flash-free`): varianta de bază 5/10, 99 de apeluri, 2,469,978 tokeni, 74% cache; varianta candidată 4/10, 96 de apeluri, 1,625,734 tokeni (-34.2%), 65% cache. Varianta candidată a fost retrasă la cererea utilizatorului; `prompt/index.ts` rămâne la varianta de bază.
-
-- [x] 10 sarcini Terminal-Bench de dificultate medie spre mare (utilitare `blk` v2, fără timeout-uri): varianta de bază 7/10, 799,695 tokeni, 51% cache vs `blk` 10/10, 796,047 tokeni (-0.5%), 62% cache, 186 vs 299 tokeni de prompt. Setul de unelte de producție rămâne neschimbat în așteptarea aprobării proprietarului.

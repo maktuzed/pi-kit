@@ -26,5 +26,3 @@ Doelwit: hoër ROI — vinniger, goedkoper, slimmer. Minder beurte, minder vermo
 ## Geskiedenis
 
 - 10-taak A/B (`farm-16k/deepseek-v4.1-flash-free`): basislyn 5/10, 99 oproepe, 2,469,978 tokens, 74% cache; kandidaat 4/10, 96 oproepe, 1,625,734 tokens (-34.2%), 65% cache. Kandidaat is op gebruikersversoek teruggerol; `prompt/index.ts` bly by basislyn.
-
-- [x] 10 medium-moeilike Terminal-Bench-take (v2 `blk`-nutsprogramme, geen timeouts nie): basislyn 7/10, 799,695 tokens, 51% cache teenoor `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 teenoor 299 prompt-tokens. Produksie-toolstel onveranderd hangende eienaar se goedkeuring.

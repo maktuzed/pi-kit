@@ -9,204 +9,76 @@
 
 Fail ini hanya menyatakan matlamat dan keperluan. Tiada tugas, cerita atau senarai semak (semua itu berada dalam `TODO.md` sebaik sahaja kita membuka sesuatu peringkat).
 
-## 1. Tujuan
+## 1. Purpose
 
-Gantikan set alat terbina dalam yang luas dan prompt yang panjang dengan harness minimum:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Satu alat untuk model: `bash`** (+ pelayan MCP yang kami aktifkan secara eksplisit).
-- **Utiliti kami sendiri, pelayan MCP dan kemahiran** yang melaksanakan operasi fail, carian, pengesahan, telemetri dan aliran kerja domain.
-- **Bahasa pelaksanaan: [Blood](https://github.com/anomalyco/blood)** untuk semua utiliti dan pelayan MCP baharu.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. Keperluan fungsional
+## 2. Functional requirements
 
-### FR-1 — Kontrak utiliti
-Setiap utiliti ialah fail boleh laku kendiri dengan:
-- satu tanggungjawab;
-- stdin/stdout teks biasa, output berstruktur hanya apabila diminta secara eksplisit (`--json`);
-- kod keluar yang didokumenkan (0 = berjaya, 2 = input tidak sah, 1 = kegagalan masa jalan);
-- tingkah laku deterministik — input yang sama menghasilkan output yang sama;
-- tiada keadaan tersembunyi; semua keadaan berada dalam fail atau log sesi.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Set utiliti yang diperlukan (fasa 1)
-Menggantikan `read` / `edit` / `write` / carian terbina dalam:
-- `blk-read <path> [offset] [limit]` — baca dengan julat eksplisit dan nota pemotongan;
-- `blk-edit <path> --old <text> --new <text>` — penggantian tepat dan unik (keluar 2 jika kabur);
-- `blk-write <path>` — cipta atau timpa daripada stdin;
-- `blk-find` / `blk-grep` — pembalut nipis yang didokumenkan untuk `rg`/`find`.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Kemahiran
-Kemahiran baharu mengikut pemisahan alat/resipi:
-- **kemahiran alat:** ≥90% baris ialah skrip boleh laku (binari atau skrip Blood), serta ujian dan ujian artifak buruk yang ditanam;
-- **kemahiran resipi:** 0% skrip dibenarkan jika pendek dan mengutamakan pencetus.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — Pelayan MCP
-Pelayan MCP ialah penyesuai nipis atas utiliti Blood, bukan pelaksanaan selari. Sesuatu pelayan mendedahkan kontrak yang sama seperti rakan sejawat CLInya. Aktifkan hanya pelayan yang benar-benar diperlukan; jangan perkenalkan semula permukaan skema alat yang besar.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — Prompt
-Prompt sistem hanya mengandungi:
-- penerangan masa jalan (ringkas, ~130 patah perkataan);
-- senarai utiliti/kebolehan MCP yang tersedia;
-- baris meter (jika diaktifkan).
-Skema alat, garis panduan dan peraturan tidak digandakan dalam prompt.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. Keperluan bukan fungsional
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — ROI yang boleh diukur
-Sebarang perubahan pada permukaan yang berhadapan dengan model diuji A/B melalui `bench/` atau `bench/tb/`:
-- panggilan LLM, panggilan alat, ralat, jumlah token, kadar hit cache, kadar lulus;
-- kekalkan atau kembalikan berdasarkan angka yang diukur, bukan berdasarkan gerak hati.
+## 3. Non-functional requirements
 
-### NFR-2 — Kestabilan cache
-Sejarah kekal tambah sahaja; tiada penulisan semula transkrip di tempat yang memecahkan cache prompt. Kebersihan konteks diperoleh daripada log sesi.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Keserasian
-Sambungan sedia ada (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) dan kemahiran (`rdd`, `ponytail`, `write-a-skill`) terus berfungsi; profil bash sahaja digunakan secara pilihan sehingga disahkan.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — Kesedaran pra-alpha Blood
-Blood ialah pra-alpha tanpa keserasian ke belakang sebelum 1.0. Pin versi kompilator, kekalkan utiliti kecil dan diuji dengan baik, dan atributkan huluan mengikut `THIRD_PARTY_NOTICES.md`.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Bahasa dan rantaian alat
-- Utiliti dan pelayan MCP baharu: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). Sistem `blood` 0.0.23 dibiarkan tidak disentuh untuk perisian lain.
-- Rangka kerja sambungan/ujian sedia ada: TypeScript/Node (`npm test`) — tidak diubah sehingga diganti.
-- Dokumentasi: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Dilaksanakan (fasa 1, utiliti pertama)
+## 4. Verification
 
-- `blk-read` — Pakej Blood `blk-read/`, binari tersusun `bin/blk-read`.
-  - Kontrak: `blk-read <path|-> [--offset N] [--limit N]`, stdout = teks, keluar 0 = ok, 2 = argumen salah / fail tiada, 1 = ralat IO.
-  - `blood test` (5 ujian), `blood check`, `blood lint` (0 penemuan), `blood build` semuanya lulus.
-  - Disahkan dalam **sesi `pi -p --tools bash --no-extensions` yang berasingan** (tanpa menyentuh alat sesi kerja).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Pakej Blood 0.0.25 `blk-edit/`, binari tersusun `bin/blk-edit`.
-  - Kontrak: `blk-edit <path> --old <text> --new <text>`, penggantian tepat yang unik; keluar 0 = ok, 2 = argumen salah / fail tiada / teks lama tidak unik atau tiada, 1 = ralat IO.
-  - `blood-0.0.25 test` (6 ujian), `check`, `lint` (0 penemuan), `build` semuanya lulus.
-  - Disahkan dalam sesi `pi -p --tools bash --no-extensions` yang berasingan.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Pakej Blood 0.0.25 `blk-write/`, binari tersusun `bin/blk-write`.
-  - Kontrak: `blk-write <path>` membaca stdin secara verbatim dan mencipta/menimpa fail; keluar 0 = ok, 2 = argumen salah, 1 = ralat IO / UTF-8 cacat.
-  - `blood-0.0.25 test` (4 ujian), `check`, `lint` (0 penemuan), `build` semuanya lulus.
-  - Disahkan dalam sesi `pi -p --tools bash --no-extensions` yang berasingan.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Pakej Blood 0.0.25 `blk-find/`, binari `bin/blk-find`.
-  - Kontrak: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), rekursif, melangkau yang tersembunyi; keluar 0 = ok, 2 = argumen salah / root tiada, 1 = ralat IO.
-  - `blood-0.0.25 test` (2 ujian), `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan.
-- `blk-grep` — Pakej Blood 0.0.25 `blk-grep/`, binari `bin/blk-grep`.
-  - Kontrak: `blk-grep <pattern> [root]`, carian subrentetan literal rekursif, `path:line:text`, melangkau fail tersembunyi dan bukan UTF-8; keluar 0 = padanan, 1 = tiada padanan, 2 = argumen salah / root tiada.
-  - `blood-0.0.25 test` (1 ujian dengan MemFs + Stdio.Capture), `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan (laluan tidak sah ditemui dan ranap fail binari diperbaiki).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — kemahiran alat yang menghantar kelima-lima binari `blk-*`; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 ujian artifak buruk yang ditanam, 94% baris skrip), `getSkills()` 0 diagnostik, disahkan dalam Pi khusus bash yang berasingan.
+## 5. Architecture
 
-## 6. A/B profil `blk` khusus bash (3 tugasan Docker Terminal-Bench)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (prompt 86 patah perkataan, `--tools bash`, `blk-*` dalam PATH) berbanding `baseline`:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| metric | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-Pada `farm-16k/deepseek-v4.1-flash-free`, profil bash sahaja sedikit lebih tepat tetapi ~40% lebih mahal; tiada perubahan set alat pengeluaran dikenakan.
+### Shared helpers
 
-### blk-read v2 (kontrak pengeluaran)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (lalai 16 KiB) + notis pemotongan serasi Pi `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- pengembangan `~`, pengawal direktori / binari / arg tidak sah, pengendalian baris baharu di hujung yang tepat.
-- 11 ujian unit Blood + 17 ujian artifak rosak bagi `blk-toolkit`; `check`, `lint` (0 penemuan), `build` lulus; disahkan dalam Pi khusus bash yang berasingan.
+### Configuration
 
-### Naik taraf pengeluaran kesemua lima utiliti (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Utiliti | Ditambah |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), notis pemotongan serasi Pi, `~`, 11 ujian |
-| `blk-edit` | `--dry-run`, `--json`, kod keluar 3 = tidak ditemui / 4 = tidak unik, `~`, 11 ujian |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, pengawal direktori induk, `~`, 5 ujian |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 ujian |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 ujian |
+## 6. Historical note
 
-`blk-toolkit`: 25 ujian artifak rosak yang ditanam (dikemas kini kepada kontrak kod keluar v2), 94% baris skrip, 0 diagnostik. Semua `blood-0.0.25 check`/`lint`/`test`/`build` lulus dengan 0 penemuan lint; disahkan dalam Pi khusus bash yang berasingan.
-
-## 7. A/B profil `blk` v2 pada 10 tugasan Terminal-Bench yang sederhana sukar
-
-`bench/tb/` (10 tugasan, semua ORACLE OK, tiada tamat masa, siap penuh), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metrik | asas | blk (v2) | delta |
-|---|---:|---:|---:|
-| lulus | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| panggilan | 80 | 83 | +3.8% |
-| alat | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-Utiliti v2 menang dari segi kualiti pada kos token yang hampir sama; set alat pengeluaran tidak berubah sementara menunggu keputusan pemilik.
-
-### Eksperimen v3 (dikembalikan)
-
-`blk-read` v3 (`--grep`, `--tail`) dan `blk-grep` v3 (`-C/-A/-B`, `--count`) telah diuji pada 10 tugasan sederhana sukar yang sama: 6/10 lulus, 597,150 token (-25% berbanding v2), 672,552 ms (-11.8%). Kos yang lebih rendah tidak mengimbangi regresi kualiti 10/10 -> 6/10; kedua-dua utiliti dikembalikan kepada v2, `blk-toolkit` kembali kepada 25 ujian.
-
-### Kebolehpercayaan pengukuran
-- `bench/tb/run.mjs`: menyimpan JSON selepas setiap tugasan, menyokong `--resume` dan `--repeats N`; `compare.mjs` mencetak bilangan tugasan daripada `summary.tasks`.
-- `roi`: `summarizeRoiLog(text, fallbackSession?)` merangkumi sesi terbuka (tiada `session_shutdown`) dengan `open: true`; `session_start` merekodkan `promptTokens` supaya laporan terbuka memaparkannya; `roi/report.ts` menandakan sesi terbuka dengan `*`.
-- Dokumen: bilangan sambungan/kemahiran dikemas kini kepada 5/4 dan ujian `blk-toolkit` kepada 26 dalam README, semua terjemahan, `package.json`.
-
-## 8. A/B berulang (penghurai arahan sah)
-> **Pepijat penghurai arahan dibaiki (2026-12-28):** `instructionOf` dalam `bench/tb/run.mjs` sebelum ini berhenti pada baris kosong pertama yang tidak diinden, memotong 7/10 arahan tugas (`regex-log` kehilangan `Save your regex in /app/regex.txt`; `classifier-debug` menerima 68 daripada 7531 aksara). Semua nombor berlabel "invalid" telah diukur sebelum pembaikan ini. Satu larian 1×10 selepas pembaikan memberi baseline **9/10**, blk **9/10**, lean **9/10**, semuanya gagal hanya pada `dna-insert`. Seksyen 6–7 diukur dengan penghurai terpotong yang sama dan juga tidak sah.
-
-Larian berulang yang sah selepas pembaikan penghurai: 10 tugas medium-hard yang sama, dua ulangan setiap satu (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metrik | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = prompt bash-only lean pengeluaran semasa (`prompt/index.ts`, dilucutkan bahagian `<model>`/`<cwd>` dinamik untuk penanda aras: `/tmp/prod-lean-prompt-bench.txt`, 1,196 aksara) dengan `--tools bash` dan `blk-*` dalam PATH. `promptTokens` 351 untuk `prod-lean` berbanding 299 untuk baseline penanda aras keras minimum, kerana kontrak lean menyenaraikan flag `blk-*`; berbanding prompt pengeluaran sebelumnya dengan skills (~973–1114 token), ia ~65% lebih kecil. Kedua-dua varian lulus setiap tugas kecuali satu ulangan `dna-insert` masing-masing (baseline `#1`, prod-lean `#2`, kedua-duanya gagal primer Tm); semua ulangan tugas lain ialah 2/2 untuk kedua-duanya.
-
-### Larian 2×10 yang dibatalkan (arahan terpotong)
-
-10 tugas medium-hard yang sama, dua ulangan setiap satu (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metrik | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 larian |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Lulus setiap tugas (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; semua yang lain 2/2 untuk kedua-duanya. `blk` menang dari segi kualiti dengan 11.5% lebih sedikit token; pertukarannya ialah +20.8% masa dinding. Diterapkan pada Pi utama selepas kelulusan pemilik secara eksplisit: `~/.pi/agent/settings.json` kini mempunyai `defaultTools: ["bash"]` (sandaran di `settings.json.bak`); disahkan dalam sesi terasing dengan konfigurasi yang sama: alat aktif `["bash"]`, 5 sambungan / 0 ralat, 4 skills / 0 diagnostik, `blk-toolkit` kelihatan.
-
-### Prompt bash-only lean dan pengukuran ROI prompt
-- `prompt/index.ts` kini bertukar kepada kontrak bash sahaja yang ringkas apabila set alat yang diisytiharkan ialah tepat `["bash"]`: kontrak satu alat, penggunaan/flag `blk-*`, 4 peraturan, laluan dokumen, tiada senarai kemahiran. Sesi berbilang alat dan `customPrompt` mengekalkan prompt sedia ada. Prompt yang dihasilkan: 1,296 aksara (~324 token) berbanding ~877 token untuk prompt biasa sebelumnya dengan 5 kemahiran.
-- Semakan terasing terhadap pakej yang dipasang mengesahkan alat aktif `["bash"]` dan bahagian ringkas; pertukaran berkuat kuasa selepas `/reload` + `/new` (muat semula sahaja mengekalkan `read/edit/write` yang sudah aktif).
-- `roi/index.ts` menyegarkan `promptTokens` pada `message_end` daripada `ctx.getSystemPrompt()` selepas cangkuk sambungan, jadi sesi ringkas melaporkan prompt berkesan dan bukannya prompt asas pra-cangkuk (~1114). `promptTokens` terkini menang dalam `summarizeRoiLog`.
-
-### Atribusi alat ROI
-- `roi/index.ts` merekodkan `toolName` bagi setiap panggilan alat, mengira penggunaan `blk-*`/`blk-toolkit.sh` daripada arahan bash (`blkCounts`), dan mengira bacaan berulang sebagai `wastedReads` bersama `read` asli. Penghurai `blk-*` dikongsi dengan `compaction-plus` (`shared/blk-command.ts`); laluan dikanonikkan berbanding `cwd` dan bacaan berulang mengambil kira julat (`blk-read --offset` di luar julat yang dibaca sebelum ini tidak dikira membazir).
-- `roi/report.ts` mencetak campuran alat bagi setiap sesi dan JUMLAH (`tools: bash:3 | blk: read:2 grep:1`).
-- `summarizeRoiLog` mengendalikan permulaan semula proses yang membuka semula fail sesi yang sama: hanya peristiwa kitaran hayat terakhir menentukan `open`, dan `session_shutdown` pertengahan fail yang lama tidak lagi mengatasi `promptTokens` berkesan yang lebih baharu.
-- Ujian merangkumi read asli + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep`, berbilang operasi `blk-*` bagi setiap arahan bash, alias kanonik, pengulangan peka julat, sesi terbuka, sesi dimulakan semula, dan penghuraian nilai flag.
-
-### Profil ringkas Read+bash dan laluan skrip mudah alih (2026-12-28)
-- `~/.pi/agent/settings.json` mengekalkan `defaultTools: ["read", "bash"]` supaya imej yang ditampal kekal kelihatan kepada model. Kontrak ringkas kini turut terpakai kepada set `["read", "bash"]` yang diisytiharkan: kontrak dua alat, `read` hanya untuk fail imej, semua kerja teks melalui bash + `blk-*`; `read` tersembunyi jatuh balik kepada kontrak bash sahaja. Set berbilang alat dan `customPrompt` mengekalkan prompt biasa.
-- `scripts/build-blk.sh`, `blk-toolkit/scripts/blk-toolkit.sh` dan `blk-toolkit/scripts/test_blk_toolkit.sh` menentukan akar repositori daripada `BASH_SOURCE` dan bukannya mengekod keras `/home/anonymous/Projects/pi-plugins`; ujian `blk-toolkit` lulus daripada mana-mana direktori kerja.
-- Ujian merangkumi `["bash"]` ringkas, `["read", "bash"]` ringkas, `read` tersembunyi, `["bash", "edit"]` bukan ringkas dan `["read"]` bukan ringkas.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

@@ -9,204 +9,76 @@
 
 Ez a fájl csak célokat és követelményeket rögzít. Nincsenek benne feladatok, történetek vagy ellenőrzőlisták (azok a `TODO.md`-ben élnek, miután megnyitunk egy szakaszt).
 
-## 1. Cél
+## 1. Purpose
 
-Egy széles körű beépített eszközkészletet és egy hosszú promptot cseréljünk le egy minimális keretrendszerre:
+Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
 
-- **Egyetlen eszköz a modell számára: `bash`** (+ az általunk kifejezetten engedélyezett MCP-kiszolgálók).
-- **Saját segédprogramjaink, MCP-kiszolgálóink és készségeink**, amelyek fájlműveleteket, keresést, validálást, telemetriát és szakterületi munkafolyamatokat valósítanak meg.
-- **Megvalósítási nyelv: [Blood](https://github.com/anomalyco/blood)** minden új segédprogramhoz és MCP-kiszolgálóhoz.
+- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
+- skills stay short and script-driven where executable checks help;
+- no standalone CLI toolkit or custom implementation language is shipped.
 
-## 2. Funkcionális követelmények
+## 2. Functional requirements
 
-### FR-1 — Segédprogram-szerződés
-Minden segédprogram önálló futtatható fájl, amely:
-- egy felelősséggel rendelkezik;
-- egyszerű szöveges stdin/stdout használ, strukturált kimenetet csak kifejezett kérésre ad (`--json`);
-- dokumentált kilépési kódokkal rendelkezik (0 = siker, 2 = hibás bemenet, 1 = futásidejű hiba);
-- determinisztikusan viselkedik — az azonos bemenet azonos kimenetet eredményez;
-- nem tartalmaz rejtett állapotot; minden állapot fájlokban vagy a munkamenet-naplóban található.
+### FR-1 — Extensions
+Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
 
-### FR-2 — Kötelező segédprogramkészlet (1. fázis)
-A beépített `read` / `edit` / `write` / keresés helyettesítése:
-- `blk-read <path> [offset] [limit]` — olvasás megadott tartománnyal és csonkítási jelzéssel;
-- `blk-edit <path> --old <text> --new <text>` — pontos, egyedi csere (kétértelműség esetén 2-es kilépés);
-- `blk-write <path>` — létrehozás vagy felülírás stdinről;
-- `blk-find` / `blk-grep` — a `rg`/`find` köré épülő vékony, dokumentált burkolók.
+### FR-2 — Skills
+Skills follow the tool/recipe split:
 
-### FR-3 — Készségek
-Az új készségek az eszköz/recept felosztást követik:
-- **eszközkészségek:** a sorok ≥90%-a futtatható szkript (Blood binárisok vagy szkriptek), valamint tesztek és beültetett hibás artefaktokra vonatkozó tesztek;
-- **receptkészségek:** 0% szkript engedélyezett, ha rövidek és a kiváltó feltétellel kezdődnek.
+- **tool skills:** executable scripts carry the deterministic checks and tests;
+- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
 
-### FR-4 — MCP-kiszolgálók
-Az MCP-kiszolgálók a Blood segédprogramokra épülő vékony adapterek, nem párhuzamos megvalósítások. Egy kiszolgáló ugyanazt a szerződést kínálja, mint a CLI-megfelelője. Csak a ténylegesen szükséges kiszolgálókat engedélyezze; ne vezessen be újra nagy eszközséma-felületet.
+### FR-3 — Prompt
+Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
 
-### FR-5 — Prompt
-A rendszerprompt csak a következőket tartalmazza:
-- a futtatókörnyezet leírását (rövid, ~130 szó);
-- az elérhető segédprogramok/MCP-képességek listáját;
-- a mérősort (ha engedélyezve van).
-Az eszközsémák, irányelvek és szabályok nincsenek megduplázva a promptban.
+### FR-4 — Packaging
+The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
 
-## 3. Nem funkcionális követelmények
+### FR-5 — Tooling
+Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
 
-### NFR-1 — Mérhető ROI
-A modell számára látható felület bármely változását A/B-teszteljük a `bench/` vagy a `bench/tb/` segítségével:
-- LLM-hívások, eszközhívások, hibák, összes token, gyorsítótár-találati arány, sikerarány;
-- a mért számok alapján tartsa meg vagy állítsa vissza, ne érzés alapján.
+## 3. Non-functional requirements
 
-### NFR-2 — Gyorsítótár stabilitása
-Az előzmények csak hozzáfűzéssel bővülnek; nincs helyben történő átirat-átírás, amely megtörné a prompt-gyorsítótárat. A kontextushigiénia a munkamenet-naplóból származik.
+### NFR-1 — Measurable ROI
+Any change to the model-facing surface is A/B-tested via `bench/` or `bench/tb/` and kept or reverted by measured numbers.
 
-### NFR-3 — Kompatibilitás
-A meglévő bővítmények (`compaction-plus`, `connect-timeout`, `thinking-levels`, `roi`) és készségek (`rdd`, `ponytail`, `write-a-skill`) továbbra is működnek; a csak bash-t használó profil az ellenőrzésig opt-in marad.
+### NFR-2 — Cache stability
+History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
 
-### NFR-4 — A Blood pre-alpha állapotának figyelembevétele
-A Blood pre-alpha állapotban van, és az 1.0 előtt nincs visszafelé kompatibilitás. Rögzítse a fordító verzióját, a segédprogramok maradjanak kicsik és jól teszteltek, valamint a `THIRD_PARTY_NOTICES.md` szerint tüntesse fel a forrásokat.
+### NFR-3 — Compatibility
+Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
 
-## 4. Nyelv és eszközlánc
-- Új segédeszközök és MCP-szerverek: **Blood 0.0.25** (`blood-0.0.25 test`, `blood-0.0.25 check`, `blood-0.0.25 lint`, `blood-0.0.25 build`). A rendszer `blood` 0.0.23 érintetlen marad más szoftverek számára.
-- Meglévő bővítmény-/tesztkeretrendszer: TypeScript/Node (`npm test`) — változatlan, amíg le nem cserélik.
-- Dokumentáció: `README.md`, `AGENTS.md`, `TZ.md`, `DIRECTION.md` + `docs/i18n/`.
+### NFR-4 — Safety
+Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
 
-## 5. Megvalósítva (1. fázis, első segédeszköz)
+## 4. Verification
 
-- `blk-read` — Blood-csomag: `blk-read/`, lefordított bináris: `bin/blk-read`.
-  - Szerződés: `blk-read <path|-> [--offset N] [--limit N]`, stdout = szöveg, kilépési kód 0 = ok, 2 = hibás argumentumok / hiányzó fájl, 1 = IO-hiba.
-  - `blood test` (5 teszt), `blood check`, `blood lint` (0 találat), `blood build` — mind átmegy.
-  - Ellenőrizve egy **külön `pi -p --tools bash --no-extensions` munkamenetben** (anélkül, hogy a munkamenet eszközeihez hozzányúltunk volna).
+### Local gates
+`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
 
-- `blk-edit` — Blood 0.0.25 csomag: `blk-edit/`, lefordított bináris: `bin/blk-edit`.
-  - Szerződés: `blk-edit <path> --old <text> --new <text>`, pontos, egyedi csere; kilépési kód 0 = ok, 2 = hibás argumentumok / hiányzó fájl / a régi szöveg nem egyedi vagy hiányzik, 1 = IO-hiba.
-  - `blood-0.0.25 test` (6 teszt), `check`, `lint` (0 találat), `build` — mind átmegy.
-  - Ellenőrizve egy külön `pi -p --tools bash --no-extensions` munkamenetben.
+### Packaging
+`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
 
-- `blk-write` — Blood 0.0.25 csomag: `blk-write/`, lefordított bináris: `bin/blk-write`.
-  - Szerződés: `blk-write <path>` szó szerint olvassa a stdin-t, és létrehozza/felülírja a fájlt; kilépési kód 0 = ok, 2 = hibás argumentumok, 1 = IO- / hibás UTF-8 hiba.
-  - `blood-0.0.25 test` (4 teszt), `check`, `lint` (0 találat), `build` — mind átmegy.
-  - Ellenőrizve egy külön `pi -p --tools bash --no-extensions` munkamenetben.
+### Benchmarks
+`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
 
-- `blk-find` — Blood 0.0.25 csomag: `blk-find/`, bináris: `bin/blk-find`.
-  - Szerződés: `blk-find <glob> [root]` (`*`, `prefix*`, `*suffix`), rekurzív, kihagyja a rejtett fájlokat; kilépési kód 0 = ok, 2 = hibás argumentumok / hiányzó gyökér, 1 = IO-hiba.
-  - `blood-0.0.25 test` (2 teszt), `check`, `lint` (0 találat), `build` átmegy; külön, csak bash-t használó Pi-ben ellenőrizve.
-- `blk-grep` — Blood 0.0.25 csomag: `blk-grep/`, bináris: `bin/blk-grep`.
-  - Szerződés: `blk-grep <pattern> [root]`, rekurzív, szó szerinti részstring-keresés, `path:line:text`, kihagyja a rejtett és nem UTF-8 fájlokat; kilépési kód 0 = találat, 1 = nincs találat, 2 = hibás argumentumok / hiányzó gyökér.
-  - `blood-0.0.25 test` (1 teszt MemFs + Stdio.Capture használatával), `check`, `lint` (0 találat), `build` átmegy; külön, csak bash-t használó Pi-ben ellenőrizve (a rossz útvonal megtalálva és a bináris fájl okozta összeomlás javítva).
+### Documentation
+`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
 
-- `blk-toolkit` — eszköz-skill, amely mind az öt `blk-*` binárist hívja; `blk-toolkit/scripts/blk-toolkit.sh` + `blk-toolkit/scripts/test_blk_toolkit.sh` (17 beültetett hibás artefaktumot vizsgáló teszt, a szkript sorainak 94%-a), `getSkills()` 0 diagnosztika, külön, csak bash-t használó Pi-ben ellenőrizve.
+## 5. Architecture
 
-## 6. A/B teszt csak bash-t használó `blk` profillal (3 Terminal-Bench Docker feladat)
+### Module boundaries
 
-`bench/tb/run.mjs --variant blk` (86 szavas prompt, `--tools bash`, `blk-*` a PATH-ban) vs `baseline`:
+Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
 
-| metric | baseline | blk |
-|---|---:|---:|
-| promptTokens | 299 | 186 (-37.8%) |
-| calls | 16 | 21 |
-| tools | 19 | 19 |
-| errors | 2 | 1 |
-| totalTokens | 112,970 | 158,778 (+40.5%) |
-| cacheHitRate | 40% | 53% |
-| pass | 1/3 | 2/3 |
-On `farm-16k/deepseek-v4.1-flash-free` a csak bash-t használó profil valamivel pontosabb, de ~40%-kal drágább; az éles eszközkészlet nem változott.
+### Shared helpers
 
-### blk-read v2 (éles szerződés)
+`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
 
-- `--json` (`@derive(std.Json)`): `{"path","offset","total_lines","lines","truncated","trailing_newline"}`.
-- `--max-bytes N` (alapértelmezett 16 KiB) + Pi-kompatibilis csonkolási értesítés: `[Showing lines X-Y of N. Use --offset M to continue.]`.
-- `~` kiterjesztés, könyvtár / bináris / hibás argumentum ellenőrzések, pontos záró újsor-kezelés.
-- 11 Blood egységteszt + 17 `blk-toolkit` hibás artefaktum teszt; `check`, `lint` (0 találat), `build` sikeres; külön, csak bash-t használó Pi-ben ellenőrizve.
+### Configuration
 
-### Az összes öt segédprogram éles frissítése (v2)
+Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
 
-| Segédprogram | Hozzáadva |
-|---|---|
-| `blk-read` | `--json`, `--max-bytes` (16 KiB), Pi-kompatibilis csonkolási értesítés, `~`, 11 teszt |
-| `blk-edit` | `--dry-run`, `--json`, 3-as kilépés = nem található / 4 = nem egyedi, `~`, 11 teszt |
-| `blk-write` | `--dry-run`, `--json`, `--backup`, szülőkönyvtár-ellenőrzés, `~`, 5 teszt |
-| `blk-find` | `--type f\|d`, `--max-depth`, `--hidden`, `**`, 4 teszt |
-| `blk-grep` | `-i`, `-l`, `-n`, `--json`, `--max-count`, `--hidden`, 5 teszt |
+## 6. Historical note
 
-`blk-toolkit`: 25 beültetett hibás artefaktum teszt (frissítve a v2 kilépési szerződésre), a szkriptsorok 94%-a, 0 diagnosztika. Minden `blood-0.0.25 check`/`lint`/`test`/`build` sikeres, 0 lint találattal; külön, csak bash-t használó Pi-ben ellenőrizve.
-
-## 7. A/B a v2 `blk` profilról 10 közepesen nehéz Terminal-Bench feladaton
-
-`bench/tb/` (10 feladat, mind ORACLE OK, nincs időtúllépés, teljes befejezés), `farm-16k/deepseek-v4.1-flash-free`:
-
-| mérőszám | alap | blk (v2) | eltérés |
-|---|---:|---:|---:|
-| pass | 7/10 | **10/10** | +3 |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 80 | 83 | +3.8% |
-| tools | 84 | 74 | -11.9% |
-| input | 376,500 | 287,374 | -23.7% |
-| totalTokens | 799,695 | 796,047 | -0.5% |
-| cacheHitRate | 51% | 62% | +11 pp |
-| ms | 689,352 | 762,953 | +10.7% |
-
-A v2 segédprogramok a minőség terén nyertek, gyakorlatilag azonos tokenköltség mellett; az éles eszközkészlet a tulajdonosi döntésig változatlan.
-
-### v3 kísérlet (visszavonva)
-
-A `blk-read` v3 (`--grep`, `--tail`) és a `blk-grep` v3 (`-C/-A/-B`, `--count`) ugyanazon a 10 közepesen nehéz feladaton lettek tesztelve: 6/10 átment, 597,150 token (-25% a v2-höz képest), 672,552 ms (-11.8%). Az alacsonyabb költség nem kompenzálta a 10/10 -> 6/10 minőségromlást; mindkét segédprogram vissza lett állítva v2-re, a `blk-toolkit` 25 tesztre került vissza.
-
-### A mérés megbízhatósága
-- `bench/tb/run.mjs`: minden feladat után menti a JSON-t, támogatja a `--resume` és `--repeats N` opciókat; a `compare.mjs` a `summary.tasks` alapján írja ki a feladatok számát.
-- `roi`: a `summarizeRoiLog(text, fallbackSession?)` tartalmazza a nyitott munkameneteket (nincs `session_shutdown`), `open: true` értékkel; a `session_start` naplózza a `promptTokens` értékét, így a nyitott jelentések megjelenítik azt; a `roi/report.ts` a nyitott munkameneteket `*`-gal jelöli.
-- Dokumentáció: a bővítmények/készségek száma 5/4-re, a `blk-toolkit` tesztek száma 26-ra frissítve a README-ben, az összes fordításban és a `package.json` fájlban.
-
-## 8. Megismételt A/B (érvényes utasításértelmező)
-> **Instruction-parser hiba javítva (2026-12-28):** A `bench/tb/run.mjs` fájlban az `instructionOf` korábban megállt az első nem behúzott üres sornál, és 7/10 feladatutasítást vágott le (`regex-log` elvesztette a `Save your regex in /app/regex.txt` részt; `classifier-debug` 7531 karakterből 68-at kapott). Minden „invalid” címkével ellátott szám e javítás előtt lett mérve. A javítás utáni egyszeri 1×10 futás baseline **9/10**, blk **9/10**, lean **9/10** eredményt adott, mindegyik csak a `dna-insert` esetén bukott el. A 6–7. szakaszt ugyanezzel a csonkolt parserrel mérték, így azok is érvénytelenek.
-
-Érvényes ismételt futás a parser javítása után: ugyanaz a 10 közepesen nehéz feladat, mindegyik kétszer ismételve (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | prod-lean | delta |
-|---|---:|---:|---:|
-| pass | 19/20 | 19/20 | 0 |
-| promptTokens | 299 | 351 | +17.4% |
-| calls | 136 | **134** | -1.5% |
-| tools | 131 | 132 | +0.8% |
-| errors | 16 | **14** | -12.5% |
-| input | 313,519 | **210,360** | -32.9% |
-| output | 70,934 | 79,694 | +12.3% |
-| cacheRead | 839,552 | 834,816 | -0.6% |
-| totalTokens | 1,224,005 | **1,124,870** | **-8.1%** |
-| cacheHitRate | 73% | **80%** | +7 pp |
-| ms | 1,510,988 | **1,395,395** | -7.7% |
-
-`prod-lean` = az aktuális produkciós lean, csak bash-t használó prompt (`prompt/index.ts`, a benchmarkhoz a dinamikus `<model>`/`<cwd>` szakaszoktól megfosztva: `/tmp/prod-lean-prompt-bench.txt`, 1,196 karakter), `--tools bash` beállítással és a `blk-*` elemekkel a PATH-ban. A `promptTokens` 351 a `prod-lean` esetében, szemben a minimális, keményen beágyazott benchmark baseline 299-cel, mert a lean szerződés felsorolja a `blk-*` kapcsolókat; az előző, skilleket is tartalmazó produkciós prompttal (~973–1114 token) összevetve ~65%-kal kisebb. Mindkét változat minden feladatot teljesített, kivéve egy-egy `dna-insert` ismétlést (baseline `#1`, prod-lean `#2`, mindkettő a primer Tm miatt bukott el); az összes többi feladat-ismétlés 2/2 volt mindkettőnél.
-
-### Érvénytelenített 2×10 futás (csonkolt utasítások)
-
-Ugyanaz a 10 közepesen nehéz feladat, mindegyik kétszer ismételve (`--repeats 2`), `farm-16k/deepseek-v4.1-flash-free`:
-
-| metric | baseline | blk (v2) | delta |
-|---|---:|---:|---:|
-| pass | 13/20 | **19/20** | +6 runs |
-| promptTokens | 299 | 186 | -37.8% |
-| calls | 145 | 153 | +5.5% |
-| tools | 145 | 141 | -2.8% |
-| errors | 14 | 19 | +5 |
-| input | 594,168 | 383,405 | -35.5% |
-| totalTokens | 1,511,033 | **1,336,672** | -11.5% |
-| cacheHitRate | 59% | **70%** | +11 pp |
-| ms | 1,231,831 | 1,488,388 | +20.8% |
-
-Feladatonkénti teljesítés (baseline vs blk): `dna-insert` 0/2 vs 2/2, `log-summary-date-ranges` 0/2 vs 2/2, `classifier-debug` 1/2 vs 2/2, `regex-log` 0/2 vs 1/2; az összes többi 2/2 volt mindkettőnél. A `blk` minőségben nyer, 11.5%-kal kevesebb tokennel; az ára +20.8% valós futási idő. A fő Pi-re a tulajdonos kifejezett jóváhagyása után alkalmazva: a `~/.pi/agent/settings.json` most `defaultTools: ["bash"]` beállítást tartalmaz (biztonsági másolat: `settings.json.bak`); izolált munkamenetben, ugyanazzal a konfigurációval ellenőrizve: aktív eszközök `["bash"]`, 5 bővítmény / 0 hiba, 4 skill / 0 diagnosztika, a `blk-toolkit` látható.
-
-### Lean, csak bash-t használó prompt és ROI prompt mérés
-- A `prompt/index.ts` most már egy karcsú, csak bash-t használó szerződésre vált, ha a deklarált eszközkészlet pontosan `["bash"]`: egyeszközös szerződés, `blk-*` használat/zászlók, 4 szabály, dokumentációs útvonal, nincs képességlista. A több eszközt használó munkamenetek és a `customPrompt` megtartják a meglévő promptot. A megjelenített prompt: 1 296 karakter (~324 token) szemben az előző, 5 képességet tartalmazó normál prompt ~877 tokenjével.
-- A telepített csomaggal végzett izolált ellenőrzés megerősítette az aktív `["bash"]` eszközöket és a karcsú szakaszokat; a váltás a `/reload` + `/new` után lép életbe (a csak reload megtartja a már aktív `read/edit/write` eszközöket).
-- A `roi/index.ts` a `message_end` eseménykor frissíti a `promptTokens` értékét a `ctx.getSystemPrompt()` alapján, a bővítményhorgok után, így a karcsú munkamenetek a tényleges promptot jelentik, nem pedig a horgok előtti alappromptot (~1114). A `summarizeRoiLog`-ban a legutolsó `promptTokens` érvényesül.
-
-### ROI eszköz-hozzárendelés
-- A `roi/index.ts` eszközhívásonként rögzíti a `toolName` értékét, a bash-parancsokból számolja a `blk-*`/`blk-toolkit.sh` használatot (`blkCounts`), és az ismételt olvasásokat `wastedReads`-ként számolja a natív `read` mellett. A `blk-*` elemző közös a `compaction-plus` bővítménnyel (`shared/blk-command.ts`); az útvonalak a `cwd`-hez képest kanonizálódnak, és az ismételt olvasások tartománytudatosak (egy `blk-read --offset`, amely egy korábban olvasott tartományon kívül esik, nem számít pazarlásnak).
-- A `roi/report.ts` munkamenetenként és ÖSSZESEN is kiírja az eszközök arányát (`tools: bash:3 | blk: read:2 grep:1`).
-- A `summarizeRoiLog` kezeli azokat a folyamat-újraindításokat, amelyek ugyanazt a munkamenetfájlt nyitják meg újra: csak az utolsó életciklus-esemény határozza meg az `open` állapotot, és egy régi, a fájl közepén szereplő `session_shutdown` már nem írja felül az újabb, tényleges `promptTokens` értéket.
-- A tesztek lefedik a natív read + bash `blk-read`/`blk-toolkit.sh read`/`blk-grep` kombinációt, a több `blk-*` műveletet egy bash-parancsban, a kanonikus aliasokat, a tartománytudatos ismétléseket, a nyitott munkameneteket, az újraindított munkameneteket és a zászlóértékek elemzését.
-
-### Read+bash karcsú profil és hordozható szkriptútvonalak (2026-12-28)
-- A `~/.pi/agent/settings.json` megtartja a `defaultTools: ["read", "bash"]` beállítást, hogy a beillesztett képek láthatók maradjanak a modell számára. A karcsú szerződés most már a deklarált `["read", "bash"]` készletre is érvényes: kéteszközös szerződés, `read` csak képfájlokhoz, minden szöveges munka bash + `blk-*` útján; egy rejtett `read` esetén visszaáll a csak bash-t használó szerződésre. A több eszközt tartalmazó készletek és a `customPrompt` megtartják a normál promptot.
-- A `scripts/build-blk.sh`, a `blk-toolkit/scripts/blk-toolkit.sh` és a `blk-toolkit/scripts/test_blk_toolkit.sh` a `BASH_SOURCE` alapján határozza meg a tárház gyökérkönyvtárát a keménykódolt `/home/anonymous/Projects/pi-plugins` helyett; a `blk-toolkit` tesztjei bármely munkakönyvtárból átmennek.
-- A tesztek lefedik a karcsú `["bash"]`, a karcsú `["read", "bash"]`, a rejtett `read`, a nem karcsú `["bash", "edit"]` és a nem karcsú `["read"]` eseteket.
+Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.

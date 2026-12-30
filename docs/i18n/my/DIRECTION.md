@@ -26,5 +26,3 @@
 ## မှတ်တမ်း
 
 - 10 task A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10၊ 99 ခေါ်ဆိုမှုများ၊ 2,469,978 tokens၊ 74% cache၊ အကြံပြုချက် 4/10၊ 96 ခေါ်ဆိုမှုများ၊ 1,625,734 tokens (-34.2%)၊ 65% cache။ အကြံပြုချက်ကို အသုံးပြုသူတောင်းဆိုချက်အရ ပြန်လည် ရုပ်သိမ်းခဲ့ပြီး `prompt/index.ts` သည် baseline တွင် ဆက်လက် ရှိနေဆဲဖြစ်သည်။
-
-- [x] 10 medium-hard Terminal-Bench tasks (v2 `blk` utilities၊ timeout များ မရှိ): baseline 7/10၊ 799,695 tokens၊ 51% cache နှင့် `blk` 10/10၊ 796,047 tokens (-0.5%)၊ 62% cache၊ 186 နှင့် 299 prompt tokens နှိုင်းယှဉ်။ Production tool အစုအပromise ပိုင်ရှင် အတည်ပြုချက် မရမီ မပြောင်းလဲထားပါ။

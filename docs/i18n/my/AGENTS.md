@@ -11,16 +11,17 @@
 
 ## ရည်ရွယ်ချက်
 
-အနည်းဆုံး Pi harness တစ်ခု တည်ဆောက်ပါ: **တစ်ခုတည်းသော tool (`bash`) + [Blood](https://github.com/anomalyco/blood) ဖြင့် ရေးသားထားသော ကျွန်တော်တို့၏ သေးငယ်သည့် CLI/MCP utility များနှင့် script ဖြင့် မောင်းနှင်သော skills**။ တိုတောင်းသော prompt တစ်ခု; model သည် plain-text contract ဖြင့် စမ်းသပ်ပြီးသား utility များကို အသုံးပြု၍ လုပ်ဆောင်သည်။
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## စည်းမျဉ်းများ
 
-- **အသစ်ရေးသားမည့် utility များအတွက် ဘာသာစကား: Blood။** ဒီ project အတွက် `blood-0.0.25` ကို သုံးပါ (အခြား software အတွက် system `blood` သည် 0.0.23 တွင် ဆက်ရှိနေပါသည်)။ အတွင်း loop တွင် `blood-0.0.25 test`; `blood-0.0.25 check` + `blood-0.0.25 lint` ကို နောက်ဆုံး အတည်ပြုချက် အဖြစ်; `blood-0.0.25 build` -> `bin/blk-*`။ `.blood` ကုဒ် မရေးမီ `blood/SKILL.md` (upstream `skills/blood` ၏ snapshot) ကို ဖတ်ပါ (pre-alpha, 1.0 မတိုင်မီ back-compat မရှိပါ)။
 - **Unix contract:** utility တစ်ခုသည် အလုပ်တစ်ခုသာ လုပ်သည်; stdin/stdout သည် plain text ဖြစ်သည်; exit code များကို ရှင်းလင်းစွာ သတ်မှတ်သည်; ဝှက်ထားသော state မရှိပါ; bash တွင် ပေါင်းစပ်၍ အသုံးပြုနိုင်သည်။
 - **model က မြင်နေပြီးသား အရာကို ထပ်မထည့်ပါနှင့်** tool schemas / request တွင် (ဥပမာ `<tools>` ထဲရှိ tool အမည်များ)။
 - **ထုတ်လုပ်မှု အပြုအမူကို မပြောင်းမီ တိုင်းတာပါ။** `bench/` (ရလဒ်တည်ငြိမ်သော အလုပ် 10 ခု) သို့မဟုတ် `bench/tb/` (Terminal-Bench Docker) ကို သုံးပါ။ prompt/model ကို တိုက်ရိုက် ထိခိုက်စေသော ပြောင်းလဲမှုများကို အတိအလင်း ခွင့်ပြုချက်ရှိမှသာ လုပ်ဆောင်ပါ။
 - **`customPrompt` ကို လိုက်နာပါ, `forceSystemPrompt` မသုံးပါ, `cancel: true` မသုံးပါ, `ctx.abort()` မခေါ်ပါ။**
 - ရှိပြီးသား extensions များကို state မသိမ်းဆည်းဘဲ session log မှ ဆင်းသက်ရယူထားအောင် ထားပါ။
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## အတည်ပြုခြင်း
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

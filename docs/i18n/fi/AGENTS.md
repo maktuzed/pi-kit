@@ -11,16 +11,17 @@ Aina käytössä oleva konteksti tälle repositoriolle. Pidä se lyhyenä; yksit
 
 ## Tavoite
 
-Rakenna minimaalinen Pi-harness: **yksi työkalu (`bash`) + omat pienet CLI/MCP-apuohjelmat ja skriptivetoiset taidot, jotka on kirjoitettu kielellä [Blood](https://github.com/anomalyco/blood)**. Lyhyt kehote; malli työskentelee testattujen apuohjelmien kautta tekstimuotoisen sopimuksen mukaisesti.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Säännöt
 
-- **Uusien apuohjelmien kieli: Blood.** Käytä `blood-0.0.25`-versiota tässä projektissa (järjestelmän `blood` pysyy versiossa 0.0.23 muuta ohjelmistoa varten). `blood-0.0.25 test` sisäisessä kehityssilmukassa; `blood-0.0.25 check` + `blood-0.0.25 lint` viimeistelyporttina; `blood-0.0.25 build` -> `bin/blk-*`. Lue `blood/SKILL.md` (ylävirran `skills/blood`-tilannekuva) ennen `.blood`-koodin kirjoittamista (esialfa, ei taaksepäin yhteensopivuutta ennen versiota 1.0).
 - **Unix-sopimus:** yksi apuohjelma tekee yhtä asiaa; stdin/stdout pelkkää tekstiä; eksplisiittiset poistumiskoodit; ei piilotettua tilaa; yhdisteltävissä bashissa.
 - **Älä toista sitä, mitä malli jo näkee** työkaluskeemoissa / pyynnössä (esim. työkalujen nimet kohdassa `<tools>`).
 - **Mittaa ennen tuotantokäyttäytymisen muuttamista.** Käytä `bench/` (10 determinististä tehtävää) tai `bench/tb/` (Terminal-Bench Docker). Tee kehotteeseen tai malliin kohdistuvat muutokset vain nimenomaisella hyväksynnällä.
 - **Kunnioita `customPrompt`-asetusta, ei `forceSystemPrompt`-asetusta, ei `cancel: true` -asetusta, ei `ctx.abort()`-kutsua.**
 - Pidä olemassa olevat laajennukset tilattomina ja istuntolokista johdettuina.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Verifiointi
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

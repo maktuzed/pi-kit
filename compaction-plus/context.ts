@@ -5,7 +5,6 @@ import type {
 	SessionEntry,
 	SessionProjection,
 } from "@earendil-works/pi-coding-agent";
-import { parseBlkOps, type BlkOp } from "../shared/blk-command.ts";
 import { isRecord } from "../lib/types.ts";
 
 export type AgentMessage = SessionProjection["messages"][number];
@@ -16,7 +15,6 @@ export type CallSite = {
 	path?: string | undefined;
 	offset?: number | undefined;
 	command?: string | undefined;
-	blkOps?: BlkOp[] | undefined;
 };
 export type Range = { start: number; end: number | null };
 export type StaleReason = "modified" | "reread" | "modifiedOnDisk" | "spill";
@@ -47,14 +45,12 @@ export function note(targetId: string, text: string): ContextEditEntryDraft {
 export function callSite(name: string | undefined, args: unknown): CallSite {
 	const rawCommand = name === "bash" && isRecord(args) && typeof args.command === "string" ? args.command : undefined;
 	const command = rawCommand ? rawCommand.replace(/\s+/g, " ").trim().slice(0, 100) : undefined;
-	const blkOps = rawCommand ? parseBlkOps(rawCommand) : [];
 	const offset = isRecord(args) && typeof args.offset === "number" ? args.offset : undefined;
 	return {
 		name,
 		path: toolPath(args),
 		offset,
 		command: command || undefined,
-		...(blkOps.length > 0 ? { blkOps } : {}),
 	};
 }
 

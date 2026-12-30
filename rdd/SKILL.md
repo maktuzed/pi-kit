@@ -118,7 +118,7 @@ The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs
 ## Tracker
 
 ```sh
-tracker=~/.pi/agent/skills/rdd/scripts/todo.py
+tracker=scripts/todo.py
 python3 "$tracker" validate; python3 "$tracker" status; python3 "$tracker" next
 ```
 
@@ -134,18 +134,18 @@ python3 "$tracker" validate; python3 "$tracker" status; python3 "$tracker" next
 
 Mandatory and automatic: the owner never tags MA. MA returns golden dataset cards (steps and checks) that seed stories, tasks, failure scenarios and the design. Run it once after the result card and again at the Analysis step of every task; consult the matched golden cards at Design and on every improvement pass.
 
-1. `DIR=$(mktemp -d)`. Write `$DIR/request.json`: `messages` with the owner's request verbatim, `scopes` quoting the part that names one result, `observations: []`, `ambiguities: []`. Shape: `~/.pi/agent/skills/metacognitive-autonomy/templates/ma/request.json`.
-2. `python3 ~/.pi/agent/skills/metacognitive-autonomy/scripts/ma_request.py start --request "$DIR"`. Read `instances` (matched cards), `candidates` and `uncovered`.
+1. `DIR=$(mktemp -d)`. Write `$DIR/request.json`: `messages` with the owner's request verbatim, `scopes` quoting the part that names one result, `observations: []`, `ambiguities: []`. Shape: use `templates/ma/request.json` from the external `metacognitive-autonomy` skill if it is installed.
+2. If the external `metacognitive-autonomy` skill is installed, run its `scripts/ma_request.py start --request "$DIR"` from that skill's directory. Read `instances` (matched cards), `candidates` and `uncovered`.
 3. Golden datasets are candidates only: use `instances` and `candidates` to grow failure scenarios at Analysis, choose the simplest solution at Design and verify its checks on every improvement pass. Skip the MA interview. Never claim a card matched unless `instances` lists it.
 4. MA absent, non-zero exit, `judge.errors` or no usable card -> stop calling MA for that step and continue. A missing MA never blocks a task. Do not report it unless asked.
 
 ## Grilling
 
-For "прогрил меня" or forks that block a sound design, read `~/.pi/agent/skills/rdd/grill-me.md`: one question at a time with a recommendation, no building during the interview, answer from code and docs what you can.
+For "прогрил меня" or forks that block a sound design, read `grill-me.md`: one question at a time with a recommendation, no building during the interview, answer from code and docs what you can.
 
 ## Domain packs
 
-After the card, when the TODO is drafted: name the dominant kind with one reason (`packs/README.md`), read only `~/.pi/agent/skills/rdd/packs/<kind>.md`, and criticize the tasks against its pitfalls.
+After the card, when the TODO is drafted: name the dominant kind with one reason (`packs/README.md`), read only `packs/<kind>.md`, and criticize the tasks against its pitfalls.
 
 ## Failure modes
 
@@ -229,7 +229,7 @@ The gate starts with the architect questions answered from TZ, scenarios and MA 
 
 | Script | Use |
 |---|---|
-| `~/.pi/agent/skills/rdd/scripts/todo.py` | Thin CLI over `rdd_model.py` (parsers), `rdd_validate.py` (invariants), `rdd_store.py` (mutations): tracker/validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
-| `~/.pi/agent/skills/rdd/scripts/test_todo.py` | Planted bad-artifact tests for every validator rule. Stdlib unittest. |
+| `scripts/todo.py` | Thin CLI over `rdd_model.py` (parsers), `rdd_validate.py` (invariants), `rdd_store.py` (mutations): tracker/validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
+| `scripts/test_todo.py` | Planted bad-artifact tests for every validator rule. Stdlib unittest. |
 
 Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage, stages and the top-level plan ran; every task ran the ten steps with returns and has scenarios, accept/fail, and a card element; retrospectives ran every two tasks and at stage boundaries; two clean passes and review precede done; the audit ran; the report opens with a picture.

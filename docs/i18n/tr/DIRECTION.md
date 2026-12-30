@@ -26,5 +26,3 @@ Amaç: daha yüksek ROI — daha hızlı, daha ucuz, daha akıllı. Daha az tur,
 ## Geçmiş
 
 - 10 görevlik A/B (`farm-16k/deepseek-v4.1-flash-free`): temel durum 5/10, 99 çağrı, 2,469,978 token, 74% önbellek; aday 4/10, 96 çağrı, 1,625,734 token (-34.2%), 65% önbellek. Aday kullanıcı isteğiyle geri alındı; `prompt/index.ts` temel durumda kalıyor.
-
-- [x] 10 orta-zor Terminal-Bench görevi (v2 `blk` yardımcıları, zaman aşımı yok): temel durum 7/10, 799,695 token, 51% önbellek vs `blk` 10/10, 796,047 token (-0.5%), 62% önbellek, 186 vs 299 istem token'ı. Üretim araç seti sahibin onayı beklenirken değişmedi.

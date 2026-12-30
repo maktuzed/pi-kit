@@ -23,6 +23,14 @@ export function thinkingFetchTimeoutMs(): number {
 	return envPositiveInt("PI_THINKING_FETCH_TIMEOUT_MS", DEFAULT_THINKING_FETCH_TIMEOUT_MS);
 }
 
+/** Optional comma-separated provider allowlist; undefined means try every provider with a baseUrl. */
+export function thinkingProviders(): string[] | undefined {
+	const raw = process.env.PI_THINKING_PROVIDERS;
+	if (!raw) return undefined;
+	const providers = raw.split(",").map((value) => value.trim()).filter(Boolean);
+	return providers.length > 0 ? providers : undefined;
+}
+
 /** All compaction-plus thresholds live here so its policy is visible in one place. */
 export interface PruneLimits {
 	protectTokens: number;

@@ -11,16 +11,17 @@
 
 ## מטרה
 
-בנה רתמת Pi מינימלית: **כלי אחד (`bash`) + כלי עזר קטנים משלנו ל-CLI/MCP וכישורים מבוססי סקריפטים, שנכתבו ב-[Blood](https://github.com/anomalyco/blood)**. פרומפט קצר; המודל עובד דרך כלי עזר נבדקים עם חוזה בטקסט פשוט.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## כללים
 
-- **השפה לכלי עזר חדשים: Blood.** השתמש ב-`blood-0.0.25` עבור הפרויקט הזה (ה-`blood` המערכתי נשאר 0.0.23 עבור תוכנות אחרות). `blood-0.0.25 test` בלולאה הפנימית; `blood-0.0.25 check` + `blood-0.0.25 lint` כשער הסיום; `blood-0.0.25 build` -> `bin/blk-*`. קרא את `blood/SKILL.md` (תמונת מצב של `skills/blood` במעלה הזרם) לפני כתיבת קוד `.blood` (קדם-אלפא, ללא תאימות לאחור לפני 1.0).
 - **חוזה Unix:** כלי עזר אחד עושה דבר אחד; stdin/stdout כטקסט פשוט; קודי יציאה מפורשים; ללא מצב מוסתר; ניתן להרכבה ב-bash.
 - **אל תשכפל את מה שהמודל כבר רואה** בסכימות הכלים / בבקשה (למשל שמות כלים ב-`<tools>`).
 - **מדוד לפני שינוי התנהגות הפרודקשן.** השתמש ב-`bench/` (10 משימות דטרמיניסטיות) או ב-`bench/tb/` (Terminal-Bench Docker). החל שינויים הנוגעים לפרומפט/למודל רק באישור מפורש.
 - **כבד את `customPrompt`, ללא `forceSystemPrompt`, ללא `cancel: true`, ללא `ctx.abort()`.** 
 - שמור על התוספים הקיימים חסרי מצב ונגזרים מיומן הסשן.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## אימות
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

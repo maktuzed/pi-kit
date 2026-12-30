@@ -26,5 +26,3 @@ Inhloso: i-ROI ephezulu — ishesha, ibiza kancane, ihlakaniphile. Izozungeziso 
 ## Umlando
 
 - Imisebenzi eyi-10 ye-A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, izicelo ezili-99, ama-token angu-2,469,978, i-cache engu-74%; i-candidate 4/10, izicelo ezili-96, ama-token angu-1,625,734 (-34.2%), i-cache engu-65%. I-candidate ibuyiselwe emuva ngesicelo somsebenzisi; `prompt/index.ts` ihlala ku-baseline.
-
-- [x] Imisebenzi eyi-10 ephakathi nendawo-banzima ye-Terminal-Bench (amathuluzi e-v2 `blk`, ngaphandle kwe-timeouts): baseline 7/10, ama-token angu-799,695, i-cache engu-51% vs `blk` 10/10, ama-token angu-796,047 (-0.5%), i-cache engu-62%, ama-token e-prompt angu-186 vs 299. Isethi yamathuluzi ye-production ayiguquki ikuze ivunyelwe enikazi.

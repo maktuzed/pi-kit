@@ -26,5 +26,3 @@ Meta: maior ROI — mais rápido, mais barato, mais inteligente. Menos turnos, m
 ## Histórico
 
 - A/B de 10 tarefas (`farm-16k/deepseek-v4.1-flash-free`): linha de base 5/10, 99 chamadas, 2,469,978 tokens, 74% de cache; candidato 4/10, 96 chamadas, 1,625,734 tokens (-34.2%), 65% de cache. Candidato revertido a pedido do usuário; `prompt/index.ts` permanece na linha de base.
-
-- [x] 10 tarefas Terminal-Bench de dificuldade média-alta (utilitários `blk` v2, sem timeouts): linha de base 7/10, 799,695 tokens, 51% de cache vs `blk` 10/10, 796,047 tokens (-0.5%), 62% de cache, 186 vs 299 tokens de prompt. Conjunto de ferramentas de produção inalterado, aguardando aprovação do proprietário.

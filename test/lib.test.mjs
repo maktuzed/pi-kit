@@ -13,6 +13,7 @@ import {
 	pruneLimits,
 	roiDir,
 	thinkingFetchTimeoutMs,
+	thinkingProviders,
 } from "../lib/config.ts";
 import { canonicalPath } from "../lib/path.ts";
 import { errorMessage, trace, traceEnabled } from "../lib/trace.ts";
@@ -90,6 +91,7 @@ test("config defaults and invalid env values fall back safely", () => {
 		"PI_COMPACTION_MAX_CAPTURED_INPUTS",
 		"PI_PRUNE_TAIL_CHARS",
 		"PI_ROI_DIR",
+		"PI_THINKING_PROVIDERS",
 	];
 	const cleared = Object.fromEntries(configKeys.map((key) => [key, undefined]));
 	withEnv(cleared, () => {
@@ -106,6 +108,11 @@ test("config defaults and invalid env values fall back safely", () => {
 		});
 		assert.equal(roiDir("/agent"), join("/agent", "roi"));
 		assert.equal(promptSkillFile("/agent"), join("/agent", "cache", "prompt", "SKILL.md"));
+		assert.equal(thinkingProviders(), undefined);
+	});
+	withEnv({ PI_THINKING_PROVIDERS: " , " }, () => assert.equal(thinkingProviders(), undefined));
+	withEnv({ PI_THINKING_PROVIDERS: " openai , , farm-16k " }, () => {
+		assert.deepEqual(thinkingProviders(), ["openai", "farm-16k"]);
 	});
 	for (const bad of ["0", "-1", "abc", "1.5", "  "]) {
 		withEnv({ PI_HANDOFF_TIMEOUT_MS: bad, PI_CONNECT_TIMEOUT_MS: bad, PI_THINKING_FETCH_TIMEOUT_MS: bad }, () => {

@@ -26,5 +26,3 @@ Objetivo: mayor ROI — más rápido, más barato, más inteligente. Menos turno
 ## Historial
 
 - 10 tareas A/B (`farm-16k/deepseek-v4.1-flash-free`): línea base 5/10, 99 llamadas, 2,469,978 tokens, 74% de caché; candidato 4/10, 96 llamadas, 1,625,734 tokens (-34.2%), 65% de caché. Candidato revertido a petición del usuario; `prompt/index.ts` permanece en la línea base.
-
-- [x] 10 tareas de dificultad media-alta de Terminal-Bench (utilidades `blk` v2, sin tiempos de espera): línea base 7/10, 799,695 tokens, 51% de caché frente a `blk` 10/10, 796,047 tokens (-0.5%), 62% de caché, 186 frente a 299 tokens de prompt. Conjunto de herramientas de producción sin cambios pendiente de aprobación del propietario.

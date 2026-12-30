@@ -11,16 +11,17 @@
 
 ## లక్ష్యం
 
-కనిష్ఠ Pi హార్నెస్‌ను నిర్మించండి: **ఒక టూల్ (`bash`) + మా స్వంత చిన్న CLI/MCP యుటిలిటీలు మరియు స్క్రిప్ట్-ఆధారిత స్కిల్స్, [Blood](https://github.com/anomalyco/blood)లో వ్రాయబడినవి**. సంక్షిప్త ప్రాంప్ట్; మోడల్ ప్లెయిన్-టెక్స్ట్ కాంట్రాక్ట్‌తో పరీక్షించిన యుటిలిటీల ద్వారా పని చేస్తుంది.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## నియమాలు
 
-- **కొత్త యుటిలిటీల కోసం భాష: Blood.** ఈ ప్రాజెక్ట్ కోసం `blood-0.0.25` ఉపయోగించండి (ఇతర సాఫ్ట్‌వేర్ కోసం సిస్టమ్ `blood` 0.0.23గానే ఉంటుంది). ఇన్నర్ లూప్‌లో `blood-0.0.25 test`; ముగింపు గేట్‌గా `blood-0.0.25 check` + `blood-0.0.25 lint`; `blood-0.0.25 build` -> `bin/blk-*`. `.blood` కోడ్ వ్రాయడానికి ముందు `blood/SKILL.md` చదవండి (అప్‌స్ట్రీమ్ `skills/blood` యొక్క స్నాప్‌షాట్; ప్రీ-ఆల్ఫా, 1.0 కంటే ముందు బ్యాక్-కంపాట్ లేదు).
 - **Unix కాంట్రాక్ట్:** ఒక యుటిలిటీ ఒకే పని చేస్తుంది; stdin/stdout సాధారణ టెక్స్ట్; స్పష్టమైన ఎగ్జిట్ కోడ్‌లు; దాచిన స్థితి లేదు; bashలో కంపోజ్ చేయదగినది.
 - **మోడల్ ఇప్పటికే టూల్ స్కీమాలు / రిక్వెస్ట్‌లో చూస్తున్నదాన్ని డూప్లికేట్ చేయవద్దు** (ఉదా. `<tools>`లోని టూల్ పేర్లు).
 - **ప్రొడక్షన్ ప్రవర్తనను మార్చే ముందు కొలవండి.** `bench/` (10 డిటర్మినిస్టిక్ టాస్క్‌లు) లేదా `bench/tb/` (Terminal-Bench Docker) ఉపయోగించండి. ప్రాంప్ట్/మోడల్-ఫేసింగ్ మార్పులను స్పష్టమైన ఆమోదంతో మాత్రమే వర్తింపజేయండి.
 - **`customPrompt`ను గౌరవించండి, `forceSystemPrompt` వద్దు, `cancel: true` వద్దు, `ctx.abort()` వద్దు.**
 - ఇప్పటికే ఉన్న ఎక్స్‌టెన్షన్‌లను స్టేట్‌లెస్‌గా మరియు సెషన్ లాగ్ నుండి ఉత్పన్నమయ్యేలా ఉంచండి.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## ధృవీకరణ
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)

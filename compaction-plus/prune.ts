@@ -4,7 +4,7 @@ import {
 	type ContextEditEntryDraft,
 	type ProjectedSessionEntry,
 } from "@earendil-works/pi-coding-agent";
-import { REPLACED_OUTPUT_NOTICE, textOfContent } from "../shared/blk-command.ts";
+import { REPLACED_OUTPUT_NOTICE, textOfContent } from "../shared/tool-output.ts";
 import { pruneLimits } from "../lib/config.ts";
 import {
 	isProtectedPath,
@@ -14,18 +14,13 @@ import {
 	type ToolResultMessage,
 } from "./context.ts";
 
-function hasProtectedBlk(site: CallSite | undefined): boolean {
-	return Array.isArray(site?.blkOps) && site.blkOps.some((op) => isProtectedPath(op.path));
-}
-
 function isProtected(msg: ToolResultMessage, text: string, calls: ReadonlyMap<string, CallSite>): boolean {
 	const own = calls.get(msg.toolCallId);
 	if (own?.name === "skill") return true;
 	if (own?.path && isProtectedPath(own.path)) return true;
-	if (hasProtectedBlk(own)) return true;
 	for (const nested of msg.nestedCalls?.calls ?? []) {
 		const c = calls.get(nested.id);
-		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path)) || hasProtectedBlk(c)) return true;
+		if (c?.name === "skill" || (c?.path && isProtectedPath(c.path))) return true;
 	}
 	return text.includes("<skill ") && text.includes("</skill>");
 }
@@ -51,7 +46,6 @@ export function planPrune(
 			// Leave read lifecycle to stale-read eviction; prune only noisy command outputs.
 			const site = calls.get(msg.toolCallId);
 			if ((site?.name ?? msg.toolName) === "read") continue;
-			if (msg.isError !== true && Array.isArray(site?.blkOps) && site.blkOps.some((op) => op.kind === "read")) continue;
 			const tokens = estimateTokens(msg);
 			if (tokens <= 0) continue;
 			if (protectedTokens < limits.protectTokens) {

@@ -26,5 +26,3 @@ Doel: hogere ROI — sneller, goedkoper, slimmer. Minder beurten, minder verspil
 ## Geschiedenis
 
 - 10 taak-A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 aanroepen, 2,469,978 tokens, 74% cache; kandidaat 4/10, 96 aanroepen, 1,625,734 tokens (-34.2%), 65% cache. Kandidaat teruggedraaid op verzoek van de gebruiker; `prompt/index.ts` blijft op baseline.
-
-- [x] 10 middelzware Terminal-Bench-taken (v2 `blk`-hulpprogramma's, geen time-outs): baseline 7/10, 799,695 tokens, 51% cache vs `blk` 10/10, 796,047 tokens (-0.5%), 62% cache, 186 vs 299 prompttokens. Productietoolset ongewijzigd in afwachting van goedkeuring van de eigenaar.

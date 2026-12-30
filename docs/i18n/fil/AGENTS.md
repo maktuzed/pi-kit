@@ -11,16 +11,17 @@ Palaging context para sa repository na ito. Panatilihin itong maikli; nasa `TZ.m
 
 ## Layunin
 
-Bumuo ng isang minimal na Pi harness: **isang tool (`bash`) + ang aming sariling maliliit na CLI/MCP utility at script-driven na skills, na isinulat sa [Blood](https://github.com/anomalyco/blood)**. Isang maikling prompt; gumagana ang modelo sa pamamagitan ng mga nasubok na utility gamit ang plain-text na kontrata.
+Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
 
 ## Mga Panuntunan
 
-- **Wika para sa mga bagong utility: Blood.** Gamitin ang `blood-0.0.25` para sa proyektong ito (nananatiling 0.0.23 ang system `blood` para sa ibang software). `blood-0.0.25 test` sa inner loop; `blood-0.0.25 check` + `blood-0.0.25 lint` bilang finish gate; `blood-0.0.25 build` -> `bin/blk-*`. Basahin ang `blood/SKILL.md` (snapshot ng upstream na `skills/blood`) bago magsulat ng `.blood` code (pre-alpha, walang back-compat bago ang 1.0).
 - **Unix contract:** isang bagay lang ang ginagawa ng isang utility; stdin/stdout plain text; tahasang exit codes; walang nakatagong state; composable sa bash.
 - **Huwag ulitin ang nakikita na ng modelo** sa tool schemas / request (hal. mga pangalan ng tool sa `<tools>`).
 - **Sukatin bago baguhin ang production behavior.** Gamitin ang `bench/` (10 deterministic na gawain) o `bench/tb/` (Terminal-Bench Docker). Maglapat lamang ng mga pagbabagong prompt/model-facing kapag may tahasang pag-apruba.
 - **Igalang ang `customPrompt`, walang `forceSystemPrompt`, walang `cancel: true`, walang `ctx.abort()`.**
 - Panatilihing stateless ang mga kasalukuyang extension at nakabatay sa session log.
+
+- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
 
 ## Beripikasyon
 
@@ -32,6 +33,8 @@ npm run check:style
 npm run check:boundaries
 npm run test:polyglot
 npm run check:i18n
+npm run check:package
+npm run bench:offline
 ```
 
 [Architecture](../../../docs/ARCHITECTURE.md)
