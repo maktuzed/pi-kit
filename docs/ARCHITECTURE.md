@@ -139,6 +139,8 @@ pi-kit/
   skills/
     rdd/                   # SKILL.md + 00_index, TZ, TODO, tasks, scenarios, packs, scripts
     write-a-skill/         # SKILL.md
+  scripts/
+    install.mjs            # установка плагина и скиллов одной командой (npm run install:pi)
   docs/
     ARCHITECTURE.md
     OPEN-QUESTIONS.md
@@ -161,6 +163,7 @@ pi-kit/
 |---|---|---|---|
 | `plugins/` | плагины | исходники плагинов Pi Roam, по папке на плагин | машинный контент, обёртки над встроенным (кроме сознательно выбранной компакции) |
 | `skills/` | файлы на машинах | `rdd`, `write-a-skill`: `SKILL.md` и материалы | фронтенд-код плагинов, секреты |
+| `scripts/` | установка | `install.mjs` — одна команда для плагина и скиллов | старые `check-*`, бенчмарк, установка Pi CLI |
 | `docs/` | документация | архитектура, открытые вопросы | переводы на 50 языков (удалены) |
 
 ### 3.1. `plugins/`
@@ -174,7 +177,7 @@ pi-kit/
 - Скилл — папка `skills/<name>/` с `SKILL.md`: frontmatter `name` (иначе имя папки), `description` (обязателен), при необходимости `disable-model-invocation: true`.
 - Рядом лежат скрипты и материалы (`rdd/scripts/`, `rdd/packs/` и т.д.); пути в тексте скилла относительные.
 - Pi Roam читает скиллы с машины, где работает разговор: домашние — `~/.config/pi/skills/` и `~/.agents/skills/`; проектные — `.pi/skills/` и `.agents/skills/` от рабочей папки вверх до git-корня; проектные важнее.
-- Скиллы не упаковываются в плагин; установка на машину — копированием или симлинком (скриптов установки сейчас нет). Каждая машина (This device, SSH, Radius) настраивается отдельно.
+- Скиллы не упаковываются в плагин; установка на машину — командой `npm run install:pi` (по умолчанию симлинки в `~/.config/pi/skills/`; `--copy` — копии; `--skills-only` — без плагина). Каждая машина (This device, SSH, Radius) настраивается отдельно.
 - `rdd` перенесён из корня без изменений; `write-a-skill` тоже, но его текст ещё ссылается на старые проверки Pi CLI — адаптация в открытых вопросах.
 
 ### 3.3. `docs/` и `AGENTS.md`
@@ -182,6 +185,14 @@ pi-kit/
 - `docs/` — архитектура, открытые вопросы; документация плагина — внутри его папки (`README.md`, `docs/<topic>.md`).
 - `AGENTS.md` в корне — правила для агентов, работающих в этом репозитории; он автоматически читается агентами сессий, чья рабочая папка лежит в репозитории.
 - Рабочий язык документации репозитория — русский.
+
+### 3.4. Установка одной командой
+
+- `npm run install:pi` запускает `node scripts/install.mjs` и устанавливает всё содержимое pi-kit на текущую машину.
+- Плагин: корень репозитория добавляется как папка-источник в работающий Pi Roam (`pi-roam plugin install <repo> --yes`); при повторном запуске для готового источника выполняется `pi-roam apply`, иначе `pi-roam plugin retry`. После этого скрипт проверяет `pi-roam plugin list --json`: `maktuzed.compaction` должен быть в состоянии `loaded`.
+- Скиллы: папки `skills/<name>` с `SKILL.md` ставятся в `~/.config/pi/skills/` симлинками (по умолчанию) или копиями (`--copy`). Свои симлинки и совпадающие копии распознаются и пропускаются; чужие/изменённые файлы с теми же именами не перезаписываются без `--force`.
+- Флаги: `--dry-run`, `--copy`, `--force`, `--skills-only`, `--plugin-only`, `--skills-dir DIR`, `--help`. Для плагина нужны запущенный Pi Roam и `pi-roam` в `PATH`; `--skills-only` работает без них. Скрипт не использует внешних зависимостей и совместим с Node 22+.
+- Скиллы в Pi Roam читаются с машины сессии; на SSH/Radius-машинах команду запускают там отдельно (обычно `--skills-only`), а папка-источник плагина живёт на машине сервера Pi.
 
 ## 4. История: что было и что удалено
 
@@ -198,7 +209,7 @@ pi-kit/
 | `ponytail` | скилл в корне | — | удалён |
 | `rdd`, `write-a-skill` | скиллы в корне | скиллы на машине | перенесены в `skills/` |
 | `bench/` | раннер на `AgentSession` + офлайн-мок | — | удалён вместе с legacy-скриптами и CI-шагами |
-| `mcp/`, `prompts/`, `instructions/`, `config/`, `scripts/` | пустые каталоги-заготовки документации | — | удалены; вернутся, если понадобятся (с обновлением `TZ.md`) |
+| `mcp/`, `prompts/`, `instructions/`, `config/`, старые `scripts/` | пустые каталоги-заготовки и старые `check-*` скрипты | — | удалены; в `scripts/` остался только новый `install.mjs` |
 | `docs/i18n/`, `check:i18n` | 50 переводов и проверка | не нужно | удалены ранее |
 | `package.json` (`pi`, `pi-package`), `test/`, `lib/`, `shared/`, старые `scripts/check-*` | обвязка пакета Pi CLI | — | удалены; заменены корневым пакетом репозитория-плагина |
 
@@ -207,6 +218,7 @@ pi-kit/
 - **Плагин:** `npm run format`; `npm run check` (`tsc -p .`, `biome check --error-on-warnings .`, `pi-roam plugin check .` — должен печатать `no findings`); `npm test`.
 - Сейчас тест один: `plugins/compaction/test/hooks.test.ts` (pass-through). С ростом поведения — `testHarness`/faux-модель (`respond`, `results`, `sections`), `testServer`, при появлении `web.tsx` — `test:page` (`openPage`/page stand-ins).
 - **Скиллы:** валидный frontmatter `SKILL.md`; для `rdd` — unittest (`python3 -m unittest discover -s skills/rdd/scripts -p 'test_*.py'`) и `todo.py validate` на рабочем workspace; не коммитить `__pycache__` (в `.gitignore`).
+- **Установка:** `node --check scripts/install.mjs`; `npm run install:pi -- --dry-run`; сценарии симлинк/копия/конфликт/`--force` проверены на временном каталоге скиллов, плагинная часть — на изолированном Pi (`XDG_CONFIG_HOME`/`XDG_DATA_HOME`/`XDG_STATE_HOME`/`XDG_CACHE_HOME` во временном каталоге; свежий клон без `node_modules` ставит плагин и получает `loaded`).
 - **Документация:** отдельного скрипта проверки нет; ссылки и согласованность проверяются вручную.
 - **CI:** `.github/workflows/ci.yml` на Node 26: `npm ci --ignore-scripts --include=optional`, `npm run check`, `npm test`.
 

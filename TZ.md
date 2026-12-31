@@ -8,11 +8,12 @@
 
 - `plugins/compaction/` — заготовка плагина компакции `maktuzed.compaction`;
 - `skills/rdd/` и `skills/write-a-skill/` — два скилла;
+- `scripts/install.mjs` — установка плагина и скиллов одной командой;
 - документация репозитория и плагина.
 
 Цель плагина — своя компакция контекста в Pi Roam: свои сводки и/или своя политика компакции поверх встроенной задачи Durable `CompactionTask`. Это сознательное исключение из правила «не дублировать платформу»: так решил владелец. Остальные встроенные возможности Pi Roam не дублируются.
 
-Репозиторий не является пакетом Pi CLI. Код Pi CLI-версии (0.3.2) удалён из текущего дерева и остаётся в истории git; возвращать его в текущее дерево не нужно. MCP-серверы, шаблоны промптов и инструкций, конфиги, бенчмарк и скрипты установки в текущую область не входят: если понадобятся, сначала меняется это ТЗ.
+Репозиторий не является пакетом Pi CLI. Код Pi CLI-версии (0.3.2) удалён из текущего дерева и остаётся в истории git; возвращать его в текущее дерево не нужно. MCP-серверы, шаблоны промптов и инструкций, конфиги и бенчмарк в текущую область не входят: если понадобятся, сначала меняется это ТЗ. Единственный скрипт в репозитории — `scripts/install.mjs` для установки содержимого pi-kit (FR-5).
 
 ## 2. Три слоя Pi Roam
 
@@ -33,6 +34,7 @@
 - `plugins/compaction/` — единственный плагин;
 - `skills/rdd/`, `skills/write-a-skill/` — два скилла;
 - `docs/` — `ARCHITECTURE.md`, `OPEN-QUESTIONS.md`, `README.md`;
+- `scripts/install.mjs` — установка всего содержимого одной командой;
 - `README.md`, `TZ.md`, `AGENTS.md`, `DIRECTION.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`;
 - корневые `package.json`, `package-lock.json`, `tsconfig.json`, `biome.json`, `.gitignore`;
 - `.github/workflows/` — CI и release.
@@ -60,7 +62,7 @@
 
 - В репозитории ровно два скилла: `skills/rdd/` и `skills/write-a-skill/`; `ponytail` и остальные удалены.
 - Скилл — папка `skills/<name>/` с `SKILL.md` (frontmatter: `name`, `description`; при необходимости `disable-model-invocation: true`) и, если нужно, скриптами и материалами.
-- Скиллы — машинный контент: на машину ставятся копией или симлинком в `~/.config/pi/skills/`, `~/.agents/skills/` или в проектный `.pi/skills/`; каждая машина (This device, SSH, Radius) настраивается отдельно. В плагин скиллы не упаковываются.
+- Скиллы — машинный контент: на машину ставятся копией или симлинком (по умолчанию командой установки — симлинками в `~/.config/pi/skills/`; `--copy`, `--skills-dir` для других вариантов); каждая машина (This device, SSH, Radius) настраивается отдельно. В плагин скиллы не упаковываются.
 - `rdd` перенесён вместе со скриптами; его проверки (`todo.py validate`, unittest) должны проходить.
 - `write-a-skill` перенесён как есть; его текст ещё ссылается на пути и проверки Pi CLI. Адаптация под Pi Roam — задача в `docs/OPEN-QUESTIONS.md`; до неё скилл не считается приведённым к Pi Roam.
 
@@ -71,6 +73,15 @@
 - `docs/OPEN-QUESTIONS.md` содержит только открытые вопросы; решённое переносится в `TZ.md` и `ARCHITECTURE.md`.
 - Документация плагина (`plugins/compaction/README.md`, `docs/<topic>.md`) читается людьми и агентами через `pi.docs`.
 - Изменение архитектуры, состава репозитория или поведения плагина отражается в `TZ.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` и README затронутых папок в том же изменении.
+
+### FR-5 — Установка одной командой
+
+- `npm run install:pi` (он же `node scripts/install.mjs`) устанавливает всё содержимое pi-kit на текущую машину:
+  - плагин `plugins/compaction` — корнем репозитория как папкой-источником в работающий Pi Roam через `pi-roam plugin install <repo> --yes`; повторный запуск применяет изменения через `pi-roam apply` (или `plugin retry`, если источник не ready); после установки проверяется, что `maktuzed.compaction` есть в `pi-roam plugin list` в состоянии `loaded`;
+  - скиллы `skills/*` — симлинками в `~/.config/pi/skills/` по умолчанию, копиями с `--copy`.
+- Скрипт идемпотентен: уже установленные свои симлинки/копии распознаются; существующие чужие файлы с теми же именами не перезаписываются без `--force`.
+- Флаги: `--dry-run`, `--copy`, `--force`, `--skills-only`, `--plugin-only`, `--skills-dir DIR`, `--help`. `--skills-only` не требует `pi-roam` и работающего Pi.
+- Скрипт написан на Node без внешних зависимостей (совместим с Node 22+); установка плагина требует запущенного Pi Roam и `pi-roam` в `PATH`. Скиллы на SSH/Radius-машинах ставятся отдельным запуском там.
 
 ## 4. Нефункциональные требования
 
@@ -105,9 +116,10 @@
 
 - Плагин: `npm run format`; `npm run check` (`tsc -p .`, `biome check --error-on-warnings .`, `pi-roam plugin check .`); `npm test` (`node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 "plugins/*/test/*.test.ts"`). Для `web.tsx` добавится `test:page` при появлении страниц.
 - Скиллы: валидный frontmatter `SKILL.md`; `rdd` — `python3 -m unittest discover -s skills/rdd/scripts -p 'test_*.py'` и `todo.py --root skills/rdd validate` (проверять на копии/не загрязнять дерево; см. AGENTS.md).
+- Установка: `node --check scripts/install.mjs`; `npm run install:pi -- --dry-run`; `--skills-only --dry-run`; сценарии симлинк/копия/конфликт/`--force` — на временном каталоге скиллов; плагинная часть — на изолированном Pi (`XDG_*` во временном каталоге) или на рабочем Pi после явного решения.
 - Документация: ссылки и структура проверяются вручную; отдельного скрипта проверки документации сейчас нет.
 - Релиз: `.github/workflows/ci.yml` на Node 26 выполняет те же проверки; `release.yml` создаёт GitHub release по тегу `v*`.
 
 ## 6. Архитектура
 
-Детали — в `docs/ARCHITECTURE.md`. Границы ответственности зафиксированы в FR-1–FR-4; открытые вопросы — в `docs/OPEN-QUESTIONS.md`.
+Детали — в `docs/ARCHITECTURE.md`. Границы ответственности зафиксированы в FR-1–FR-5; открытые вопросы — в `docs/OPEN-QUESTIONS.md`.
