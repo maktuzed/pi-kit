@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "maktuzed.compaction",
+	"version": "0.1.0",
+	"title": "Compaction",
+	"description": "Own context compaction for Pi Roam: shapes the summaries and policy of Durable's CompactionTask (work in progress)."
+}

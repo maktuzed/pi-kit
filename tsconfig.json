@@ -1,29 +1,4 @@
 {
-  "compilerOptions": {
-    "target": "ES2023",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "exactOptionalPropertyTypes": true,
-    "skipLibCheck": true,
-    "lib": ["ES2023", "DOM"],
-    "types": ["node"]
-  },
-  "include": [
-    "compaction-plus/**/*.ts",
-    "handoff/**/*.ts",
-    "prompt/**/*.ts",
-    "connect-timeout/**/*.ts",
-    "thinking-levels/**/*.ts",
-    "roi/**/*.ts",
-    "shared/**/*.ts",
-    "lib/**/*.ts"
-  ]
+	"extends": "@earendil-works/pi-roam/tsconfig.plugin.json",
+	"include": ["plugins/**/*.ts", "plugins/**/*.tsx"]
 }

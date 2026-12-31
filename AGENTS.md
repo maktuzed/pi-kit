@@ -4,23 +4,39 @@
 
 ## Что это за репозиторий
 
-`pi-kit` — личная мастерская для Pi Roam: `plugins/`, `skills/`, `mcp/`, `prompts/`, `instructions/`, `config/`, `bench/`, `scripts/`, `docs/`. Раньше был пакетом для Pi CLI; его код ещё частично лежит в корне и удаляется в ходе миграции.
+`pi-kit` — личная мастерская для Pi Roam. Сейчас в репозитории только:
+
+- `plugins/compaction/` — заготовка плагина компакции `maktuzed.compaction` (Pi Roam);
+- `skills/rdd/` и `skills/write-a-skill/` — два скилла (машинный контент);
+- `docs/` и документация репозитория.
+
+Pi CLI-версия (0.3.2) удалена из текущего дерева и осталась в истории git. Не возвращать старые каталоги (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`, `ponytail/`, `lib/`, `shared/`, `test/`, `bench/`, старые `scripts/`, `mcp/`, `prompts/`, `instructions/`, `config/`) без явного решения владельца и обновления `TZ.md`.
 
 ## Правила
 
-- Новый код — только под Pi Roam (`@earendil-works/pi-roam`, `/v1`): фасеты `server.ts` / `worker.ts` / `web.tsx`, виды и вещи, тесты через `/v1/testing`. Никаких `@earendil-works/pi-coding-agent`, `pi.extensions`, хуков и TUI Pi CLI.
-- Не дублировать платформу: `pi.context` (search/read/handoff), компакция — настройка Durable, `pi.prompt` (инструкции, `AGENTS.md`, скиллы, шаблоны), `pi.tools` (переключатели read/write/edit/bash), `pi.debug`, `pi.providers`, `pi.mcp`.
-- Плагин = одна вещь. Имя `<namespace>.<thing>`, не `pi.*` и не `earendil.*`; структура — по `pi:writing-plugins` и `pi:plugins` (`plugin.json`, `plugin.ts`, `contract.ts`, фасеты, `test/`, `README.md`, `docs/`). Несколько плагинов — через `"chord": { "plugins": [...] }`.
-- Скиллы — `skills/<name>/SKILL.md` (+ скрипты), frontmatter `name` и `description`; в плагин не упаковываются. Ставятся на машину скриптами из `scripts/`.
-- MCP — `mcp/<name>/` как самостоятельный запускаемый пакет; конфиги — шаблоны в `config/`; секреты и sign-in не коммитить.
-- Legacy-каталоги (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`, `lib/`, `shared/`, `test/`, старые `scripts/check-*`) не расширять: они удаляются или переносятся.
+- Новый код — только под Pi Roam (`@earendil-works/pi-roam`, импорт из `/v1`): фасеты `server.ts` / `worker.ts` / `web.tsx`, тесты через `/v1/testing`. Никаких `@earendil-works/pi-coding-agent`, `pi.extensions`, хуков и TUI Pi CLI.
+- Компакция — единственное, что мы сознательно делаем сами (решение владельца). Остальное встроенное не дублировать: `pi.context` (search/read/handoff), `pi.prompt`, `pi.tools`, `pi.debug`, `pi.providers`, `pi.mcp`.
+- Плагин = одна вещь; имя `maktuzed.compaction` (неймспейс `maktuzed.*`, не `pi.*` и не `earendil.*`). Структура — по `pi:writing-plugins` и `pi:plugins`.
+- Worker-фасет плагина добавляет always-installed расширение через `self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])`; `beforeCompact`-хук на `CompactionTask` сейчас pass-through (`undefined`). Не менять его поведение, не добавив тест на `testHarness`/реальную компакцию и не описав решение в `docs/`.
+- Корневой `package.json` — пакет репозитория-плагина (`chord.plugins`). Пока плагин один, его `version`, `description`, `keywords: ["pi-roam-plugin"]` должны совпадать с `plugins/compaction/plugin.json` (это проверяет `pi-roam plugin check .`); `@earendil-works/pi-roam` — peer и dev, никогда не `dependencies`.
+- Скиллы — только `skills/rdd/` и `skills/write-a-skill/`; новые скиллы — только по явному решению. `SKILL.md` с frontmatter `name`, `description`; в плагин скиллы не упаковываются, ставятся на машину отдельно.
+- `write-a-skill/SKILL.md` пока ссылается на старые пути Pi CLI — это известный открытый вопрос, а не образец для новых правил.
 - Секреты, токены, OAuth-сессии, транскрипты, данные Pi и `node_modules` в репозиторий не попадают.
-- Документация на русском; при изменении архитектуры обновлять `TZ.md`, `docs/ARCHITECTURE.md` и затронутые README каталогов. Открытые решения — в `docs/OPEN-QUESTIONS.md`.
+- Документация на русском; при изменении архитектуры, состава репозитория или поведения плагина обновлять `TZ.md`, `docs/ARCHITECTURE.md`, `docs/OPEN-QUESTIONS.md`, `plugins/compaction/README.md`, `plugins/compaction/docs/plan.md` и `CHANGELOG.md`. Открытые решения — в `docs/OPEN-QUESTIONS.md`.
 
 ## Проверка
 
-- Плагин: `npm run format`, `npm run check`, `npm test`, `npm run test:page` (когда появятся).
-- Скилл: валидный `SKILL.md`; для `rdd` — `todo.py validate` и unittest.
-- Документация: ссылки и структура (лёгкая проверка будет в `scripts/`).
+Нужен Node >= 26.15.1 (как у Pi Roam 1.12.0).
 
-Документация Pi Roam доступна агентам через `pi__docs__tools` (`pi:pi-roam`, `pi:writing-plugins`, `pi:plugins`, `pi:harness`, `pi:testing`, `pi:names`).
+```sh
+npm install --ignore-scripts --include=optional
+npm run format
+npm run check   # tsc, Biome, pi-roam plugin check .
+npm test
+```
+
+- Плагин: `npm run check` должен заканчиваться `no findings`; `npm test` — зелёный. `test:page` добавится вместе с `web.tsx`.
+- Скилл `rdd`: `python3 -m unittest discover -s skills/rdd/scripts -p 'test_*.py'` (запускать из корня или с копией; не коммитить `__pycache__`). `todo.py validate` проверяет рабочий workspace, а не сам скилл; если запускаете на `skills/rdd`, не оставляйте изменений в файлах скилла.
+- Документация: отдельного скрипта проверки нет; проверяйте ссылки и согласованность вручную.
+
+Документация Pi Roam доступна агентам через `pi__docs__tools`: `pi:pi-roam`, `pi:writing-plugins`, `pi:plugins`, `pi:harness`, `pi:testing`, `pi:names`, `pi:target-api`. Исходники Pi Roam и сиблингов лежат в `node_modules/@earendil-works/` после `npm install`.

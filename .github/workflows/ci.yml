@@ -12,21 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Install dependencies
-        run: npm ci
-      - name: Typecheck
-        run: npm run check:types
-      - name: Extension and polyglot tests
+        run: npm ci --ignore-scripts --include=optional
+      - name: Format, types and plugin check
+        run: npm run check
+      - name: Tests
         run: npm test
-      - name: Test coverage (per-file 100%)
-        run: npm run test:coverage
-      - name: Package tarball and install smoke
-        run: npm run check:package
-      - name: Offline bench smoke
-        run: npm run bench:offline -- --task explore-and-answer --out /tmp/bench-offline.json
-      - name: Bench syntax check
-        run: |
-          node --check bench/run.mjs
-          node --check bench/offline-server.mjs
-          node --check bench/tasks.mjs

@@ -2,13 +2,11 @@
 
 ## [Unreleased]
 
-- Rebuilt repository documentation around Pi Roam: new `README.md`, `TZ.md`, `AGENTS.md`, `DIRECTION.md`, `docs/ARCHITECTURE.md`, `docs/OPEN-QUESTIONS.md` and READMEs for the target layout directories (`plugins/`, `skills/`, `mcp/`, `prompts/`, `instructions/`, `config/`, `scripts/`).
-- Removed the 50-language `docs/i18n/` translations, `scripts/check-i18n.py`, the `check:i18n` script and its CI step.
-- Removed the experimental standalone CLI toolkit, its dispatcher skill, and the associated build/test/install pipeline; restored Pi's four built-in tools (`read`, `bash`, `edit`, `write`) as the baseline.
-- Removed `/minimal` and lean single/two-tool prompt profiles; `prompt` now keeps the baseline prompt and the four-tool default.
-- Made `compaction-plus` and `roi` native-tool only; shared generic output helpers live in `shared/tool-output.ts`.
-- Updated package contents, docs, i18n checks, CI and offline benchmark smoke to match the lean package.
-- Removed the unused Terminal-Bench runner, manual benchmark compare helper, dead export surfaces, and duplicate RDD test alias.
+- Repository rebuilt as a Pi Roam-only workshop: removed the Pi CLI extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`), `ponytail`, legacy `lib/`, `shared/`, `test/`, `bench/`, old `scripts/`, empty target directories (`mcp/`, `prompts/`, `instructions/`, `config/`) and the 50-language `docs/i18n/` + `check:i18n` tooling. The last Pi CLI release remains 0.3.2 in git history.
+- Kept two skills under `skills/`: `rdd/` and `write-a-skill/`.
+- Added starter Pi Roam plugin `plugins/compaction/` (`maktuzed.compaction` 0.1.0): `plugin.json`, `plugin.ts`, `hooks.ts` (`decideCompaction` + `beforeCompact` on Durable's `CompactionTask`), `worker.ts` (always-installed `maktuzed.compaction.hooks` extension via `HarnessPlugins`), `test/hooks.test.ts`, `README.md`, `CHANGELOG.md`, `docs/plan.md`. Hook is pass-through (`undefined`), so built-in compaction is unchanged.
+- Rebuilt root tooling for Pi Roam plugin work: `package.json` with `chord.plugins`, `@earendil-works/pi-roam` 1.12.0 peer/dev, Biome 2.3.5, TypeScript 7.1.1-rc, Node >= 26.15.1, npm lockfile; `tsconfig.json` and `biome.json` extend Pi Roam plugin configs; CI/release workflows run format/check/test on Node 26.
+- Rewrote `README.md`, `TZ.md`, `AGENTS.md`, `DIRECTION.md`, `docs/ARCHITECTURE.md`, `docs/OPEN-QUESTIONS.md`, directory READMEs and `THIRD_PARTY_NOTICES.md` to match the current Pi Roam-only scope.
 
 ## [0.3.2] - 2026-12-29
 

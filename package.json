@@ -1,74 +1,33 @@
 {
-  "name": "pi-kit",
-  "version": "0.3.2",
-  "type": "module",
-  "description": "Personal Pi Roam repository: plugins, skills, MCP servers, prompts, instructions, configs, bench, docs. Legacy Pi CLI package is being migrated.",
-  "license": "GPL-3.0-only",
-  "engines": {
-    "node": ">=22"
-  },
-  "files": [
-    "AGENTS.md",
-    "DIRECTION.md",
-    "README.md",
-    "TZ.md",
-    "THIRD_PARTY_NOTICES.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "compaction-plus",
-    "handoff",
-    "prompt",
-    "connect-timeout",
-    "thinking-levels",
-    "roi",
-    "shared",
-    "lib",
-    "rdd",
-    "!rdd/scripts/__pycache__/**",
-    "!**/*.pyc",
-    "ponytail",
-    "write-a-skill",
-    "docs"
-  ],
-  "keywords": [
-    "pi-package"
-  ],
-  "dependencies": {
-    "undici": "^8.12.4"
-  },
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": ">=1.12.0 <2"
-  },
-  "pi": {
-    "extensions": [
-      "./compaction-plus/index.ts",
-      "./handoff/index.ts",
-      "./prompt/index.ts",
-      "./connect-timeout/index.ts",
-      "./thinking-levels/index.ts",
-      "./roi/index.ts"
-    ],
-    "skills": [
-      "./rdd",
-      "./ponytail",
-      "./write-a-skill"
-    ]
-  },
-  "scripts": {
-    "test": "node scripts/check-style.mjs && node scripts/run-tests.mjs && node scripts/check-boundaries.mjs && node scripts/run-polyglot-tests.mjs",
-    "test:coverage": "node scripts/test-coverage.mjs",
-    "check:types": "tsc --noEmit",
-    "check:boundaries": "node scripts/check-boundaries.mjs",
-    "bench": "node bench/run.mjs",
-    "roi": "node --experimental-strip-types roi/report.ts",
-    "bench:offline": "node bench/run.mjs --offline",
-    "check:package": "node scripts/check-package.mjs",
-    "check:style": "node scripts/check-style.mjs",
-    "test:polyglot": "node scripts/run-polyglot-tests.mjs"
-  },
-  "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.12.0",
-    "@types/node": "^22.20.8",
-    "typescript": "^5.9.3"
-  }
+	"name": "pi-kit",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Own context compaction for Pi Roam: shapes the summaries and policy of Durable's CompactionTask (work in progress).",
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"license": "GPL-3.0-only",
+	"type": "module",
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"chord": {
+		"plugins": [
+			"plugins/compaction"
+		]
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.12.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0",
+		"@biomejs/biome": "2.3.5",
+		"@types/node": "22.19.19",
+		"typescript": "7.1.1-rc"
+	},
+	"scripts": {
+		"format": "biome check --write .",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"plugins/*/test/*.test.ts\""
+	}
 }

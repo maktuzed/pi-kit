@@ -14,17 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Install dependencies
-        run: npm ci
-      - name: Typecheck
-        run: npm run check:types
+        run: npm ci --ignore-scripts --include=optional
+      - name: Format, types and plugin check
+        run: npm run check
       - name: Tests
         run: npm test
-      - name: Package smoke and offline bench
-        run: |
-          npm run check:package
-          npm run bench:offline -- --task explore-and-answer --out /tmp/bench-offline.json
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
