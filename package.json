@@ -2,7 +2,7 @@
   "name": "pi-kit",
   "version": "0.3.2",
   "type": "module",
-  "description": "Personal Pi package: 6 extensions and 3 skills, docs in 50 languages.",
+  "description": "Personal Pi Roam repository: plugins, skills, MCP servers, prompts, instructions, configs, bench, docs. Legacy Pi CLI package is being migrated.",
   "license": "GPL-3.0-only",
   "engines": {
     "node": ">=22"
@@ -10,7 +10,6 @@
   "files": [
     "AGENTS.md",
     "DIRECTION.md",
-    "DIRECTION.ru.md",
     "README.md",
     "TZ.md",
     "THIRD_PARTY_NOTICES.md",
@@ -65,8 +64,7 @@
     "bench:offline": "node bench/run.mjs --offline",
     "check:package": "node scripts/check-package.mjs",
     "check:style": "node scripts/check-style.mjs",
-    "test:polyglot": "node scripts/run-polyglot-tests.mjs",
-    "check:i18n": "python3 scripts/check-i18n.py"
+    "test:polyglot": "node scripts/run-polyglot-tests.mjs"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.12.0",

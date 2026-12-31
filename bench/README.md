@@ -1,3 +1,5 @@
+> **Legacy.** Сейчас здесь бенчмарк для Pi CLI (`bench/run.mjs` на `@earendil-works/pi-coding-agent`). Цель — перенести задачи, пробы и фикстуры в Pi Roam-бенчмарк; драйвер будет переписан (см. `../docs/OPEN-QUESTIONS.md`). Ниже — описание текущего legacy-раннера.
+
 # Benchmark
 
 Deterministic A/B harness for comparing Pi configurations: system prompt, skills, extensions, model.

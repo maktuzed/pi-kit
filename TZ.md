@@ -1,77 +1,121 @@
-# TZ.md — Technical Specification
+# TZ.md — техническое задание
 
-This file states goals and requirements only. No tasks, stories or checklists.
+Файл фиксирует цель и требования к репозиторию `pi-kit`. Задач, историй и чек-листов здесь нет.
 
-## 1. Purpose
+## 1. Назначение
 
-Keep the package lean and centered on Pi's four built-in tools (`read`, `bash`, `edit`, `write`):
+`pi-kit` — личный репозиторий-мастерская для Pi Roam. В одном репозитории хранятся и версионируются:
 
-- extensions add compaction, handoff, telemetry, timeouts and thinking-level support;
-- skills stay short and script-driven where executable checks help;
-- no standalone CLI toolkit or custom implementation language is shipped.
+- плагины Pi Roam;
+- скиллы (папки `SKILL.md` со скриптами и материалами);
+- исходники собственных MCP-серверов;
+- шаблоны промптов и тексты инструкций;
+- шаблоны конфигурации (`mcp.json`, фрагменты `pi.json`, проектные `AGENTS.md`);
+- задачи, пробы и фикстуры бенчмарка;
+- скрипты установки и раскладки по машинам;
+- документация.
 
-## 2. Functional requirements
+Цель — воспроизводимая личная настройка Pi Roam и её расширений. Принцип ROI сохраняется: изменения, влияющие на то, что видит и за что платит модель, измеряются и применяются осознанно.
 
-### FR-1 — Extensions
-Each extension owns one concern, remains stateless or bounded in memory, and derives state from Pi events and the session log.
+Репозиторий не является пакетом расширений Pi CLI (`@earendil-works/pi-coding-agent`), не заменяет платформу Pi Roam и не хранит её данные или секреты.
 
-### FR-2 — Skills
-Skills follow the tool/recipe split:
+## 2. Три слоя Pi Roam
 
-- **tool skills:** executable scripts carry the deterministic checks and tests;
-- **recipe skills:** short, trigger-first instructions with no unnecessary scripts.
+Каждый артефакт репозитория относится к одному из слоёв и не подменяет другой.
 
-### FR-3 — Prompt
-Keep the baseline prompt and the four built-in tool schemas. Do not duplicate tool names or descriptions in `<tools>`, and respect `customPrompt`.
+| Слой | Что это | Где живёт | В репозитории |
+|---|---|---|---|
+| Плагины | код, виды вещей, UI, инструменты агентов | Pi Roam, `plugins/<name>/` | исходники |
+| Файлы на машинах | скиллы, `AGENTS.md`, шаблоны промптов, `mcp.json` | `~/.config/pi/...` или `.pi/...` на машине сессии | исходники, шаблоны и скрипты установки |
+| Вещи в сторе Pi | инструкции, переключатели инструментов, MCP-серверы, роли и места | хранилище Pi | только рецепты и шаблоны |
 
-### FR-4 — Packaging
-The package ships only extensions, skills, shared/library modules, docs and tests. Installation works through `pi install git:github.com/maktuzed/pi-kit`.
+## 3. Функциональные требования
 
-### FR-5 — Tooling
-Use Node.js >=22 and TypeScript for extensions and Python only for the RDD skill pipeline.
+### FR-1 — Раскладка
 
-## 3. Non-functional requirements
+Корень репозитория содержит каталоги `plugins/`, `skills/`, `mcp/`, `prompts/`, `instructions/`, `config/`, `bench/`, `scripts/`, `docs/` и файл `AGENTS.md`. Назначение каталогов фиксировано в `docs/ARCHITECTURE.md`; у каждого каталога есть свой `README.md` с правилами.
 
-### NFR-1 — Measurable ROI
-Any change to the model-facing surface is A/B-tested via `bench/` and kept or reverted by measured numbers.
+### FR-2 — Плагины
 
-### NFR-2 — Cache stability
-History stays append-only; context hygiene derives from the session log and does not rewrite transcripts in place.
+- Плагины лежат в `plugins/<name>/` по правилам Pi Roam (`pi:writing-plugins`, `pi:plugins`): `plugin.json`, `plugin.ts`, `contract.ts`, фасеты `server.ts` / `worker.ts` / `web.tsx`, `test/`, `README.md`, при необходимости `docs/<topic>.md`.
+- Один плагин владеет одной вещью и называется `<namespace>.<thing>` (kebab-case; `pi.` и `earendil.` зарезервированы).
+- Несколько плагинов в одном репозитории оформляются через `"chord": { "plugins": [...] }` в корневом `package.json`; общий код — в отдельной папке, исключённой из списка плагинов.
+- Плагин создаётся только под конкретную вещь, которой нет в платформе. Плагин не дублирует встроенные возможности Pi Roam (контекст и handoff, компакция, инструкции, переключатели инструментов, провайдеры, отладочная панель).
 
-### NFR-3 — Compatibility
-Existing extensions (`compaction-plus`, `handoff`, `prompt`, `connect-timeout`, `thinking-levels`, `roi`) and skills (`rdd`, `ponytail`, `write-a-skill`) keep working with the default four-tool set.
+### FR-3 — Скиллы
 
-### NFR-4 — Safety
-Never use `forceSystemPrompt`, `cancel: true` or `ctx.abort()`; internal errors are contained and never block a turn.
+- Скилл — папка `skills/<name>/` с `SKILL.md` (frontmatter: `name`, `description`; при необходимости `disable-model-invocation: true`) и, если нужно, скриптами и материалами.
+- Скиллы — машинный контент: на машину ставятся копией или симлинком в `~/.config/pi/skills/` или в проектный `.pi/skills/`.
+- Скиллы не упаковываются в плагин: платформа читает их с машины, где работает разговор.
+- Из старого pi-kit переносятся `rdd`, `ponytail`, `write-a-skill`.
 
-## 4. Verification
+### FR-4 — MCP-серверы
 
-### Local gates
-`npm test` runs style checks, granular `node --test` tests, AST import boundaries and the RDD pipeline. `npm run test:coverage` enforces 100% per-file lines, branches and functions.
+- Собственные MCP-серверы лежат в `mcp/<name>/` как самостоятельные запускаемые пакеты (stdio и/или HTTP) со своим README и тестами.
+- MCP выбирается для инструментов, которые нужны вне Pi Roam, написаны на другом языке или оборачивают внешний сервис/протокол. Pi Roam-нативные вещи (виды, страницы, роли, наследование по местам, секции промпта) делаются плагином.
+- Конфигурация — шаблоны в `config/`: машинный `~/.config/pi/mcp.json` (включён по умолчанию), проектный `.pi/mcp.json` (по умолчанию выключен) или вещь `pi.mcp.server`.
+- Секреты и результаты sign-in в репозиторий не попадают.
 
-### Packaging
-`npm run check:package` packs the tarball and verifies offline installation with `pi install`.
+### FR-5 — Шаблоны промптов
 
-### Benchmarks
-`npm run bench:offline` runs deterministic local-mock tasks without a provider or `~/.pi/agent/models.json`.
+`prompts/` хранит `*.md` с frontmatter (`description`, `argument-hint`) и подстановками `$1`, `$@`, `$ARGUMENTS`, `${@:N}`, `${N:-default}`; устанавливаются в `~/.config/pi/prompts` или `.pi/prompts`.
 
-### Documentation
-`npm run check:i18n` checks links, structure, code blocks, counters and semantic markers across 50 translations.
+### FR-6 — Инструкции
 
-## 5. Architecture
+`instructions/` хранит канонические тексты для вещей `pi.prompt.instructions` (Global и другие места). Применение — вручную или агентом через инструменты `pi__prompt__instructions`; в репозитории хранится только текст.
 
-### Module boundaries
+### FR-7 — Конфигурация
 
-Plugin directories may import only their own files, `shared/`, `lib/`, `node:*` and the public Pi API. `shared/` modules must be reachable from at least two plugin zones; `lib/` has no runtime Pi dependency.
+`config/` хранит только шаблоны и сниппеты: `mcp.json`, фрагменты `pi.json` (включённые плагины, значения и locks видов), примеры проектных `AGENTS.md`, дефолты сессий. Секреты, токены и sign-in не хранятся; источник правды для вещей — стор Pi.
 
-### Shared helpers
+### FR-8 — Бенчмарк
 
-`shared/tool-output.ts` owns generic tool-output text extraction and read-range helpers used by `compaction-plus` and `roi`.
+`bench/` хранит задачи, пробы и детерминированные фикстуры для измерения поведения и стоимости. Целевые метрики — токены, кэш, число вызовов, стоимость и проверенный результат. Драйвер бенчмарка для Pi Roam определяется отдельно (см. `docs/OPEN-QUESTIONS.md`); legacy-раннер на Pi SDK удаляется или переписывается.
 
-### Configuration
+### FR-9 — Скрипты
 
-Environment variables and defaults live in `lib/config.ts` and are documented in `docs/ARCHITECTURE.md`.
+`scripts/` хранит идемпотентные скрипты установки и раскладки по машинам: линковка/копирование скиллов, шаблонов промптов, `mcp.json`, проверки. Секреты не хранятся. Каждая машина (This device, SSH, Radius) настраивается отдельно.
 
-## 6. Historical note
+### FR-10 — Документация
 
-Earlier experiments with standalone CLI utilities and lean single-tool prompts were measured, then removed at owner request. The repository remains on Pi's four built-in tools and baseline prompt.
+- `docs/` — архитектура, решения, рецепты установки; документация плагинов живёт внутри папки плагина (`README.md`, `docs/<topic>.md`) и доступна агентам через `pi.docs`.
+- Рабочий язык документации репозитория — русский; публичные README плагинов и пакетов могут дублироваться на английском.
+- Изменение архитектуры отражается в `TZ.md` и `docs/ARCHITECTURE.md` в том же изменении.
+
+## 4. Нефункциональные требования
+
+### NFR-1 — Границы платформы
+
+Новый код пишется только под Pi Roam (`@earendil-works/pi-roam`, `/v1`, фасеты плагинов). Код и API Pi CLI (`@earendil-works/pi-coding-agent`, `pi.extensions`, TUI-хуки) в новом слое не используются; legacy-код Pi CLI удаляется по мере миграции.
+
+### NFR-2 — Никакого дублирования платформы
+
+Если возможность уже есть в Pi Roam (`pi.context`, `pi.prompt`, `pi.tools`, `pi.debug`, `pi.providers`, `pi.mcp` и т.д.), она не переписывается в репозитории.
+
+### NFR-3 — Воспроизводимость
+
+Документация и скрипты позволяют повторить настройку на новом Pi и новых машинах. Версия Pi Roam, с которой проверялись плагины, фиксируется в `peerDependencies` и документации.
+
+### NFR-4 — Безопасность
+
+В репозитории нет секретов, токенов, ключей, OAuth-сессий, транскриптов и данных Pi. Sign-in живут в Secrets/`pi.mcp`; конфиги ссылаются на переменные и команды, а не на значения.
+
+### NFR-5 — Измеряемость
+
+Изменения, влияющие на модель (секции промпта, правила, набор инструментов), по возможности проверяются измерениями Pi Roam (`pi.debug` Session Info, `pi.usage`, транскрипт, бенчмарк) и принимаются явным решением.
+
+### NFR-6 — Совместимость со старой версией
+
+0.3.2 — последняя версия пакета для Pi CLI; её поведение и артефакты сохраняются в истории git. Legacy-каталоги (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`, `lib/`, `shared/`, `test/`, старые `scripts/`) не расширяются и удаляются или переносятся в ходе миграции.
+
+## 5. Проверка
+
+- Плагины: `npm run format`, `npm run check` (`tsc`, Biome, `pi-roam plugin check`), `npm test` (`node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"`), `npm run test:page` для `web.tsx`; уровни `kindServer`, `testHarness` (faux-модель), `testServer`, `openPage` и page stand-ins.
+- Скиллы: валидный frontmatter (`name`, `description`); проверки входящих скриптов (для `rdd` — `todo.py validate` и unittest).
+- Документация: ссылки и структура проверяются лёгким скриптом (вместо удалённого 50-язычного `check:i18n`).
+- Скрипты: идемпотентность и dry-run.
+- До публикации Pi Roam на npm используется локальный release Pi Roam; проверенная версия записывается в документации.
+
+## 6. Архитектура
+
+Детали — в `docs/ARCHITECTURE.md`. Каталоги и границы ответственности зафиксированы в FR-1–FR-10; открытые решения — в `docs/OPEN-QUESTIONS.md`.

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Rebuilt repository documentation around Pi Roam: new `README.md`, `TZ.md`, `AGENTS.md`, `DIRECTION.md`, `docs/ARCHITECTURE.md`, `docs/OPEN-QUESTIONS.md` and READMEs for the target layout directories (`plugins/`, `skills/`, `mcp/`, `prompts/`, `instructions/`, `config/`, `scripts/`).
+- Removed the 50-language `docs/i18n/` translations, `scripts/check-i18n.py`, the `check:i18n` script and its CI step.
 - Removed the experimental standalone CLI toolkit, its dispatcher skill, and the associated build/test/install pipeline; restored Pi's four built-in tools (`read`, `bash`, `edit`, `write`) as the baseline.
 - Removed `/minimal` and lean single/two-tool prompt profiles; `prompt` now keeps the baseline prompt and the four-tool default.
 - Made `compaction-plus` and `roi` native-tool only; shared generic output helpers live in `shared/tool-output.ts`.

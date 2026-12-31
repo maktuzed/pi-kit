@@ -1,32 +1,26 @@
 # AGENTS.md
 
-Always-on context for this repository. Keep it short; details belong in `TZ.md`, `DIRECTION.md`, and `docs/ARCHITECTURE.md`.
+Правила для агентов, работающих в этом репозитории. Кратко; детали — в `TZ.md` и `docs/ARCHITECTURE.md`.
 
-## Goal
+## Что это за репозиторий
 
-Build a lean Pi package on Pi's four built-in tools (`read`, `bash`, `edit`, `write`) plus small, stateless extensions and script-driven skills. Keep the baseline prompt; optimize only what the model sees and pays for.
+`pi-kit` — личная мастерская для Pi Roam: `plugins/`, `skills/`, `mcp/`, `prompts/`, `instructions/`, `config/`, `bench/`, `scripts/`, `docs/`. Раньше был пакетом для Pi CLI; его код ещё частично лежит в корне и удаляется в ходе миграции.
 
-## Rules
+## Правила
 
-- **Unix contract for scripts:** one script does one thing; plain-text stdin/stdout; explicit exit codes; no hidden state; composable in bash.
-- **Don't duplicate what the model already sees** in tool schemas / request (e.g. tool names in `<tools>`).
-- **Measure before changing production behavior.** Use `bench/` (10 deterministic tasks). Apply prompt/model-facing changes only on explicit approval.
-- **Respect `customPrompt`, no `forceSystemPrompt`, no `cancel: true`, no `ctx.abort()`.**
-- Keep existing extensions stateless and derived from the session log.
-- **Import boundaries:** enforced by `scripts/check-boundaries.mjs` in `npm test` (TypeScript AST import checks, import-cycle graph, `shared/` admission from ≥2 plugin zones, self-test) and `scripts/check-style.mjs`. Keep `shared/` minimal; `shared/` never imports a plugin. Tests are granular `node --test` cases; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Polyglot pipeline:** `npm run test:polyglot` validates the RDD skill (`todo.py validate` + Python unittest).
-- **Packaging and offline bench:** `npm run check:package` verifies the tarball and offline `pi install`; `npm run bench:offline` runs deterministic local-mock checks without a provider or `~/.pi/agent/models.json`.
+- Новый код — только под Pi Roam (`@earendil-works/pi-roam`, `/v1`): фасеты `server.ts` / `worker.ts` / `web.tsx`, виды и вещи, тесты через `/v1/testing`. Никаких `@earendil-works/pi-coding-agent`, `pi.extensions`, хуков и TUI Pi CLI.
+- Не дублировать платформу: `pi.context` (search/read/handoff), компакция — настройка Durable, `pi.prompt` (инструкции, `AGENTS.md`, скиллы, шаблоны), `pi.tools` (переключатели read/write/edit/bash), `pi.debug`, `pi.providers`, `pi.mcp`.
+- Плагин = одна вещь. Имя `<namespace>.<thing>`, не `pi.*` и не `earendil.*`; структура — по `pi:writing-plugins` и `pi:plugins` (`plugin.json`, `plugin.ts`, `contract.ts`, фасеты, `test/`, `README.md`, `docs/`). Несколько плагинов — через `"chord": { "plugins": [...] }`.
+- Скиллы — `skills/<name>/SKILL.md` (+ скрипты), frontmatter `name` и `description`; в плагин не упаковываются. Ставятся на машину скриптами из `scripts/`.
+- MCP — `mcp/<name>/` как самостоятельный запускаемый пакет; конфиги — шаблоны в `config/`; секреты и sign-in не коммитить.
+- Legacy-каталоги (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`, `lib/`, `shared/`, `test/`, старые `scripts/check-*`) не расширять: они удаляются или переносятся.
+- Секреты, токены, OAuth-сессии, транскрипты, данные Pi и `node_modules` в репозиторий не попадают.
+- Документация на русском; при изменении архитектуры обновлять `TZ.md`, `docs/ARCHITECTURE.md` и затронутые README каталогов. Открытые решения — в `docs/OPEN-QUESTIONS.md`.
 
-## Verification
+## Проверка
 
-```bash
-npm test
-npm run test:coverage
-npm run check:types
-npm run check:style
-npm run check:boundaries
-npm run test:polyglot
-npm run check:i18n
-npm run check:package
-npm run bench:offline
-```
+- Плагин: `npm run format`, `npm run check`, `npm test`, `npm run test:page` (когда появятся).
+- Скилл: валидный `SKILL.md`; для `rdd` — `todo.py validate` и unittest.
+- Документация: ссылки и структура (лёгкая проверка будет в `scripts/`).
+
+Документация Pi Roam доступна агентам через `pi__docs__tools` (`pi:pi-roam`, `pi:writing-plugins`, `pi:plugins`, `pi:harness`, `pi:testing`, `pi:names`).

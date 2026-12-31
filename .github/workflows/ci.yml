@@ -21,8 +21,6 @@ jobs:
         run: npm test
       - name: Test coverage (per-file 100%)
         run: npm run test:coverage
-      - name: Check i18n links and semantic markers
-        run: npm run check:i18n
       - name: Package tarball and install smoke
         run: npm run check:package
       - name: Offline bench smoke

@@ -1,113 +1,200 @@
-# Архитектура pi-plugins
+# Архитектура pi-kit
 
-Одна страница: что чем владеет, какие зависимости разрешены и как устроены тесты, полиглот-конвейер и релизная упаковка.
+Одна страница о том, как устроен Pi Roam в объёме, нужном репозиторию; из каких слоёв состоит настройка; что лежит в каждой папке; что происходит со старым pi-kit.
 
-## Правило изоляции
+Связанные документы: [`../TZ.md`](../TZ.md), [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md), [`../DIRECTION.md`](../DIRECTION.md).
 
-- Каталог плагина (`compaction-plus/`, `handoff/`, `prompt/`, `connect-timeout/`, `thinking-levels/`, `roi/`) может импортировать только свои файлы, `shared/`, `lib/`, `node:*` и публичный `@earendil-works/pi-coding-agent`.
-- Ни один плагин не импортирует другой плагин и не знает его имён.
-- `shared/` — доменные модули и контракты, общие для нескольких плагинов; они могут импортировать только `shared/`, `lib/`, `node:*` и публичный API Pi. Новый модуль попадает сюда только если его достижимо используют минимум два разных плагина; это проверяется автоматически по графу импортов.
-- `lib/` — общий инфраструктурный слой без привязки к плагину и без runtime-зависимости от Pi; он может импортировать только `lib/` и `node:*`. Compaction-специфика (`context.ts`, `prune.ts`, `stale-read.ts`) в `lib/` не попадает.
-- Внешние импорты — deny-by-default: в runtime-зонах разрешены только `@earendil-works/pi-coding-agent` (без подпутей `dist/*`) и встроенные `node:*`. Единственное объявленное исключение — `connect-timeout/dispatcher.ts` импортирует `undici` напрямую (пакет объявлен в `dependencies`). В зонах `test/`, `scripts/`, `bench/` разрешены файлы репозитория, `node:*` и объявленные зависимости пакета. `@earendil-works/pi-ai`, приватные пути Pi и вычисляемые `import()`/`require()` запрещены везде.
-- Правило проверяется автоматически: `node scripts/check-boundaries.mjs` (входит в `npm test`). Скрипт разбирает исходники через TypeScript compiler API (`ts.createSourceFile`) в AST и проверяет `ImportDeclaration`, `ExportDeclaration`, `ImportEqualsDeclaration`, `ImportTypeNode`, динамические `import()` и `require()`, а также self-test правил. Дополнительно по графу относительных импортов проверяются циклы и допуск `shared/` из ≥2 плагинных зон.
+## 1. Pi Roam: минимум для репозитория
 
-## Общие слои `shared/` и `lib/`
+### 1.1. Места, вещи, роли
 
-| Файл | Назначение |
-|---|---|
-| `shared/tool-output.ts` | Общие помощники для вывода инструментов: `textOfContent`, `REPLACED_OUTPUT_NOTICE`, `TextRange`, `coversRange`; используется `compaction-plus` и `roi`. |
-| `shared/handoff-prep.ts` | Чистая подготовка handoff: `cleanForHandoff`, `buildHandoffPreparation(projection, countTokens, settings)` и `resolveHandoffCompactionSettings(settings, model, defaults)` (эффективные `compaction`-настройки и per-model overrides для `/handoff`). `HandoffPreparation`/`HandoffCompactionSettings` — локальные структурные типы; Pi-типы не импортируются как значения, счётчик токенов и настройки внедряет вызывающий код. |
-| `shared/handoff-core.ts` | Оркестрация handoff: `createHandoffSignal`, `readSessionId`, `runContextHandoff` (авторизация, stream, session id, учёт результата); не содержит логики `compact()`. |
-| `shared/pi-compact.ts` | Единственный адаптер к позиционной сигнатуре `compact()` Pi 1.12 и к `StreamFn`: ретрай политики через `compactWithHandoff`, слияние заголовков через `Object.assign` (без spread), `errorMessage`; один повтор только при generation token cap. |
-| `shared/handoff-format.ts` | Data-only константы `HANDOFF_FRAMING` и `HANDOFF_FORMAT` для `/handoff` и `compaction-plus`. |
-| `lib/types.ts` | Общие type guards: `isRecord` (не-null, не-массив) и `isEnoent`. |
-| `lib/path.ts` | Канонизация путей инструментов (`~`, `cwd`, `realpath`). |
-| `lib/config.ts` | Все пути и пороги/таймауты в одном месте (см. таблицу env ниже). |
-| `lib/trace.ts` | Опциональная диагностика в stderr при `PI_KIT_TRACE=1` и `errorMessage`. |
+Pi Roam — персональная платформа: сервер на своей машине (This device), доступ из браузера, десктопа и телефона. Люди приходят по инвайтам, у людей есть роли и группы.
 
-## Модули плагинов
+- **Места** (workspaces) образуют дерево: Global → проекты (например, в приложении Coding) → сессии.
+- **Вещь** (thing) — именованный объект своего вида (kind), лежащий в месте. У вида есть тики (Read, Write, Use, Edit, Configure…), которые дают роли: Viewer, Participant, Editor, Admin или None.
+- Вещи наследуются вниз. В месте можно сделать **Override here** (своя вещь вместо верхней) или **Disable here** (выключить верхнюю здесь и ниже).
+- Конфигурационные вещи (инструкции, кодинг-инструменты, контекст-инструменты, MCP-серверы, дефолты сессий, переключатели скиллов) формируют место и всё под ним; контентные вещи используются там, где лежат.
+- Агенты сессии — Editor своей сессии и не выше Participant на том, что приходит сверху.
 
-| Плагин | Файлы и ответственность | События / команды | Побочные эффекты |
-|---|---|---|---|
-| `compaction-plus` | `index.ts` — регистрация и lifecycle Map; `handoff.ts` — `session_before_compact` через `cleanForHandoff`, `createHandoffSignal`/`runContextHandoff`; `hygiene.ts` — захват `tool_result` и `turn_end`-план; `context.ts` — локальные типы, `msgsOf`, `buildCallIndex`, `context_edit`-заметки, защита `SKILL.md`/`skills/`; `prune.ts` и `stale-read.ts` — планировщики. | `session_start`, `session_shutdown`, `tool_result`, `session_before_compact`, `turn_end` | Handoff-компакция и гигиена контекста: вытесняет устаревшие чтения, обрезает старые выводы команд. Хранит только bounded `capturedInputs` в памяти; правки идут в `context_edit`. |
-| `handoff` | `index.ts` — команда `/handoff` поверх `shared/handoff-prep.ts`, `shared/handoff-core.ts` и `shared/handoff-format.ts`; настройки компакции читаются из `pi.getSettings()` с per-model overrides и safe-fallback на `DEFAULT_COMPACTION_SETTINGS`. | команда `/handoff` | Создаёт новую сессию Pi с handoff-сообщением; своих файлов не пишет. |
-| `prompt` | `index.ts` — тонкая регистрация событий; `profiles.ts` — `applyPromptOptions` (baseline-правила и опции промпта) и `renderSkill`. | `before_agent_start`, `resources_discover` | Пишет `<agentDir>/cache/prompt/SKILL.md` только при изменении содержимого. |
-| `connect-timeout` | `index.ts` — тонкий entrypoint; `dispatcher.ts` — type guard `isUndiciModule`, `loadUndici(loader?)`, `installConnectTimeout(pi, undici)` и установка/восстановление dispatcher; `http.ts` — чистые `buildHttpAgentOptions` и разбор `httpIdleTimeoutMs`. | `session_start`, `turn_start`, `session_shutdown` | Ставит undici `EnvHttpProxyAgent` с коротким TCP connect timeout через прямой импорт объявленной зависимости `undici` (без `getPackageDir()`); восстанавливает предыдущий dispatcher на `session_shutdown`. |
-| `thinking-levels` | `index.ts` — события, кэш и generation guard; provider проверяется по `baseUrl` и опциональному `PI_THINKING_PROVIDERS`, без привязки к имени provider; `client.ts` — `buildThinkingLevelMap`, `parseThinkingMaps`, `loadThinkingLevelMap` с внедряемыми `fetchImpl`/`timeoutMs`. | `session_start`, `model_select`, `session_shutdown` | Сетевой GET к `${baseUrl}/models`; кэш в памяти очищается на `session_shutdown`. |
-| `roi` | `index.ts` — регистрация событий и команды `/roi [dir]`; `session.ts` — state machine сессии, JSONL и статус-строка; `session-tools.ts` — `ToolTracker`, `readStringArg`, `readPromptTokens`, `Delta`; `context-edit.ts` — расчёт экономии `context_edit`; `stats.ts` — чистые агрегаты и `summarizeRoiLog` (битые JSONL-строки пропускаются); `report-core.ts` — `loadRoiRows`, `formatRoiReport`, `runReport`; `report.ts` — CLI поверх `report-core.ts`. | `session_start`, `message_end`, `tool_execution_start`, `tool_execution_end`, `turn_end`, `session_compact`, `session_shutdown`, команда `/roi` | Добавляет JSONL в `<agentDir>/roi/<session>.jsonl` (или `PI_ROI_DIR`); статус-строка в UI; `/roi` и CLI показывают сводку без падения на отсутствующем каталоге. |
+### 1.2. Сессия и агенты
 
-`compaction-plus/context.ts` — внутренний модуль `compaction-plus`; локальные типы выведены из публичных типов Pi, без `any` и приватных импортов. `roi/session.ts` инкапсулирует изменяемое состояние ROI, а `roi/session-tools.ts` — учёт инструментов и разбор аргументов; `roi/stats.ts` не зависит от Pi-рантайма и используется CLI-отчётом.
+Сессия — это место со своими агентами: главный агент и субагенты, у каждого свой разговор. Агенты работают на машине (This device, SSH-хост, Radius) в папке, с инструментами `read`, `write`, `edit`, `bash` и терминалами.
 
-## Архитектурные инварианты
+- **Code mode.** Большинство инструментов спрятано за code mode: модель пишет JS-скрипт, `api("<namespace>")` описывает инструменты, `tools.<name>()` их вызывает. Включается вещью `pi.harness.codemode` в месте. Прямые инструменты — в основном read/write/edit/bash.
+- **Промпт.** Инструкции — вещи `pi.prompt.instructions` (складываются от Global вниз). `AGENTS.md` читаются с машины. Скиллы и шаблоны промптов (`/имя`) — файлы на машине. Скилл можно упомянуть через `@`. Документацию плагинов агенты читают через `pi.docs`.
+- **Контекст.** `pi.context` даёт инструменты `search` и `read` по своей истории (в том числе после компакции или handoff) и `handoff` — свежий контекст в том же разговоре, транскрипт остаётся и ищется. Компакция — настройка Durable/harness, а не код плагина.
+- **Субагенты** (`pi.subagents`): отдельные разговоры со своим именем, моделью, папкой и allowlist инструментов; умеют `once`, `wait`, `schema` (JSON Schema ответа).
+- **Наблюдаемость.** Панель Session Info (`pi.debug`, по умолчанию выключена) показывает по сессии Overview, Trace (токены in/cache/out, стоимость, stop reason по каждому вызову), Prompt по секциям, Context, Tasks, Data. В транскрипте под композером — размер контекста и usage последнего запроса с кэшем. Для доступа нужен Configure на agent-вещи сессии (Editor сессии). То есть телеметрия ROI в основном уже в платформе.
 
-- Тестовые швы живут в отдельных модулях (`connect-timeout/dispatcher.ts`, `thinking-levels/client.ts`), а не реэкспортируются entrypoint'ами.
-- `null`-заголовки `ProviderHeaders` передаются в `compact()` через обёртку `StreamFn` в `shared/pi-compact.ts`, без type-cast; позиционный вызов `compact()` изолирован в этом адаптере.
-- `handoff-prep.ts` не зависит от Pi-рантайма: `DEFAULT_COMPACTION_SETTINGS` и `pi.getSettings()` читает и передаёт только entrypoint/адаптер.
-- `bench/run.mjs` использует только публичные экспорты `@earendil-works/pi-coding-agent` (`DefaultResourceLoader`, `estimateTokens`, `session.subscribe` и т.д.); приватные `dist/*` и `getPackageDir()` в bench не используются. `bench/offline-server.mjs` даёт детерминированный локальный OpenAI-compatible сервер для `--offline`; runner сам создаёт `auth.json`/`models.json`, не читая `~/.pi/agent/models.json`.
-- Граф импортов ацикличен; новый модуль в `shared/` допустим только при достижимости из ≥2 плагинных зон.
-- `roi/report.ts` — тонкий CLI в `tsconfig.json`, делегирующий `runReport` из `roi/report-core.ts`; `report-core.ts` не импортирует Pi и используется `/roi`, тестами и CLI; агрегаты остаются в `roi/stats.ts`.
+### 1.3. Плагины Pi Roam
 
-## Тесты
+Плагин — папка с `plugin.json` (имя, версия, title, description, опционально icon, requires, default) и `plugin.ts` (`plugin("<name>")` — создатель всех имён плагина). Фасеты находятся по имени файла:
 
-- `scripts/run-tests.mjs` собирает `test/*.test.mjs` и запускает `node --test --experimental-strip-types`; каждый файл выполняется в отдельном процессе, а кейсы внутри файлов оформлены гранулярными `test(...)` из `node:test`.
-- `test/helpers.mjs` — общий harness с mock ExtensionAPI (`mockCtx`, `VALID_HANDOFF`, `toolPair`); это unit-шов для логики, а не подмена публичного контракта.
-- `test/compaction-plus-*.test.mjs` — планировщики и хуки `compaction-plus`: handoff, prune и stale-read покрыты отдельными группами кейсов.
-- `test/compaction-plus-stale-read.test.mjs` и `test/roi-session.test.mjs` покрывают `textOfContent`, `coversRange`, `REPLACED_OUTPUT_NOTICE` и range-aware учёт повторов `read`.
-- `test/pi-integration.test.mjs` — реальный RPC smoke с установленным `@earendil-works/pi-coding-agent@1.12.0`: CLI находится через публичное поле `bin` пакета, запускает `pi --mode rpc --offline --no-session --agent-dir <tmp>` со всеми 6 `-e` entrypoint'ами и временными `models.json`/`auth.json`, поднимает локальный fake OpenAI-compatible сервер (SSE `/chat/completions` и `/models`) без сети и ключей. Проверяет `get_commands` (`/handoff`, `skill:pi`, запись `SKILL.md`), `get_state`, `get_available_thinking_levels`, реальный `prompt` с ответом ассистента и переписанным prompt-расширением системным промптом/списком tools, `compact` с `details.method: "handoff"`, `/handoff` на пустой сессии, статус ROI, trace `connect-timeout`/`thinking-levels` и отсутствие ошибок загрузки расширений.
-- `test/handoff.test.mjs`, `test/handoff-core.test.mjs`, `test/handoff-prep.test.mjs`, `test/prompt.test.mjs`, `test/connect-timeout.test.mjs`, `test/thinking-levels.test.mjs`, `test/roi.test.mjs`, `test/roi-context-edit.test.mjs`, `test/roi-session.test.mjs`, `test/roi-report.test.mjs` — плагины, чистые handoff-модули и резолвер настроек, state machine ROI, `context_edit`-экономия и CLI-отчёт.
-- `test/lib.test.mjs` — `lib/config.ts`, `lib/path.ts`, `lib/trace.ts`, `lib/types.ts`.
-- `npm test` запускает `scripts/check-style.mjs`, `scripts/run-tests.mjs`, `scripts/check-boundaries.mjs` и `scripts/run-polyglot-tests.mjs`.
-- `npm run check:style` проверяет tab-индентацию, LF, финальный newline и отсутствие trailing whitespace; self-test — 6 кейсов, JSDoc-строки `*` разрешены.
-- `npm run test:coverage` запускает кросс-платформенный `scripts/test-coverage.mjs`: Node собирает `test/*.test.mjs`, запускает `node --test --experimental-strip-types --experimental-test-coverage --test-coverage-exclude=test/**` и проверяет таблицу покрытия: каждый файл обязан иметь 100% lines, 100% branches и 100% functions.
-- `python3 scripts/check-i18n.py` проверяет ссылки, структуру заголовков/код-блоков, 50-язычный switcher, счётчики из `package.json` и семантические маркеры (нормализует Unicode-цифры) во всех 50 переводах `README.md`, `TZ.md`, `DIRECTION.md`, `AGENTS.md`, `compaction-plus/README.md`.
-- `scripts/run-tests.mjs` и `scripts/test-coverage.mjs` совместимы с гранулярными `node:test` кейсами; оба раннера используют одинаковый список `test/*.test.mjs`.
-
-## Полиглот-конвейер и упаковка
-
-- `scripts/run-polyglot-tests.mjs` — единая точка входа (`npm run test:polyglot`): валидация `todo.py validate` и Python unittest скилла RDD.
-- Пакет не содержит исполняемых CLI-утилит и собственных бинарников; skills ограничены `rdd`, `ponytail`, `write-a-skill`.
-- `npm run check:package` упаковывает tarball с `--ignore-scripts`, проверяет состав (наличие `CHANGELOG.md`, skills, отсутствие `bin` и Python-кэша) и делает офлайн `pi install`.
-- CI workflows (`.github/workflows/ci.yml`, `release.yml`) ставят Node, `npm ci`, затем запускают typecheck, `npm test`, `npm run check:i18n`, `npm run check:package` и офлайн-bench smoke (`npm run bench:offline -- --task explore-and-answer --out /tmp/bench-offline.json`). Release workflow также прогоняет `npm run check:package` и offline bench до создания GitHub release.
-
-## Конфигурация (env)
-
-| Переменная | По умолчанию | Где действует |
+| Фасет | Где живёт | Что делает |
 |---|---|---|
-| `PI_KIT_TRACE` | выкл. | `lib/trace.ts`: `1`/`true`/`yes`/`on` включает stderr-трейс всех плагинов. |
-| `PI_HANDOFF_TIMEOUT_MS` | `300000` | `handoff`, `compaction-plus` (handoff). |
-| `PI_CONNECT_TIMEOUT_MS` | `60000` | `connect-timeout`. |
-| `PI_THINKING_FETCH_TIMEOUT_MS` | `10000` | `thinking-levels`. |
-| `PI_THINKING_PROVIDERS` | все provider с `baseUrl` | `thinking-levels`: опциональный comma-separated allowlist имён provider. |
-| `PI_ROI_DIR` | `<agentDir>/roi` | `roi`: JSONL, `/roi` без аргумента и CLI без аргумента. |
-| `PI_PRUNE_PROTECT_TOKENS` | `40000` | `compaction-plus` (окно защиты от обрезки). |
-| `PI_PRUNE_MIN_SAVING_TOKENS` | `20000` | `compaction-plus` (минимальная суммарная экономия за ход). |
-| `PI_PRUNE_MIN_RESULT_TOKENS` | `50` | `compaction-plus` (минимальный размер вывода-кандидата). |
-| `PI_PRUNE_MAX_EDITS` | `120` | `compaction-plus` (лимит правок за ход). |
-| `PI_PRUNE_TAIL_CHARS` | `800` | `compaction-plus` (длина хвоста в пометке). |
-| `PI_COMPACTION_MAX_CAPTURED_INPUTS` | `2048` | `compaction-plus` (размер Map входов). |
+| `server.ts` | один раз на весь Pi, доверенный код | виды и вещи (`thingServer`), хранилище (`store.ts`), маршруты, реестры |
+| `worker.ts` | на каждую сессию, в её worker-процессе | инструменты агентов, секции промпта, хуки |
+| `web.tsx` | на каждую вкладку браузера | страницы и виды, настройки, приложения, куски UI |
 
-`PI_CONNECT_TIMEOUT_MS` фиксируется при загрузке `connect-timeout`; остальные таймауты и `PI_PRUNE_*` читаются при вызове.
+Рядом лежат `contract.ts` (только данные: виды, интерфейсы, токены, схемы), `messages.ts` (тексты для людей), `test/` (по файлу на исходник), `README.md` и `docs/<topic>.md` (их читают люди и агенты через `pi.docs`).
 
-## Внешние границы
+- **Имена.** Плагин называется `<namespace>.<thing>` (kebab-case через точку; `pi.` и `earendil.` зарезервированы). Один плагин владеет одной вещью. Все имена плагина — `<name>.<short>`. В именах инструментов точка становится `__`, дефис — `_`.
+- **Раскладки репозитория** (Chord): A — один плагин плоско; B — один плагин в `src/`; C/D — несколько плагинов в одном репо: в корневом `package.json` `"chord": { "plugins": [...] }`, общий код в отдельной папке (например, `src/shared`, исключённой из списка); E — npm workspaces.
+- **Пакет плагина.** `"type": "module"`; `@earendil-works/pi-roam` — peer (`^` проверенной версии) и dev dependency, никогда не в `dependencies`; `tsconfig.json` и `biome.json` наследуют конфиги Pi Roam; исходники публикуются как есть, без сборки.
+- **Инструменты агентов.** Набор инструментов даётся вещью (agent tools kind), чтобы в месте можно было выключить каждый инструмент; для своих видов — через `switchedTools`/`switchesTools` из `/v1/worker/harness`.
+- **Тесты.** `kindServer` (вид на сервере), `testHarness` (часть harness в разговоре с faux-моделью: `respond`, `results`, `sections`), `testServer` (end-to-end), `pageStandIns`/`openPage` (страница). Команды и правила — в `pi:testing` и `pi:writing-plugins`.
+- **Установка.** Источники: `pi-roam plugin install <source>` (`npm:<pkg>[@<version>]`, `git:<host>/<path>[@<ref>]`, папка), страница Plugins или `pi.control`. Папка-источник наблюдается; изменения применяются через Apply (`pi__control__plugins__apply`), сервер и воркеры перезагружаются.
+- **До публикации Pi Roam на npm.** Для `npm install`, `check` и тестов нужен локальный release Pi Roam (`pi:writing-plugins`, шаг 10); проверенная версия фиксируется в `peerDependencies` и документации.
 
-- Публичные импорты Pi: только `@earendil-works/pi-coding-agent` (типы и API); приватные пути `dist/*` и пакет `@earendil-works/pi-ai` запрещены boundary-checker'ом.
-- `connect-timeout` реализует разбор `httpIdleTimeoutMs` локально (число/строка/`disabled`, как в settings Pi) и использует объявленную зависимость `undici` напрямую в `dispatcher.ts`; при недоступном/невалидном модуле плагин молча отключается и пишет trace.
-- Версия Pi задаётся один раз: `devDependencies["@earendil-works/pi-coding-agent"] = "1.12.0"` в `package.json` и фиксируется в `package-lock.json`; `peerDependencies` — `>=1.12.0 <2`. CI и release ставят зависимости через `npm ci`, без дублирующей `PI_VERSION` в workflow.
-- `tsconfig.json` проверяет только TypeScript-исходники расширений, `shared/` и `lib/` с `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `exactOptionalPropertyTypes`; `.mjs`-тесты, скрипты и `bench/` проверяются запуском.
-- В исходниках `.ts` используется tab-отступ (включая `prompt/index.ts`), без trailing whitespace.
-- Пакетные ресурсы остаются на верхнем уровне: 6 расширений и 3 skills из `package.json` (`pi.extensions`, `pi.skills`). Репозиторий остаётся одним npm-пакетом `pi-kit` с единой версией; независимые npm-пакеты не выделяются, а границы обеспечиваются зонами `shared/`/`lib/` и автоматическими проверками; `files` в `package.json` ограничивает публикацию runtime-ресурсами и документацией.
+### 1.4. Три слоя расширяемости
 
-## Проверка
+| Слой | Что относится | Где источник правды | Что хранит репозиторий |
+|---|---|---|---|
+| Плагины | виды, вещи, инструменты агентов, секции промпта, страницы, приложения | `plugins/<name>/`, установленный в Pi | исходники |
+| Файлы на машинах | скиллы, `AGENTS.md`, шаблоны промптов, `mcp.json` | `~/.config/pi/...` и `.pi/...` на машине, где работает сессия | исходники, шаблоны и скрипты установки |
+| Вещи в сторе Pi | инструкции, переключатели инструментов, MCP-серверы, роли, места | хранилище Pi | только рецепты и шаблоны |
 
-```bash
-npm test                                  # style + granular node:test + boundaries + polyglot
-npm run test:coverage                      # per-file 100% lines/branches/functions
-npm run check:types                        # tsc --noEmit (strict flags)
-npm run check:style                        # tabs/LF/final newline/trailing whitespace + self-test
-npm run check:boundaries                   # AST-границы, циклы, допуск shared + self-test
-npm run test:polyglot                      # RDD validation + Python unittest
-npm run check:i18n                         # ссылки, структура, код-блоки и семантические маркеры 50 переводов
-npm run check:package                      # tarball contents and offline pi install
-npm run bench:offline                      # детерминированный offline-bench smoke без сети
-npm run roi                                # CLI-сводка ROI
+Важно: платформа не синхронизирует файлы между машинами. Скилл, лежащий в `~/.config/pi/skills` на This device, не виден сессии на SSH-машине или Radius, пока его туда не поставят. Вещи из стора Pi — не файлы: их нельзя «положить в репо», можно только описать, как их создать.
+
+## 2. Раскладка репозитория
+
+```text
+pi-kit/
+  plugins/        # плагины Pi Roam (Chord-раскладка, когда появятся)
+  skills/         # скиллы: SKILL.md-папки (rdd, ponytail, write-a-skill, ...)
+  mcp/            # исходники своих MCP-серверов, каждый — запускаемый пакет
+  prompts/        # шаблоны промптов для `/` (*.md)
+  instructions/   # тексты для вещей pi.prompt.instructions
+  config/         # шаблоны: mcp.json, сниппеты pi.json, AGENTS.md проекта
+  bench/          # задачи, пробы и фикстуры бенчмарка
+  scripts/        # установка и раскладка по машинам (линковка скиллов и т.п.)
+  docs/           # архитектура, решения, рецепты установки
+  AGENTS.md       # правила для агентов, работающих в этом репозитории
 ```
+
+| Каталог | Слой | Что кладём | Чего не кладём |
+|---|---|---|---|
+| `plugins/` | плагины | исходники плагинов Pi Roam, по папке на плагин | контент, который платформа читает с машины; обёртки над встроенным |
+| `skills/` | файлы на машинах | `<name>/SKILL.md` и скрипты/материалы скилла | фронтенд-код плагинов, секреты |
+| `mcp/` | файлы на машинах / внешние сервисы | самостоятельные MCP-серверы (пакет + README + тесты) | Pi Roam-нативные вещи, секреты |
+| `prompts/` | файлы на машинах | шаблоны `*.md` для `/` | длинные инструкции (им место в `instructions/`) |
+| `instructions/` | вещи в сторе Pi (тексты) | канонические тексты для `pi.prompt.instructions` | переключатели и значения — они в `config/` |
+| `config/` | шаблоны | `mcp.json`, фрагменты `pi.json`, примеры `AGENTS.md` | секреты, токены, реальные данные стора |
+| `bench/` | инструменты измерения | задачи, пробы, детерминированные фикстуры | результаты с секретами и ключами |
+| `scripts/` | установка | идемпотентные скрипты раскладки по машинам | секреты; машинно-зависимые значения по умолчанию |
+| `docs/` | документация | архитектура, решения, рецепты | переводы на 50 языков (удалены) |
+
+У каждого каталога свой `README.md` с краткой памяткой.
+
+### 2.1. `plugins/`
+
+Сейчас пусто: ни одного плагина ещё нет. Появление плагина — только под конкретную вещь, которой нет в Pi Roam. Кандидат — бенчмарк (см. [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md)).
+
+- Один плагин — одна папка `plugins/<folder>/` с `plugin.json`, `plugin.ts`, `contract.ts`, фасетами, `test/`, `README.md` и `docs/<topic>.md` по необходимости.
+- Имя — `<namespace>.<thing>`, например `maktuzed.bench`; папка может называться коротко.
+- Несколько плагинов — через `"chord": { "plugins": [...] }` в корневом `package.json`; общий код — в отдельной папке (например, `src/shared`), исключённой из списка плагинов.
+- Для конфигурации плагина из файла — `defineConfigFile` и `keepThingsFrom`; ценности и ограничения — `thingServer` `policy.value`/`policy.restrict` (`pi:writing-plugins`, шаг 5).
+
+### 2.2. `skills/`
+
+Скилл — папка `skills/<name>/` с `SKILL.md`:
+
+- frontmatter: `name` (иначе имя папки), `description` (обязателен), при необходимости `disable-model-invocation: true` (скилл предлагается только по явному упоминанию);
+- рядом могут лежать скрипты и материалы; их пути в тексте скилла должны быть относительными;
+- платформа читает скиллы **с машины, где работает разговор**: домашние — `~/.config/pi/skills/` и `~/.agents/skills/`; проектные — `.pi/skills/` и `.agents/skills/` от рабочей папки вверх до git-корня; проектные важнее, из одноимённых остаётся первый;
+- скилл не упаковывается в плагин; на машины ставится копией или симлинком скриптами из `scripts/`.
+
+Переносятся из корня: `rdd/`, `ponytail/`, `write-a-skill/` (пока лежат в корне; `write-a-skill` нужно адаптировать под Pi Roam).
+
+### 2.3. `mcp/`
+
+Собственный MCP-сервер — самостоятельный запускаемый пакет в `mcp/<name>/`: `README.md`, тесты, команда запуска.
+
+- В Pi Roam MCP-сервер — это вещь `pi.mcp.server` (HTTP Streamable или stdio-программа на This device) либо запись в `mcp.json`. Инструменты приходят агентам как namespace `mcp__<alias>__<tool>` за code mode.
+- MCP уместен для инструментов, нужных вне Pi Roam, написанных на другом языке или оборачивающих внешний сервис/протокол. Виды, страницы, роли, наследование по местам, секции промпта — делаются плагином.
+- Конфиги — шаблоны в `config/`: машинный `~/.config/pi/mcp.json` (включён по умолчанию) и проектный `.pi/mcp.json` (по умолчанию выключен; включается переключателем `pi.mcp.files` в месте). В `mcp.json` команда разбирается как shell, без переменных и glob-подстановок, поэтому пути обычно подставляет установочный скрипт.
+- Sign-in сервера живёт в Secrets/`pi.mcp`, не в репозитории; агент может попросить человека войти.
+
+### 2.4. `prompts/`
+
+Шаблоны для `/`: `prompts/<name>.md`.
+
+- frontmatter: `description` (иначе первая строка), `argument-hint`; подстановки: `$1`, `$@`, `$ARGUMENTS`, `${@:N}`, `${N:-default}`;
+- имя команды — имя файла без `.md`;
+- платформа читает `.md` из `~/.config/pi/prompts/` (пользовательские) и `.pi/prompts/` (проектные);
+- шаблоны не попадают в промпт агентов, пока человек не наберёт `/имя`.
+
+### 2.5. `instructions/`
+
+Канонические тексты для вещей `pi.prompt.instructions`: `instructions/<name>.md`.
+
+- Инструкции складываются от дальнего места к ближнему; вещь живёт в сторе Pi (Global, проект, сессия), а не в файле.
+- В репозитории — текст и рецепт, куда его положить; применение — через Settings места или инструменты `pi__prompt__instructions` (`make`, `read`, `write`).
+- Сюда же — короткие правила и стиль; не дублировать то, что уже есть в схеме инструментов и в `AGENTS.md`.
+
+### 2.6. `config/`
+
+Только шаблоны и сниппеты:
+
+- `mcp.json` — машинный и проектный шаблоны;
+- фрагменты `pi.json` — включённые/выключенные плагины, значения видов, locks;
+- примеры проектных `AGENTS.md` и дефолтов сессий.
+
+Секреты, токены, OAuth-сессии и реальные данные стора сюда не попадают. Источник правды для вещей — сам Pi.
+
+### 2.7. `bench/`
+
+Задачи, пробы и детерминированные фикстуры бенчмарка. Целевые метрики — токены, кэш, число вызовов, стоимость, проверенный результат.
+
+- Сейчас здесь legacy-бенчмарк для Pi CLI (`bench/run.mjs` на `AgentSession` из `@earendil-works/pi-coding-agent`), его README помечен как legacy.
+- Задачи и пробы сохраняются; драйвер для Pi Roam определяется (см. [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md)). Возможные пути: серверный плагин, оркестрация через субагентов, внешний раннер; измерения можно брать из `pi.debug`/Session Info, `pi.usage` и транскрипта.
+- Для детерминированных тестов harness платформа даёт `testHarness` с faux-моделью; для реальных прогонов моделей нужен настоящий провайдер.
+
+### 2.8. `scripts/`
+
+Целевое назначение — идемпотентные скрипты установки и раскладки по машинам: линковка/копирование скиллов в `~/.config/pi/skills/` (или проектные `.pi/skills/`), шаблонов промптов, `mcp.json`, проверки после установки; dry-run для изменений в домашней папке.
+
+Сейчас здесь ещё лежат legacy-скрипты проверок pi-kit (`check-style.mjs`, `run-tests.mjs`, `check-boundaries.mjs` и т.д.) — они удаляются вместе с legacy-кодом. Каждая машина (This device, SSH, Radius) настраивается отдельно; секретов в скриптах нет.
+
+### 2.9. `docs/` и `AGENTS.md`
+
+- `docs/` — архитектура, решения, рецепты установки; документация плагинов — внутри папки плагина (`README.md`, `docs/<topic>.md`).
+- `AGENTS.md` в корне — правила для агентов, работающих в этом репозитории; он же автоматически читается агентами сессий, чья рабочая папка лежит в репозитории.
+- Рабочий язык документации репозитория — русский.
+
+## 3. Как это применяется на практике
+
+1. **Плагин.** Папку репозитория (или git/npm-источник) добавить в Pi как источник плагинов; изменения применять через Apply. До публикации Pi Roam на npm — локальный release для установки и тестов.
+2. **Скиллы.** Скриптом из `scripts/` разложить `skills/*` в `~/.config/pi/skills/` на нужной машине (или в `.pi/skills/` проекта).
+3. **Шаблоны промптов.** Туда же: `~/.config/pi/prompts/` или `.pi/prompts/`.
+4. **MCP.** Шаблон `mcp.json` — в `~/.config/pi/mcp.json` (машинный) или `.pi/mcp.json` проекта; для проектного включить переключатель `pi.mcp.files` в месте; sign-in — в Settings.
+5. **Инструкции.** Создать/обновить вещь `pi.prompt.instructions` в Global (или в нужном месте) из текста `instructions/*.md`.
+6. **Проверка.** `pi__things__workspace__things` и настройки места показывают, какие вещи в силе; Session Info показывает, что реально получил агент.
+
+## 4. Судьба текущего pi-kit
+
+Последняя версия для Pi CLI — 0.3.2 (`CHANGELOG.md`); её код остаётся в истории git и в текущем рабочем дереве, пока идёт миграция. Legacy-каталоги не расширяются.
+
+| Компонент | Было в Pi CLI | В Pi Roam | Судьба |
+|---|---|---|---|
+| `compaction-plus` | handoff-компакция, вытеснение устаревших чтений, обрезка логов | компакция — настройка Durable/harness; поиск и чтение истории после компакции — `pi.context` | удалить; идеи — в docs |
+| `handoff` | `/handoff`: новая сессия со сводкой | встроенный `handoff` в `pi.context`: свежий контекст в том же разговоре, транскрипт сохраняется | удалить |
+| `prompt` | компактный системный промпт + скилл `pi` | `pi.prompt`: инструкции, `AGENTS.md`, скиллы, шаблоны; секции промпта — плагином | код удалить; правила — в `instructions/` |
+| `connect-timeout` | патч undici в процессе Pi | серверный рантайм платформы | удалить |
+| `thinking-levels` | фильтр меню уровней рассуждения | провайдеры и `pi.harness` | удалить |
+| `roi` | JSONL, статус-строка, отчёт по событиям Pi | `pi.debug` (Session Info: Trace, токены/кэш/стоимость, Prompt, Context), транскрипт, `pi.usage` | код удалить; агрегат по многим сессиям — возможный плагин |
+| `rdd`, `ponytail`, `write-a-skill` | скиллы в корне | скиллы на машине | перенести в `skills/`; `write-a-skill` адаптировать |
+| `bench/` | раннер на `AgentSession` + офлайн-мок | драйвер не решён | задачи, пробы и фикстуры сохранить; драйвер переписать |
+| `docs/i18n/`, `check:i18n` | 50 переводов и проверка | не нужно | удалены в этой переделке |
+| `package.json` (`pi`, `pi-package`), `test/`, `lib/`, `shared/`, старые `scripts/check-*` | обвязка пакета Pi CLI | — | удалить по мере переноса |
+
+## 5. Проверка
+
+- **Плагины:** `npm run format`, `npm run check` (`tsc`, Biome, `pi-roam plugin check`), `npm test`, `npm run test:page`; уровни `kindServer`, `testHarness` (faux-модель: `respond`, `results`, `sections`), `testServer`, `openPage`/page stand-ins.
+- **Скиллы:** валидный frontmatter `SKILL.md`; для `rdd` — `todo.py validate` и unittest.
+- **Документация:** лёгкая проверка ссылок и структуры (вместо удалённого 50-язычного `check:i18n`); черновик — в [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md).
+- **Скрипты:** идемпотентность и dry-run.
+
+## 6. Открытые вопросы
+
+Нерешённое до миграции кода вынесено в [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md).

@@ -1,23 +1,13 @@
-# Direction
+# Направление
 
-We optimize what the model actually sees and pays for, not plugin code size.
+pi-kit — личная мастерская для Pi Roam: плагины, скиллы, MCP-серверы, шаблоны и скрипты в одном репозитории.
 
-Goal: higher ROI — faster, cheaper, smarter. Fewer turns, fewer wasted calls, higher cache hit rate, lower total input/output tokens, verified results.
+Цель прежняя: выше ROI — быстрее, дешевле, умнее. Меньше ходов, меньше бесполезных вызовов, выше доля кэш-попаданий, меньше входных и выходных токенов, проверенный результат.
 
-## Approach
+## Принципы
 
-- Never duplicate in the system prompt what the model already receives in tool schemas / the request (e.g. listing tool names or descriptions in `<tools>`).
-- Keep the current baseline prompt: 715 prompt tokens, `Tools are declared in the request.`, 5 short engineering rules.
-- Any prompt candidate must be A/B-tested via `bench/` before touching production, and applied only on explicit approval.
-
-## Measurement
-
-- `roi` telemetry: native Pi events -> per-session JSONL in `<agentDir>/roi/`, status line, `npm run roi` report.
-- `bench/` — 10 deterministic behavioral tasks in fresh `AgentSession`s.
-
-## History
-
-- 10 task A/B (`farm-16k/deepseek-v4.1-flash-free`): baseline 5/10, 99 calls, 2,469,978 tokens, 74% cache; candidate 4/10, 96 calls, 1,625,734 tokens (-34.2%), 65% cache. Candidate reverted at user request; `prompt/index.ts` stays at baseline.
-
-
-- Returned to Pi's four built-in tools (`read`, `bash`, `edit`, `write`); experimental standalone CLI toolkits and lean prompt profiles were removed at owner request.
+- Не дублировать в репозитории то, что платформа уже даёт: `pi.context` (поиск и чтение истории, handoff), компакцию, `pi.prompt` (инструкции, `AGENTS.md`, скиллы, шаблоны), переключатели `pi.tools`, `pi.debug` (Session Info), провайдеров, `pi.mcp`.
+- Плагин — только под одну конкретную вещь, которой нет в платформе; контент (скиллы, инструкции, промпты) и конфигурация живут отдельно от кода.
+- Не хранить в репозитории секреты, токены, sign-in, транскрипты и данные Pi.
+- Изменения, влияющие на модель (промпт, правила, набор инструментов), мерить в Pi Roam: `pi.debug` (Trace, токены, кэш, стоимость), `pi.usage`, транскрипт, бенчмарк — и принимать по цифрам.
+- Pi CLI-версия pi-kit заморожена на 0.3.2; новый код пишется только под Pi Roam.
