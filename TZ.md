@@ -6,7 +6,7 @@
 
 `pi-kit` — личная мастерская для Pi Roam. В репозитории сейчас только то, что нужно для работы над своим плагином компакции и двумя скиллами:
 
-- `plugins/compaction/` — заготовка плагина компакции `maktuzed.compaction`;
+- `plugins/compaction/` — плагин компакции `maktuzed.compaction`;
 - `skills/rdd/` и `skills/write-a-skill/` — два скилла;
 - `scripts/install.mjs` — установка плагина и скиллов одной командой;
 - документация репозитория и плагина.
@@ -45,16 +45,16 @@
 
 - Имя `maktuzed.compaction`, версия `0.1.0`; неймспейс `maktuzed.*` (не `pi.*` и не `earendil.*`).
 - Назначение: своя компакция контекста в сессиях Pi Roam — свои сводки и/или своя политика порогов, ручного запуска и настроек. Использовать штатную задачу Durable `CompactionTask` (её хуки и настройки) или, если понадобится, собственный механизм; не ломать встроенную компакцию, пока новое поведение не готово и не проверено.
-- Текущая стадия — заготовка:
+- Текущая стадия:
   - worker-фасет `worker.ts` добавляет always-installed расширение через `self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])`;
   - расширение `maktuzed.compaction.hooks` несёт `beforeCompact`-хук на `CompactionTask` (из `@earendil-works/pi-roam/v1/worker`);
-  - `decideCompaction` в `hooks.ts` возвращает `undefined` (pass-through): выбор диапазона и суммаризация Durable не меняются; установка плагина безопасна;
-  - `test/hooks.test.ts` проверяет pass-through для всех причин компакции;
+  - `decideCompaction` в `hooks.ts` возвращает `{ kind: "summary", summary }` с детерминированным архивом заменяемого префикса без вызова LLM: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются head+tail, прошлая сводка переносится без вложенности, размер ограничен долей окна модели (head+tail при переполнении);
+  - `test/hooks.test.ts` проверяет архив и реальную компакцию `Conversation.compact` на синтетическом диалоге через `testServer` + `testHarness` с faux-моделью (включая отсутствие вызова суммаризатора и перенос архива во вторую компакцию);
   - `README.md` (начинается с `# Title` и абзаца), `CHANGELOG.md` с `## [0.1.0]`, `docs/plan.md`.
 - Требования к развитию:
   - своя логика решений — в `decideCompaction` / `beforeCompact` (`summary`, `decline`, `undefined`) и/или через владение полем `compaction` в `HarnessSettings`;
   - изменения поведения покрываются тестами Pi Roam (`testHarness` с faux-моделью и/или `testServer`), а не только юнит-тестом;
-  - расход модели, повторы, отмена и кэш при своей сводке должны быть понятны и по возможности учтены;
+  - расход модели, повторы, отмена и кэш при своей сводке должны быть понятны и по возможности учтены; текущий детерминированный архив модель не зовёт, поэтому этих вопросов пока не касается;
   - инструменты агентов и UI (если появятся) — по правилам Pi Roam: инструменты через kind с переключателями, UI через `web.tsx`, без дублирования `pi.context`, `pi.prompt`, `pi.tools`, `pi.debug`, `pi.providers`, `pi.mcp`;
   - структура и проверки — по `pi:writing-plugins`, `pi:plugins`, `pi:harness`, `pi:testing`.
 

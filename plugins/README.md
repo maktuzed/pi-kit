@@ -1,6 +1,6 @@
 # plugins/
 
-Плагины Pi Roam. Сейчас здесь один плагин — заготовка `compaction/` (`maktuzed.compaction` `0.1.0`).
+Плагины Pi Roam. Сейчас здесь один плагин — `compaction/` (`maktuzed.compaction` `0.1.0`): детерминированная сводка-архив в `beforeCompact` без вызова LLM.
 
 Правила:
 

@@ -6,7 +6,7 @@
 
 ```text
 pi-kit/
-  plugins/compaction/     # maktuzed.compaction — заготовка своего плагина компакции
+  plugins/compaction/     # maktuzed.compaction — свой плагин компакции
   skills/rdd/             # скилл rdd (SKILL.md, скрипты, паки, задачи)
   skills/write-a-skill/   # скилл write-a-skill
   scripts/install.mjs     # установка всего содержимого в Pi Roam одной командой
@@ -40,7 +40,7 @@ npm run install:pi
 
 ## Плагин компакции
 
-`plugins/compaction/` — плагин `maktuzed.compaction` `0.1.0`, стадия «каркас». Worker-фасет добавляет always-installed расширение `maktuzed.compaction.hooks` с `beforeCompact`-хуком на встроенную задачу `CompactionTask` (Durable). Сейчас `decideCompaction` возвращает `undefined`, поэтому встроенная компакция Pi Roam работает без изменений.
+`plugins/compaction/` — плагин `maktuzed.compaction` `0.1.0`. Worker-фасет добавляет always-installed расширение `maktuzed.compaction.hooks` с `beforeCompact`-хуком на встроенную задачу `CompactionTask` (Durable). Хук возвращает детерминированную сводку-архив без вызова модели: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются, прошлая сводка переносится без вложенности, размер ограничен долей окна модели. Реальная компакция проверяется в `npm test` на синтетическом диалоге через `testHarness`.
 
 - Устройство компакции в Pi Roam и точки входа — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), раздел 2.
 - План — [plugins/compaction/docs/plan.md](plugins/compaction/docs/plan.md).

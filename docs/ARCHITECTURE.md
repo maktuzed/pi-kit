@@ -107,35 +107,42 @@ beforeCompact(compaction: {
 | Пороги и модель | владение `HarnessSettings.compaction` (объект целиком) | worker-фасет, `HarnessSettings` |
 | Ручной запуск/UI | свой инструмент/команда/страница/настройки | свои kind'ы и `web.tsx` |
 
-### 2.3. Каркас `maktuzed.compaction`
+### 2.3. Плагин `maktuzed.compaction`
 
 ```text
 plugins/compaction/
   plugin.json          # name maktuzed.compaction, version 0.1.0, title, description
   plugin.ts            # compactionPlugin = plugin("maktuzed.compaction")
-  hooks.ts             # decideCompaction (pass-through) + hook(CompactionTask, { beforeCompact })
+  hooks.ts             # детерминированный архив + decideCompaction + hook(CompactionTask, { beforeCompact })
   worker.ts            # defineFacet -> self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])
-  test/hooks.test.ts   # pass-through для manual/threshold/overflow
+  test/hooks.test.ts   # архив + реальная компакция синтетического диалога (testHarness/faux)
   README.md            # # Compaction + описание
-  CHANGELOG.md         # ## [0.1.0]
-  docs/plan.md         # план и ограничения
+  CHANGELOG.md         # ## [Unreleased], ## [0.1.0]
+  docs/plan.md         # план, поведение, ограничения
 ```
 
 - `worker.ts` экспортирует `COMPACTION_EXTENSION = defineExtension({ name: compactionPlugin.id("hooks"), hooks: [beforeCompact] })` — полное имя расширения `maktuzed.compaction.hooks`.
-- `hooks.ts`:`decideCompaction(compaction): CompactionDecision` возвращает `undefined`; `beforeCompact` вызывает его. Пока хук ничего не меняет: установка плагина безопасна и не конфликтует с встроенной компакцией.
+- `hooks.ts`:`decideCompaction(compaction, budgetChars?)` возвращает `{ kind: "summary", summary }` с детерминированным архивом заменяемого префикса; модель не вызывается. Правила архива:
+  - заголовок объясняет модели, что это её рабочий контекст, а не новое сообщение пользователя;
+  - сообщения `user` и текстовые блоки `assistant` сохраняются дословно; `thinking` и `system` выбрасываются, изображения отмечаются `[image]`;
+  - вызовы инструментов пишутся как `[Assistant tool call] name(args)`, аргументы сжимаются head+tail до 500 символов;
+  - результаты инструментов — `[Tool result: name]` с текстом, сжатым head+tail до 2000 символов с маркером `[... truncated ...]`;
+  - прошлая сводка (`entries[0].kind === "pi.compaction"`) разворачивается из Durable-обёртки `<summary>...</summary>`, её заголовок снимается и архив переносится вперёд без повторного заголовка и вложенности;
+  - весь архив ограничен примерно четвертью окна модели в токенах (4 символа на токен; запасной предел 160 000 символов); при переполнении остаются начало и конец процентно 60/40 с маркером `[... archive truncated ...]`.
+- `beforeCompact` асинхронный: через `api.agent(context)` и `api.models.getModel(...)` берёт `contextWindow` модели и передаёт лимит в `decideCompaction`. `instructions` ручного `compact` пока не учитываются.
 - `Compaction` и `CompactionDecision` выведены из `CompactionHooks` (`Parameters<...>`, `Awaited<ReturnType<...>>`), чтобы типы не разъехались с pi-durable.
 - Плагин пока не владеет `HarnessSettings.compaction`, не добавляет kind'ов, настроек, страниц и инструментов.
 
 ### 2.4. Что дальше
 
-Шаги и вопросы — в [`../plugins/compaction/docs/plan.md`](../plugins/compaction/docs/plan.md) и [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md). Коротко: решить, какую именно проблему встроенной компакции решаем (сводка, пороги, отмена, ручной запуск), затем реализовать в `decideCompaction` и/или `HarnessSettings`, покрыть тестом на `testHarness`/реальной компакции и измерить в Pi Roam.
+Первый шаг сделан: детерминированный архив без LLM уже заменяет встроенную сводку и проверен реальной компакцией на синтетическом диалоге (`test/hooks.test.ts`). Шаги и вопросы — в [`../plugins/compaction/docs/plan.md`](../plugins/compaction/docs/plan.md) и [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md). Открыто: нужна ли LLM-сводка поверх/вместо архива, свои пороги (`HarnessSettings.compaction`), `decline` в части случаев, ручной запуск/UI, использование `instructions`, измерения на живых сессиях.
 
 ## 3. Раскладка репозитория
 
 ```text
 pi-kit/
   plugins/
-    compaction/            # maktuzed.compaction — заготовка плагина компакции
+    compaction/            # maktuzed.compaction — плагин компакции
   skills/
     rdd/                   # SKILL.md + 00_index, TZ, TODO, tasks, scenarios, packs, scripts
     write-a-skill/         # SKILL.md
@@ -200,7 +207,7 @@ pi-kit/
 
 | Компонент | Было в Pi CLI | В Pi Roam | Судьба |
 |---|---|---|---|
-| `compaction-plus` | handoff-компакция, вытеснение устаревших чтений, обрезка логов | встроенная компакция Durable + хук `beforeCompact` и настройки; наша заготовка — `plugins/compaction` | удалён; идеи и план — в `plugins/compaction/docs/plan.md` |
+| `compaction-plus` | handoff-компакция, вытеснение устаревших чтений, обрезка логов | встроенная компакция Durable + хук `beforeCompact` и настройки; наш плагин — `plugins/compaction` | удалён; идеи и план — в `plugins/compaction/docs/plan.md` |
 | `handoff` | `/handoff`: новая сессия со сводкой | встроенный `handoff` в `pi.context`: свежий контекст в том же разговоре, транскрипт сохраняется | удалён |
 | `prompt` | компактный системный промпт + скилл `pi` | `pi.prompt`: инструкции, `AGENTS.md`, скиллы, шаблоны; секции промпта — плагином | удалён |
 | `connect-timeout` | патч undici в процессе Pi | серверный рантайм платформы | удалён |
@@ -216,7 +223,7 @@ pi-kit/
 ## 5. Проверка
 
 - **Плагин:** `npm run format`; `npm run check` (`tsc -p .`, `biome check --error-on-warnings .`, `pi-roam plugin check .` — должен печатать `no findings`); `npm test`.
-- Сейчас тест один: `plugins/compaction/test/hooks.test.ts` (pass-through). С ростом поведения — `testHarness`/faux-модель (`respond`, `results`, `sections`), `testServer`, при появлении `web.tsx` — `test:page` (`openPage`/page stand-ins).
+- Сейчас тест один: `plugins/compaction/test/hooks.test.ts` — юнит-тесты детерминированного архива (дословный текст, сжатие инструментов, отсутствие thinking, лимит) и реальная компакция синтетического диалога через `testServer` + `testHarness` с faux-моделью: `Conversation.compact`, проверка summary и сохранённого хвоста, отсутствие вызова суммаризатора, перенос архива во вторую компакцию. Worker-фасет тестируется копией плагина во временном каталоге вне репозитория с симлинком `node_modules` рядом (обход ограничения Pi Roam 1.12.0, см. `plugins/compaction/docs/plan.md`). При появлении `web.tsx` — `test:page` (`openPage`/page stand-ins).
 - **Скиллы:** валидный frontmatter `SKILL.md`; для `rdd` — unittest (`python3 -m unittest discover -s skills/rdd/scripts -p 'test_*.py'`) и `todo.py validate` на рабочем workspace; не коммитить `__pycache__` (в `.gitignore`).
 - **Установка:** `node --check scripts/install.mjs`; `npm run install:pi -- --dry-run`; сценарии симлинк/копия/конфликт/`--force` проверены на временном каталоге скиллов, плагинная часть — на изолированном Pi (`XDG_CONFIG_HOME`/`XDG_DATA_HOME`/`XDG_STATE_HOME`/`XDG_CACHE_HOME` во временном каталоге; свежий клон без `node_modules` ставит плагин и получает `loaded`).
 - **Документация:** отдельного скрипта проверки нет; ссылки и согласованность проверяются вручную.

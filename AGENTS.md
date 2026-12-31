@@ -6,7 +6,7 @@
 
 `pi-kit` — личная мастерская для Pi Roam. Сейчас в репозитории только:
 
-- `plugins/compaction/` — заготовка плагина компакции `maktuzed.compaction` (Pi Roam);
+- `plugins/compaction/` — плагин компакции `maktuzed.compaction` (Pi Roam);
 - `skills/rdd/` и `skills/write-a-skill/` — два скилла (машинный контент);
 - `scripts/install.mjs` — установка всего содержимого в Pi Roam одной командой (`npm run install:pi`);
 - `docs/` и документация репозитория.
@@ -18,7 +18,7 @@ Pi CLI-версия (0.3.2) удалена из текущего дерева и
 - Новый код — только под Pi Roam (`@earendil-works/pi-roam`, импорт из `/v1`): фасеты `server.ts` / `worker.ts` / `web.tsx`, тесты через `/v1/testing`. Никаких `@earendil-works/pi-coding-agent`, `pi.extensions`, хуков и TUI Pi CLI.
 - Компакция — единственное, что мы сознательно делаем сами (решение владельца). Остальное встроенное не дублировать: `pi.context` (search/read/handoff), `pi.prompt`, `pi.tools`, `pi.debug`, `pi.providers`, `pi.mcp`.
 - Плагин = одна вещь; имя `maktuzed.compaction` (неймспейс `maktuzed.*`, не `pi.*` и не `earendil.*`). Структура — по `pi:writing-plugins` и `pi:plugins`.
-- Worker-фасет плагина добавляет always-installed расширение через `self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])`; `beforeCompact`-хук на `CompactionTask` сейчас pass-through (`undefined`). Не менять его поведение, не добавив тест на `testHarness`/реальную компакцию и не описав решение в `docs/`.
+- Worker-фасет плагина добавляет always-installed расширение через `self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])`; `beforeCompact`-хук на `CompactionTask` возвращает детерминированный архив-сводку без вызова LLM (`{ kind: "summary", summary }`). Не менять его поведение, не добавив тест на `testHarness`/реальную компакцию и не описав решение в `docs/`.
 - Корневой `package.json` — пакет репозитория-плагина (`chord.plugins`). Пока плагин один, его `version`, `description`, `keywords: ["pi-roam-plugin"]` должны совпадать с `plugins/compaction/plugin.json` (это проверяет `pi-roam plugin check .`); `@earendil-works/pi-roam` — peer и dev, никогда не `dependencies`.
 - Скиллы — только `skills/rdd/` и `skills/write-a-skill/`; новые скиллы — только по явному решению. `SKILL.md` с frontmatter `name`, `description`; в плагин скиллы не упаковываются, ставятся на машину отдельно командой `npm run install:pi` (`--skills-only` — только скиллы, `--copy` — копиями; по умолчанию симлинки в `~/.config/pi/skills/`).
 - `write-a-skill/SKILL.md` пока ссылается на старые пути Pi CLI — это известный открытый вопрос, а не образец для новых правил.
