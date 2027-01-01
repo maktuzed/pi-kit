@@ -4,16 +4,19 @@
 
 ## 1. Назначение
 
-`pi-kit` — личная мастерская для Pi Roam. В репозитории сейчас только то, что нужно для работы над своим плагином компакции и двумя скиллами:
+`pi-kit` — личная мастерская для Pi Roam. В репозитории сейчас только то, что нужно для работы над своими плагинами и двумя скиллами:
 
 - `plugins/compaction/` — плагин компакции `maktuzed.compaction`;
+- `plugins/interrupt/` — плагин `maktuzed.interrupt` (web-фасет `web.tsx`: Enter в занятом разговоре прерывает запуск и отправляет сообщение);
 - `skills/rdd/` и `skills/write-a-skill/` — два скилла;
-- `scripts/install.mjs` — установка плагина и скиллов одной командой;
-- документация репозитория и плагина.
+- `scripts/install.mjs` — установка плагинов и скиллов одной командой;
+- документация репозитория и плагинов.
 
-Цель плагина — своя компакция контекста в Pi Roam: свои сводки и/или своя политика компакции поверх встроенной задачи Durable `CompactionTask`. Это сознательное исключение из правила «не дублировать платформу»: так решил владелец. Остальные встроенные возможности Pi Roam не дублируются.
+Цель плагина компакции — своя компакция контекста в Pi Roam: свои сводки и/или своя политика компакции поверх встроенной задачи Durable `CompactionTask`. Это сознательное исключение из правила «не дублировать платформу»: так решил владелец.
 
-Репозиторий не является пакетом Pi CLI. Код Pi CLI-версии (0.3.2) удалён из текущего дерева и остаётся в истории git; возвращать его в текущее дерево не нужно. MCP-серверы, шаблоны промптов и инструкций, конфиги и бенчмарк в текущую область не входят: если понадобятся, сначала меняется это ТЗ. Единственный скрипт в репозитории — `scripts/install.mjs` для установки содержимого pi-kit (FR-5).
+`maktuzed.interrupt` — согласованное изменение поведения композера сессии: в занятом разговоре обычный Enter прерывает текущий запуск (как Stop) и сразу отправляет набранное сообщение новым запуском вместо постановки в очередь как steer. Остальные встроенные возможности Pi Roam не дублируются.
+
+Репозиторий не является пакетом Pi CLI. Код Pi CLI-версии (0.3.2) удалён из текущего дерева и остаётся в истории git; возвращать его в текущее дерево не нужно. MCP-серверы, шаблоны промптов и инструкций, конфиги и бенчмарк в текущую область не входят: если понадобятся, сначала меняется это ТЗ. Единственный скрипт в репозитории — `scripts/install.mjs` для установки содержимого pi-kit (FR-6).
 
 ## 2. Три слоя Pi Roam
 
@@ -31,7 +34,7 @@
 
 Корень репозитория содержит:
 
-- `plugins/compaction/` — единственный плагин;
+- `plugins/compaction/` и `plugins/interrupt/` — два плагина;
 - `skills/rdd/`, `skills/write-a-skill/` — два скилла;
 - `docs/` — `ARCHITECTURE.md`, `OPEN-QUESTIONS.md`, `README.md`;
 - `scripts/install.mjs` — установка всего содержимого одной командой;
@@ -39,7 +42,7 @@
 - корневые `package.json`, `package-lock.json`, `tsconfig.json`, `biome.json`, `.gitignore`;
 - `.github/workflows/` — CI и release.
 
-Корневой `package.json` — пакет репозитория-плагина (Chord layout C): `"chord": { "plugins": ["plugins/compaction"] }`. Пока в репозитории один плагин, `pi-roam plugin check` требует, чтобы `version`, `description` и `keywords: ["pi-roam-plugin"]` корневого `package.json` совпадали с `plugin.json` (сейчас `0.1.0`). При добавлении второго плагина вопрос версионирования пересматривается.
+Корневой `package.json` — пакет репозитория-плагина (Chord layout C): `"chord": { "plugins": ["plugins/compaction", "plugins/interrupt"] }`; одна папка-источник покрывает оба плагина. `pi-roam plugin check .` проверяет каждый `plugin.json` (имя, версия, README, CHANGELOG) и общий корневой `package.json` (`type: module`, `keywords: ["pi-roam-plugin"]`, peer/dev `@earendil-works/pi-roam`, exports, tsconfig); сверка `version`/`description` корня с `plugin.json` действует только при одном плагине. Версии плагинов — в их `plugin.json` и `CHANGELOG.md`.
 
 ### FR-2 — Плагин компакции `maktuzed.compaction`
 
@@ -58,7 +61,15 @@
   - инструменты агентов и UI (если появятся) — по правилам Pi Roam: инструменты через kind с переключателями, UI через `web.tsx`, без дублирования `pi.context`, `pi.prompt`, `pi.tools`, `pi.debug`, `pi.providers`, `pi.mcp`;
   - структура и проверки — по `pi:writing-plugins`, `pi:plugins`, `pi:harness`, `pi:testing`.
 
-### FR-3 — Скиллы
+### FR-3 — Плагин interrupt `maktuzed.interrupt`
+
+- Имя `maktuzed.interrupt`; версия — в `plugin.json` и `CHANGELOG.md`; неймспейс `maktuzed.*` (не `pi.*` и не `earendil.*`).
+- Назначение: web-фасет `web.tsx` меняет поведение композера сессии в занятом разговоре агента. Обычный Enter прерывает текущий запуск (как Stop) и сразу отправляет набранное сообщение новым запуском вместо постановки в очередь как steer. Текст, чипы, вложения, упоминания и модель сохраняются; если прерывание не удалось, сообщение уходит обычным путём.
+- Не меняются: Alt+Enter (Queue/followUp), Enter в покое, отправка людям и в чат-режиме, Stop и `maktuzed.compaction`.
+- Текущая стадия: фасет `web.tsx`, `plugin.json`, `plugin.ts`, тесты в `test/`, `README.md`, `CHANGELOG.md`.
+- Изменения поведения покрываются тестами Pi Roam: юнит-тесты чистых проверок (`test/keys.test.ts`) и браузерный тест `openPage` (`test/browser.test.ts`, запускается при `PI_ROAM_BROWSER_TESTS=1` и заданном `CHROMIUM_BIN`); структура и проверки — по `pi:writing-plugins`, `pi:plugins`, `pi:testing`.
+
+### FR-4 — Скиллы
 
 - В репозитории ровно два скилла: `skills/rdd/` и `skills/write-a-skill/`; `ponytail` и остальные удалены.
 - Скилл — папка `skills/<name>/` с `SKILL.md` (frontmatter: `name`, `description`; при необходимости `disable-model-invocation: true`) и, если нужно, скриптами и материалами.
@@ -66,22 +77,22 @@
 - `rdd` перенесён вместе со скриптами; его проверки (`todo.py validate`, unittest) должны проходить.
 - `write-a-skill` перенесён как есть; его текст ещё ссылается на пути и проверки Pi CLI. Адаптация под Pi Roam — задача в `docs/OPEN-QUESTIONS.md`; до неё скилл не считается приведённым к Pi Roam.
 
-### FR-4 — Документация
+### FR-5 — Документация
 
-- Рабочий язык документации репозитория — русский; публичные README плагина могут дублироваться на английском.
-- `docs/ARCHITECTURE.md` описывает Pi Roam в нужном объёме, устройство компакции и плагина, раскладку и историю удалённого.
+- Рабочий язык документации репозитория — русский; публичные README плагинов могут дублироваться на английском.
+- `docs/ARCHITECTURE.md` описывает Pi Roam в нужном объёме, устройство компакции и плагинов, раскладку и историю удалённого.
 - `docs/OPEN-QUESTIONS.md` содержит только открытые вопросы; решённое переносится в `TZ.md` и `ARCHITECTURE.md`.
-- Документация плагина (`plugins/compaction/README.md`, `docs/<topic>.md`) читается людьми и агентами через `pi.docs`.
-- Изменение архитектуры, состава репозитория или поведения плагина отражается в `TZ.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` и README затронутых папок в том же изменении.
+- Документация плагинов (`plugins/compaction/README.md`, `plugins/interrupt/README.md`, `docs/<topic>.md` внутри плагинов) читается людьми и агентами через `pi.docs`.
+- Изменение архитектуры, состава репозитория или поведения плагинов отражается в `TZ.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` и README затронутых папок в том же изменении.
 
-### FR-5 — Установка одной командой
+### FR-6 — Установка одной командой
 
 - `npm run install:pi` (он же `node scripts/install.mjs`) устанавливает всё содержимое pi-kit на текущую машину:
-  - плагин `plugins/compaction` — корнем репозитория как папкой-источником в работающий Pi Roam через `pi-roam plugin install <repo> --yes`; повторный запуск применяет изменения через `pi-roam apply` (или `plugin retry`, если источник не ready); после установки проверяется, что `maktuzed.compaction` есть в `pi-roam plugin list` в состоянии `loaded`;
+  - плагины `plugins/compaction` и `plugins/interrupt` — корнем репозитория как одной папкой-источником в работающий Pi Roam через `pi-roam plugin install <repo> --yes`; повторный запуск применяет изменения через `pi-roam apply` для состояний `ready`/`deps_changed`, а для остальных (кроме устаревшего failed «is current already») — через `plugin retry`; после установки проверяется, что все имена из `chord.plugins` (`maktuzed.compaction`, `maktuzed.interrupt`) есть в `pi-roam plugin list` в состоянии `loaded`; список плагинов и их имена скрипт читает из `package.json` и `plugin.json`, поэтому новые плагины в `chord.plugins` подхватываются без правки скрипта;
   - скиллы `skills/*` — симлинками в `~/.config/pi/skills/` по умолчанию, копиями с `--copy`.
 - Скрипт идемпотентен: уже установленные свои симлинки/копии распознаются; существующие чужие файлы с теми же именами не перезаписываются без `--force`.
 - Флаги: `--dry-run`, `--copy`, `--force`, `--skills-only`, `--plugin-only`, `--skills-dir DIR`, `--help`. `--skills-only` не требует `pi-roam` и работающего Pi.
-- Скрипт написан на Node без внешних зависимостей (совместим с Node 22+); установка плагина требует запущенного Pi Roam и `pi-roam` в `PATH`. Скиллы на SSH/Radius-машинах ставятся отдельным запуском там.
+- Скрипт написан на Node без внешних зависимостей (совместим с Node 22+); установка плагинов требует запущенного Pi Roam и `pi-roam` в `PATH`. Скиллы на SSH/Radius-машинах ставятся отдельным запуском там.
 
 ## 4. Нефункциональные требования
 
@@ -91,13 +102,13 @@
 
 ### NFR-2 — Границы дублирования
 
-Кроме собственной компакции (FR-2), не переписывать то, что уже даёт Pi Roam: `pi.context` (поиск/чтение истории, handoff), `pi.prompt` (инструкции, `AGENTS.md`, скиллы, шаблоны), `pi.tools`, `pi.debug` (Session Info), `pi.providers`, `pi.mcp`.
+Кроме собственных компакции (FR-2) и interrupt (FR-3), не переписывать то, что уже даёт Pi Roam: `pi.context` (поиск/чтение истории, handoff), `pi.prompt` (инструкции, `AGENTS.md`, скиллы, шаблоны), `pi.tools`, `pi.debug` (Session Info), `pi.providers`, `pi.mcp`.
 
 ### NFR-3 — Воспроизводимость
 
 - Node >= 26.15.1; `@earendil-works/pi-roam` `1.12.0` — peer `^1.12.0` и dev-зависимость; версия зафиксирована в `package-lock.json`.
 - `tsconfig.json` и `biome.json` наследуют конфиги Pi Roam (`@earendil-works/pi-roam/tsconfig.plugin.json`, `biome.plugin.json`).
-- `package.json` плагина не перечисляет host-пакеты (React, React DOM, Elanor и т.п.) в `dependencies`; `@earendil-works/pi-roam` никогда не в `dependencies`.
+- `package.json` репозитория и плагинов не перечисляет host-пакеты (React, React DOM, Elanor и т.п.) в `dependencies`; `@earendil-works/pi-roam` никогда не в `dependencies`.
 - `npm run format`, `npm run check`, `npm test` проходят на чистом клоне после `npm ci --ignore-scripts --include=optional`.
 
 ### NFR-4 — Безопасность
@@ -114,12 +125,12 @@
 
 ## 5. Проверка
 
-- Плагин: `npm run format`; `npm run check` (`tsc -p .`, `biome check --error-on-warnings .`, `pi-roam plugin check .`); `npm test` (`node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 "plugins/*/test/*.test.ts"`). Для `web.tsx` добавится `test:page` при появлении страниц.
+- Плагины: `npm run format`; `npm run check` (`tsc -p .`, `biome check --error-on-warnings .`, `pi-roam plugin check .`); `npm test` (`node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 "plugins/*/test/*.test.ts"`); браузерный тест interrupt — `PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=/path/to/chromium node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 "plugins/interrupt/test/browser.test.ts"` (без этих переменных тест пропускается в `npm test`).
 - Скиллы: валидный frontmatter `SKILL.md`; `rdd` — `python3 -m unittest discover -s skills/rdd/scripts -p 'test_*.py'` и `todo.py --root skills/rdd validate` (проверять на копии/не загрязнять дерево; см. AGENTS.md).
-- Установка: `node --check scripts/install.mjs`; `npm run install:pi -- --dry-run`; `--skills-only --dry-run`; сценарии симлинк/копия/конфликт/`--force` — на временном каталоге скиллов; плагинная часть — на изолированном Pi (`XDG_*` во временном каталоге) или на рабочем Pi после явного решения.
+- Установка: `node --check scripts/install.mjs`; `npm run install:pi -- --dry-run`; `--skills-only --dry-run`; сценарии симлинк/копия/конфликт/`--force` — на временном каталоге скиллов; плагинная часть — на изолированном Pi (`XDG_*` во временном каталоге) или на рабочем Pi после явного решения; после установки все плагины из `chord.plugins` в состоянии `loaded`.
 - Документация: ссылки и структура проверяются вручную; отдельного скрипта проверки документации сейчас нет.
 - Релиз: `.github/workflows/ci.yml` на Node 26 выполняет те же проверки; `release.yml` создаёт GitHub release по тегу `v*`.
 
 ## 6. Архитектура
 
-Детали — в `docs/ARCHITECTURE.md`. Границы ответственности зафиксированы в FR-1–FR-5; открытые вопросы — в `docs/OPEN-QUESTIONS.md`.
+Детали — в `docs/ARCHITECTURE.md`. Границы ответственности зафиксированы в FR-1–FR-6; открытые вопросы — в `docs/OPEN-QUESTIONS.md`.

@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "maktuzed.interrupt",
+	"version": "0.1.0",
+	"title": "Interrupt",
+	"description": "When a session conversation is busy, plain Enter aborts the current run and immediately sends what is written as a new run; Alt+Enter still queues and idle Enter is unchanged."
+}

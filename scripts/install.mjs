@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Устанавливает всё из pi-kit в Pi Roam на этой машине:
-// 1) plugins/compaction — папкой-источником в работающий Pi Roam;
+// 1) плагины из корня репозитория (chord.plugins в package.json) — одной папкой-источником в работающий Pi Roam;
 // 2) skills/* — в каталог домашних скиллов Pi Roam (по умолчанию ~/.config/pi/skills), симлинками.
 
 import { spawnSync } from "node:child_process";
@@ -22,18 +22,17 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS_SOURCE = join(ROOT, "skills");
-const PLUGIN_NAME = "maktuzed.compaction";
 
 const HELP = `Устанавливает всё из pi-kit в Pi Roam на этой машине:
-  • plugins/compaction — папкой-источником в работающий Pi Roam (pi-roam plugin install);
+  • плагины из корня репозитория (chord.plugins) — одной папкой-источником в работающий Pi Roam (pi-roam plugin install);
   • skills/* — в каталог домашних скиллов (по умолчанию ~/.config/pi/skills) симлинками.
 
 Использование: npm run install:pi [-- флаги]
   --dry-run         показать план и ничего не менять
   --copy            копировать скиллы вместо симлинков
   --force           заменить существующие скиллы с теми же именами
-  --skills-only     установить только скиллы, не трогать плагин и Pi Roam
-  --plugin-only     установить только плагин, не трогать скиллы
+  --skills-only     установить только скиллы, не трогать плагины и Pi Roam
+  --plugin-only     установить только плагины, не трогать скиллы
   --skills-dir DIR  каталог скиллов вместо ~/.config/pi/skills
   -h, --help        эта справка`;
 
@@ -119,7 +118,46 @@ function readJsonPiRoam(args, what) {
 	}
 }
 
+function pluginNamesFromRepo() {
+	let pkg;
+	try {
+		pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+	} catch (error) {
+		fail(`не удалось прочитать package.json: ${error.message}`);
+		return undefined;
+	}
+	const folders = pkg?.chord?.plugins;
+	if (!Array.isArray(folders) || folders.length === 0) {
+		fail("в package.json нет списка плагинов chord.plugins");
+		return undefined;
+	}
+	const names = [];
+	for (const folder of folders) {
+		if (typeof folder !== "string" || folder === "") {
+			fail(`некорректная запись в chord.plugins: ${JSON.stringify(folder)}`);
+			return undefined;
+		}
+		const manifestFile = join(folder, "plugin.json");
+		let manifest;
+		try {
+			manifest = JSON.parse(readFileSync(join(ROOT, manifestFile), "utf8"));
+		} catch (error) {
+			fail(`не удалось прочитать ${manifestFile}: ${error.message}`);
+			return undefined;
+		}
+		if (typeof manifest?.name !== "string" || manifest.name === "") {
+			fail(`в ${manifestFile} нет имени плагина`);
+			return undefined;
+		}
+		if (!names.includes(manifest.name)) names.push(manifest.name);
+	}
+	return names;
+}
+
 function installPlugin(opts) {
+	const pluginNames = pluginNamesFromRepo();
+	if (pluginNames === undefined) return false;
+	const listed = pluginNames.join(", ");
 	const realRoot = realpathSync(ROOT);
 	const key = `dir:${realRoot}`;
 	const sourcesRead = readJsonPiRoam(["plugin", "sources", "--json"], "Источники плагинов");
@@ -135,17 +173,20 @@ function installPlugin(opts) {
 		return false;
 	}
 	const existing = sources.find((source) => source.source === key);
+	const currentFailed =
+		existing?.state?.kind === "failed" && String(existing.state?.why ?? "").includes("is current already");
+	const useApply =
+		existing !== undefined &&
+		(existing.state?.kind === "ready" || existing.state?.kind === "deps_changed" || currentFailed);
 
 	if (opts.dryRun) {
 		if (existing) {
-			const action = existing.state?.kind === "ready" ? "pi-roam apply" : "pi-roam plugin retry";
+			const action = useApply ? "pi-roam apply" : "pi-roam plugin retry";
 			console.log(
-				`[dry-run] Плагин уже добавлен (${existing.label ?? key}): будет ${action}, затем проверка ${PLUGIN_NAME}.`,
+				`[dry-run] Плагины уже добавлены (${existing.label ?? key}): будет ${action}, затем проверка ${listed}.`,
 			);
 		} else {
-			console.log(
-				`[dry-run] Будет выполнен pi-roam plugin install ${realRoot} --yes, затем проверка ${PLUGIN_NAME}.`,
-			);
+			console.log(`[dry-run] Будет выполнен pi-roam plugin install ${realRoot} --yes, затем проверка ${listed}.`);
 		}
 		return true;
 	}
@@ -154,7 +195,7 @@ function installPlugin(opts) {
 	if (!existing) {
 		console.log(`Добавляю источник плагинов: ${realRoot}`);
 		result = run("pi-roam", ["plugin", "install", realRoot, "--yes"]);
-	} else if (existing.state?.kind === "ready") {
+	} else if (useApply) {
 		console.log(`Источник плагинов уже добавлен (${existing.label ?? key}); применяю изменения: pi-roam apply`);
 		result = run("pi-roam", ["apply"]);
 	} else {
@@ -176,16 +217,18 @@ function installPlugin(opts) {
 		fail("pi-roam plugin list --json вернул неожиданный ответ");
 		return false;
 	}
-	const row = rows.find((plugin) => plugin.name === PLUGIN_NAME);
-	if (!row) {
-		fail(`плагин ${PLUGIN_NAME} не появился в pi-roam plugin list`);
-		return false;
+	for (const name of pluginNames) {
+		const row = rows.find((plugin) => plugin.name === name);
+		if (!row) {
+			fail(`плагин ${name} не появился в pi-roam plugin list`);
+			return false;
+		}
+		if (row.state !== "loaded") {
+			fail(`плагин ${name} установлен, но не загружен: состояние ${row.state}`);
+			return false;
+		}
 	}
-	if (row.state !== "loaded") {
-		fail(`плагин ${PLUGIN_NAME} установлен, но не загружен: состояние ${row.state}`);
-		return false;
-	}
-	console.log(`Плагин ${PLUGIN_NAME} загружен.`);
+	console.log(`Загружены плагины: ${listed}.`);
 	return true;
 }
 

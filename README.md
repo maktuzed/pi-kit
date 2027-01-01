@@ -1,12 +1,13 @@
 # pi-kit
 
-Личная мастерская для [Pi Roam](https://github.com/earendil-works/pi): свой плагин компакции и два скилла. Всё остальное из прежней Pi CLI-версии удалено из текущего дерева и лежит в истории git (последняя версия для Pi CLI — 0.3.2).
+Личная мастерская для [Pi Roam](https://github.com/earendil-works/pi): два своих плагина (компакция и прерывание занятой сессии по Enter) и два скилла. Всё остальное из прежней Pi CLI-версии удалено из текущего дерева и лежит в истории git (последняя версия для Pi CLI — 0.3.2).
 
 ## Состав
 
 ```text
 pi-kit/
   plugins/compaction/     # maktuzed.compaction — свой плагин компакции
+  plugins/interrupt/      # maktuzed.interrupt — Enter в занятом композере (web.tsx)
   skills/rdd/             # скилл rdd (SKILL.md, скрипты, паки, задачи)
   skills/write-a-skill/   # скилл write-a-skill
   scripts/install.mjs     # установка всего содержимого в Pi Roam одной командой
@@ -23,7 +24,7 @@ pi-kit/
 npm run install:pi
 ```
 
-- **Плагин:** корень репозитория добавляется папкой-источником в работающий Pi Roam (`pi-roam plugin install <repo> --yes`), затем проверяется, что `maktuzed.compaction` загружен. Повторный запуск применяет изменения уже добавленного источника через `pi-roam apply`.
+- **Плагины:** корень репозитория (Chord layout C, `chord.plugins` в `package.json`) добавляется папкой-источником в работающий Pi Roam (`pi-roam plugin install <repo> --yes`), затем проверяется, что загружены все плагины из `chord.plugins` — сейчас `maktuzed.compaction` и `maktuzed.interrupt`. Повторный запуск применяет изменения уже добавленного источника через `pi-roam apply`.
 - **Скиллы:** `rdd` и `write-a-skill` ставятся симлинками в `~/.config/pi/skills/`.
 - Повторный запуск безопасен: свои симлинки и копии распознаются, существующие файлы с теми же именами не перезаписываются без `--force`.
 
@@ -32,19 +33,28 @@ npm run install:pi
 - `--dry-run` — показать план и ничего не менять;
 - `--copy` — копировать скиллы вместо симлинков;
 - `--force` — заменить существующие скиллы с теми же именами;
-- `--skills-only` — установить только скиллы, не трогать плагин и Pi Roam;
-- `--plugin-only` — установить только плагин;
+- `--skills-only` — установить только скиллы, не трогать плагины и Pi Roam;
+- `--plugin-only` — установить только плагины;
 - `--skills-dir DIR` — другой каталог скиллов (по умолчанию `~/.config/pi/skills`).
 
-Для плагина нужны запущенный Pi Roam и `pi-roam` в `PATH`; `--skills-only` работает без них. Скиллы читаются с машины сессии, поэтому на SSH/Radius-машинах команду (обычно с `--skills-only`) запускают отдельно на каждой машине.
+Для плагинов нужны запущенный Pi Roam и `pi-roam` в `PATH`; `--skills-only` работает без них. Скиллы читаются с машины сессии, поэтому на SSH/Radius-машинах команду (обычно с `--skills-only`) запускают отдельно на каждой машине.
 
-## Плагин компакции
+## Плагины
+
+### Компакция — `maktuzed.compaction`
 
 `plugins/compaction/` — плагин `maktuzed.compaction` `0.1.0`. Worker-фасет добавляет always-installed расширение `maktuzed.compaction.hooks` с `beforeCompact`-хуком на встроенную задачу `CompactionTask` (Durable). Хук возвращает детерминированную сводку-архив без вызова модели: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются, прошлая сводка переносится без вложенности, размер ограничен долей окна модели. Реальная компакция проверяется в `npm test` на синтетическом диалоге через `testHarness`.
 
 - Устройство компакции в Pi Roam и точки входа — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), раздел 2.
 - План — [plugins/compaction/docs/plan.md](plugins/compaction/docs/plan.md).
 - Что решаем дальше — [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
+
+### Interrupt — `maktuzed.interrupt`
+
+`plugins/interrupt/` — плагин `maktuzed.interrupt` с web-фасетом `web.tsx`. Когда разговор агента занят, обычный Enter в композере сессии прерывает текущий запуск (как Stop) и сразу отправляет набранное сообщение новым запуском вместо постановки в очередь как steer. Текст, чипы, вложения, упоминания и модель сохраняются; если прерывание не удалось, сообщение уходит обычным путём. Alt+Enter (Queue/followUp), Enter в покое, отправка людям и в чат-режиме, Stop и `maktuzed.compaction` не меняются.
+
+- Устройство и границы — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), раздел 2.4.
+- Документация плагина — [plugins/interrupt/README.md](plugins/interrupt/README.md).
 
 ## Разработка
 
@@ -57,24 +67,30 @@ npm run check   # tsc, Biome, pi-roam plugin check .
 npm test        # node --import @earendil-works/pi-roam/v1/testing/register --test
 ```
 
+Браузерный тест `maktuzed.interrupt` (`plugins/interrupt/test/browser.test.ts`, Chromium) по умолчанию пропускается; чтобы прогнать его вместе с остальными:
+
+```sh
+PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=/path/to/chromium npm test
+```
+
 `--include=optional` нужен, если npm не поставил платформенный бинарь Biome (`@biomejs/cli-*`).
 
-Pi Roam 1.12.0 уже установлен на машине как `@earendil-works/pi-roam` в devDependencies; плагин проверен на этой версии.
+Pi Roam 1.12.0 уже установлен на машине как `@earendil-works/pi-roam` в devDependencies; плагины проверены на этой версии.
 
 ## Скиллы
 
-В репозитории два скилла: `skills/rdd/` и `skills/write-a-skill/`. Pi Roam читает скиллы с машины, где работает разговор: `~/.config/pi/skills/` и `~/.agents/skills/` (домашние), `.pi/skills/` и `.agents/skills/` (проектные). Установка — `npm run install:pi` (симлинки в `~/.config/pi/skills/`; `--copy` — копии; `--skills-only` — без плагина) на каждую машину отдельно (This device, SSH, Radius).
+В репозитории два скилла: `skills/rdd/` и `skills/write-a-skill/`. Pi Roam читает скиллы с машины, где работает разговор: `~/.config/pi/skills/` и `~/.agents/skills/` (домашние), `.pi/skills/` и `.agents/skills/` (проектные). Установка — `npm run install:pi` (симлинки в `~/.config/pi/skills/`; `--copy` — копии; `--skills-only` — без плагинов) на каждую машину отдельно (This device, SSH, Radius).
 
 `write-a-skill` перенесён из старого репозитория и ещё ссылается на пути проверки Pi CLI; адаптация под Pi Roam — в [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
 
 ## Документация
 
 - [TZ.md](TZ.md) — техническое задание и границы текущего репозитория.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Pi Roam в нужном объёме, компакция и наш плагин, раскладка репозитория, история удалённого.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Pi Roam в нужном объёме, компакция, плагины `maktuzed.compaction` и `maktuzed.interrupt`, раскладка репозитория, история удалённого.
 - [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md) — что ещё не решено.
 - [DIRECTION.md](DIRECTION.md) — направление и принципы (ROI, границы, измерения).
 - [AGENTS.md](AGENTS.md) — правила работы агентов в репозитории.
-- [plugins/compaction/README.md](plugins/compaction/README.md) — документация плагина (её же читают агенты через `pi.docs`).
+- [plugins/compaction/README.md](plugins/compaction/README.md) и [plugins/interrupt/README.md](plugins/interrupt/README.md) — документация плагинов (её же читают агенты через `pi.docs`).
 
 ## Лицензия
 

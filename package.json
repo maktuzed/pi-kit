@@ -2,7 +2,7 @@
 	"name": "pi-kit",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Own context compaction for Pi Roam: shapes the summaries and policy of Durable's CompactionTask (work in progress).",
+	"description": "pi-kit: own Pi Roam plugins (maktuzed.compaction, maktuzed.interrupt) and skills.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
@@ -13,7 +13,8 @@
 	},
 	"chord": {
 		"plugins": [
-			"plugins/compaction"
+			"plugins/compaction",
+			"plugins/interrupt"
 		]
 	},
 	"peerDependencies": {
