@@ -7,8 +7,8 @@
 // Our summary is a deterministic archive of the replaced prefix, with no extra model call. User and assistant text is
 // kept verbatim, thinking is dropped, tool calls and results are condensed head+tail, and an earlier archive is carried
 // forward without nesting. The archive is capped to a share of the model's context window. When it overflows, the
-// oldest tool blocks are omitted while user and assistant messages stay; only if those alone overflow are head and
-// tail kept with a marker for what was cut.
+// oldest tool blocks are omitted (old omission markers fold into one cumulative marker) while user and assistant
+// messages stay; only if those alone overflow are head and tail kept with a marker for what was cut.
 
 import { type CompactionHooks, CompactionTask, hook } from "@earendil-works/pi-roam/v1/worker";
 
@@ -38,8 +38,11 @@ const HEAD_SHARE = 0.6;
 
 const PREVIOUS_SUMMARY_START = "<summary>\n";
 const PREVIOUS_SUMMARY_END = "\n</summary>";
+const OMISSION_PREFIX = "[... earlier tool traffic omitted: ";
+const OMISSION_PATTERN = /^\[\.\.\. earlier tool traffic omitted: (\d+) blocks, (\d+) chars \.\.\.\]$/;
 /** Boundaries between blocks in a carried archive. */
-const BLOCK_BOUNDARY = /\n\n(?=\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: )/;
+const BLOCK_BOUNDARY =
+	/\n\n(?=\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: |\[\.\.\. earlier tool traffic omitted: )/;
 
 /** Archive cap for a model window: about a quarter of its tokens, at 4 characters per token. */
 function archiveBudget(contextWindow: number | undefined): number {
@@ -132,18 +135,37 @@ function archiveLength(blocks: readonly ArchiveBlock[]): number {
 	return length;
 }
 
-function omissionMarker(blocks: number, chars: number): ArchiveBlock {
-	return { text: `[... earlier tool traffic omitted: ${blocks} blocks, ${chars} chars ...]`, tool: false };
+function parseOmission(text: string): { blocks: number; chars: number } | undefined {
+	const match = OMISSION_PATTERN.exec(text);
+	if (match === null) return undefined;
+	return { blocks: Number(match[1]), chars: Number(match[2]) };
 }
 
-/** Fit the archive to budget: drop oldest tool blocks first; truncate head+tail only if dialogue alone overflows. */
+function omissionMarker(blocks: number, chars: number): ArchiveBlock {
+	return { text: `${OMISSION_PREFIX}${blocks} blocks, ${chars} chars ...]`, tool: false };
+}
+
+/**
+ * Fit the archive to budget: drop oldest tool blocks first and fold old omission markers into one;
+ * truncate head+tail only if dialogue alone overflows.
+ */
 function fitArchive(blocks: readonly ArchiveBlock[], budgetChars: number): string {
 	const full = joinArchive(blocks);
 	if (full.length <= budgetChars) return full;
-	const kept = blocks.slice();
+	const kept: ArchiveBlock[] = [];
 	let markerIndex = -1;
 	let droppedBlocks = 0;
 	let droppedChars = 0;
+	for (const block of blocks) {
+		const omitted = parseOmission(block.text);
+		if (omitted === undefined) {
+			kept.push(block);
+			continue;
+		}
+		if (markerIndex === -1) markerIndex = kept.length;
+		droppedBlocks += omitted.blocks;
+		droppedChars += omitted.chars;
+	}
 	const current = (): ArchiveBlock[] => {
 		if (droppedBlocks === 0) return kept;
 		const out = kept.slice();
@@ -155,6 +177,7 @@ function fitArchive(blocks: readonly ArchiveBlock[], budgetChars: number): strin
 		if (index === -1) break;
 		const removed = kept.splice(index, 1)[0]!;
 		if (markerIndex === -1) markerIndex = index;
+		else if (index < markerIndex) markerIndex--;
 		droppedBlocks++;
 		droppedChars += removed.text.length;
 	}

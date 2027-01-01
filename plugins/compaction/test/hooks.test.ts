@@ -57,6 +57,12 @@ function textOf(content: string | readonly { readonly type: string; readonly tex
 		.join("\n");
 }
 
+function omissionCounts(text: string): { blocks: number; chars: number } {
+	const match = /\[\.\.\. earlier tool traffic omitted: (\d+) blocks, (\d+) chars \.\.\.\]/.exec(text);
+	assert.ok(match, "expected an omission marker");
+	return { blocks: Number(match[1]), chars: Number(match[2]) };
+}
+
 it("archives user and assistant text verbatim and condenses tool traffic", () => {
 	const longOutput = `HEAD-MARKER-${"x".repeat(5000)}-TAIL-MARKER`;
 	const decision = decideCompaction(
@@ -146,6 +152,31 @@ it("drops oldest tool blocks from a carried archive and keeps every user and ass
 	assert.doesNotMatch(second, /OLD-ONE:/);
 	assert.doesNotMatch(second, /OLD-TWO:/);
 	assert.equal(second.match(/Earlier conversation archive/g)?.length, 1);
+
+	const secondMarker = omissionCounts(second);
+	assert.equal(second.match(/earlier tool traffic omitted/g)?.length, 1);
+
+	const third = summaryText(
+		decideCompaction(
+			carried(second, [
+				fauxAssistantMessage([fauxToolCall("codemode", { code: 'return "THIRD:" + "d".repeat(900);' })]),
+				toolResult(`THIRD:${"d".repeat(900)}`),
+				{ role: "user", content: "USER-THIRD: third requirement.", timestamp: 4 },
+			]),
+			1700,
+		),
+	);
+	assert.ok(third.length <= 1700, `summary length ${third.length}`);
+	assert.match(third, /\[User\]\nUSER-ONE: keep this first goal\./);
+	assert.match(third, /\[User\]\nUSER-MIDDLE: keep this middle requirement\./);
+	assert.match(third, /\[User\]\nUSER-LAST: latest requirement\./);
+	assert.match(third, /\[User\]\nUSER-THIRD: third requirement\./);
+	assert.match(third, /THIRD:/);
+	assert.doesNotMatch(third, /NEWEST:/);
+	const thirdMarker = omissionCounts(third);
+	assert.equal(third.match(/earlier tool traffic omitted/g)?.length, 1, "old omission markers collapse into one");
+	assert.ok(thirdMarker.blocks > secondMarker.blocks);
+	assert.ok(thirdMarker.chars > secondMarker.chars);
 });
 
 it("drops oldest tool traffic in real compaction and keeps a middle user message", async () => {
@@ -182,7 +213,6 @@ it("drops oldest tool traffic in real compaction and keeps a middle user message
 		]);
 		assert.equal((await h.ask("USER-MIDDLE: keep this middle requirement.", context)).status, "done");
 
-		h.respond([fauxAssistantMessage([fauxText("WRONG-LLM-SUMMARY")])]);
 		const task = await conv.compact(undefined, context);
 		const settled = await open.durable.waitForTask(task, context);
 		assert.equal(settled.state.outcome.status, "completed");
@@ -202,8 +232,44 @@ it("drops oldest tool traffic in real compaction and keeps a middle user message
 		assert.match(inner, /\[\.\.\. earlier tool traffic omitted: \d+ blocks, \d+ chars \.\.\.\]/);
 		assert.match(inner, /TOOL-B-69:/);
 		assert.doesNotMatch(inner, /TOOL-A-0:/);
-		assert.doesNotMatch(inner, /WRONG-LLM-SUMMARY/);
 		assert.equal(inner.match(/Earlier conversation archive/g)?.length, 1);
+		const firstOmission = omissionCounts(inner);
+
+		h.respond([
+			fauxAssistantMessage(
+				Array.from({ length: 20 }, (_, index) =>
+					fauxToolCall("codemode", { code: `return "THIRD-TOOL-${index}:" + "y".repeat(2500);` }),
+				),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage([fauxText("ANSWER-THIRD: after first overflow.")]),
+		]);
+		assert.equal((await h.ask("USER-AFTER: keep this next requirement.", context)).status, "done");
+		h.respond([fauxAssistantMessage([fauxText("WRONG-LLM-SUMMARY-TWO")])]);
+		const nextTask = await conv.compact(undefined, context);
+		const nextSettled = await open.durable.waitForTask(nextTask, context);
+		assert.equal(nextSettled.state.outcome.status, "completed");
+		const nextView = await conv.context(context);
+		const nextSummary = nextView.messages
+			.filter((message) => message.role === "user")
+			.map((message) => textOf(message.content))
+			.find((text) => text.includes("Earlier conversation archive"));
+		assert.ok(nextSummary, "second overflow compaction wrote our archive");
+		const nextStart = nextSummary.indexOf("<summary>\n") + "<summary>\n".length;
+		const nextInner = nextSummary.slice(nextStart, nextSummary.lastIndexOf("\n</summary>"));
+		assert.ok(nextInner.length <= 128_000, `archive length ${nextInner.length}`);
+		assert.match(nextInner, /USER-BEFORE: keep this first goal\./);
+		assert.match(nextInner, /USER-MIDDLE: keep this middle requirement\./);
+		assert.match(nextInner, /USER-AFTER: keep this next requirement\./);
+		assert.match(nextInner, /\[Assistant\]\nANSWER-ONE: first batch done\./);
+		assert.match(nextInner, /\[Assistant\]\nANSWER-TWO: second batch done\./);
+		assert.match(nextInner, /THIRD-TOOL-19:/);
+		assert.equal(nextInner.match(/earlier tool traffic omitted/g)?.length, 1);
+		const nextOmission = omissionCounts(nextInner);
+		assert.ok(nextOmission.blocks > firstOmission.blocks);
+		assert.ok(nextOmission.chars > firstOmission.chars);
+		assert.doesNotMatch(nextInner, /WRONG-LLM-SUMMARY-TWO/);
+		assert.equal(nextInner.match(/Earlier conversation archive/g)?.length, 1);
 	} finally {
 		try {
 			await h?.close(context);
