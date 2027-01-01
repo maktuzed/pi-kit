@@ -7,10 +7,10 @@
 // Our summary is a deterministic archive of the replaced prefix, with no extra model call. User text is kept verbatim
 // and protected: user messages are never cut and are the last thing omitted when the archive cannot fit. Assistant
 // text stays verbatim while it fits; on overflow old tool traffic, then older summaries and assistant replies are
-// omitted before any user message. Thinking is dropped, tool calls and results are condensed head+tail, and an earlier
-// archive is carried forward without nesting. The archive is capped to a share of the model's context window minus the
-// system prompt (sections and tools, including AGENTS.md), which stays in the system prompt and is never copied into
-// the archive.
+// omitted before any user message. Kept tool traffic is capped so old calls and results do not crowd out the dialogue.
+// Thinking is dropped, tool calls and results are condensed head+tail, and an earlier archive is carried forward
+// without nesting. The archive is capped to a share of the model's context window minus the system prompt (sections
+// and tools, including AGENTS.md), which stays in the system prompt and is never copied into the archive.
 
 import { type CompactionHooks, CompactionTask, hook } from "@earendil-works/pi-roam/v1/worker";
 
@@ -37,6 +37,7 @@ const DEFAULT_ARCHIVE_CHARS = 160_000;
 const ARCHIVE_MIN_CHARS = 4_000;
 const ARCHIVE_TOKENS_SHARE = 0.25;
 const CHARS_PER_TOKEN = 4;
+const TOOL_TRAFFIC_MAX_CHARS = 24_000;
 const TOOL_RESULT_MAX_CHARS = 2000;
 const TOOL_ARGS_MAX_CHARS = 500;
 /** Share of the kept room that stays at the start when condensing head+tail. */
@@ -171,6 +172,14 @@ function unwrapSummary(text: string): string {
 	return text.slice(start + PREVIOUS_SUMMARY_START.length, end);
 }
 
+/** Drop the header of a carried archive, including a header from an earlier wording. */
+function stripArchiveHeader(text: string): string {
+	const newline = text.indexOf("\n");
+	const firstLine = newline === -1 ? text : text.slice(0, newline);
+	if (!firstLine.startsWith("Earlier conversation archive:")) return text;
+	return newline === -1 ? "" : text.slice(newline + 1).trimStart();
+}
+
 function archivedBlock(raw: string): ArchiveBlock {
 	const omitted = OMISSION_PATTERN.exec(raw);
 	if (omitted !== null) {
@@ -211,6 +220,13 @@ function archiveLength(blocks: readonly ArchiveBlock[]): number {
 	let length = ARCHIVE_HEADER.length + 2 * blocks.length;
 	for (const block of blocks) length += blockText(block).length;
 	return length;
+}
+
+/** Characters of kept tool call and result blocks, omission markers excluded. */
+function toolTrafficChars(blocks: readonly ArchiveBlock[]): number {
+	let chars = 0;
+	for (const block of blocks) if (block.kind === "tool") chars += block.text.length;
+	return chars;
 }
 
 /** Fold all omission markers of each kind into its earliest marker, adding up their counters. */
@@ -259,12 +275,15 @@ function dropOldest(kept: ArchiveBlock[], kind: BlockKind): boolean {
 }
 
 /**
- * Fit the archive to budget without ever cutting a user message: omit oldest tool traffic first, then older summaries
- * and assistant replies, then oldest user messages (with a marker) only while more than one user message is left.
- * The newest user message always stays whole, even if it alone exceeds the budget.
+ * Fit the archive to budget without ever cutting a user message: omit oldest tool traffic above its cap and then for
+ * the budget, then older summaries and assistant replies, then oldest user messages (with a marker) only while more
+ * than one user message is left. The newest user message always stays whole, even if it alone exceeds the budget.
  */
 function fitArchive(blocks: readonly ArchiveBlock[], budgetChars: number): string {
 	const kept = foldMarkers(blocks);
+	while (toolTrafficChars(kept) > TOOL_TRAFFIC_MAX_CHARS) {
+		if (!dropOldest(kept, "tool")) break;
+	}
 	while (archiveLength(kept) > budgetChars) {
 		if (dropOldest(kept, "tool")) continue;
 		const disposable = kept.findIndex((block) => block.kind === "summary" || block.kind === "assistant");
@@ -288,8 +307,7 @@ function buildArchive(compaction: Compaction, budgetChars: number): string {
 	let first = 0;
 	if (carriesSummary) {
 		first = 1;
-		let earlier = unwrapSummary(contentText(messages[0].content));
-		if (earlier.startsWith(ARCHIVE_HEADER)) earlier = earlier.slice(ARCHIVE_HEADER.length).trimStart();
+		const earlier = stripArchiveHeader(unwrapSummary(contentText(messages[0].content)));
 		if (earlier.length > 0) blocks.push(...archivedBlocks(earlier));
 	}
 	for (let index = first; index < messages.length; index++) {

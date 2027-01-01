@@ -130,6 +130,70 @@ it("labels a carried summary from before the archive as older without repeating 
 	assert.match(second, /\[User\]\nEVEN-NEWER-USER: next requirement\./);
 });
 
+it("strips a legacy archive header when carrying an archive forward", () => {
+	const legacy =
+		"Earlier conversation archive: your own working context, not new user input. Build on prior work; " +
+		"user and assistant messages below are verbatim, tool output is condensed.\n\n" +
+		"[User]\nOLD-USER: keep this.\n\n[Assistant]\nOLD-ANSWER: kept.";
+	const summary = summaryText(
+		decideCompaction(carried(legacy, [{ role: "user", content: "NEW-USER: continue.", timestamp: 2 }]), 160_000),
+	);
+	assert.equal(summary.match(/Earlier conversation archive/g)?.length, 1);
+	assert.doesNotMatch(summary, /Earlier summary/);
+	assert.match(summary, /\[User\]\nOLD-USER: keep this\./);
+	assert.match(summary, /\[Assistant\]\nOLD-ANSWER: kept\./);
+	assert.match(summary, /\[User\]\nNEW-USER: continue\./);
+});
+
+it("caps kept tool traffic even while the archive fits its total budget", () => {
+	const messages: Compaction["messages"][number][] = [
+		{ role: "user", content: "USER-FIRST: keep this goal.", timestamp: 1 },
+		fauxAssistantMessage([fauxText("ANSWER-FIRST: noted.")]),
+	];
+	for (let index = 0; index < 30; index++) {
+		messages.push(
+			fauxAssistantMessage([fauxToolCall("bash", { command: `echo NOISE-${index}` })]),
+			toolResult(`NOISE-${index}:${"n".repeat(1500)}`),
+		);
+	}
+	messages.push(
+		{ role: "user", content: "USER-LAST: keep this latest requirement.", timestamp: 3 },
+		fauxAssistantMessage([fauxText("ANSWER-LAST: done.")]),
+	);
+	const summary = summaryText(decideCompaction(synthetic(messages), 160_000));
+	assert.ok(summary.length < 35_000, `summary length ${summary.length}`);
+	assert.match(summary, /\[User\]\nUSER-FIRST: keep this goal\./);
+	assert.match(summary, /\[Assistant\]\nANSWER-FIRST: noted\./);
+	assert.match(summary, /\[User\]\nUSER-LAST: keep this latest requirement\./);
+	assert.match(summary, /\[Assistant\]\nANSWER-LAST: done\./);
+	assert.doesNotMatch(summary, /NOISE-0:/);
+	assert.match(summary, /NOISE-29:/);
+	assert.match(summary, /\[\.\.\. earlier tool traffic omitted: \d+ blocks, \d+ chars \.\.\.\]/);
+	assert.equal(summary.match(/earlier tool traffic omitted/g)?.length, 1);
+
+	const firstMarker = omissionCounts(summary);
+	const next = summaryText(
+		decideCompaction(
+			carried(summary, [
+				fauxAssistantMessage([fauxToolCall("bash", { command: "echo NOISE-30" })]),
+				toolResult(`NOISE-30:${"n".repeat(1500)}`),
+				{ role: "user", content: "USER-NEXT: continue.", timestamp: 4 },
+			]),
+			160_000,
+		),
+	);
+	assert.ok(next.length < 35_000, `summary length ${next.length}`);
+	assert.match(next, /\[User\]\nUSER-FIRST: keep this goal\./);
+	assert.match(next, /\[User\]\nUSER-LAST: keep this latest requirement\./);
+	assert.match(next, /\[User\]\nUSER-NEXT: continue\./);
+	assert.match(next, /NOISE-30:/);
+	assert.doesNotMatch(next, /NOISE-0:/);
+	const nextMarker = omissionCounts(next);
+	assert.ok(nextMarker.blocks > firstMarker.blocks);
+	assert.ok(nextMarker.chars > firstMarker.chars);
+	assert.equal(next.match(/earlier tool traffic omitted/g)?.length, 1);
+});
+
 it("omits an older assistant reply before touching user messages", () => {
 	const u1 = `USER-ONE:${"a".repeat(285)}:END-ONE`;
 	const a1 = `ANSWER-ONE:${"b".repeat(485)}:END-A1`;
@@ -352,7 +416,8 @@ it("drops oldest tool traffic in real compaction and keeps a middle user message
 		assert.ok(summary, "overflow compaction wrote our archive");
 		const start = summary.indexOf("<summary>\n") + "<summary>\n".length;
 		const inner = summary.slice(start, summary.lastIndexOf("\n</summary>"));
-		assert.ok(inner.length <= 128_000, `archive length ${inner.length}`);
+		// Kept tool traffic is capped at 24k chars, well under the faux model's 128k budget.
+		assert.ok(inner.length <= 30_000, `archive length ${inner.length}`);
 		assert.match(inner, /USER-BEFORE: keep this first goal\./);
 		assert.match(inner, /\[Assistant\]\nANSWER-ONE: first batch done\./);
 		assert.match(inner, /USER-MIDDLE: keep this middle requirement\./);
@@ -384,7 +449,7 @@ it("drops oldest tool traffic in real compaction and keeps a middle user message
 		assert.ok(nextSummary, "second overflow compaction wrote our archive");
 		const nextStart = nextSummary.indexOf("<summary>\n") + "<summary>\n".length;
 		const nextInner = nextSummary.slice(nextStart, nextSummary.lastIndexOf("\n</summary>"));
-		assert.ok(nextInner.length <= 128_000, `archive length ${nextInner.length}`);
+		assert.ok(nextInner.length <= 30_000, `archive length ${nextInner.length}`);
 		assert.match(nextInner, /USER-BEFORE: keep this first goal\./);
 		assert.match(nextInner, /USER-MIDDLE: keep this middle requirement\./);
 		assert.match(nextInner, /USER-AFTER: keep this next requirement\./);
