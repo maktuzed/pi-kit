@@ -1,13 +1,18 @@
-// Our deterministic archive: verbatim user/assistant text, condensed tool traffic, no thinking, carried summary,
-// block-aware budget cap; plus real compactions of synthetic dialogues through Durable (faux model, no summarizer call).
+// Our deterministic archive: verbatim user text (protected from cutting), verbatim assistant text while it fits,
+// condensed/omitted tool traffic, no thinking, carried summary, system prompt counted out of the budget; plus real
+// compactions of synthetic dialogues through Durable (faux model, no summarizer call).
 import assert from "node:assert/strict";
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, until } from "@earendil-works/pi-roam/v1";
+import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
+import type { Location } from "@earendil-works/pi-roam/v1/harness";
+import { OneThing } from "@earendil-works/pi-roam/v1/server";
 import {
+	builtInPlugin,
 	ids,
 	TEST_MODEL_PROVIDER,
 	type TestHarness,
@@ -16,7 +21,7 @@ import {
 	testServer,
 } from "@earendil-works/pi-roam/v1/testing";
 import { fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
-import { type Compaction, decideCompaction } from "../hooks.ts";
+import { archiveBudget, type Compaction, decideCompaction, systemPromptChars } from "../hooks.ts";
 
 function synthetic(messages: Compaction["messages"]): Compaction {
 	return { reason: "manual", entries: [], messages, firstKept: ids.entry(1) };
@@ -125,19 +130,112 @@ it("labels a carried summary from before the archive as older without repeating 
 	assert.match(second, /\[User\]\nEVEN-NEWER-USER: next requirement\./);
 });
 
-it("caps the archive with head and tail when dialogue alone is over budget", () => {
+it("omits an older assistant reply before touching user messages", () => {
+	const u1 = `USER-ONE:${"a".repeat(285)}:END-ONE`;
+	const a1 = `ANSWER-ONE:${"b".repeat(485)}:END-A1`;
+	const u2 = `USER-TWO:${"c".repeat(285)}:END-TWO`;
 	const decision = decideCompaction(
 		synthetic([
-			{ role: "user", content: `USER-START:${"a".repeat(400)}:USER-MIDDLE`, timestamp: 1 },
-			fauxAssistantMessage([fauxText(`ASSISTANT-START:${"b".repeat(400)}:THE-END`)]),
+			{ role: "user", content: u1, timestamp: 1 },
+			fauxAssistantMessage([fauxText(a1)]),
+			{ role: "user", content: u2, timestamp: 2 },
 		]),
-		400,
+		1000,
 	);
 	const summary = summaryText(decision);
-	assert.ok(summary.length <= 400, `summary length ${summary.length}`);
-	assert.match(summary, /USER-START:/);
-	assert.match(summary, /:THE-END/);
-	assert.match(summary, /\[\.\.\. archive truncated: \d+ chars total \.\.\.\]/);
+	assert.ok(summary.length <= 1000, `summary length ${summary.length}`);
+	assert.ok(summary.includes(`[User]\n${u1}`));
+	assert.ok(summary.includes(`[User]\n${u2}`));
+	assert.match(summary, /\[\.\.\. earlier assistant replies omitted: 1 blocks, 515 chars \.\.\.\]/);
+	assert.doesNotMatch(summary, /ANSWER-ONE:/);
+	assert.doesNotMatch(summary, /\[\.\.\. archive truncated/);
+	assert.equal(summary.match(/Earlier conversation archive/g)?.length, 1);
+});
+
+it("keeps only the newest whole user message and omits older ones with one marker", () => {
+	const users = [1, 2, 3].map((n) => `USER-${n}:${String(n).repeat(293)}:END-${n}`);
+	const decision = decideCompaction(
+		synthetic(users.map((content, index) => ({ role: "user" as const, content, timestamp: index + 1 }))),
+		650,
+	);
+	const summary = summaryText(decision);
+	assert.ok(summary.length <= 650, `summary length ${summary.length}`);
+	assert.ok(summary.includes(`[User]\n${users[2]}`));
+	assert.doesNotMatch(summary, /USER-1:/);
+	assert.doesNotMatch(summary, /USER-2:/);
+	assert.match(summary, /\[\.\.\. earlier user messages omitted: 2 blocks, 626 chars \.\.\.\]/);
+	assert.equal(summary.match(/earlier user messages omitted/g)?.length, 1);
+});
+
+it("keeps the newest user message whole even when it alone exceeds the budget", () => {
+	const newest = `USER-HUGE:${"x".repeat(900)}:END-HUGE`;
+	const summary = summaryText(
+		decideCompaction(
+			synthetic([
+				{ role: "user", content: "USER-OLD: drop me.", timestamp: 1 },
+				{ role: "user", content: newest, timestamp: 2 },
+			]),
+			200,
+		),
+	);
+	assert.ok(summary.includes(`[User]\n${newest}`));
+	assert.doesNotMatch(summary, /USER-OLD:/);
+	assert.match(summary, /\[\.\.\. earlier user messages omitted: 1 blocks, 25 chars \.\.\.\]/);
+	assert.doesNotMatch(summary, /archive truncated/);
+});
+
+it("protects user messages carried from an earlier archive", () => {
+	const uOld = `USER-OLD:${"o".repeat(289)}:END-OLD`;
+	const first = summaryText(
+		decideCompaction(
+			synthetic([
+				{ role: "user", content: uOld, timestamp: 1 },
+				fauxAssistantMessage([fauxText(`ANSWER-OLD:${"p".repeat(490)}:END-A`)]),
+				{ role: "user", content: "USER-FIRST-END: done with first.", timestamp: 2 },
+			]),
+			5000,
+		),
+	);
+	assert.ok(first.includes(`[User]\n${uOld}`));
+	const uNew = `USER-NEW:${"n".repeat(290)}:END-NEW`;
+	const second = summaryText(decideCompaction(carried(first, [{ role: "user", content: uNew, timestamp: 3 }]), 1200));
+	assert.ok(second.length <= 1200, `summary length ${second.length}`);
+	assert.ok(second.includes(`[User]\n${uOld}`));
+	assert.ok(second.includes(`[User]\n${uNew}`));
+	assert.match(second, /\[\.\.\. earlier assistant replies omitted: \d+ blocks, \d+ chars \.\.\.\]/);
+	assert.doesNotMatch(second, /ANSWER-OLD:/);
+	assert.doesNotMatch(second, /archive truncated/);
+});
+
+it("counts system prompt sections and tools and subtracts them from the archive budget", () => {
+	const bash = { name: "bash", description: "run bash", parameters: { type: "object" } };
+	const read = { name: "read", description: "read a file", parameters: { type: "object" } };
+	const messages: Compaction["messages"] = [
+		{
+			role: "system",
+			content: "BASE",
+			sections: { codemode: "<codemode>x</codemode>", skills: "SKILLS" },
+			toolsAdded: [bash],
+			timestamp: 1,
+		},
+		{
+			role: "system",
+			content: "",
+			sections: { skills: null, extra: "EXTRA" },
+			toolsAdded: [read],
+			timestamp: 2,
+		},
+	];
+	const textChars = ["BASE", "<codemode>x</codemode>", "EXTRA"].join("\n\n").length;
+	assert.equal(systemPromptChars(messages), textChars + JSON.stringify([bash, read]).length);
+	assert.equal(
+		systemPromptChars([...messages, { role: "system", content: "", toolsRemoved: [bash], timestamp: 3 }]),
+		textChars + JSON.stringify([read]).length,
+	);
+	assert.equal(archiveBudget(200_000, 0), 200_000);
+	assert.equal(archiveBudget(200_000, 12_345), 187_655);
+	assert.equal(archiveBudget(undefined, 10_000), 150_000);
+	assert.equal(archiveBudget(1_000, 500_000), 4_000);
 });
 
 it("drops oldest tool blocks from a carried archive and keeps every user and assistant message", () => {
@@ -402,6 +500,89 @@ it("replaces the prefix in real compaction without calling the model and carries
 		assert.doesNotMatch(secondSummary, /THINKING-SECRET/);
 		assert.doesNotMatch(secondSummary, /WRONG-LLM-SUMMARY/);
 		assert.equal(secondSummary.match(/Earlier conversation archive/g)?.length, 1);
+	} finally {
+		try {
+			await h?.close(context);
+		} finally {
+			try {
+				await t?.close(context);
+			} finally {
+				await rm(root, { recursive: true, force: true });
+			}
+		}
+	}
+});
+
+it("keeps AGENTS.md in the system prompt, out of the archive, and subtracts it from the budget", async () => {
+	const root = await mkdtemp(join(tmpdir(), "pi-kit-compaction-agents-"));
+	let t: TestServer | undefined;
+	let h: TestHarness | undefined;
+	try {
+		await cp(fileURLToPath(new URL("../", import.meta.url)), join(root, "plugin"), { recursive: true });
+		await symlink(fileURLToPath(new URL("../../../node_modules/", import.meta.url)), join(root, "node_modules"));
+		t = await testServer({ plugins: [join(root, "plugin"), TEST_MODEL_PROVIDER] }, context);
+		const work = join(root, "work");
+		await mkdir(work, { recursive: true });
+		const guideline = `AGENTS-GUIDELINE: keep this rule visible.\n${"A".repeat(60_000)}`;
+		await writeFile(join(work, "AGENTS.md"), guideline);
+		const device = await t.host.root(async (ctx) => {
+			const one = await ctx.get(OneThing, { kind: ThisDevice.name });
+			try {
+				return await until(one.thing, (thing) => thing !== "", ctx);
+			} finally {
+				one.release();
+			}
+		}, context);
+		const location: Location = { machine: device, folder: work } as Location;
+		h = await testHarness(
+			t,
+			{
+				plugins: [join(root, "plugin"), builtInPlugin("prompt"), builtInPlugin("environments")],
+				location,
+			},
+			context,
+		);
+		const open = await h.harness(context);
+		const conv = await open.durable.root(context);
+		await conv.configure(
+			{ compaction: { enabled: true, reserveTokens: 16384, keepRecentTokens: 1, backgroundTokens: 0 } },
+			context,
+		);
+		const tools = Array.from({ length: 30 }, (_, index) =>
+			fauxToolCall("codemode", {
+				code: `return "AGENT-TOOL-${index}:" + "z".repeat(2500);`,
+			}),
+		);
+		h.respond([
+			fauxAssistantMessage(tools, { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxText("AGENTS-ANSWER: done.")]),
+		]);
+		assert.equal((await h.ask("USER-AGENTS: follow the project rules.", context)).status, "done");
+		const agentsKey = [...h.sections().keys()].find((key) => key.endsWith("AGENTS.md"));
+		assert.ok(agentsKey, "AGENTS.md reached the system prompt");
+		assert.match(h.sections().get(agentsKey) ?? "", /AGENTS-GUIDELINE: keep this rule visible\./);
+
+		const task = await conv.compact(undefined, context);
+		const settled = await open.durable.waitForTask(task, context);
+		assert.equal(settled.state.outcome.status, "completed");
+		const view = await conv.context(context);
+		const summary = view.messages
+			.filter((message) => message.role === "user")
+			.map((message) => textOf(message.content))
+			.find((text) => text.includes("Earlier conversation archive"));
+		assert.ok(summary, "compaction wrote our archive");
+		const inner = summary.slice(summary.indexOf("Earlier conversation archive"));
+		// Without subtracting AGENTS.md, all thirty tool pairs (~78k chars) fit the faux model's 128k budget.
+		assert.ok(inner.length <= 68_000, `archive length ${inner.length} should leave room for AGENTS.md`);
+		assert.match(inner, /earlier tool traffic omitted/);
+		assert.match(inner, /USER-AGENTS: follow the project rules\./);
+		assert.match(inner, /AGENT-TOOL-29:/);
+		assert.doesNotMatch(inner, /AGENTS-GUIDELINE/);
+		assert.doesNotMatch(inner, /A{1000}/);
+
+		h.respond([fauxAssistantMessage([fauxText("AFTER-AGENTS-COMPACT")])]);
+		assert.equal((await h.ask("Continue after AGENTS compaction.", context)).status, "done");
+		assert.match(h.sections().get(agentsKey) ?? "", /AGENTS-GUIDELINE: keep this rule visible\./);
 	} finally {
 		try {
 			await h?.close(context);
