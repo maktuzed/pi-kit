@@ -5,9 +5,10 @@
 //   - return undefined to let the next hook, then Durable's summarizer, run.
 //
 // Our summary is a deterministic archive of the replaced prefix, with no extra model call. User and assistant text is
-// kept verbatim, thinking is dropped, tool calls and results are condensed head+tail, and an earlier summary is carried
-// forward without nesting. The archive is capped to a share of the model's context window; if it overflows, head and
-// tail are kept with a marker for what was cut.
+// kept verbatim, thinking is dropped, tool calls and results are condensed head+tail, and an earlier archive is carried
+// forward without nesting. The archive is capped to a share of the model's context window. When it overflows, the
+// oldest tool blocks are omitted while user and assistant messages stay; only if those alone overflow are head and
+// tail kept with a marker for what was cut.
 
 import { type CompactionHooks, CompactionTask, hook } from "@earendil-works/pi-roam/v1/worker";
 
@@ -19,6 +20,7 @@ export type CompactionDecision = Awaited<ReturnType<CompactionHooks["beforeCompa
 
 type Message = Compaction["messages"][number];
 type ContentBlock = { readonly type: string; readonly text?: string };
+type ArchiveBlock = { readonly text: string; readonly tool: boolean };
 
 /** Header of the archive; also recognized when an earlier archive is carried into the next compaction. */
 const ARCHIVE_HEADER =
@@ -36,6 +38,8 @@ const HEAD_SHARE = 0.6;
 
 const PREVIOUS_SUMMARY_START = "<summary>\n";
 const PREVIOUS_SUMMARY_END = "\n</summary>";
+/** Boundaries between blocks in a carried archive. */
+const BLOCK_BOUNDARY = /\n\n(?=\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: )/;
 
 /** Archive cap for a model window: about a quarter of its tokens, at 4 characters per token. */
 function archiveBudget(contextWindow: number | undefined): number {
@@ -66,27 +70,39 @@ function truncate(text: string, maxChars: number, label: string): string {
 	return text.slice(0, head) + marker + text.slice(text.length - (room - head));
 }
 
-function renderMessage(message: Message): string {
-	if (message.role === "system") return "";
+function isToolBlock(text: string): boolean {
+	return text.startsWith("[Assistant tool call]") || text.startsWith("[Tool result");
+}
+
+function renderMessage(message: Message): ArchiveBlock[] {
+	if (message.role === "system") return [];
 	if (message.role === "user") {
 		const text = contentText(message.content);
-		return text.length === 0 ? "" : `[User]\n${text}`;
+		return text.length === 0 ? [] : [{ text: `[User]\n${text}`, tool: false }];
 	}
 	if (message.role === "assistant") {
-		const parts: string[] = [];
+		const blocks: ArchiveBlock[] = [];
 		for (const block of message.content) {
 			if (block.type === "text") {
-				if (block.text.trim().length > 0) parts.push(`[Assistant]\n${block.text}`);
+				if (block.text.trim().length > 0) blocks.push({ text: `[Assistant]\n${block.text}`, tool: false });
 			} else if (block.type === "toolCall") {
 				const args = JSON.stringify(block.arguments) ?? "{}";
-				parts.push(`[Assistant tool call] ${block.name}(${truncate(args, TOOL_ARGS_MAX_CHARS, "args truncated")})`);
+				blocks.push({
+					text: `[Assistant tool call] ${block.name}(${truncate(args, TOOL_ARGS_MAX_CHARS, "args truncated")})`,
+					tool: true,
+				});
 			}
 		}
-		return parts.join("\n\n");
+		return blocks;
 	}
 	const header = `[Tool result${message.isError ? " (error)" : ""}: ${message.toolName}]`;
 	const text = contentText(message.content);
-	return text.length === 0 ? header : `${header}\n${truncate(text, TOOL_RESULT_MAX_CHARS, "truncated")}`;
+	return [
+		{
+			text: text.length === 0 ? header : `${header}\n${truncate(text, TOOL_RESULT_MAX_CHARS, "truncated")}`,
+			tool: true,
+		},
+	];
 }
 
 /** Inner text of a summary wrapped by Durable (`<summary>...</summary>`); unwrapped text stays as is. */
@@ -97,23 +113,69 @@ function unwrapSummary(text: string): string {
 	return text.slice(start + PREVIOUS_SUMMARY_START.length, end);
 }
 
+/** A carried archive split back into blocks, so overflow can drop old tool traffic without freezing the rest. */
+function archivedBlocks(text: string): ArchiveBlock[] {
+	return text
+		.split(BLOCK_BOUNDARY)
+		.filter((block) => block.length > 0)
+		.map((block) => ({ text: block, tool: isToolBlock(block) }));
+}
+
+function joinArchive(blocks: readonly ArchiveBlock[]): string {
+	if (blocks.length === 0) return ARCHIVE_HEADER;
+	return `${ARCHIVE_HEADER}\n\n${blocks.map((block) => block.text).join("\n\n")}`;
+}
+
+function archiveLength(blocks: readonly ArchiveBlock[]): number {
+	let length = ARCHIVE_HEADER.length + 2 * blocks.length;
+	for (const block of blocks) length += block.text.length;
+	return length;
+}
+
+function omissionMarker(blocks: number, chars: number): ArchiveBlock {
+	return { text: `[... earlier tool traffic omitted: ${blocks} blocks, ${chars} chars ...]`, tool: false };
+}
+
+/** Fit the archive to budget: drop oldest tool blocks first; truncate head+tail only if dialogue alone overflows. */
+function fitArchive(blocks: readonly ArchiveBlock[], budgetChars: number): string {
+	const full = joinArchive(blocks);
+	if (full.length <= budgetChars) return full;
+	const kept = blocks.slice();
+	let markerIndex = -1;
+	let droppedBlocks = 0;
+	let droppedChars = 0;
+	const current = (): ArchiveBlock[] => {
+		if (droppedBlocks === 0) return kept;
+		const out = kept.slice();
+		out.splice(Math.min(markerIndex, out.length), 0, omissionMarker(droppedBlocks, droppedChars));
+		return out;
+	};
+	while (archiveLength(current()) > budgetChars) {
+		const index = kept.findIndex((block) => block.tool);
+		if (index === -1) break;
+		const removed = kept.splice(index, 1)[0]!;
+		if (markerIndex === -1) markerIndex = index;
+		droppedBlocks++;
+		droppedChars += removed.text.length;
+	}
+	return truncate(joinArchive(current()), budgetChars, "archive truncated");
+}
+
 function buildArchive(compaction: Compaction, budgetChars: number): string {
 	const { entries, messages } = compaction;
 	const carriesSummary = entries[0]?.kind === "pi.compaction" && messages[0]?.role === "user";
-	const parts: string[] = [];
+	const blocks: ArchiveBlock[] = [];
 	let first = 0;
 	if (carriesSummary) {
 		first = 1;
 		let earlier = unwrapSummary(contentText(messages[0].content));
 		if (earlier.startsWith(ARCHIVE_HEADER)) earlier = earlier.slice(ARCHIVE_HEADER.length).trimStart();
-		if (earlier.length > 0) parts.push(earlier);
+		if (earlier.length > 0) blocks.push(...archivedBlocks(earlier));
 	}
 	for (let index = first; index < messages.length; index++) {
-		const rendered = renderMessage(messages[index]!);
-		if (rendered.length > 0) parts.push(rendered);
+		blocks.push(...renderMessage(messages[index]!));
 	}
-	const text = parts.length === 0 ? ARCHIVE_HEADER : `${ARCHIVE_HEADER}\n\n${parts.join("\n\n")}`;
-	return truncate(text, budgetChars, "archive truncated");
+	return fitArchive(blocks, budgetChars);
 }
 
 /**

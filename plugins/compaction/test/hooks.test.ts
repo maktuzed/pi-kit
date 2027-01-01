@@ -1,5 +1,5 @@
 // Our deterministic archive: verbatim user/assistant text, condensed tool traffic, no thinking, carried summary,
-// budget cap; plus a real compaction of a synthetic dialogue through Durable (faux model, no summarizer call).
+// block-aware budget cap; plus real compactions of synthetic dialogues through Durable (faux model, no summarizer call).
 import assert from "node:assert/strict";
 import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -20,6 +20,28 @@ import { type Compaction, decideCompaction } from "../hooks.ts";
 
 function synthetic(messages: Compaction["messages"]): Compaction {
 	return { reason: "manual", entries: [], messages, firstKept: ids.entry(1) };
+}
+
+function toolResult(text: string): Compaction["messages"][number] {
+	return {
+		role: "toolResult",
+		toolCallId: "call-1",
+		toolName: "bash",
+		content: [{ type: "text", text }],
+		isError: false,
+		timestamp: 2,
+	};
+}
+
+function carried(summary: string, messages: Compaction["messages"]): Compaction {
+	const entries = [{ kind: "pi.compaction" } as Compaction["entries"][number]];
+	const wrapped = `The conversation history before this point was compacted into the following summary:\n\n<summary>\n${summary}\n</summary>`;
+	return {
+		reason: "threshold",
+		entries,
+		messages: [{ role: "user", content: wrapped, timestamp: 1 }, ...messages],
+		firstKept: ids.entry(1),
+	};
 }
 
 function summaryText(decision: ReturnType<typeof decideCompaction>): string {
@@ -68,7 +90,7 @@ it("archives user and assistant text verbatim and condenses tool traffic", () =>
 	assert.doesNotMatch(summary, /x{3000}/);
 });
 
-it("caps the archive with head and tail when over budget", () => {
+it("caps the archive with head and tail when dialogue alone is over budget", () => {
 	const decision = decideCompaction(
 		synthetic([
 			{ role: "user", content: `USER-START:${"a".repeat(400)}:USER-MIDDLE`, timestamp: 1 },
@@ -81,6 +103,118 @@ it("caps the archive with head and tail when over budget", () => {
 	assert.match(summary, /USER-START:/);
 	assert.match(summary, /:THE-END/);
 	assert.match(summary, /\[\.\.\. archive truncated: \d+ chars total \.\.\.\]/);
+});
+
+it("drops oldest tool blocks from a carried archive and keeps every user and assistant message", () => {
+	const first = summaryText(
+		decideCompaction(
+			synthetic([
+				{ role: "user", content: "USER-ONE: keep this first goal.", timestamp: 1 },
+				fauxAssistantMessage([fauxToolCall("bash", { command: "old one" })]),
+				toolResult(`OLD-ONE:${"a".repeat(900)}`),
+				{ role: "user", content: "USER-MIDDLE: keep this middle requirement.", timestamp: 2 },
+				fauxAssistantMessage([fauxToolCall("bash", { command: "old two" })]),
+				toolResult(`OLD-TWO:${"b".repeat(900)}`),
+				fauxAssistantMessage([fauxText("ANSWER-ONE: first batch done.")]),
+			]),
+			5000,
+		),
+	);
+	assert.match(first, /OLD-ONE:/);
+	assert.match(first, /OLD-TWO:/);
+	assert.ok(first.length <= 5000);
+
+	const second = summaryText(
+		decideCompaction(
+			carried(first, [
+				fauxAssistantMessage([fauxToolCall("codemode", { code: 'return "NEWEST:" + "c".repeat(900);' })]),
+				toolResult(`NEWEST:${"c".repeat(900)}`),
+				{ role: "user", content: "USER-LAST: latest requirement.", timestamp: 3 },
+				fauxAssistantMessage([fauxText("ANSWER-TWO: second batch done.")]),
+			]),
+			1500,
+		),
+	);
+	assert.ok(second.length <= 1500, `summary length ${second.length}`);
+	assert.match(second, /\[User\]\nUSER-ONE: keep this first goal\./);
+	assert.match(second, /\[User\]\nUSER-MIDDLE: keep this middle requirement\./);
+	assert.match(second, /\[User\]\nUSER-LAST: latest requirement\./);
+	assert.match(second, /\[Assistant\]\nANSWER-ONE: first batch done\./);
+	assert.match(second, /\[Assistant\]\nANSWER-TWO: second batch done\./);
+	assert.match(second, /NEWEST:/);
+	assert.match(second, /\[\.\.\. earlier tool traffic omitted: \d+ blocks, \d+ chars \.\.\.\]/);
+	assert.doesNotMatch(second, /OLD-ONE:/);
+	assert.doesNotMatch(second, /OLD-TWO:/);
+	assert.equal(second.match(/Earlier conversation archive/g)?.length, 1);
+});
+
+it("drops oldest tool traffic in real compaction and keeps a middle user message", async () => {
+	const root = await mkdtemp(join(tmpdir(), "pi-kit-compaction-overflow-"));
+	let t: TestServer | undefined;
+	let h: TestHarness | undefined;
+	try {
+		await cp(fileURLToPath(new URL("../", import.meta.url)), join(root, "plugin"), { recursive: true });
+		await symlink(fileURLToPath(new URL("../../../node_modules/", import.meta.url)), join(root, "node_modules"));
+		t = await testServer({ plugins: [join(root, "plugin"), TEST_MODEL_PROVIDER] }, context);
+		h = await testHarness(t, { plugins: [join(root, "plugin")] }, context);
+		const open = await h.harness(context);
+		const conv = await open.durable.root(context);
+		await conv.configure(
+			{ compaction: { enabled: true, reserveTokens: 16384, keepRecentTokens: 1, backgroundTokens: 0 } },
+			context,
+		);
+		const batch = (label: string, start: number) =>
+			Array.from({ length: 35 }, (_, index) =>
+				fauxToolCall("codemode", {
+					code: `return "TOOL-${label}-${start + index}:" + "x".repeat(2500);`,
+				}),
+			);
+
+		h.respond([
+			fauxAssistantMessage(batch("A", 0), { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxText("ANSWER-ONE: first batch done.")]),
+		]);
+		assert.equal((await h.ask("USER-BEFORE: keep this first goal.", context)).status, "done");
+
+		h.respond([
+			fauxAssistantMessage(batch("B", 35), { stopReason: "toolUse" }),
+			fauxAssistantMessage([fauxText("ANSWER-TWO: second batch done.")]),
+		]);
+		assert.equal((await h.ask("USER-MIDDLE: keep this middle requirement.", context)).status, "done");
+
+		h.respond([fauxAssistantMessage([fauxText("WRONG-LLM-SUMMARY")])]);
+		const task = await conv.compact(undefined, context);
+		const settled = await open.durable.waitForTask(task, context);
+		assert.equal(settled.state.outcome.status, "completed");
+
+		const view = await conv.context(context);
+		const summary = view.messages
+			.filter((message) => message.role === "user")
+			.map((message) => textOf(message.content))
+			.find((text) => text.includes("Earlier conversation archive"));
+		assert.ok(summary, "overflow compaction wrote our archive");
+		const start = summary.indexOf("<summary>\n") + "<summary>\n".length;
+		const inner = summary.slice(start, summary.lastIndexOf("\n</summary>"));
+		assert.ok(inner.length <= 128_000, `archive length ${inner.length}`);
+		assert.match(inner, /USER-BEFORE: keep this first goal\./);
+		assert.match(inner, /\[Assistant\]\nANSWER-ONE: first batch done\./);
+		assert.match(inner, /USER-MIDDLE: keep this middle requirement\./);
+		assert.match(inner, /\[\.\.\. earlier tool traffic omitted: \d+ blocks, \d+ chars \.\.\.\]/);
+		assert.match(inner, /TOOL-B-69:/);
+		assert.doesNotMatch(inner, /TOOL-A-0:/);
+		assert.doesNotMatch(inner, /WRONG-LLM-SUMMARY/);
+		assert.equal(inner.match(/Earlier conversation archive/g)?.length, 1);
+	} finally {
+		try {
+			await h?.close(context);
+		} finally {
+			try {
+				await t?.close(context);
+			} finally {
+				await rm(root, { recursive: true, force: true });
+			}
+		}
+	}
 });
 
 it("replaces the prefix in real compaction without calling the model and carries the archive forward", async () => {

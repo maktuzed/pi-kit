@@ -115,7 +115,7 @@ plugins/compaction/
   plugin.ts            # compactionPlugin = plugin("maktuzed.compaction")
   hooks.ts             # детерминированный архив + decideCompaction + hook(CompactionTask, { beforeCompact })
   worker.ts            # defineFacet -> self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])
-  test/hooks.test.ts   # архив + реальная компакция синтетического диалога (testHarness/faux)
+  test/hooks.test.ts   # архив + реальные компакции синтетических диалогов (testHarness/faux)
   README.md            # # Compaction + описание
   CHANGELOG.md         # ## [Unreleased], ## [0.1.0]
   docs/plan.md         # план, поведение, ограничения
@@ -127,15 +127,15 @@ plugins/compaction/
   - сообщения `user` и текстовые блоки `assistant` сохраняются дословно; `thinking` и `system` выбрасываются, изображения отмечаются `[image]`;
   - вызовы инструментов пишутся как `[Assistant tool call] name(args)`, аргументы сжимаются head+tail до 500 символов;
   - результаты инструментов — `[Tool result: name]` с текстом, сжатым head+tail до 2000 символов с маркером `[... truncated ...]`;
-  - прошлая сводка (`entries[0].kind === "pi.compaction"`) разворачивается из Durable-обёртки `<summary>...</summary>`, её заголовок снимается и архив переносится вперёд без повторного заголовка и вложенности;
-  - весь архив ограничен примерно четвертью окна модели в токенах (4 символа на токен; запасной предел 160 000 символов); при переполнении остаются начало и конец процентно 60/40 с маркером `[... archive truncated ...]`.
+  - прошлая сводка (`entries[0].kind === "pi.compaction"`) разворачивается из Durable-обёртки `<summary>...</summary>`, её заголовок снимается, архив разбирается обратно на блоки и переносится вперёд без повторного заголовка и вложенности;
+  - весь архив ограничен примерно четвертью окна модели в токенах (4 символа на токен; запасной предел 160 000 символов); при переполнении сначала выбрасываются самые старые tool-блоки (вызовы и результаты инструментов) с маркером `[... earlier tool traffic omitted: N blocks, M chars ...]`, а user/assistant сообщения остаются дословно; только если сам диалог не влезает в бюджет, остаются начало и конец 60/40 с маркером `[... archive truncated ...]`.
 - `beforeCompact` асинхронный: через `api.agent(context)` и `api.models.getModel(...)` берёт `contextWindow` модели и передаёт лимит в `decideCompaction`. `instructions` ручного `compact` пока не учитываются.
 - `Compaction` и `CompactionDecision` выведены из `CompactionHooks` (`Parameters<...>`, `Awaited<ReturnType<...>>`), чтобы типы не разъехались с pi-durable.
 - Плагин пока не владеет `HarnessSettings.compaction`, не добавляет kind'ов, настроек, страниц и инструментов.
 
 ### 2.4. Что дальше
 
-Первый шаг сделан: детерминированный архив без LLM уже заменяет встроенную сводку и проверен реальной компакцией на синтетическом диалоге (`test/hooks.test.ts`). Шаги и вопросы — в [`../plugins/compaction/docs/plan.md`](../plugins/compaction/docs/plan.md) и [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md). Открыто: нужна ли LLM-сводка поверх/вместо архива, свои пороги (`HarnessSettings.compaction`), `decline` в части случаев, ручной запуск/UI, использование `instructions`, измерения на живых сессиях.
+Первый шаг сделан: детерминированный архив без LLM уже заменяет встроенную сводку и проверен реальными компакциями на синтетических диалогах (`test/hooks.test.ts`), включая переполнение с выбрасыванием старых tool-блоков и сохранением user/assistant сообщений. Шаги и вопросы — в [`../plugins/compaction/docs/plan.md`](../plugins/compaction/docs/plan.md) и [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md). Открыто: нужна ли LLM-сводка поверх/вместо архива, свои пороги (`HarnessSettings.compaction`), `decline` в части случаев, ручной запуск/UI, использование `instructions`, измерения на живых сессиях.
 
 ## 3. Раскладка репозитория
 

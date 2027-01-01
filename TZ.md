@@ -48,8 +48,8 @@
 - Текущая стадия:
   - worker-фасет `worker.ts` добавляет always-installed расширение через `self.contribute(HarnessPlugins, [COMPACTION_EXTENSION])`;
   - расширение `maktuzed.compaction.hooks` несёт `beforeCompact`-хук на `CompactionTask` (из `@earendil-works/pi-roam/v1/worker`);
-  - `decideCompaction` в `hooks.ts` возвращает `{ kind: "summary", summary }` с детерминированным архивом заменяемого префикса без вызова LLM: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются head+tail, прошлая сводка переносится без вложенности, размер ограничен долей окна модели (head+tail при переполнении);
-  - `test/hooks.test.ts` проверяет архив и реальную компакцию `Conversation.compact` на синтетическом диалоге через `testServer` + `testHarness` с faux-моделью (включая отсутствие вызова суммаризатора и перенос архива во вторую компакцию);
+  - `decideCompaction` в `hooks.ts` возвращает `{ kind: "summary", summary }` с детерминированным архивом заменяемого префикса без вызова LLM: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются head+tail, прошлая сводка разбирается на блоки и переносится без вложенности, размер ограничен долей окна модели; при переполнении сначала выбрасываются самые старые tool-блоки с маркером, user/assistant сообщения сохраняются, head+tail — только если сам диалог не влезает;
+  - `test/hooks.test.ts` проверяет архив и реальные компакции `Conversation.compact` на синтетических диалогах через `testServer` + `testHarness` с faux-моделью (включая отсутствие вызова суммаризатора, перенос архива во вторую компакцию и переполнение с сохранением среднего user-сообщения);
   - `README.md` (начинается с `# Title` и абзаца), `CHANGELOG.md` с `## [0.1.0]`, `docs/plan.md`.
 - Требования к развитию:
   - своя логика решений — в `decideCompaction` / `beforeCompact` (`summary`, `decline`, `undefined`) и/или через владение полем `compaction` в `HarnessSettings`;
