@@ -40,9 +40,14 @@ const PREVIOUS_SUMMARY_START = "<summary>\n";
 const PREVIOUS_SUMMARY_END = "\n</summary>";
 const OMISSION_PREFIX = "[... earlier tool traffic omitted: ";
 const OMISSION_PATTERN = /^\[\.\.\. earlier tool traffic omitted: (\d+) blocks, (\d+) chars \.\.\.\]$/;
+/** Label for a summary made before our archive (Durable's summarizer or another format), which has no blocks. */
+const EARLIER_SUMMARY_LABEL = "[Earlier summary — older, may be outdated; later messages below are newer]";
 /** Boundaries between blocks in a carried archive. */
 const BLOCK_BOUNDARY =
-	/\n\n(?=\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: |\[\.\.\. earlier tool traffic omitted: )/;
+	/\n\n(?=\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: |\[\.\.\. earlier tool traffic omitted: |\[Earlier summary\b)/;
+/** Start of a block our archive already recognizes (so a carried earlier summary is labeled only once). */
+const ARCHIVE_BLOCK_START =
+	/^(?:\[(?:User|Assistant)\]\n|\[Assistant tool call\] |\[Tool result(?: \(error\))?: |\[\.\.\. earlier tool traffic omitted: |\[Earlier summary\b)/;
 
 /** Archive cap for a model window: about a quarter of its tokens, at 4 characters per token. */
 function archiveBudget(contextWindow: number | undefined): number {
@@ -118,10 +123,13 @@ function unwrapSummary(text: string): string {
 
 /** A carried archive split back into blocks, so overflow can drop old tool traffic without freezing the rest. */
 function archivedBlocks(text: string): ArchiveBlock[] {
-	return text
-		.split(BLOCK_BOUNDARY)
-		.filter((block) => block.length > 0)
-		.map((block) => ({ text: block, tool: isToolBlock(block) }));
+	const blocks: ArchiveBlock[] = [];
+	for (const block of text.split(BLOCK_BOUNDARY)) {
+		if (block.length === 0) continue;
+		const labeled = ARCHIVE_BLOCK_START.test(block) ? block : `${EARLIER_SUMMARY_LABEL}\n${block}`;
+		blocks.push({ text: labeled, tool: isToolBlock(labeled) });
+	}
+	return blocks;
 }
 
 function joinArchive(blocks: readonly ArchiveBlock[]): string {

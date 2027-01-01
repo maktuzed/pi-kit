@@ -43,7 +43,7 @@ npm run install:pi
 
 ### Компакция — `maktuzed.compaction`
 
-`plugins/compaction/` — плагин `maktuzed.compaction` `0.1.0`. Worker-фасет добавляет always-installed расширение `maktuzed.compaction.hooks` с `beforeCompact`-хуком на встроенную задачу `CompactionTask` (Durable). Хук возвращает детерминированную сводку-архив без вызова модели: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются, прошлая сводка переносится без вложенности, размер ограничен долей окна модели. Реальная компакция проверяется в `npm test` на синтетическом диалоге через `testHarness`.
+`plugins/compaction/` — плагин `maktuzed.compaction` `0.1.0`. Worker-фасет добавляет always-installed расширение `maktuzed.compaction.hooks` с `beforeCompact`-хуком на встроенную задачу `CompactionTask` (Durable). Хук возвращает детерминированную сводку-архив без вызова модели: user/assistant текст дословно, thinking выбрасывается, вызовы инструментов и результаты сжимаются, прошлая сводка переносится без вложенности (сделанная до нашего архива — сохраняется дословно с пометкой, что она старше), размер ограничен долей окна модели. Реальная компакция проверяется в `npm test` на синтетическом диалоге через `testHarness`.
 
 - Устройство компакции в Pi Roam и точки входа — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), раздел 2.
 - План — [plugins/compaction/docs/plan.md](plugins/compaction/docs/plan.md).

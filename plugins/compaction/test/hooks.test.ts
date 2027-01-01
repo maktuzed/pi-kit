@@ -96,6 +96,35 @@ it("archives user and assistant text verbatim and condenses tool traffic", () =>
 	assert.doesNotMatch(summary, /x{3000}/);
 });
 
+it("labels a carried summary from before the archive as older without repeating the label", () => {
+	const old = "## Goal\n- OLD-CURRENT-REQUEST: finish the old task.\n\n## Constraints\n- keep old context.";
+	const first = summaryText(
+		decideCompaction(
+			carried(old, [
+				{ role: "user", content: "NEWER-USER: latest requirement.", timestamp: 2 },
+				fauxAssistantMessage([fauxText("NEWER-ANSWER: done.")]),
+			]),
+		),
+	);
+	assert.match(
+		first,
+		/^Earlier conversation archive[^\n]*\n\n\[Earlier summary — older, may be outdated; later messages below are newer\]\n## Goal\n- OLD-CURRENT-REQUEST/,
+	);
+	assert.match(first, /\[User\]\nNEWER-USER: latest requirement\./);
+	assert.match(first, /\[Assistant\]\nNEWER-ANSWER: done\./);
+	assert.equal(first.match(/\[Earlier summary/g)?.length, 1);
+
+	const second = summaryText(
+		decideCompaction(carried(first, [{ role: "user", content: "EVEN-NEWER-USER: next requirement.", timestamp: 3 }])),
+	);
+	assert.match(
+		second,
+		/\[Earlier summary — older, may be outdated; later messages below are newer\]\n## Goal\n- OLD-CURRENT-REQUEST/,
+	);
+	assert.equal(second.match(/\[Earlier summary/g)?.length, 1);
+	assert.match(second, /\[User\]\nEVEN-NEWER-USER: next requirement\./);
+});
+
 it("caps the archive with head and tail when dialogue alone is over budget", () => {
 	const decision = decideCompaction(
 		synthetic([
